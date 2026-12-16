@@ -51,7 +51,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     await carregarDados();
     progressoCarregamento(80);
     sincronizarDuplicatasAprovadasLocais();
-    garantirOcorrenciasDoDia();
     carregarSaldoContas();
     carregarFaturasBanco();
     // Já mostra o último saldo guardado e, em seguida, busca o atual na Pluggy

@@ -371,7 +371,10 @@
 
             <!-- Tab: Recorrências (lançamentos fixos) -->
             <section id="recorrencias" class="tab-content">
-                <button type="button" id="recBtnCriar" class="rec-btn-criar"><span class="tab-mais">+</span> Criar recorrência</button>
+                <div id="recAcoesTopo" class="rec-acoes-topo">
+                    <button type="button" id="recBtnCriar" class="rec-btn-criar"><span class="tab-mais">+</span> Criar recorrência</button>
+                    <button type="button" id="recBtnGerar" class="rec-btn-criar" title="Lança as recorrências do mês selecionado (só as que ainda não existem)"><span class="tab-mais">⟳</span> Gerar recorrências</button>
+                </div>
 
                 <form id="recForm" class="form-transacao rec-form" hidden novalidate>
                     <div class="form-header">

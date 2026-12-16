@@ -35,7 +35,7 @@ import { responderPendencias, abrirDuplicata, aprovarDuplicata } from "./pendenc
 import { processarEmailConta, tratarDecisaoEmail, tratarDecisaoSms } from "./email.ts";
 import { analisarParecidos, textoParecidos, tecladoParecidos } from "../_shared/parecidos.ts";
 import { tratarDecisaoPluggy, tratarAvisoPluggy } from "./pluggy-parecido.ts";
-import { gerarOcorrencias } from "../_shared/ocorrencias.ts";
+import { manutencaoOcorrencias } from "../_shared/ocorrencias.ts";
 import {
   idRascunhoDaResposta, tratarRespostaRascunho, idLancamentoDaResposta, tratarRespostaLancado,
   tratarFormularioMiniApp, tratarStart, tratarAtualizar, tratarPgtoPadraoComando, tratarBackup,
@@ -385,7 +385,7 @@ Deno.serve(async (req: Request) => {
     const corpo = await req.json().catch(() => ({}));
     try {
       if (corpo.tarefa === "backup") { await executarBackup(adminCron, token); return json({ ok: true }); }
-      if (corpo.tarefa === "recorrencias") { const n = await gerarOcorrencias(adminCron, hojeBrasiliaISO()); return json({ ok: true, criadas: n }); }
+      if (corpo.tarefa === "recorrencias") { await manutencaoOcorrencias(adminCron, hojeBrasiliaISO()); return json({ ok: true, criadas: 0 }); } // só manutenção: nada é lançado sozinho
       if (corpo.tarefa === "lembretes") { const n = await executarLembretes(adminCron, token); return json({ ok: true, enviados: n }); }
       return json({ error: "Tarefa desconhecida" }, 400);
     } catch (e) {

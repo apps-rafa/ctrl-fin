@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { datasDaRecorrencia, datasParaGerar, horizonteDeGeracao, recorrenciaConcluida, somarMesesNoDia, fimDaRecorrencia } from "../supabase/functions/_shared/ocorrencias.ts";
+import { datasDaRecorrencia, ocorrenciasDoMes, ocorrenciasQueFaltam, fimDoMes, somarMesesNoDia, fimDaRecorrencia } from "../supabase/functions/_shared/ocorrencias.ts";
 
 const base = { id: 1, user_id: "u", tipo: "saidas", valor: 100, metodo: "PIX", categoria: "Casa", descricao: "X", status: "ativa", gerado_ate: null };
 
@@ -35,24 +35,34 @@ test("semanal por 3 meses às terças = 13 ocorrências (igual ao total estimado
   assert.equal(datasDaRecorrencia(r, "2030-01-01").length, 13);
 });
 
-test("antecedência: mensal e semanal até o fim do mês seguinte", () => {
-  assert.equal(horizonteDeGeracao("mensal", "2026-10-02"), "2026-11-30");
-  assert.equal(horizonteDeGeracao("mensal", "2026-11-30"), "2026-12-31");
-  assert.equal(horizonteDeGeracao("mensal", "2026-12-15"), "2027-01-31");
-  assert.equal(horizonteDeGeracao("semanal", "2026-10-02"), "2026-11-30");
+test("fim do mês (inclusive fevereiro e dezembro)", () => {
+  assert.equal(fimDoMes("2026-11"), "2026-11-30");
+  assert.equal(fimDoMes("2027-02"), "2027-02-28");
+  assert.equal(fimDoMes("2026-12"), "2026-12-31");
 });
 
-test("só gera o que falta (depois de gerado_ate) e nunca recria datas antigas", () => {
-  const r = { ...base, frequencia: "mensal", dia_semana: null, dia_mes: 2, inicio: "2026-10-02", meses: null, gerado_ate: "2026-11-02" };
-  assert.deepEqual(datasParaGerar(r, "2026-11-20"), ["2026-12-02"]); // horizonte 31/12
-  assert.deepEqual(datasParaGerar({ ...r, gerado_ate: "2026-12-02" }, "2026-11-20"), []);
+test("ocorrências do mês: só as do mês escolhido, respeitando início e duração", () => {
+  const r = { ...base, frequencia: "mensal", dia_semana: null, dia_mes: 2, inicio: "2026-10-02", meses: 3 };
+  assert.deepEqual(ocorrenciasDoMes(r, "2026-11").map((o) => o.data), ["2026-11-02"]);
+  assert.deepEqual(ocorrenciasDoMes(r, "2026-09"), []); // antes do início
+  assert.deepEqual(ocorrenciasDoMes(r, "2027-01"), []); // depois da duração
 });
 
-test("recorrência com duração conclui quando tudo foi gerado e o prazo passou", () => {
-  const r = { ...base, frequencia: "mensal", dia_semana: null, dia_mes: 2, inicio: "2026-10-02", meses: 3, gerado_ate: "2026-12-02" };
-  assert.equal(recorrenciaConcluida(r, "2026-12-10"), false); // ainda não chegou o fim (02/01)
-  assert.equal(recorrenciaConcluida(r, "2027-01-02"), true);
-  assert.equal(recorrenciaConcluida({ ...r, gerado_ate: "2026-11-02" }, "2027-01-05"), false); // faltou gerar
+test("ocorrências do mês: dia 31 pago no dia útil seguinte continua sendo do mês", () => {
+  const r = { ...base, frequencia: "mensal", dia_semana: null, dia_mes: 31, inicio: "2026-09-01", meses: null };
+  const aj = (d) => (d === "2026-10-31" ? "2026-11-03" : d);
+  assert.deepEqual(ocorrenciasDoMes(r, "2026-10", aj), [{ data: "2026-11-03", nominal: "2026-10-31" }]);
+  assert.equal(ocorrenciasDoMes(r, "2026-11", aj)[0].nominal, "2026-11-30");
+});
+
+test("o que falta: semanal pela data; mensal pela data ou por qualquer lançamento no mês", () => {
+  const sem = [{ data: "2026-11-02", nominal: "2026-11-02" }, { data: "2026-11-09", nominal: "2026-11-09" }];
+  assert.deepEqual(ocorrenciasQueFaltam("semanal", sem, ["2026-11-02"]).map((o) => o.data), ["2026-11-09"]);
+  const men = [{ data: "2026-11-10", nominal: "2026-11-10" }];
+  assert.deepEqual(ocorrenciasQueFaltam("mensal", men, ["2026-11-14"]), []); // data mudada à mão
+  assert.deepEqual(ocorrenciasQueFaltam("mensal", men, ["2026-10-10"]).length, 1);
+  const virada = [{ data: "2026-11-03", nominal: "2026-10-31" }];
+  assert.deepEqual(ocorrenciasQueFaltam("mensal", virada, ["2026-11-03"]), []);
 });
 
 test("somarMesesNoDia atravessa o ano", () => assert.equal(somarMesesNoDia("2026-11-15", 3, 15), "2027-02-15"));
@@ -86,18 +96,10 @@ test("recorrência mensal aplica o dia útil; semanal não", () => {
   assert.deepEqual(datasDaRecorrencia(m, "2026-12-31"), ["2026-10-02", "2026-11-02", "2026-12-02"]);
 });
 
-test("dia 5 criada em 03/10: o rascunho de novembro (05/11) já existe; em novembro já nasce o de dezembro", () => {
-  const r = { ...base, frequencia: "mensal", dia_semana: null, dia_mes: 5, inicio: "2026-10-03", meses: null, gerado_ate: null };
-  assert.deepEqual(datasParaGerar(r, "2026-10-03"), ["2026-10-05", "2026-11-05"]);
-  assert.deepEqual(datasParaGerar({ ...r, gerado_ate: "2026-11-05" }, "2026-11-01"), ["2026-12-05"]);
-});
-
-test("semanal às segundas: 4 ou 5 por mês conforme o mês, sempre até o fim do mês seguinte", () => {
-  const r = { ...base, frequencia: "semanal", dia_semana: 1, dia_mes: null, inicio: "2026-10-01", meses: null, gerado_ate: null };
-  const ds = datasParaGerar(r, "2026-10-03"); // até 30/11
-  assert.deepEqual(ds, ["2026-10-05", "2026-10-12", "2026-10-19", "2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"]);
-  assert.equal(ds.filter((d) => d.startsWith("2026-10")).length, 4); // outubro/2026 tem 4 segundas
-  assert.equal(ds.filter((d) => d.startsWith("2026-11")).length, 5); // novembro/2026 tem 5 segundas
+test("semanal às segundas: 4 ou 5 por mês conforme o mês", () => {
+  const r = { ...base, frequencia: "semanal", dia_semana: 1, dia_mes: null, inicio: "2026-10-01", meses: null };
+  assert.deepEqual(ocorrenciasDoMes(r, "2026-10").map((o) => o.data), ["2026-10-05", "2026-10-12", "2026-10-19", "2026-10-26"]);
+  assert.equal(ocorrenciasDoMes(r, "2026-11").length, 5); // novembro/2026 tem 5 segundas
 });
 
 test("competência da ocorrência: salário de outubro pago no último dia de setembro (dia 31, mês seguinte)", () => {

@@ -1,8 +1,9 @@
 /**
  * RECORRÊNCIAS — lançamentos fixos (conta mensal, assinatura, salário...).
  * O cadastro mora na tabela `recorrencias`; as OCORRÊNCIAS são lançamentos reais em `transacoes`
- * (recorrencia_id + a_confirmar), geradas pela função `recorrencias` (ver supabase/functions/_shared/ocorrencias.ts):
- * 1 mês à frente no mensal e 5 semanas no semanal. Aqui ficam a página de cadastro e as ações sobre elas.
+ * (recorrencia_id + a_confirmar). Nada é lançado sozinho: o botão "Gerar recorrências" pede à função `recorrencias`
+ * (supabase/functions/_shared/ocorrencias.ts) as ocorrências do mês selecionado que ainda não existem. Aqui ficam a página
+ * de cadastro, o botão e as ações sobre elas.
  */
 
 const _DIAS_TRI = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
@@ -25,32 +26,65 @@ async function carregarRecorrencias() {
     _recorrencias = (data || []).map(mapearRecorrencia);
 }
 
-/** Pede à função `recorrencias` para gerar o que falta (1 mês à frente no mensal, 5 semanas no semanal). */
-async function gerarOcorrenciasRecorrencias() {
+const _MESES_LONGO_REC = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+/** Botão "Gerar recorrências": lança as ocorrências do mês selecionado que ainda não existem (todas "a confirmar").
+ *  Mês que já passou pede confirmação. Sempre avisa o que fez: "todos", "nenhum" ou quais foram criados. */
+async function gerarRecorrenciasDoMes() {
+    const base = (estadoApp.mesAtual instanceof Date) ? estadoApp.mesAtual : new Date();
+    const mes = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}`;
+    const nomeMes = `${_MESES_LONGO_REC[base.getMonth()]}/${base.getFullYear()}`;
+    if (mes < hojeISO().slice(0, 7)) {
+        const seguir = await new Promise(resolve => mostrarDialogo({
+            titulo: 'Gerar num mês que já passou?',
+            texto: `<strong>${nomeMes}</strong> já passou. Gerar as recorrências desse mês cria lançamentos "a confirmar" no passado. Quer mesmo gerar?`,
+            acoes: [
+                { label: 'Cancelar', onClick: () => resolve(false) },
+                { label: `Gerar em ${nomeMes}`, primario: true, onClick: () => resolve(true) },
+            ],
+        }));
+        if (!seguir) return;
+    }
+    const btn = document.getElementById('recBtnGerar');
+    if (btn) btn.disabled = true;
     try {
-        const { data, error } = await sb.functions.invoke('recorrencias', { body: {} });
+        const { data, error } = await sb.functions.invoke('recorrencias', { body: { mes } });
         if (error) throw error;
-        return (data && data.criadas) || 0;
-    } catch (e) { console.error('Erro ao gerar ocorrências:', e); return 0; }
+        await carregarRecorrencias();
+        await recarregarDados();
+        atualizarUI();
+        renderListaRecorrencias();
+        _recAvisarGeracao(data || {}, nomeMes);
+    } catch (e) {
+        console.error('Erro ao gerar recorrências:', e);
+        mostrarDialogo({ titulo: 'Gerar recorrências', texto: 'Não consegui gerar as recorrências. Tente de novo.' });
+    } finally { if (btn) btn.disabled = false; }
 }
 
-/** Depois de mexer nas recorrências: gera o que falta e atualiza o app (listas, dashboard, Próximos). */
+/** Alert do resultado: todos / nenhum / quais (quando só parte foi criada). */
+function _recAvisarGeracao(res, nomeMes) {
+    const esperadas = Number(res.esperadas) || 0;
+    const lista = Array.isArray(res.lista) ? res.lista : [];
+    const fmt = d => `${String(d).slice(8, 10)}/${String(d).slice(5, 7)}`;
+    let texto;
+    if (!esperadas) texto = `Nenhuma recorrência ativa vale para ${nomeMes}.`;
+    else if (!lista.length) texto = `Recorrências de ${nomeMes}: <strong>nenhum</strong> lançamento gerado (já estavam todos lá).`;
+    else if (lista.length === esperadas) texto = `Recorrências de ${nomeMes}: <strong>todos</strong> gerados, no grupo "A confirmar".`;
+    else {
+        texto = `Recorrências de ${nomeMes}: gerado${lista.length === 1 ? '' : 's'} <strong>${lista.length} de ${esperadas}</strong> (os outros já estavam lá), no grupo "A confirmar":`
+            + '<br>' + lista.map(c => `• ${escaparHtml(c.descricao || c.categoria || 'Recorrência')} — ${fmt(c.data)} — ${formatarMoeda(c.valor)}`).join('<br>');
+    }
+    mostrarDialogo({ titulo: 'Gerar recorrências', texto });
+}
+
+/** Depois de mexer nas recorrências: atualiza o app (listas, dashboard, Próximos). Nada é lançado aqui. */
 async function _recAtualizarTudo() {
-    await gerarOcorrenciasRecorrencias();
     await carregarRecorrencias();
     await recarregarDados();
     atualizarUI();
     renderListaRecorrencias();
 }
 
-/** Uma vez por dia, ao abrir o app: garante que as ocorrências estejam em dia (a tarefa diária faz o mesmo no servidor). */
-async function garantirOcorrenciasDoDia() {
-    const hoje = hojeISO();
-    try { if (localStorage.getItem('recorrenciasGeradasEm') === hoje) return; } catch (_) {}
-    const criadas = await gerarOcorrenciasRecorrencias();
-    try { localStorage.setItem('recorrenciasGeradasEm', hoje); } catch (_) {}
-    if (criadas > 0) { await recarregarDados(); atualizarUI(); }
-}
 
 /** ✓ no bloco "A confirmar": a ocorrência vira lançamento normal (continua com o selo 🔁 enquanto não passa). */
 async function confirmarOcorrenciaRecorrencia(id) {
@@ -174,7 +208,7 @@ function _recRotuloFrequencia(r) {
 function _recElementos() {
     const $ = id => document.getElementById(id);
     return {
-        painel: $('recForm'), lista: $('recLista'), btnCriar: $('recBtnCriar'), aviso: $('recAviso'), tipo: $('recTipo'),
+        painel: $('recForm'), lista: $('recLista'), btnCriar: $('recBtnCriar'), btnGerar: $('recBtnGerar'), acoesTopo: $('recAcoesTopo'), aviso: $('recAviso'), tipo: $('recTipo'),
         inicio: $('recInicio'), competencia: $('recCompetencia'), freq: $('recFrequencia'), diaGrupo: $('recDiaSemanaGrupo'), dia: $('recDiaSemana'), valor: $('recValor'),
         duracao: $('recDuracao'), total: $('recTotal'), metodo: $('recMetodo'), categoria: $('recCategoria'),
         descricao: $('recDescricao'), erro: $('recErro'),
@@ -307,22 +341,22 @@ function _recPerguntarRetroativas({ frequencia, passadas, proxima, mesCorrente, 
     const n = passadas.length;
     let texto, rotuloFrente;
     if (mesCorrente && frequencia === 'mensal' && diaMes) {
-        texto = `Hoje é dia ${hoje.slice(8, 10)} e a recorrência é todo dia ${diaMes}. Criar também a ocorrência de ${lista} ou começar só no próximo mês?`;
+        texto = `Hoje é dia ${hoje.slice(8, 10)} e a recorrência é todo dia ${diaMes}. Contar também a ocorrência de ${lista} ou começar só no próximo mês?`;
         rotuloFrente = 'Só no próximo mês';
     } else if (mesCorrente) {
-        texto = `A próxima ocorrência é ${proxima ? fmt(proxima) : 'a seguinte'}. Criar também as anteriores deste mês (${lista})?`;
+        texto = `A próxima ocorrência é ${proxima ? fmt(proxima) : 'a seguinte'}. Contar também as anteriores deste mês (${lista})?`;
         rotuloFrente = proxima ? `Só a partir de ${fmt(proxima)}` : 'Só daqui pra frente';
     } else {
-        texto = `O início escolhido está no passado. Gerar as ${n} ocorrência${n === 1 ? '' : 's'} anterior${n === 1 ? '' : 'es'} até hoje (${lista})?`;
+        texto = `O início escolhido está no passado. Contar também as ${n} ocorrência${n === 1 ? '' : 's'} anterior${n === 1 ? '' : 'es'} até hoje (${lista})?`;
         rotuloFrente = 'Só daqui pra frente';
     }
     return new Promise(resolve => mostrarDialogo({
         titulo: 'Ocorrências anteriores',
-        texto: texto + '<br><br><strong>Todas as ocorrências criadas retroativamente entram como rascunho ("a confirmar"), para você revisar antes de confirmar.</strong>',
+        texto: texto + '<br><br><strong>Nada é lançado agora: os lançamentos só são criados quando você toca em "Gerar recorrências" no mês, e entram como "a confirmar".</strong>',
         acoes: [
             { label: 'Cancelar', onClick: () => resolve(null) },
             { label: rotuloFrente, onClick: () => resolve('frente') },
-            { label: n === 1 ? 'Criar a anterior' : `Criar as ${n} anteriores`, primario: true, onClick: () => resolve('todas') },
+            { label: n === 1 ? 'Contar a anterior' : `Contar as ${n} anteriores`, primario: true, onClick: () => resolve('todas') },
         ],
     }));
 }
@@ -395,7 +429,7 @@ function abrirFormRecorrencia(rec) {
     if (!e.painel) return;
     _recEditandoId = rec ? rec.id : null;
     e.painel.hidden = false;
-    e.btnCriar.hidden = true;
+    e.acoesTopo.hidden = true;
     e.lista.hidden = true;
     if (e.aviso) e.aviso.hidden = true;
     e.erro.textContent = '';
@@ -419,7 +453,7 @@ function fecharFormRecorrencia() {
     const e = _recElementos();
     if (!e.painel) return;
     e.painel.hidden = true;
-    e.btnCriar.hidden = false;
+    e.acoesTopo.hidden = false;
     e.lista.hidden = false;
     if (e.aviso) e.aviso.hidden = false;
     _recEditandoId = null;
@@ -502,11 +536,7 @@ async function _recSalvarEdicao(id, campos, novoInicio = null) {
     if (error) throw error;
     const comuns = { valor: campos.valor, metodo: campos.metodo, categoria: campos.categoria, descricao: campos.descricao };
     await atualizarOcorrenciasDaRecorrenciaAPI(id, comuns, hoje);
-    if (mudouAgenda) { // novo ritmo/duração: apaga as futuras a confirmar e recomeça a geração de hoje em diante
-        await apagarOcorrenciasDaRecorrenciaAPI(id, hoje);
-        const ontem = new Date(); ontem.setDate(ontem.getDate() - 1);
-        await definirGeradoAteAPI(id, formatarDataISO(ontem));
-    }
+    if (mudouAgenda) await apagarOcorrenciasDaRecorrenciaAPI(id, hoje); // novo ritmo/duração: apaga as futuras a confirmar (o botão gera as novas)
 }
 
 /** Encerra: some das ativas (vai para "Encerradas") e as ocorrências futuras a confirmar são apagadas. */
@@ -517,7 +547,7 @@ async function encerrarRecorrencia(id) {
     if (error) throw error;
 }
 
-/** Volta uma recorrência encerrada: reativa e gera de hoje em diante. */
+/** Volta uma recorrência encerrada: reativa (os lançamentos vêm pelo botão "Gerar recorrências"). */
 async function reativarRecorrencia(id) {
     const ontem = new Date(); ontem.setDate(ontem.getDate() - 1);
     const { error } = await reativarRecorrenciaAPI(id, hojeISO(), formatarDataISO(ontem));
@@ -672,6 +702,7 @@ async function iniciarRecorrencias() {
     if (!e.painel.dataset.ligado) {
         e.painel.dataset.ligado = '1';
         e.btnCriar.addEventListener('click', () => abrirFormRecorrencia(null));
+        e.btnGerar.addEventListener('click', gerarRecorrenciasDoMes);
         document.getElementById('recFechar').addEventListener('click', fecharFormRecorrencia);
         document.getElementById('recCancelar').addEventListener('click', fecharFormRecorrencia);
         e.painel.addEventListener('submit', salvarRecorrencia);
