@@ -7,7 +7,7 @@ import { bancoFalso, capturaTelegram } from "./helpers/banco-falso.mjs";
 import { tratarRascunhoConfirmarOuCancelar } from "../supabase/functions/telegram-webhook/callbacks.ts";
 import { confirmarRascunhoNoBanco } from "../supabase/functions/telegram-webhook/lancamentos.ts";
 import { tratarDecisaoEmail } from "../supabase/functions/telegram-webhook/email.ts";
-import { gerarOcorrencias } from "../supabase/functions/_shared/ocorrencias.ts";
+import { gerarOcorrenciasDoMes, manutencaoOcorrencias } from "../supabase/functions/_shared/ocorrencias.ts";
 
 const rascunho = (o = {}) => ({
   id: 1, chat_id: 10, user_id: "u1", status: "pendente",
@@ -104,14 +104,16 @@ test("recorrência: o último valor confirmado vira a referência do mês seguin
     recorrencias: [{ id: 1, user_id: "u1", tipo: "saidas", frequencia: "mensal", dia_semana: null, dia_mes: 10, valor: 100, meses: null,
       metodo: "PIX", categoria: "Casa", descricao: "Luz", inicio: "2026-09-10", status: "ativa", gerado_ate: null, competencia_offset: 0 }],
   });
-  await gerarOcorrencias(banco, "2026-09-05"); // gera set e out (até o fim do mês seguinte)
+  await gerarOcorrenciasDoMes(banco, "u1", "2026-09", "2026-09-05");
   const set = banco.tabelas.transacoes.find((t) => t.data === "2026-09-10");
   assert.ok(set, "ocorrência de setembro gerada");
+  assert.equal(set.a_confirmar, true);
   Object.assign(set, { a_confirmar: false, valor: 150 }); // usuário confirma setembro com 150
-  await gerarOcorrencias(banco, "2026-09-20"); // setembro já passou: é solto da recorrência
+  await manutencaoOcorrencias(banco, "2026-09-20"); // setembro já passou: é solto da recorrência
   assert.equal(set.recorrencia_id, null);
+  assert.equal(set.recorrencia_origem_id, 1, "a origem nunca é apagada");
   assert.equal(banco.tabelas.recorrencias[0].valor_referencia, 150);
-  await gerarOcorrencias(banco, "2026-10-01"); // gera novembro
+  await gerarOcorrenciasDoMes(banco, "u1", "2026-11", "2026-10-01");
   const nov = banco.tabelas.transacoes.find((t) => t.data === "2026-11-10");
   assert.equal(nov?.valor, 150, "novembro nasce com o último valor confirmado");
 });
@@ -122,8 +124,38 @@ test("recorrência: confirmar um mês atrasado não passa por cima de uma refer�
       gerado_ate: "2026-11-10", metodo: "PIX", categoria: "Casa", descricao: "Luz", valor_referencia: 170, valor_referencia_data: "2026-10-10" }],
     transacoes: [{ id: 9, user_id: "u1", recorrencia_id: 1, a_confirmar: false, data: "2026-08-10", valor: 130 }],
   });
-  await gerarOcorrencias(banco, "2026-10-20");
+  await manutencaoOcorrencias(banco, "2026-10-20");
   assert.equal(banco.tabelas.recorrencias[0].valor_referencia, 170);
+});
+
+test("Gerar recorrências: só o mês escolhido; de novo, só o que falta (apagado volta; o que existe, mesmo solto, não duplica)", async () => {
+  const banco = bancoFalso({
+    recorrencias: [
+      { id: 1, user_id: "u1", tipo: "saidas", frequencia: "mensal", dia_semana: null, dia_mes: 10, valor: 100, meses: null,
+        metodo: "PIX", categoria: "Casa", descricao: "Luz", inicio: "2026-09-10", status: "ativa", competencia_offset: 0 },
+      { id: 2, user_id: "u1", tipo: "saidas", frequencia: "semanal", dia_semana: 1, dia_mes: null, valor: 50, meses: null,
+        metodo: "PIX", categoria: "Saúde", descricao: "Personal", inicio: "2026-09-01", status: "ativa", competencia_offset: 0 },
+      { id: 3, user_id: "outro", tipo: "saidas", frequencia: "mensal", dia_semana: null, dia_mes: 10, valor: 1, meses: null,
+        metodo: "PIX", categoria: "Casa", descricao: "De outro usuário", inicio: "2026-09-10", status: "ativa", competencia_offset: 0 },
+    ],
+    // outubro já tem a Luz (confirmada e solta, com a data mudada à mão para 12/10)
+    transacoes: [{ id: 50, user_id: "u1", recorrencia_id: null, recorrencia_origem_id: 1, a_confirmar: false, data: "2026-10-12", valor: 120 }],
+  });
+  let r = await gerarOcorrenciasDoMes(banco, "u1", "2026-11", "2026-11-03");
+  assert.equal(r.esperadas, 1 + 5); // Luz + 5 segundas de novembro/2026
+  assert.equal(r.criadas.length, 6);
+  assert.ok(banco.tabelas.transacoes.filter((t) => t.data.startsWith("2026-11")).every((t) => t.a_confirmar && t.user_id === "u1"));
+  r = await gerarOcorrenciasDoMes(banco, "u1", "2026-11", "2026-11-03");
+  assert.equal(r.criadas.length, 0, "segunda vez: nenhum");
+  // apaga uma segunda-feira e gera de novo: só ela volta
+  banco.tabelas.transacoes = banco.tabelas.transacoes.filter((t) => t.data !== "2026-11-16");
+  r = await gerarOcorrenciasDoMes(banco, "u1", "2026-11", "2026-11-03");
+  assert.deepEqual(r.criadas.map((c) => [c.descricao, c.data]), [["Personal", "2026-11-16"]]);
+  // outubro (passado): a Luz já existe (solta, em outra data do mês) -> só as segundas
+  r = await gerarOcorrenciasDoMes(banco, "u1", "2026-10", "2026-11-03");
+  assert.equal(r.esperadas, 1 + 4);
+  assert.ok(r.criadas.every((c) => c.descricao === "Personal"));
+  assert.equal(r.criadas.length, 4);
 });
 
 // ---- /atualizar: número da lista (atltx:<n>) ----

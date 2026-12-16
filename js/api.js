@@ -555,7 +555,6 @@ function criarRecorrenciaAPI(campos, inicio) { return sb.from('recorrencias').in
 function atualizarRecorrenciaAPI(id, campos) { return sb.from('recorrencias').update(campos).eq('id', id); }
 /** Muda o início: a geração recomeça do zero. */
 function reiniciarRecorrenciaAPI(id, campos, inicio) { return atualizarRecorrenciaAPI(id, { ...campos, inicio, ativa_desde: inicio, gerado_ate: null }); }
-function definirGeradoAteAPI(id, dataISO) { return atualizarRecorrenciaAPI(id, { gerado_ate: dataISO }); }
 function encerrarRecorrenciaAPI(id, hoje) { return atualizarRecorrenciaAPI(id, { status: 'encerrada', encerrada_em: hoje }); }
 function reativarRecorrenciaAPI(id, hoje, ontem) { return atualizarRecorrenciaAPI(id, { status: 'ativa', encerrada_em: null, ativa_desde: hoje, gerado_ate: ontem }); }
 function excluirRecorrenciaAPI(id) { return sb.from('recorrencias').delete().eq('id', id); }

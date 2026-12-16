@@ -1,13 +1,14 @@
 // Geração das OCORRÊNCIAS de uma recorrência (lançamentos reais em `transacoes`, nascem "a confirmar").
-// Código compartilhado entre a função `recorrencias` (chamada pelo app) e a tarefa agendada do telegram-webhook.
+// Código compartilhado entre a função `recorrencias` (botão do app) e a tarefa agendada do telegram-webhook (só manutenção).
 //
 // Regras:
 //  - Mensal: um por mês, no dia `dia_mes` (limitado ao último dia do mês; fim de semana/feriado vai para o próximo dia útil,
 //    exceto no cartão de crédito, que vale qualquer dia). Semanal: no dia da semana escolhido
 //    ou, em "Variável" (dia_semana nulo), de 7 em 7 dias a partir do início.
 //  - Duração em meses (`meses`): vale até `inicio + meses` (exclusive); sem duração = contínua.
-//  - Antecedência: sempre até o fim do mês seguinte (mensal e semanal). `gerado_ate` guarda até onde já foi
-//    gerado: nunca recria uma data (se você apagou uma ocorrência, ela não volta).
+//  - Nada é gerado sozinho: o botão "Gerar recorrências" gera as ocorrências do MÊS escolhido e só cria o que falta.
+//    "Já existe" = há lançamento com `recorrencia_origem_id` da recorrência na mesma data ou, no mensal, no mesmo mês
+//    (o vínculo de origem nunca é apagado; se você apagou uma ocorrência, o botão a recria).
 //  - Valor de cada nova ocorrência: o da última ocorrência confirmada (conta de luz: o último valor vira a
 //    referência do mês seguinte); sem nenhuma confirmada, o valor cadastrado na recorrência.
 //  - Ocorrência confirmada que já passou deixa de ser recorrente (recorrencia_id = nulo): edições da recorrência
@@ -21,7 +22,7 @@ export interface RecorrenciaLinha {
   dia_semana: number | null; dia_mes: number | null; valor: number | string; meses: number | null;
   metodo: string; categoria: string; descricao: string; inicio: string; status: string; gerado_ate: string | null;
   competencia_offset?: number | null; // -1 = mês anterior, 0 = mesmo mês, 1 = mês seguinte ao da data do lançamento
-  valor_referencia?: number | string | null; // valor da última ocorrência confirmada já solta (ver gerarOcorrencias)
+  valor_referencia?: number | string | null; // valor da última ocorrência confirmada já solta (ver manutencaoOcorrencias)
 }
 
 const MS_DIA = 86400000;
@@ -85,28 +86,28 @@ export function datasDaRecorrencia(
   return ocorrenciasDaRecorrencia(r, ate, ajustar).map((o) => o.data);
 }
 
-/** Até onde gerar hoje (mensal e semanal): até o FIM DO MÊS SEGUINTE — o rascunho do mês seguinte sempre já existe (em
- *  novembro já nasce o de dezembro). No semanal isso dá 4 ou 5 ocorrências por mês, conforme o mês e o dia da semana. */
-export function horizonteDeGeracao(_frequencia: "mensal" | "semanal", hoje: string): string {
-  return somarDias(somarMesesNoDia(`${hoje.slice(0, 7)}-01`, 2, 1), -1);
+/** 'YYYY-MM' -> último dia do mês ('YYYY-MM-DD'). */
+export function fimDoMes(mes: string): string {
+  return somarDias(somarMesesNoDia(`${mes}-01`, 1, 1), -1);
 }
 
-/** Ocorrências (data + nominal) que ainda faltam materializar. */
-export function ocorrenciasParaGerar(r: RecorrenciaLinha, hoje: string, ajustar?: (d: string) => string): OcorrenciaData[] {
-  const todas = ocorrenciasDaRecorrencia(r, horizonteDeGeracao(r.frequencia, hoje), ajustar);
-  return r.gerado_ate ? todas.filter((o) => o.data > r.gerado_ate!) : todas;
+/** Ocorrências da recorrência que pertencem ao mês `mes` ('YYYY-MM'), pela data NOMINAL (salário do dia 31 pago no dia
+ *  útil seguinte continua sendo do mês). */
+export function ocorrenciasDoMes(
+  r: Pick<RecorrenciaLinha, "frequencia" | "dia_semana" | "dia_mes" | "inicio" | "meses">, mes: string,
+  ajustar?: (d: string) => string,
+): OcorrenciaData[] {
+  return ocorrenciasDaRecorrencia(r, fimDoMes(mes), ajustar).filter((o) => o.nominal.slice(0, 7) === mes);
 }
 
-/** Datas que ainda faltam materializar (depois de `gerado_ate`, até o horizonte). */
-export function datasParaGerar(r: RecorrenciaLinha, hoje: string, ajustar?: (d: string) => string): string[] {
-  const todas = datasDaRecorrencia(r, horizonteDeGeracao(r.frequencia, hoje), ajustar);
-  return r.gerado_ate ? todas.filter((d) => d > r.gerado_ate!) : todas;
-}
-
-/** A recorrência com duração terminou (todas as datas passaram)? Então vira "encerrada". */
-export function recorrenciaConcluida(r: RecorrenciaLinha, hoje: string, ajustar?: (d: string) => string): boolean {
-  const fim = fimDaRecorrencia(r);
-  return !!fim && hoje >= fim && !!r.gerado_ate && datasDaRecorrencia(r, fim, ajustar).every((d) => d <= r.gerado_ate!);
+/** Das ocorrências do mês, as que ainda não existem. `existentes` = datas dos lançamentos com a origem desta recorrência.
+ *  Semanal: só a mesma data conta. Mensal: a mesma data ou qualquer lançamento no mês da ocorrência (data mudada à mão). */
+export function ocorrenciasQueFaltam(
+  frequencia: "mensal" | "semanal", doMes: OcorrenciaData[], existentes: string[],
+): OcorrenciaData[] {
+  const datas = new Set(existentes.map((d) => d.slice(0, 10)));
+  const meses = new Set(existentes.map((d) => d.slice(0, 7)));
+  return doMes.filter((o) => !datas.has(o.data) && !(frequencia === "mensal" && meses.has(o.nominal.slice(0, 7))));
 }
 
 export function rotuloMetodoShared(m: { nome: string; metodo_kind: string | null; banco: string | null }): string {
@@ -129,49 +130,73 @@ export function competenciaDaOcorrencia(dataISO: string, diaFechamento: number |
   return deslocamento ? somarMesesNoDia(base, deslocamento, 1) : base;
 }
 
-/** Gera as ocorrências que faltam (de um usuário ou de todos), solta as passadas confirmadas e encerra as que terminaram.
- *  Devolve quantas ocorrências novas foram criadas. */
-export async function gerarOcorrencias(
-  admin: ReturnType<typeof createClient>, hoje: string, userId?: string,
-): Promise<number> {
-  let q = admin.from("recorrencias").select("*").eq("status", "ativa");
-  if (userId) q = q.eq("user_id", userId);
-  const { data: recs } = await q;
-  let criadas = 0;
+export interface OcorrenciaCriada { recorrencia_id: number; descricao: string; categoria: string; tipo: string; data: string; valor: number }
+export interface ResultadoGeracao { mes: string; esperadas: number; criadas: OcorrenciaCriada[] }
+
+/** Botão "Gerar recorrências": gera, para um usuário, as ocorrências do mês `mes` ('YYYY-MM') que ainda não existem.
+ *  Todas nascem "a confirmar". Devolve quantas o mês tem (esperadas) e quais foram criadas agora. */
+export async function gerarOcorrenciasDoMes(
+  admin: ReturnType<typeof createClient>, userId: string, mes: string, hoje: string,
+): Promise<ResultadoGeracao> {
+  await manutencaoOcorrencias(admin, hoje, userId);
+  const { data: recs } = await admin.from("recorrencias").select("*").eq("status", "ativa").eq("user_id", userId);
+  const [{ data: metodos }, { data: feriados }] = await Promise.all([
+    admin.from("menu_itens").select("nome, metodo_kind, banco, dia_fechamento").eq("tipo", "Método").eq("user_id", userId),
+    admin.from("feriados").select("data, origem, ativo").eq("user_id", userId),
+  ]);
+  const ehFeriado = criarEhFeriado((feriados ?? []) as { data: string; origem: string; ativo: boolean }[]);
+  // margem de uma semana dos dois lados: ocorrência que foi para o dia útil seguinte / data mudada à mão
+  const de = somarDias(`${mes}-01`, -7), ate = somarDias(fimDoMes(mes), 7);
+  const resultado: ResultadoGeracao = { mes, esperadas: 0, criadas: [] };
   for (const r of (recs ?? []) as RecorrenciaLinha[]) {
-    const [{ data: metodos }, { data: ultimas }, { data: feriados }] = await Promise.all([
-      admin.from("menu_itens").select("nome, metodo_kind, banco, dia_fechamento").eq("tipo", "Método").eq("user_id", r.user_id),
-      admin.from("transacoes").select("valor, data").eq("recorrencia_id", r.id).eq("a_confirmar", false).order("data", { ascending: false }).limit(1),
-      admin.from("feriados").select("data, origem, ativo").eq("user_id", r.user_id),
-    ]);
-    const ehFeriado = criarEhFeriado((feriados ?? []) as { data: string; origem: string; ativo: boolean }[]);
     const met = ((metodos ?? []) as { nome: string; metodo_kind: string | null; banco: string | null; dia_fechamento: number | null }[])
       .find((m) => rotuloMetodoShared(m) === r.metodo);
     const fech = met?.metodo_kind === "Crédito" ? met.dia_fechamento : null;
     // Cartão de crédito vale qualquer dia (fim de semana/feriado incluídos); as demais formas vão para o próximo dia útil
     const ajustar = met?.metodo_kind === "Crédito" ? (d: string) => d : (d: string) => proximoDiaUtil(d, ehFeriado);
+    const doMes = ocorrenciasDoMes(r, mes, ajustar);
+    if (!doMes.length) continue;
+    resultado.esperadas += doMes.length;
+    const [{ data: existentes }, { data: ultimas }] = await Promise.all([
+      admin.from("transacoes").select("data").eq("recorrencia_origem_id", r.id).gte("data", de).lte("data", ate),
+      admin.from("transacoes").select("valor, data").eq("recorrencia_id", r.id).eq("a_confirmar", false).order("data", { ascending: false }).limit(1),
+    ]);
+    const novas = ocorrenciasQueFaltam(r.frequencia, doMes, ((existentes ?? []) as { data: string }[]).map((t) => String(t.data)));
+    if (!novas.length) continue;
     // Último confirmado vira a referência: o que ainda está ligado à recorrência ou, se já foi solto, o guardado nela
     const valorRef = (ultimas && ultimas[0]) ? Number(ultimas[0].valor)
       : r.valor_referencia != null ? Number(r.valor_referencia) : Number(r.valor);
-    const novas = ocorrenciasParaGerar(r, hoje, ajustar);
-    const datas = novas.map((o) => o.data);
-    if (datas.length) {
-      const linhas = novas.map((o) => ({
-        user_id: r.user_id, tipo: r.tipo, data: o.data, valor: valorRef, metodo: r.metodo, categoria: r.categoria,
-        descricao: r.descricao, forma_pagamento: "À vista", tipo_recorrencia: "Pontual", competencia: competenciaDaOcorrencia(o.nominal, fech, r.competencia_offset),
-        status: "Ativa", recorrencia_id: r.id, a_confirmar: true, data_indefinida: !!o.indefinida, agendado: !!o.indefinida || o.data >= hoje,
-        // semanal: o mesmo valor/forma/descrição várias vezes no mês é o normal, nunca duplicata
-        duplicata_ok: r.frequencia === "semanal",
-        // semanal: marca o grupo (as ocorrências aparecem agrupadas, com o total, mesmo depois de confirmadas e soltas da recorrência)
-        recorrencia_semanal_id: r.frequencia === "semanal" ? r.id : null,
-      }));
-      const { error } = await admin.from("transacoes").upsert(linhas, { onConflict: "recorrencia_id,data", ignoreDuplicates: true });
-      if (error) { console.error("Ocorrências não geradas:", error); continue; }
-      criadas += linhas.length;
-      r.gerado_ate = datas[datas.length - 1];
-      await admin.from("recorrencias").update({ gerado_ate: r.gerado_ate }).eq("id", r.id);
+    const linhas = novas.map((o) => ({
+      user_id: r.user_id, tipo: r.tipo, data: o.data, valor: valorRef, metodo: r.metodo, categoria: r.categoria,
+      descricao: r.descricao, forma_pagamento: "À vista", tipo_recorrencia: "Pontual", competencia: competenciaDaOcorrencia(o.nominal, fech, r.competencia_offset),
+      status: "Ativa", recorrencia_id: r.id, recorrencia_origem_id: r.id, a_confirmar: true, data_indefinida: !!o.indefinida,
+      agendado: !!o.indefinida || o.data >= hoje,
+      // semanal: o mesmo valor/forma/descrição várias vezes no mês é o normal, nunca duplicata
+      duplicata_ok: r.frequencia === "semanal",
+      // semanal: marca o grupo (as ocorrências aparecem agrupadas, com o total, mesmo depois de confirmadas e soltas da recorrência)
+      recorrencia_semanal_id: r.frequencia === "semanal" ? r.id : null,
+    }));
+    const { error } = await admin.from("transacoes").insert(linhas);
+    if (error) { console.error("Ocorrências não geradas:", error); continue; }
+    for (const l of linhas) {
+      resultado.criadas.push({ recorrencia_id: r.id, descricao: r.descricao || "", categoria: r.categoria, tipo: r.tipo, data: l.data, valor: valorRef });
     }
-    if (recorrenciaConcluida(r, hoje, ajustar)) await admin.from("recorrencias").update({ status: "encerrada", encerrada_em: hoje }).eq("id", r.id);
+  }
+  resultado.criadas.sort((a, b) => a.data.localeCompare(b.data));
+  return resultado;
+}
+
+/** Manutenção (tarefa diária e antes de gerar): encerra as recorrências cuja duração terminou e solta as ocorrências
+ *  passadas já confirmadas. Não cria nenhuma ocorrência. */
+export async function manutencaoOcorrencias(
+  admin: ReturnType<typeof createClient>, hoje: string, userId?: string,
+): Promise<void> {
+  let q = admin.from("recorrencias").select("id, inicio, meses, dia_mes").eq("status", "ativa").not("meses", "is", null);
+  if (userId) q = q.eq("user_id", userId);
+  const { data: comPrazo } = await q;
+  for (const r of (comPrazo ?? []) as Pick<RecorrenciaLinha, "id" | "inicio" | "meses" | "dia_mes">[]) {
+    const fim = fimDaRecorrencia(r);
+    if (fim && hoje >= fim) await admin.from("recorrencias").update({ status: "encerrada", encerrada_em: hoje }).eq("id", r.id);
   }
   // O que já passou e foi confirmado deixa de ser recorrente (não é mais afetado por edições da recorrência).
   // Antes de soltar, guarda na recorrência o valor da ocorrência confirmada mais recente (referência do próximo mês).
@@ -191,5 +216,4 @@ export async function gerarOcorrencias(
   let d = admin.from("transacoes").update({ recorrencia_id: null }).not("recorrencia_id", "is", null).eq("a_confirmar", false).lt("data", hoje);
   if (userId) d = d.eq("user_id", userId);
   await d;
-  return criadas;
 }

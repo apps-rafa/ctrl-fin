@@ -91,7 +91,33 @@ function criarSupabaseSimulado(seed, opcoes = {}) {
         signInAnonymously: async () => ({ error: null }),
         signInWithOAuth: async () => ({ error: null }), signInWithOtp: async () => ({ error: null }),
     };
-    const invoke = opcoes.invoke || (async (nome) => ({ data: nome === 'recorrencias' ? { ok: true, criadas: 0 } : {}, error: null }));
+    // Botão "Gerar recorrências" ({ mes }): mesma regra da função do servidor (só o que falta no mês), sem feriados do usuário
+    const gerarRecorrenciasSimulado = (mes) => {
+        const fimMes = formatarDataISO(new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0));
+        const res = { ok: true, mes, esperadas: 0, criadas: 0, lista: [] };
+        for (const r of (tables.recorrencias || []).filter(x => x.status === 'ativa')) {
+            const credito = (tables.menu_itens || []).some(m => m.metodo_kind === 'Crédito' && rotuloMetodo({ nome: m.nome, metodoKind: m.metodo_kind, banco: m.banco }) === r.metodo);
+            const datas = _recDatas({ frequencia: r.frequencia, diaSemana: r.dia_semana, diaMes: r.dia_mes, meses: r.meses, inicio: String(r.inicio).slice(0, 10), semDiaUtil: credito }, fimMes)
+                .filter(d => d.slice(0, 7) === mes);
+            res.esperadas += datas.length;
+            const existentes = (tables.transacoes || []).filter(t => (t.recorrencia_origem_id ?? t.recorrencia_id ?? t.recorrencia_semanal_id) === r.id).map(t => String(t.data).slice(0, 10));
+            const faltam = datas.filter(d => !existentes.includes(d) && !(r.frequencia === 'mensal' && existentes.some(e => e.slice(0, 7) === mes)));
+            for (const d of faltam) {
+                tables.transacoes.push({ id: proximoId('transacoes'), user_id: r.user_id, tipo: r.tipo, data: d, valor: Number(r.valor), metodo: r.metodo, categoria: r.categoria,
+                    descricao: r.descricao, forma_pagamento: 'À vista', tipo_recorrencia: 'Pontual', competencia: d.slice(0, 7) + '-01', status: 'Ativa',
+                    recorrencia_id: r.id, recorrencia_origem_id: r.id, a_confirmar: true, agendado: d >= hojeISO(), duplicata_ok: r.frequencia === 'semanal',
+                    recorrencia_semanal_id: r.frequencia === 'semanal' ? r.id : null, criado_em: new Date().toISOString() });
+                res.lista.push({ recorrencia_id: r.id, descricao: r.descricao || '', categoria: r.categoria, tipo: r.tipo, data: d, valor: Number(r.valor) });
+            }
+        }
+        res.lista.sort((x, y) => x.data.localeCompare(y.data));
+        res.criadas = res.lista.length;
+        return res;
+    };
+    const invokeOpcional = opcoes.invoke || (async () => ({ data: {}, error: null }));
+    const invoke = async (nome, arg = {}) => (nome === 'recorrencias'
+        ? { data: arg.body && arg.body.mes ? gerarRecorrenciasSimulado(arg.body.mes) : { ok: true, criadas: 0 }, error: null }
+        : invokeOpcional(nome, arg));
     return {
         from: builder, auth,
         functions: { invoke },
@@ -314,9 +340,7 @@ if (MODO_DEMO) {
     window.supabase = {
         createClient: () => criarSupabaseSimulado(gerarDadosDemo(), {
             aoSair: sairDaDemo,
-            invoke: async (nome) => nome === 'recorrencias'
-                ? { data: { ok: true, criadas: 0 }, error: null }
-                : { data: null, error: { message: 'Indisponível na Demo: crie sua conta para usar' } },
+            invoke: async () => ({ data: null, error: { message: 'Indisponível na Demo: crie sua conta para usar' } }), // "recorrencias" é simulada
         }),
     };
 }
