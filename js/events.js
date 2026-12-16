@@ -234,6 +234,29 @@ function ligarNavegacao() {
     // visão, então precisa do toggle que mudarAba() já tem embutido.
     document.querySelector('.summary-card.entradas')?.addEventListener('click', () => mudarAba('entradas'));
     document.querySelector('.summary-card.saidas')?.addEventListener('click', () => mudarAba('saidas'));
+    // "Cartão virou": leva ao mês da fatura dessas compras, já em Despesas com o filtro Forma de pagamento e os cartões de crédito abertos
+    document.getElementById('cartaoVirou')?.addEventListener('click', abrirMesDoCartaoVirou);
+}
+
+/** Clique no card "Cartão virou": vai para a competência das compras pós-fechamento (o mês seguinte), abre Despesas
+ *  agrupada por forma de pagamento e deixa abertos os grupos de cartão de crédito. */
+async function abrirMesDoCartaoVirou() {
+    const itens = estadoApp.creditoPosFechamento || [];
+    const m = estadoApp.mesAtual;
+    const comps = itens.map(t => String(t.competencia || '').slice(0, 10)).filter(Boolean).sort();
+    estadoApp.mesAtual = comps.length ? parseDataLocal(comps[0]) : new Date(m.getFullYear(), m.getMonth() + 1, 1);
+    await recarregarDados();
+    if (document.querySelector('.tab-content.active')?.id !== 'saidas') mudarAba('saidas');
+    modoListaSaidas = 'metodo';
+    try { localStorage.setItem('modoListaSaidas', 'metodo'); } catch (_) {}
+    _setFiltroGrupoBarra('saida', 'metodo', null);
+    atualizarSaidasLista();
+    const menus = (estadoApp.menus && (estadoApp.menus.metodosTodos || estadoApp.menus.metodos)) || [];
+    const cartoes = new Set(menus.filter(x => x.metodoKind === 'Crédito').map(rotuloMetodo));
+    itens.forEach(t => t.metodo && cartoes.add(t.metodo));
+    const lista = document.querySelector(SELECTORS.saidasLista);
+    lista?.querySelectorAll('details.rec-grupo[data-nome]').forEach(d => { if (cartoes.has(d.dataset.nome)) d.open = true; });
+    document.getElementById('saidas')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 /** Formulário de lançamento: campos, máscaras, parcelas, exclusão e sugestões. */

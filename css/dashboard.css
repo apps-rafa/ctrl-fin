@@ -252,23 +252,31 @@
   border-color: var(--border);
 }
 
-/* Card "Cartão virou" (só existe quando há crédito pós-fechamento). Com ele: Receita | Despesa 50/50 em cima e Balanço | Gasto diário | Cartão virou lado a lado embaixo */
-.summary-card.cartao-virou { display: flex; flex-direction: column; gap: .3rem; }
+/* Card "Cartão virou" (só existe quando há crédito pós-fechamento).
+   PC/tablet: Receita | Despesa | Balanço + Gasto diário + Cartão virou empilhados na 3ª coluna (3 linhas iguais; os
+   três cards ficam mais baixos e a fileira cresce só o necessário).
+   Celular: Receita | Despesa 50/50 em cima e Balanço | Gasto diário | Cartão virou lado a lado embaixo. */
+.summary-card.cartao-virou { display: flex; flex-direction: column; gap: .3rem; cursor: pointer; } /* abre o mês da fatura em Despesas */
 .summary-card.cartao-virou h3 { margin-bottom: 0; }
 .summary-card.cartao-virou[hidden] { display: none; }
-.dashboard.com-cartao { grid-template-rows: auto auto; }
-.dashboard.com-cartao .summary-card.entradas { grid-column: 1 / span 3; grid-row: 1; }
-.dashboard.com-cartao .summary-card.saidas { grid-column: 4 / span 3; grid-row: 1; }
-.dashboard.com-cartao .summary-card.balanco { grid-column: 1 / span 2; grid-row: 2; }
-.dashboard.com-cartao .summary-card.gasto-diario { grid-column: 3 / span 2; grid-row: 2; }
-.dashboard.com-cartao .summary-card.cartao-virou { grid-column: 5 / span 2; grid-row: 2; }
+.dashboard.com-cartao { grid-template-rows: 1fr 1fr 1fr; }
+.dashboard.com-cartao .summary-card.entradas { grid-column: 1 / span 2; grid-row: 1 / span 3; }
+.dashboard.com-cartao .summary-card.saidas { grid-column: 3 / span 2; grid-row: 1 / span 3; }
+.dashboard.com-cartao .summary-card.balanco { grid-column: 5 / span 2; grid-row: 1; }
+.dashboard.com-cartao .summary-card.gasto-diario { grid-column: 5 / span 2; grid-row: 2; }
+.dashboard.com-cartao .summary-card.cartao-virou { grid-column: 5 / span 2; grid-row: 3; }
+@media (min-width: 481px) {
+    /* Empilhados: cada um dos 3 cards um pouco mais baixo (menos respiro e valor menor) */
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card { padding-top: .25rem; padding-bottom: .25rem; gap: .1rem; }
+    .dashboard.com-cartao :is(#balanco, #gastoDiario, #cvFatura) { font-size: clamp(.8rem, 11cqw, 1.8rem); }
+}
 @media (max-width: 480px) {
     /* O bloco mobile acima deixa .dashboard com 2 colunas; aqui os cards
        usam as 6 colunas do molde "com cartão" — sem restaurar as 6, o grid
        criava colunas implícitas e o Despesa/Balanço vazavam pra direita. */
-    .dashboard.com-cartao { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    .dashboard.com-cartao .summary-card.entradas { grid-column: 1 / span 3; }
-    .dashboard.com-cartao .summary-card.saidas { grid-column: 4 / span 3; }
+    .dashboard.com-cartao { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: auto auto; }
+    .dashboard.com-cartao .summary-card.entradas { grid-column: 1 / span 3; grid-row: 1; }
+    .dashboard.com-cartao .summary-card.saidas { grid-column: 4 / span 3; grid-row: 1; }
     .dashboard.com-cartao .summary-card.balanco { grid-column: 1 / span 2; grid-row: 2; }
     .dashboard.com-cartao .summary-card.gasto-diario { grid-column: 3 / span 2; grid-row: 2; }
     .dashboard.com-cartao .summary-card.cartao-virou { grid-column: 5 / span 2; grid-row: 2; }
