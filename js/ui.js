@@ -80,7 +80,7 @@ function _aprovarDuplicata(id) {
     // na memória (a tela já some com o aviso) e no banco
     [...(estadoApp.transacoes?.entradas || []), ...(estadoApp.transacoes?.saidas || []), ...(typeof _transacoesExtra !== 'undefined' ? _transacoesExtra : [])]
         .forEach(t => { if (t.id === id) t.duplicataOk = true; });
-    Promise.resolve(aprovarDuplicatasAPI(id)).then(({ error }) => {
+    return Promise.resolve(aprovarDuplicatasAPI(id)).then(({ error }) => {
         if (error) { // sem rede/erro: guarda no aparelho e tenta de novo na próxima abertura
             console.error('Erro ao salvar "não é duplicata":', error);
             const s = _duplicatasAprovadasSet(); s.add(id);
@@ -1390,7 +1390,7 @@ function onListaTransacaoClick(e) {
             : [...new Set([...aceitar.closest('details').querySelectorAll('.despesa-item[data-id]')].map(x => Number(x.dataset.id)))];
         const lista = ids.filter(Number.isFinite);
         if (!lista.length) return;
-        executarComDesfazer({ texto: 'Marcado como "não é duplicata" (os lançamentos foram mantidos)', ids: lista, confirmar: async () => { lista.forEach(id => _aprovarDuplicata(id)); atualizarUI(); } });
+        executarComDesfazer({ texto: 'Marcado como "não é duplicata" (os lançamentos foram mantidos)', ids: lista, confirmar: async () => { await Promise.all(lista.map(id => _aprovarDuplicata(id))); atualizarUI(); } });
         return;
     }
     const resolverConjunto = e.target.closest('[data-dup-resolver]');
@@ -1476,7 +1476,7 @@ function onListaTransacaoClick(e) {
             }
             break;
         case 'aprovar-duplicata':
-            executarComDesfazer({ texto: 'Marcado como "não é duplicata"', ids: [id], confirmar: async () => { _aprovarDuplicata(id); atualizarUI(); } });
+            executarComDesfazer({ texto: 'Marcado como "não é duplicata"', ids: [id], confirmar: async () => { await _aprovarDuplicata(id); atualizarUI(); } });
             break;
     }
 }

@@ -1,5 +1,5 @@
 // "Desfazer" padrão do app: uma ação reversível (excluir, aprovar duplicata, confirmar ocorrência...) some da tela na hora e um aviso
-// "Desfazer" fica 5 s (com a barra de progresso diminuindo). A ação de verdade só vai ao banco quando o tempo acaba — assim, até lá,
+// "Desfazer" fica 5 s (com a barra de progresso diminuindo; OK confirma na hora, sem esperar). A ação de verdade só vai ao banco quando o tempo acaba — assim, até lá,
 // nada foi perdido e desfazer é só devolver o item à tela. Cada ação tem seu próprio aviso, relógio e itens: desfazer uma nunca mexe em outra.
 // Não bloqueia nada (navegar e agir em outras coisas continua normal); se a página for fechada/escondida durante a contagem,
 // as ações pendentes são confirmadas na hora, para não se perderem.
@@ -12,6 +12,14 @@ const _desfazerPendentes = new Set(); // ações com a contagem rodando: { confi
 function _aplicarOcultosDesfazer() {
     document.querySelectorAll('.despesa-item.desfazendo').forEach(el => { if (!_idsEmDesfazer.has(Number(el.dataset.id))) el.classList.remove('desfazendo'); });
     _idsEmDesfazer.forEach(id => document.querySelectorAll(`.despesa-item[data-id="${id}"]`).forEach(el => el.classList.add('desfazendo')));
+    // grupo/subgrupo (details) cujos lançamentos estão todos escondidos some junto — não fica o título solto
+    document.querySelectorAll('details.desfazendo-grupo').forEach(d => d.classList.remove('desfazendo-grupo'));
+    document.querySelectorAll('.despesa-item.desfazendo').forEach(el => {
+        for (let d = el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) {
+            if ([...d.querySelectorAll('.despesa-item')].every(x => x.classList.contains('desfazendo'))) d.classList.add('desfazendo-grupo');
+            else break;
+        }
+    });
 }
 
 // Listas redesenhadas durante a contagem (outra ação, recarga de dados) não trazem de volta o que está "excluído" no aviso
@@ -38,7 +46,7 @@ function executarComDesfazer({ texto, ids = [], confirmar, antes, aoDesfazer }) 
 
     const aviso = document.createElement('div');
     aviso.className = 'desfazer-aviso';
-    aviso.innerHTML = `<span class="desfazer-texto"></span><button type="button" class="desfazer-btn">Desfazer</button><i class="desfazer-barra"></i>`;
+    aviso.innerHTML = `<span class="desfazer-texto"></span><button type="button" class="desfazer-btn">Desfazer</button><button type="button" class="desfazer-btn desfazer-ok">OK</button><i class="desfazer-barra"></i>`;
     aviso.querySelector('.desfazer-texto').textContent = texto;
     _pilhaDesfazer().appendChild(aviso);
 
@@ -62,12 +70,16 @@ function executarComDesfazer({ texto, ids = [], confirmar, antes, aoDesfazer }) 
             _desfazerPendentes.delete(acao);
             aviso.remove();
             try { await confirmar(); } catch (e) { console.error(e); mostrarNotificacao('Não consegui concluir a ação', 'erro'); }
+            // Pendências relê do banco antes de soltar, para o item (e o grupo) não voltarem por um instante na lista antiga
+            if (typeof atualizarPendenciasJa === 'function') { try { await atualizarPendenciasJa(); } catch (e) { console.error(e); } }
             soltarIds(); // se deu certo o item já saiu da lista recarregada; se falhou, ele volta
         },
     };
     const timer = setTimeout(() => acao.confirmar(), DESFAZER_MS);
     _desfazerPendentes.add(acao);
 
+    // OK: confirma já, sem esperar o tempo acabar
+    aviso.querySelector('.desfazer-ok').addEventListener('click', () => acao.confirmar());
     aviso.querySelector('.desfazer-btn').addEventListener('click', () => {
         if (encerrada) return;
         encerrada = true;
