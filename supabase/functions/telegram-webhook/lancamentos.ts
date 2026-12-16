@@ -5,7 +5,7 @@ import { rotuloMetodo, tg, formatarMoedaBR } from "./util.ts";
 import { competenciaDe, competenciaComFechamento, addMeses, hojeBrasiliaISO, type FaturaFechada, type RascunhoLancamento } from "./parser.ts";
 
 /** Fatura fechada à mão no app (checkbox "Fatura fechada", tabela faturas_fechadas): compra no crédito sem mês escolhido
- *  à mão vai para a fatura seguinte. Ajusta r.competencia no lugar (o bot não fecha fatura — só respeita). */
+ *  à mão vai para a fatura seguinte. Ajusta r.competencia no lugar (quem fecha é o app ou a pergunta diária de fechamento.ts). */
 export async function ajustarCompetenciaFechamento(
   admin: ReturnType<typeof createClient>, userId: string, r: RascunhoLancamento,
 ): Promise<void> {

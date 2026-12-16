@@ -31,6 +31,7 @@ import {
 } from "./lancamentos.ts";
 import { executarBackup } from "./backup.ts";
 import { executarLembretes, tratarPagoVencimento } from "./lembretes.ts";
+import { tratarRespostaFechamento } from "./fechamento.ts";
 import { responderPendencias, abrirDuplicata, aprovarDuplicata } from "./pendencias.ts";
 import { processarEmailConta, tratarDecisaoEmail, tratarDecisaoSms } from "./email.ts";
 import { analisarParecidos, textoParecidos, tecladoParecidos } from "../_shared/parecidos.ts";
@@ -614,6 +615,12 @@ Deno.serve(async (req: Request) => {
       // "Marcar como pago" no aviso de vencimento: mesmo checkbox do app (ver lembretes.ts)
       if (acao === "pgmarcar" && chatId) {
         await tratarPagoVencimento(supabaseAdmin, token, cq, chatId, idStr);
+        return json({ ok: true });
+      }
+
+      // "A fatura já fechou?": ✅ Já fechou marca a caixinha "Fatura fechada"; ⏳ Ainda não a desmarca (ver fechamento.ts)
+      if ((acao === "fatsim" || acao === "fatnao") && chatId) {
+        await tratarRespostaFechamento(supabaseAdmin, token, cq, chatId, acao, idStr);
         return json({ ok: true });
       }
 

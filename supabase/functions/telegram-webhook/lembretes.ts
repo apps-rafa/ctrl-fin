@@ -22,6 +22,7 @@ import { hojeBrasiliaISO } from "./parser.ts";
 import { mesAbrevAno } from "./lancamentos.ts";
 import { enviarPush } from "../_shared/webpush.ts";
 import { proximoDiaUtil, criarEhFeriado, type LinhaFeriado } from "../_shared/diautil.ts";
+import { executarPerguntasFechamento } from "./fechamento.ts";
 
 export interface TransacaoLembrete {
   id: number; tipo: string; data: string; valor: number | string; categoria: string | null;
@@ -263,6 +264,12 @@ export async function executarLembretes(
     if (novos.length) {
       await avisar(corpoAvisoVencimentos(u.chat_id ?? 0, hojeISO, novos), "⏰ Vencimentos de hoje");
       enviados += novos.length;
+    }
+
+    // "A fatura já fechou?": todo dia a partir do dia de fechamento de cada cartão, até confirmar (ver fechamento.ts)
+    if (u.chat_id) {
+      try { enviados += await executarPerguntasFechamento(admin, token, u.user_id, u.chat_id, hojeISO); }
+      catch (e) { console.error("Pergunta de fechamento:", e); } // não derruba os outros lembretes
     }
 
     // Recorrências que vencem hoje (a confirmar): aviso sem botões. Cada uma é lembrada uma vez só.
