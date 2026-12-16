@@ -98,6 +98,7 @@ function iniciarEdicaoTransacao(trans, tipoTransacao) {
 
     document.querySelector(SELECTORS.data).value = dataSemDefinicao(trans) ? '' : isoParaDiaMes(trans.data); // sem data: o campo fica em branco
     document.querySelector(SELECTORS.data).dataset.vazio = dataSemDefinicao(trans) ? '1' : '';
+    document.querySelector(SELECTORS.data).dataset.ref = String(trans.data || '').slice(0, 7); // o 'dd/mm' salvo mantém o ano original
     document.querySelector(SELECTORS.valor).value = formatarValorParaCampo(trans.valor);
     document.querySelector(SELECTORS.categoria).value = trans.categoria;
     document.querySelector(SELECTORS.descricao).value = trans.descricao || '';
@@ -117,7 +118,7 @@ function iniciarEdicaoTransacao(trans, tipoTransacao) {
     if (comp) {
         comp.value = mesDeCompetencia(trans.competencia) || comp.value;
         comp.dataset.editado = "1";
-        comp.dataset.ano = String(trans.competencia || '').slice(0, 4); // o item pode ser de outro ano que o mês em tela
+        comp.dataset.ref = String(trans.competencia || '').slice(0, 7); // mês original (YYYY-MM): o ano do "Mês" editado sai dele
     }
 
     atualizarCampoParcelas();

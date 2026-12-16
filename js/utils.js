@@ -144,8 +144,14 @@ function dataCampoParaISO(valor) {
     const s = String(valor || '').trim();
     const curto = s.match(/^(\d{1,2})\/(\d{1,2})$/);
     if (curto) {
-        const ano = (typeof estadoApp !== 'undefined' && estadoApp.mesAtual)
-            ? estadoApp.mesAtual.getFullYear() : new Date().getFullYear();
+        // 'dd/mm' sem ano: o ano que deixa a data mais perto da referência — a data original do item em
+        // edição (data-ref 'YYYY-MM') ou o mês em exibição. Editar uma compra de 13/12/2026 vendo a fatura
+        // de jan/2027 mantém 2026 (antes virava 13/12/2027).
+        const ref = String(document.querySelector(SELECTORS.data)?.dataset.ref || '').match(/^(\d{4})-(\d{2})/);
+        const d = (typeof estadoApp !== 'undefined' && estadoApp.mesAtual) ? estadoApp.mesAtual : new Date();
+        const refAno = ref ? +ref[1] : d.getFullYear(), refMes = ref ? +ref[2] : d.getMonth() + 1;
+        const dif = parseInt(curto[2], 10) - refMes;
+        const ano = dif > 6 ? refAno - 1 : dif < -6 ? refAno + 1 : refAno;
         return parseDataBR(`${curto[1]}/${curto[2]}/${ano}`);
     }
     return parseDataBR(s);
@@ -303,14 +309,21 @@ function mesDeCompetencia(iso) {
     return m ? m[1] : '';
 }
 
-/** 'MM' (mês) + ano do mês em exibição -> 'YYYY-MM-01' (ou '') */
+/** 'MM' (mês) -> 'YYYY-MM-01' (ou ''). O ano é o que deixa o mês mais perto da referência: o mês original
+ * do item em edição (data-ref 'YYYY-MM') ou, num lançamento novo, o mês em exibição. Assim um item de
+ * jan/2027 trocado para "12" vai para dez/2026 (e não dez/2027), e "01" vendo dez/2026 vai para jan/2027. */
 function competenciaDeMes(mm) {
     const mo = parseInt(String(mm).replace(/\D/g, ''), 10);
     if (!(mo >= 1 && mo <= 12)) return '';
-    const anoEdicao = parseInt(document.getElementById('competencia')?.dataset.ano, 10); // edição de item de outro ano
-    const ano = anoEdicao || ((typeof estadoApp !== 'undefined' && estadoApp.mesAtual)
-        ? estadoApp.mesAtual.getFullYear()
-        : new Date().getFullYear());
+    const ref = String(document.getElementById('competencia')?.dataset.ref || '').match(/^(\d{4})-(\d{2})/);
+    let refAno, refMes;
+    if (ref) { refAno = +ref[1]; refMes = +ref[2]; }
+    else {
+        const d = (typeof estadoApp !== 'undefined' && estadoApp.mesAtual) ? estadoApp.mesAtual : new Date();
+        refAno = d.getFullYear(); refMes = d.getMonth() + 1;
+    }
+    const dif = mo - refMes; // mais de 6 meses de distância: o mesmo mês no ano vizinho fica mais perto
+    const ano = dif > 6 ? refAno - 1 : dif < -6 ? refAno + 1 : refAno;
     return `${ano}-${String(mo).padStart(2, '0')}-01`;
 }
 
@@ -453,7 +466,7 @@ function limparFormulario() {
     if (form) {
         form.reset();
         const compEl = document.getElementById('competencia');
-        if (compEl) { delete compEl.dataset.editado; delete compEl.dataset.ano; }
+        if (compEl) { delete compEl.dataset.editado; delete compEl.dataset.ref; }
         aplicarDataPadrao(true);
         // Tipo volta para "Despesa" — e os BOTÕES acompanham (evita botão dizer
         // "Receita" enquanto os campos mostram "Despesa")
@@ -462,7 +475,7 @@ function limparFormulario() {
         form.querySelectorAll('.tipo-btn').forEach(b =>
             b.classList.toggle('active', b.dataset.tipo === 'saidas'));
         const dataEl = document.querySelector(SELECTORS.data);
-        if (dataEl) delete dataEl.dataset.userVal;
+        if (dataEl) { delete dataEl.dataset.userVal; delete dataEl.dataset.ref; }
         // A forma desativada só aparecia no menu durante a edição daquele lançamento
         if (typeof estadoApp !== 'undefined' && estadoApp.metodoInativoEdicao) { estadoApp.metodoInativoEdicao = null; preencherDropdownMetodos(); }
         const btnSub = document.querySelector('.btn-submit');
