@@ -31,7 +31,7 @@ const DOCS_SECOES = [
     id: 'mes', emoji: '📆', titulo: 'Mês e dashboard',
     itens: [
       { t: 'Barra de meses', r: 'Escolha o mês que quer ver; tudo no app (dashboard, listas, próximos) acompanha esse mês.',
-        m: 'As setas ◀ ▶ trocam os meses e o 🏠 volta ao mês atual. A bolinha sob o mês indica lançamentos: cheia = já há algo que aconteceu; só o contorno = só coisas futuras ou a confirmar. O mês de um lançamento é a sua <b>competência</b> (no cartão de crédito, o mês da fatura — veja {ver:cartao}).' },
+        m: 'As setas ◀ ▶ trocam os meses e o 🏠 é o "início": volta ao mês atual e fecha tudo o que estiver aberto (Despesas, Receitas, Configurações, Próximos, Recentes, busca, Visão anual, Documentação). A bolinha sob o mês indica lançamentos: cheia = já há algo que aconteceu; só o contorno = só coisas futuras ou a confirmar. O mês de um lançamento é a sua <b>competência</b> (no cartão de crédito, o mês da fatura — veja {ver:cartao}).' },
       { t: 'Card de Receita', r: 'Mostra o que já entrou (recebido) e o que ainda vai entrar (a receber), com o total do mês.',
         m: '"Recebido" = receitas com data até hoje (as programadas só depois de marcadas como Recebido); "a receber" = o resto. Clicar no card abre a lista de Receitas. Estornos de cartão <b>não</b> entram aqui (abatem a fatura — veja {ver:cartao}).' },
       { t: 'Card de Despesa', r: 'Mostra o que já foi pago e o que ainda falta pagar no mês, seguindo o caminho do dinheiro.',
