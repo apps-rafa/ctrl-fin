@@ -42,6 +42,15 @@ function ligarCalendarioDeMeses() {
     });
     const btnMesAtual = document.getElementById('btnMesAtual');
     if (btnMesAtual) btnMesAtual.addEventListener('click', () => {
+        // Casinha = "voltar ao início": além do mês vigente, fecha tudo o que estiver aberto (Despesas, Receitas,
+        // Configurações, Próximos, Recentes, busca, Visão anual, Documentação...)
+        fecharAbas();
+        const busca = document.getElementById('buscaGlobal');
+        if (busca) busca.value = '';
+        const buscaLimpar = document.getElementById('buscaLimpar');
+        if (buscaLimpar) buscaLimpar.hidden = true;
+        atualizarBuscaGlobal();
+        window.scrollTo(0, 0);
         const hoje = new Date();
         estadoApp.mesAtual = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
         recarregarDados();
