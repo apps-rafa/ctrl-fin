@@ -561,13 +561,13 @@ function _fotoFormulario() {
     const data = v(SELECTORS.data);
     return {
         tipo: v(SELECTORS.tipoTransacao)?.value || 'saidas',
-        data: data?.value || '', dataVazio: data?.dataset.vazio || '', dataUserVal: data?.dataset.userVal || '',
+        data: data?.value || '', dataVazio: data?.dataset.vazio || '', dataUserVal: data?.dataset.userVal || '', dataRef: data?.dataset.ref || '',
         valor: v(SELECTORS.valor)?.value || '',
         categoria: v(SELECTORS.categoria)?.value || '',
         descricao: v(SELECTORS.descricao)?.value || '',
         metodo: v(SELECTORS.metodo)?.value || '',
         parcelas: document.getElementById('parcelas')?.value || '',
-        competencia: comp?.value || '', compEditado: comp?.dataset.editado || '', compAno: comp?.dataset.ano || '',
+        competencia: comp?.value || '', compEditado: comp?.dataset.editado || '', compRef: comp?.dataset.ref || '',
     };
 }
 
@@ -586,6 +586,7 @@ function _restaurarFormulario(f) {
         data.value = f.data;
         data.dataset.vazio = f.dataVazio;
         if (f.dataUserVal) data.dataset.userVal = f.dataUserVal; else delete data.dataset.userVal;
+        if (f.dataRef) data.dataset.ref = f.dataRef; else delete data.dataset.ref;
     }
     v(SELECTORS.valor).value = f.valor;
     v(SELECTORS.categoria).value = f.categoria;
@@ -599,7 +600,7 @@ function _restaurarFormulario(f) {
     if (comp) {
         comp.value = f.competencia;
         if (f.compEditado) comp.dataset.editado = f.compEditado; else delete comp.dataset.editado;
-        if (f.compAno) comp.dataset.ano = f.compAno; else delete comp.dataset.ano;
+        if (f.compRef) comp.dataset.ref = f.compRef; else delete comp.dataset.ref;
     }
     atualizarCampoParcelas();
     atualizarCampoCredito();
