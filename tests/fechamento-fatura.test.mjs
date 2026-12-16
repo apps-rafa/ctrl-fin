@@ -77,21 +77,35 @@ test("✅ Já fechou marca a caixinha (fechada = true a partir de hoje)", async 
   assert.equal(ed.corpo.reply_markup, undefined); // botões somem
 });
 
-test("⏳ Ainda não desmarca e traz de volta as compras levadas pelo dia de fechamento", async () => {
+test("⏳ Ainda não não grava nada (a fatura só vira com confirmação)", async () => {
   const chamadas = capturaTelegram();
+  const banco = bancoFalso(dadosResp());
+  await tratarRespostaFechamento(banco, "T", cq("fatnao:7-202612"), 99, "fatnao", "7-202612");
+  assert.equal(banco.tabelas.faturas_fechadas.length, 0);
+  assert.match(chamadas.find((c) => c.metodo === "editMessageText").corpo.text, /Segue aberta/);
+});
+
+test("✅ Já fechou leva para a próxima fatura o que já estava lançado com data de hoje em diante", async () => {
+  capturaTelegram();
+  const hoje = hojeBrasiliaISO();
+  const comp = hoje.slice(0, 7) + "-01";
+  const ref = `7-${hoje.slice(0, 4)}${hoje.slice(5, 7)}`;
   const banco = bancoFalso(dadosResp({
     transacoes: [
-      { id: 1, user_id: "u1", metodo: "Crédito Nubank", data: "2026-12-20", competencia: "2027-01-01", grupo_id: null },
-      { id: 2, user_id: "u1", metodo: "Crédito Nubank", data: "2026-12-10", competencia: "2026-12-01", grupo_id: null },
-      { id: 3, user_id: "u1", metodo: "Crédito Nubank", data: "2026-12-21", competencia: "2027-01-01", grupo_id: "g" },
-      { id: 4, user_id: "u1", metodo: "Crédito Nubank", data: "2026-12-21", competencia: "2027-02-01", grupo_id: "g" },
+      { id: 1, user_id: "u1", metodo: "Crédito Nubank", data: hoje, competencia: comp, grupo_id: null, parcela_num: null },
+      { id: 2, user_id: "u1", metodo: "Crédito Nubank", data: hoje.slice(0, 8) + "01", competencia: comp, grupo_id: null, parcela_num: null },
     ],
   }));
-  await tratarRespostaFechamento(banco, "T", cq("fatnao:7-202612"), 99, "fatnao", "7-202612");
-  assert.equal(banco.tabelas.faturas_fechadas[0].fechada, false);
-  const comp = Object.fromEntries(banco.tabelas.transacoes.map((t) => [t.id, t.competencia]));
-  assert.deepEqual(comp, { 1: "2026-12-01", 2: "2026-12-01", 3: "2026-12-01", 4: "2027-01-01" });
-  assert.match(chamadas.find((c) => c.metodo === "editMessageText").corpo.text, /2 lançamentos voltaram/);
+  await tratarRespostaFechamento(banco, "T", cq(`fatsim:${ref}`), 99, "fatsim", ref);
+  const t = Object.fromEntries(banco.tabelas.transacoes.map((x) => [x.id, x.competencia]));
+  assert.notEqual(t[1], comp); // foi para a próxima
+  if (hoje.slice(8, 10) !== "01") assert.equal(t[2], comp); // antes de hoje: fica
+});
+
+test("cartão que vence antes do dia de fechamento: a fatura que fecha é a do mês seguinte", () => {
+  const [p] = montarPerguntasFechamento({ ...base, cartoes: [{ ...nubank, dia_fechamento: 28, dia_vencimento: 5 }], hojeISO: "2026-12-28" });
+  assert.match(p.texto, /fatura de Jan\/2027 já fechou/);
+  assert.equal(p.reply_markup.inline_keyboard[0][0].callback_data, "fatsim:7-202701");
 });
 
 test("botão de cartão de outro usuário não mexe em nada", async () => {

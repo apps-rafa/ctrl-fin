@@ -114,8 +114,8 @@ test("competência: mesmo mês, anterior, virada de ano e cartão (fatura) + des
   assert.equal(competenciaDaOcorrencia("2026-10-05", null, -1), "2026-09-01");
   assert.equal(competenciaDaOcorrencia("2026-12-31", null, 1), "2027-01-01");
   assert.equal(competenciaDaOcorrencia("2026-01-10", null, -1), "2025-12-01");
-  assert.equal(competenciaDaOcorrencia("2026-10-20", 10, 0), "2026-11-01"); // cartão fecha dia 10: fatura de novembro
-  assert.equal(competenciaDaOcorrencia("2026-10-20", 10, 1), "2026-12-01");
+  assert.equal(competenciaDaOcorrencia("2026-10-20", 10, 0), "2026-10-01"); // dia de fechamento cadastrado não vira mais o mês
+  assert.equal(competenciaDaOcorrencia("2026-10-20", 10, 1), "2026-11-01");
 });
 
 test("dia útil não muda a competência: salário do dia 31/10 pago em 03/11 segue sendo de outubro", () => {

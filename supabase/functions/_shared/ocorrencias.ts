@@ -115,12 +115,10 @@ export function rotuloMetodoShared(m: { nome: string; metodo_kind: string | null
   return m.banco ? `${m.metodo_kind} ${m.banco}` : m.metodo_kind;
 }
 
-/** Mesma regra do app (js/recorrencia.js:competenciaDe): compra no/depois do fechamento cai na fatura seguinte. */
-export function competenciaDoLancamento(dataISO: string, diaFechamento: number | null): string {
-  const [a0, m0, d0] = dataISO.split("-").map(Number);
-  let ano = a0, mes = m0 - 1;
-  if (diaFechamento && d0 >= diaFechamento) { mes += 1; if (mes > 11) { mes = 0; ano += 1; } }
-  return `${ano}-${String(mes + 1).padStart(2, "0")}-01`;
+/** Mesma regra do app (js/recorrencia.js:competenciaDe): o mês da própria data. O dia de fechamento cadastrado não muda
+ *  mais o mês — a fatura só vira quando é confirmada (caixinha, bot ou Pluggy); o parâmetro fica por compatibilidade. */
+export function competenciaDoLancamento(dataISO: string, _diaFechamento?: number | null): string {
+  return `${dataISO.slice(0, 7)}-01`;
 }
 
 /** Competência da ocorrência: a do lançamento (mês da data; no crédito, a da fatura) deslocada em `deslocamento` meses.

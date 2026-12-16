@@ -630,19 +630,14 @@ function _faturasAPagar() {
         .filter(Boolean);
 }
 
-/** Checkbox "Fatura fechada" da fatura `comp` do cartão `m`: a escolha à mão (faturas_fechadas) vale mais; sem ela,
- *  fecha sozinha no dia de fechamento cadastrado (opcional) — a compra nesse dia ou depois já cai na fatura seguinte.
+/** Checkbox "Fatura fechada" da fatura `comp` do cartão: só fica marcada quando alguém confirmou (caixinha no app,
+ *  "Já fechou" no bot ou fechamento confirmado pela Pluggy — linha fechada = true em faturas_fechadas). O dia de
+ *  fechamento cadastrado não marca sozinho: só define quando o bot começa a perguntar.
  *  fechInicio: a partir de que data as compras vão para a próxima fatura. */
-function _estadoFechamento(m, rot, comp, hoje) {
+function _estadoFechamento(_m, rot, comp, _hoje) {
     const linha = (estadoApp.faturasFechadas || []).find(f => f.metodo === rot && String(f.competencia).slice(0, 10) === comp);
-    let diaAuto = '';
-    if (m.diaFechamento) {
-        const ultimo = new Date(Number(comp.slice(0, 4)), Number(comp.slice(5, 7)), 0).getDate();
-        diaAuto = comp.slice(0, 8) + String(Math.min(m.diaFechamento, ultimo)).padStart(2, '0');
-    }
-    const fechAuto = !!diaAuto && hoje >= diaAuto;
-    const fechada = linha ? linha.fechada !== false : fechAuto;
-    return { fechada, fechAuto, fechInicio: linha && linha.fechada !== false ? String(linha.fechada_em).slice(0, 10) : diaAuto };
+    const fechada = !!linha && linha.fechada === true;
+    return { fechada, fechAuto: false, fechInicio: fechada ? String(linha.fechada_em).slice(0, 10) : '' };
 }
 
 /** Marca/desmarca o checkbox "Fatura fechada". Ao desmarcar, se já há compras desse cartão que foram para a fatura
@@ -738,7 +733,7 @@ function _htmlFaturaVirtual(f, compacta = false) {
           <div class="fv-info"><b>${nomeExibido}</b>${compacta ? '' : `<span>${detalhe}</span>`}</div>
           <div class="fv-lado">
             ${compacta ? '' : `<b class="fv-valor">${formatarMoeda(f.total)}</b>`}
-            <label class="pago-check fv-check" title="${f.fechAuto ? 'Fechada pelo dia de fechamento do cartão — desmarque para reabrir' : 'Marcada: compras novas neste cartão vão para a próxima fatura'}"><input type="checkbox" data-fatura-fechar data-metodo="${esc(f.rot)}" data-comp="${f.comp}" data-fechada="${f.fechada ? 1 : 0}" data-auto="${f.fechAuto ? 1 : 0}" data-inicio="${f.fechInicio || ''}" ${f.fechada ? 'checked' : ''}> fatura fechada</label>
+            <label class="pago-check fv-check" title="Marcada: compras novas neste cartão vão para a próxima fatura"><input type="checkbox" data-fatura-fechar data-metodo="${esc(f.rot)}" data-comp="${f.comp}" data-fechada="${f.fechada ? 1 : 0}" data-auto="${f.fechAuto ? 1 : 0}" data-inicio="${f.fechInicio || ''}" ${f.fechada ? 'checked' : ''}> fatura fechada</label>
             <label class="pago-check fv-check" title="${f.auto ? 'Marcada automaticamente pelo vencimento — clique para alterar' : 'Marcar/desmarcar como paga'}"><input type="checkbox" data-fatura-pagar data-metodo="${esc(f.rot)}" data-comp="${f.comp}" data-paga="${f.paga ? 1 : 0}" data-auto="${f.auto ? 1 : 0}" ${f.paga ? 'checked' : ''}> paga</label>
           </div>
         </div>`;
