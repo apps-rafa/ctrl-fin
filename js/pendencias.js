@@ -86,6 +86,14 @@ function agendarPendencias() {
     }, 450);
 }
 
+/** Relê e redesenha agora (sem a espera do agendarPendencias): o "Desfazer" chama ao confirmar, antes de devolver os itens à tela. */
+async function atualizarPendenciasJa() {
+    clearTimeout(_pendenciasTimer);
+    await carregarPendencias();
+    atualizarBarraPendencias();
+    if (document.getElementById('pendencias')?.classList.contains('active')) renderPendencias();
+}
+
 function _rotuloMesPend(comp) {
     const [a, m] = comp.split('-').map(Number);
     const nome = new Date(a, m - 1, 1).toLocaleDateString('pt-BR', { month: 'long' });
