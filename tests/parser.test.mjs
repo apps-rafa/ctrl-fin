@@ -57,11 +57,11 @@ test("interpretarSmsCartao: loja física e compra online", () => {
   assert.equal(interpretarSmsCartao("texto qualquer"), null);
 });
 
-test("competenciaDe: fechamento do cartão empurra pro mês seguinte", () => {
+test("competenciaDe: o mês da data; o dia de fechamento cadastrado não vira mais a fatura sozinho", () => {
   assert.equal(competenciaDe("2026-10-01", null), "2026-10-01");
   assert.equal(competenciaDe("2026-10-04", 5), "2026-10-01");
-  assert.equal(competenciaDe("2026-10-05", 5), "2026-11-01");
-  assert.equal(competenciaDe("2026-12-20", 15), "2027-01-01"); // vira o ano
+  assert.equal(competenciaDe("2026-10-05", 5), "2026-10-01");
+  assert.equal(competenciaDe("2026-12-20", 15), "2026-12-01");
 });
 
 test("addMeses: limita ao último dia do mês", () => {

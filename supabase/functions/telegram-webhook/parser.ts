@@ -284,15 +284,10 @@ export function interpretarSmsCartao(texto: string): LancamentoDetectado | null 
   };
 }
 
-/** Mesma regra do app (js/recorrencia.js:competenciaDe). */
-export function competenciaDe(dataISO: string, diaFechamento: number | null): string {
-  const [ano0, mes0, dia0] = dataISO.split("-").map(Number);
-  let ano = ano0, mes = mes0 - 1; // 0-11
-  if (diaFechamento && dia0 >= diaFechamento) {
-    mes += 1;
-    if (mes > 11) { mes = 0; ano += 1; }
-  }
-  return `${ano}-${String(mes + 1).padStart(2, "0")}-01`;
+/** Mesma regra do app (js/recorrencia.js:competenciaDe): o mês da própria data. O dia de fechamento cadastrado não
+ *  muda mais o mês (a fatura só vira quando é confirmada — ver competenciaComFechamento); o parâmetro fica por compatibilidade. */
+export function competenciaDe(dataISO: string, _diaFechamento?: number | null): string {
+  return `${dataISO.slice(0, 7)}-01`;
 }
 
 /** Linha de faturas_fechadas (checkbox "Fatura fechada" do app) de um cartão. */
@@ -300,13 +295,11 @@ export type FaturaFechada = { competencia: string; fechada: boolean; fechada_em:
 
 /** Competência de uma compra no cartão considerando o fechamento manual da fatura — mesma regra do app
  *  (js/recorrencia.js:competenciaComFechamento):
- *  - fatura desmarcada (fechada=false) que o dia de fechamento tinha fechado: a compra volta para o mês da data;
- *  - fatura fechada à mão: compra com data a partir do dia em que ela foi fechada vai para a fatura seguinte. */
+ *  fatura fechada (caixinha do app, "Já fechou" no bot ou Pluggy): compra com data a partir do dia em que ela fechou vai
+ *  para a fatura seguinte. Sem fatura fechada, vale o mês da data. */
 export function competenciaComFechamento(dataISO: string, diaFechamento: number | null, fechamentos: FaturaFechada[]): string {
   const doMes = (c: string) => fechamentos.find((f) => String(f.competencia).slice(0, 10) === c);
-  const natural = dataISO.slice(0, 7) + "-01";
   let c = competenciaDe(dataISO, diaFechamento);
-  if (c !== natural && doMes(natural)?.fechada === false) c = natural;
   for (let i = 0; i < 12; i++) {
     const f = doMes(c);
     if (!f?.fechada || dataISO < String(f.fechada_em).slice(0, 10)) break;

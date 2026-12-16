@@ -31,11 +31,12 @@ test("competenciaComFechamento: fechamento manual da fatura (app == bot)", async
     ["2026-10-11", null, [{ competencia: "2026-10-01", fechada: true, fechada_em: "2026-10-12T12:00:00-03:00" }], "2026-10-01"],
     // novembro também fechada: pula para dezembro
     ["2026-10-20", null, [{ competencia: "2026-10-01", fechada: true, fechada_em: "2026-10-12" }, { competencia: "2026-11-01", fechada: true, fechada_em: "2026-10-12" }], "2026-12-01"],
-    // dia de fechamento 5 (fecha sozinha) e desmarcada pelo usuário: volta para o mês da data
+    // dia de fechamento 5 cadastrado não fecha sozinho: sem confirmação, vale o mês da data
+    ["2026-10-08", 5, [], "2026-10-01"],
     ["2026-10-08", 5, [{ competencia: "2026-10-01", fechada: false, fechada_em: "2026-10-09" }], "2026-10-01"],
-    ["2026-10-08", 5, [], "2026-11-01"],
-    // fechada=false de outro mês não interfere
-    ["2026-10-08", 5, [{ competencia: "2026-09-01", fechada: false, fechada_em: "2026-09-09" }], "2026-11-01"],
+    // confirmada (Pluggy: fechou em 05/10): compra do dia 05 em diante vai para novembro
+    ["2026-10-05", 5, [{ competencia: "2026-10-01", fechada: true, fechada_em: "2026-10-05" }], "2026-11-01"],
+    ["2026-10-04", 5, [{ competencia: "2026-10-01", fechada: true, fechada_em: "2026-10-05" }], "2026-10-01"],
   ];
   for (const [d, f, linhas, esperado] of casos) {
     assert.equal(compFechBot(d, f, linhas), esperado, `bot ${d} ${JSON.stringify(linhas)}`);

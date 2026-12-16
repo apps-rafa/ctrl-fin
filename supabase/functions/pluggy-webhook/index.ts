@@ -21,6 +21,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { categoriaPorPalavraChave } from "../_shared/palavras-chave.ts";
 import { enviarPush } from "../_shared/webpush.ts";
+import { aplicarFaturaPluggy, compDaFatura, type FaturaBanco } from "../_shared/fatura-pluggy.ts";
 import { analisarParecidos, textoParecidos, tecladoParecidos, montarAvisoPluggy } from "../_shared/parecidos.ts";
 
 const PLUGGY_API_URL = "https://api.pluggy.ai";
@@ -199,11 +200,12 @@ function ehMovimentoInterno(operationType: string | null | undefined): boolean {
 }
 
 /** Guarda as faturas do banco (pluggy_faturas) de um cartão — usadas no app pra
- *  conferir o total lançado com o total da fatura. Não derruba o sync. */
+ *  conferir o total lançado com o total da fatura e, aqui, pra confirmar o fechamento
+ *  (ver _shared/fatura-pluggy.ts). Devolve as faturas lidas; não derruba o sync. */
 async function guardarFaturasBanco(
   // deno-lint-ignore no-explicit-any
   cliente: any, userId: string, contaId: number, accountId: string, apiKey: string,
-): Promise<void> {
+): Promise<FaturaBanco[]> {
   try {
     const bills = await pluggyGet(`/bills?accountId=${accountId}`, apiKey);
     const faturas = (bills.results ?? []).filter((b: { id?: string }) => b?.id).map((b: Record<string, unknown>) => ({
@@ -215,8 +217,10 @@ async function guardarFaturasBanco(
       atualizado_em: new Date().toISOString(),
     }));
     if (faturas.length) await cliente.from("pluggy_faturas").upsert(faturas, { onConflict: "user_id,bill_id" });
+    return faturas.map((f: { bill_id: string; fechamento: string | null; vencimento: string | null }) => ({ bill_id: f.bill_id, fechamento: f.fechamento, vencimento: f.vencimento }));
   } catch (e) {
     console.error(`Faturas indisponíveis (conta ${contaId}):`, e);
+    return [];
   }
 }
 
@@ -531,6 +535,7 @@ Deno.serve(async (req: Request) => {
 
       try {
         const linhas: Record<string, unknown>[] = [];
+        const billPorTransacao = new Map<string, string>(); // pluggy_transaction_id -> billId (fatura em que o banco pôs a compra)
         let path: string | null =
           `/v2/transactions?accountId=${conta.account_id}&dateFrom=${dateFrom}`;
         while (path) {
@@ -547,6 +552,7 @@ Deno.serve(async (req: Request) => {
             // ignorado no aviso em tempo real do bot.
             if (categoriaTraduzida === "Rendimentos e dividendos") continue;
             const descricaoBanco = t.description || t.descriptionRaw || "";
+            if (t.creditCardMetadata?.billId) billPorTransacao.set(t.id, String(t.creditCardMetadata.billId));
             linhas.push({
               pluggy_transaction_id: t.id,
               conta_id: conta.id,
@@ -587,7 +593,25 @@ Deno.serve(async (req: Request) => {
           await notificarTelegramNovas(supabaseAdmin, conta.user_id, paraAvisar);
         }
 
-        if (conta.tipo_conta === "CREDIT") await guardarFaturasBanco(supabaseAdmin, conta.user_id, conta.id, conta.account_id, apiKey);
+        if (conta.tipo_conta === "CREDIT") {
+          const faturasBanco = await guardarFaturasBanco(supabaseAdmin, conta.user_id, conta.id, conta.account_id, apiKey);
+          // Fatura de cada compra (billId -> mês da fatura). O upsert acima ignora o que já existe, e o banco costuma
+          // só ligar a compra à fatura depois que ela fecha: por isso atualiza também as importações antigas.
+          const compPorBill = new Map(faturasBanco.map((f) => [f.bill_id, compDaFatura(f)] as const));
+          const porComp = new Map<string, string[]>();
+          for (const [ptid, bill] of billPorTransacao) {
+            const comp = compPorBill.get(bill);
+            if (comp) porComp.set(comp, [...(porComp.get(comp) ?? []), ptid]);
+          }
+          for (const [comp, ids] of porComp) {
+            await supabaseAdmin.from("transacoes_importadas").update({ competencia_fatura: comp })
+              .eq("user_id", conta.user_id).eq("conta_id", conta.id).in("pluggy_transaction_id", ids);
+          }
+          // Fechamento confirmado pelo banco: marca a caixinha "Fatura fechada", corrige o mês do que estiver na
+          // fatura errada e avisa no bot (ver _shared/fatura-pluggy.ts)
+          const hojeBR = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
+          await aplicarFaturaPluggy(supabaseAdmin, Deno.env.get("TELEGRAM_BOT_TOKEN"), conta, faturasBanco, hojeBR);
+        }
 
         let saldoAtual: number | null = null;
         try {
