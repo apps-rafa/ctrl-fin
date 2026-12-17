@@ -123,7 +123,7 @@ async function mostrarRecemLancados(qtd = 5) {
     _transacoesExtra = itens;
     const temMais = unicos.length > qtd || (data || []).length === qtd * 12;
     box.innerHTML = `
-        <div class="busca-ampla-resumo">
+        <div class="busca-ampla-resumo recentes-topo">
             <b>🕓 Recentes</b>
             <span>${itens.length} últimos</span>
             <button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button>

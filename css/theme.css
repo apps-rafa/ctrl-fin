@@ -4,7 +4,10 @@
  */
 
 html, body {
-    background: var(--bg-gradient);
+    /* fixed: o degradê acompanha a tela (não a página inteira), pra as
+       barras fixas (css/layout.css), que usam o mesmo degradê fixo,
+       ficarem idênticas ao fundo atrás delas, sem faixa de outra cor. */
+    background: var(--bg-gradient) fixed;
     color: var(--text);
 }
 
