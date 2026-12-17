@@ -1331,6 +1331,7 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .eml-segredo-linha input { flex: 1 1 auto; min-width: 0; font-family: monospace; font-size: .8rem; padding: .5rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
 .eml-segredo .eml-status { margin: .35rem 0 0; }
 .eml-link { background: none; border: none; padding: 0; color: var(--primary); text-decoration: underline; cursor: pointer; font: inherit; }
+.eml-titular { margin-top: .8rem; }
 .eml-status { margin: -.4rem 0 .8rem; font-size: .8rem; color: var(--text-muted); }
 .eml-form { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .6rem; }
 .eml-form .eml-campo-rec, .eml-form .eml-acoes { grid-column: 1 / -1; }

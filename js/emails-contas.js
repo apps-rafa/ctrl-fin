@@ -20,6 +20,7 @@ let _emlTemSegredo = false;   // já existe segredo pessoal do script (no banco 
 let _emlEmailCadastro = ''; // e-mail do login (já confirmado no cadastro); vazio no modo teste
 
 let _emlBackup = 'mensal';    // periodicidade do backup por e-mail
+let _emlTitular = '';         // seu nome completo: Pix avulso para/de você mesmo é ignorado pelo bot
 const EML_PERIODOS = [['nunca', 'Nunca'], ['semanal', 'Semanal'], ['mensal', 'Mensal'], ['bimestral', 'Bimestral'], ['trimestral', 'Trimestral'], ['semestral', 'Semestral']];
 
 const _emlEsc =s => escaparHtml(String(s ?? ''));
@@ -29,7 +30,7 @@ async function iniciarEmailsContas() {
     const sec = document.getElementById('secEmails');
     if (!sec) return;
     const [cfg, vinc, recs, usuario] = await Promise.all([
-        sb.from('email_contas_config').select('email, usar_cadastro, segredo_hash, backup_periodicidade').maybeSingle(),
+        sb.from('email_contas_config').select('email, usar_cadastro, segredo_hash, backup_periodicidade, titular').maybeSingle(),
         sb.from('email_contas_vinculos').select('id, remetente, palavra, recorrencia_id').order('id'),
         listarRecorrenciasAPI(),
         sb.auth.getUser(),
@@ -40,6 +41,7 @@ async function iniciarEmailsContas() {
     _emlEditandoId = null;
     _emlTemSegredo = !!cfg.data?.segredo_hash;
     _emlBackup = cfg.data?.backup_periodicidade || 'mensal';
+    _emlTitular = cfg.data?.titular || '';
     sec.innerHTML = _emlHtml(cfg.data?.email || '', !!cfg.data?.usar_cadastro && !!_emlEmailCadastro);
     _emlRenderSegredo();
     _emlRenderLista();
@@ -93,6 +95,12 @@ function _emlHtml(email, usarCadastro) {
             </div>
         </form>
         <div id="emlLista" class="eml-lista"></div>
+        <form id="emlTitularForm" class="eml-linha eml-titular">
+            <div class="form-group"><label for="emlTitular">Seu nome completo</label>
+                <input type="text" id="emlTitular" autocomplete="name" placeholder="como aparece no Pix" value="${_emlEsc(_emlTitular)}"></div>
+            <button type="submit" class="btn-submit eml-btn">Salvar</button>
+        </form>
+        <p class="eml-status">Pix avulso para ou de alguém com esse nome (uma conta sua) é ignorado.</p>
 
         <h3 class="dados-selecao-titulo">Instalar no Gmail (uma vez só)</h3>
         <ol class="eml-passos">
@@ -150,6 +158,16 @@ function _emlLigar(sec) {
         const campo = document.getElementById('emlEmail');
         campo.readOnly = ev.target.checked;
         if (ev.target.checked) { campo.value = _emlEmailCadastro; salvarEmail(); } else campo.focus();
+    });
+
+    sec.querySelector('#emlTitularForm').addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const titular = document.getElementById('emlTitular').value.replace(/\s+/g, ' ').trim();
+        if (titular && titular.split(' ').length < 2) return mostrarNotificacao('Digite o nome completo (nome e sobrenome)', 'info');
+        const { error } = await sb.from('email_contas_config').upsert({ titular, atualizado_em: new Date().toISOString() }, { onConflict: 'user_id' });
+        if (error) { console.error(error); return mostrarNotificacao('Erro ao salvar o nome', 'erro'); }
+        _emlTitular = titular;
+        mostrarNotificacao(titular ? 'Nome salvo' : 'Nome removido');
     });
 
     sec.querySelector('#emlBackup').addEventListener('change', async ev => {
