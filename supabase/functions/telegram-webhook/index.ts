@@ -36,7 +36,7 @@ import { tratarRespostaFechamento } from "./fechamento.ts";
 import { responderPendencias, abrirDuplicata, aprovarDuplicata } from "./pendencias.ts";
 import { processarEmailConta, tratarDecisaoEmail, tratarDecisaoSms } from "./email.ts";
 import { analisarParecidos, textoParecidos, tecladoParecidos } from "../_shared/parecidos.ts";
-import { tratarDecisaoPluggy, tratarAvisoPluggy } from "./pluggy-parecido.ts";
+import { tratarDecisaoPluggy, tratarAvisoPluggy, idAvisoPluggyDaResposta, rascunhoDoAvisoPluggy } from "./pluggy-parecido.ts";
 import { manutencaoOcorrencias } from "../_shared/ocorrencias.ts";
 import {
   idRascunhoDaResposta, tratarRespostaRascunho, idLancamentoDaResposta, tratarRespostaLancado,
@@ -555,6 +555,17 @@ Deno.serve(async (req: Request) => {
       const idRespondido = idRascunhoDaResposta(update.message.reply_to_message);
       if (idRespondido) {
         await tratarRespostaRascunho({ supabaseAdmin, token, chatId, texto, rascunhoId: idRespondido, mensagemRespondidaId: update.message.reply_to_message?.message_id });
+        return json({ ok: true });
+      }
+      // Resposta a um aviso da Pluggy ainda não tratado: vira rascunho (o mesmo do ✏️ Editar) e a resposta é aplicada
+      // com as mesmas regras do rascunho do cartão (valor, categoria, forma de pgto., data ou descrição).
+      const pluggyRespondido = idAvisoPluggyDaResposta(update.message.reply_to_message);
+      if (pluggyRespondido) {
+        const { data: tgP } = await supabaseAdmin.from("telegram_users").select("user_id").eq("chat_id", chatId).maybeSingle();
+        const msgId = update.message.reply_to_message.message_id;
+        const r = tgP ? await rascunhoDoAvisoPluggy(supabaseAdmin, tgP.user_id, chatId, pluggyRespondido, msgId) : { erro: "Conta não vinculada" };
+        if ("erro" in r) await tg(token, "sendMessage", { chat_id: chatId, text: r.erro });
+        else await tratarRespostaRascunho({ supabaseAdmin, token, chatId, texto, rascunhoId: r.rascunhoId, mensagemRespondidaId: msgId });
         return json({ ok: true });
       }
       // Resposta a um lançamento JÁ feito (com ✏️ Corrigir): corrige o próprio lançamento
