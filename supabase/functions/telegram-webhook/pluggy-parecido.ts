@@ -7,7 +7,7 @@ import { limparLinks, sugerirCategoriaTexto, type RascunhoLancamento } from "./p
 import { carregarListasUsuario, tecladoRascunho, textoLancamento } from "./lancamentos.ts";
 import { tratarRascunhoEditar } from "./callbacks.ts";
 import { tg } from "./util.ts";
-import { analisarParecidos, montarAvisoPluggy } from "../_shared/parecidos.ts";
+import { analisarParecidos, montarAvisoPluggy, competenciaAvisoPluggy } from "../_shared/parecidos.ts";
 import { responderDecisaoParecido, acaoDe } from "./decisao-parecido.ts";
 
 type Admin = ReturnType<typeof createClient>;
@@ -25,14 +25,20 @@ export async function tratarDecisaoPluggy(
     return (casada ?? parecidos[0])?.id as number | undefined;
   };
   const conciliar = async (id: number) => { await admin.from("transacoes_importadas").update({ status: "confirmada", transacao_id: id }).eq("id", importadaId); };
-  await responderDecisaoParecido(token, cq, chatId, acaoDe(acao), {
+  await responderDecisaoParecido(admin, token, cq, chatId, acaoDe(acao), {
     carregar: async () => {
       if (!userId) return false;
       const { data } = await admin.from("transacoes_importadas").select("*").eq("id", importadaId).eq("user_id", userId).eq("status", "pendente").maybeSingle();
       item = data;
       return !!data;
     },
-    ignorar: async () => { const id = await alvoId(); if (id) await conciliar(id); },
+    // É o mesmo / Cancelar: liga ao lançamento parecido; se ele sumiu ou mudou desde o aviso, a transação sai da fila como
+    // ignorada (nada é lançado, como a mensagem diz) — antes ela ficava pendente para sempre.
+    ignorar: async () => {
+      const id = await alvoId();
+      if (id) await conciliar(id);
+      else await admin.from("transacoes_importadas").update({ status: "ignorada" }).eq("id", importadaId).eq("user_id", userId).eq("status", "pendente");
+    },
     atualizar: async () => {
       const id = await alvoId();
       if (!id) return false;
@@ -47,7 +53,8 @@ export async function tratarDecisaoPluggy(
         const { data: m } = await admin.from("menu_itens").select("nome, metodo_kind, banco").eq("id", item.metodo_sugerido).maybeSingle();
         metodo = m ? { rotulo: rotuloMetodo(m), kind: m.metodo_kind } : null;
       }
-      const { texto, botoes } = montarAvisoPluggy(item, metodo, limparLinks);
+      const competencia = await competenciaAvisoPluggy(admin, userId!, String(item.data), metodo);
+      const { texto, botoes } = montarAvisoPluggy(item, metodo, limparLinks, competencia);
       await tg(token, "sendMessage", { chat_id: chatId, text: texto, parse_mode: "HTML", reply_markup: { inline_keyboard: botoes } });
     },
   });
@@ -76,7 +83,8 @@ export async function tratarAvisoPluggy(
     // só volta o que foi ignorado (não reabre o que já foi lançado)
     const { data: volta } = await admin.from("transacoes_importadas").update({ status: "pendente" }).eq("id", importadaId).eq("user_id", userId).eq("status", "ignorada").select("id");
     if (!volta?.length) { await responder("Esse lançamento já foi tratado"); return; }
-    const { texto, botoes } = montarAvisoPluggy(item, met ? { rotulo: rotuloMetodo(met), kind: met.metodo_kind } : null, limparLinks);
+    const metodo = met ? { rotulo: rotuloMetodo(met), kind: met.metodo_kind } : null;
+    const { texto, botoes } = montarAvisoPluggy(item, metodo, limparLinks, await competenciaAvisoPluggy(admin, userId, String(item.data), metodo));
     await responder("Resgatado ♻️");
     await tg(token, "editMessageText", { chat_id: chatId, message_id: cq.message.message_id, text: texto, parse_mode: "HTML", reply_markup: { inline_keyboard: botoes } });
     return;

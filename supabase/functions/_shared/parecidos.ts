@@ -2,6 +2,8 @@
 // passa pela mesma busca e pergunta do mesmo jeito, com as mesmas opções; só muda a origem. Usado pelo telegram-webhook
 // e pelo pluggy-webhook.
 
+import { competenciaComFechamento, type FaturaFechada } from "../telegram-webhook/parser.ts";
+
 // deno-lint-ignore no-explicit-any
 type Admin = any;
 
@@ -97,6 +99,16 @@ const mesAbrevAno = (iso: string) => `${MESES_ABREV[Number(iso.slice(5, 7)) - 1]
 /** Forma de pagamento ligada à conta: rótulo (como no app) e tipo ("Crédito" mostra "Mês da fatura" e "Parcelas"). */
 export type MetodoAviso = { rotulo: string; kind: string | null } | null;
 
+/** Mês (competência) em que a transação do banco será gravada: no cartão de crédito, a fatura já fechada empurra a compra
+ *  para a seguinte (mesma regra do rascunho — ajustarCompetenciaFechamento/competenciaComFechamento); fora do crédito, o
+ *  mês da data. Usado no aviso, para mostrar o mesmo mês que o ✅ Confirmar e o ✏️ Editar gravam. */
+export async function competenciaAvisoPluggy(admin: Admin, userId: string, data: string, metodo: MetodoAviso): Promise<string> {
+  const dia = String(data).slice(0, 10);
+  if (metodo?.kind !== "Crédito") return `${dia.slice(0, 7)}-01`;
+  const { data: linhas } = await admin.from("faturas_fechadas").select("competencia, fechada, fechada_em").eq("user_id", userId).eq("metodo", metodo.rotulo);
+  return competenciaComFechamento(dia, null, (linhas ?? []) as FaturaFechada[]);
+}
+
 /** Aviso de lançamento novo da Pluggy (enviar com parse_mode "HTML"), no MESMO formato do rascunho de uma compra no
  *  cartão (textoLancamento do telegram-webhook): Despesa/Valor/Data/Categoria/Descrição/Forma de pgto./Mês + "Confirma?".
  *  O cabeçalho é o mesmo do rascunho e da resposta "✅ Lançado" da Pluggy: a mensagem não muda de cara ao editar/lançar. */
@@ -106,8 +118,11 @@ export function montarAvisoPluggy(
     parcela_num?: number | null; parcelas_total?: number | null;
   },
   metodo: MetodoAviso, limpar: (t: string) => string,
+  /** Mês em que será gravado (ver competenciaAvisoPluggy); sem ele, o mês da data. */
+  competencia?: string | null,
 ): { texto: string; botoes: unknown[][] } {
   const data = String(item.data).slice(0, 10);
+  const mes = competencia || `${data.slice(0, 7)}-01`;
   const ehCreditoSaida = item.tipo !== "entradas" && metodo?.kind === "Crédito";
   const categoria = item.categoria_sugerida;
   const descricao = limpar(item.descricao_banco || "");
@@ -120,7 +135,7 @@ export function montarAvisoPluggy(
     `Categoria: ${categoria ? escHtml(categoria) : "(sem sugestão — escolha no ✏️ Editar)"}`,
     `Descrição: ${descricao ? escHtml(descricao) : "(em branco)"}`,
     `Forma de pgto.: ${metodo ? escHtml(metodo.rotulo) : "nenhuma ligada à conta — ajuste no app"}`,
-    `${ehCreditoSaida ? "Mês da fatura" : "Mês"}: ${mesAbrevAno(data)}`,
+    `${ehCreditoSaida ? "Mês da fatura" : "Mês"}: ${mesAbrevAno(mes)}`,
     ehCreditoSaida && categoria !== "Estorno" ? (parcelado ? `Parcela: ${item.parcela_num} de ${item.parcelas_total}` : "Parcelas: à vista") : null,
     "",
     "Confirma?",

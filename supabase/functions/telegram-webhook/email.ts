@@ -338,7 +338,7 @@ export async function tratarDecisaoEmail(
   let linha: { recorrencia_id: number; pendente: unknown } | null = null;
   const marcar: Marcar = (status, extra = {}) => admin.from("emails_processados").update({ status, ...extra }).eq("seq", seq);
   const pend = () => ((linha?.pendente ?? {}) as { valor: number | null; vencimento: string | null; similares: number[] });
-  await responderDecisaoParecido(token, cq, chatId, acaoDe(acao), {
+  await responderDecisaoParecido(admin, token, cq, chatId, acaoDe(acao), {
     carregar: async () => {
       if (!userId) return false;
       const { data } = await admin.from("emails_processados").select("recorrencia_id, status, pendente").eq("seq", seq).eq("user_id", userId).maybeSingle();
@@ -375,7 +375,7 @@ export async function tratarDecisaoSms(
   const { data: tgUser } = await admin.from("telegram_users").select("user_id").eq("chat_id", chatId).maybeSingle();
   const userId = tgUser?.user_id as string | undefined;
   let d: RascunhoLancamento | null = null;
-  await responderDecisaoParecido(token, cq, chatId, acaoDe(acao), {
+  await responderDecisaoParecido(admin, token, cq, chatId, acaoDe(acao), {
     carregar: async () => {
       if (!userId) return false;
       const { data } = await admin.from("telegram_rascunhos").select("dados").eq("id", rascunhoId).eq("chat_id", chatId).eq("user_id", userId).maybeSingle();

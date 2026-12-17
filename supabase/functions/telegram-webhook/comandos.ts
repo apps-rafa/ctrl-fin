@@ -102,14 +102,25 @@ export async function tratarFormularioMiniApp(c: ContextoFormulario): Promise<vo
     // rascunho de uma transação do banco (/atualizar): ao lançar, ela sai da fila de revisão do app
     const pid = (rascEd?.dados as RascunhoLancamento | undefined)?.pluggyTransactionId;
     if (pid) dadosF.pluggyTransactionId = pid;
-    await supabaseAdmin.from("telegram_rascunhos").delete().eq("id", idEditado).eq("chat_id", chatId);
+    // Reserva o rascunho (como o ✅ Confirmar): só some depois de gravar — se der erro, ele continua lá com os botões
+    if (rascEd) {
+      const { data: reservado } = await supabaseAdmin.from("telegram_rascunhos").update({ status: "descartado", editando_em: null })
+        .eq("id", idEditado).eq("chat_id", chatId).eq("status", "pendente").select("id");
+      if (!reservado?.length) {
+        await tg(token, "sendMessage", { chat_id: chatId, text: "Esse rascunho já foi lançado ou descartado (toque em ♻️ Resgatar para editar de novo).", reply_markup: remover });
+        return;
+      }
+    }
   }
   const { erro: erroF, id: lancId } = await confirmarRascunhoNoBanco(supabaseAdmin, tgUser.user_id, dadosF);
   if (erroF) {
     console.error(erroF);
-    await tg(token, "sendMessage", { chat_id: chatId, text: dadosF.ocorrenciaId ? `${(erroF as Error)?.message || "Erro ao confirmar"}` : "Erro ao lançar — tenta de novo.", reply_markup: remover });
+    if (idEditado) await supabaseAdmin.from("telegram_rascunhos").update({ status: "pendente" }).eq("id", idEditado).eq("chat_id", chatId); // não gravou: o rascunho volta
+    const explica = dadosF.ocorrenciaId || dadosF.pluggyTransactionId;
+    await tg(token, "sendMessage", { chat_id: chatId, text: explica ? `${(erroF as Error)?.message || "Erro ao confirmar"}` : "Erro ao lançar — o rascunho continua acima, tenta de novo.", reply_markup: remover });
     return;
   }
+  if (idEditado) await supabaseAdmin.from("telegram_rascunhos").delete().eq("id", idEditado).eq("chat_id", chatId);
   await responderLancado({ supabaseAdmin, token, chatId, userId: tgUser.user_id, dados: dadosF, id: lancId, mensagemId: mensagemRascunho });
   return;
 }

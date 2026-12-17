@@ -39,3 +39,8 @@ test("aviso da Pluggy: parcela do banco, receita e sem categoria", () => {
   assert.match(rec.texto, /Categoria: \(sem sugestão — escolha no ✏️ Editar\)/);
   assert.deepEqual(rec.botoes[0].map((b) => b.text), ["✏️ Editar", "❌ Cancelar"]);
 });
+
+test("aviso da Pluggy mostra o mês em que vai gravar (fatura já fechada -> seguinte)", () => {
+  const { texto } = montarAvisoPluggy(base, { rotulo: "Crédito Nubank", kind: "Crédito" }, (t) => t, "2026-11-01");
+  assert.match(texto, /Mês da fatura: Nov\/2026/);
+});

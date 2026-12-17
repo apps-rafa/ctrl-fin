@@ -58,6 +58,7 @@ export function bancoFalso(dados = {}, { falhar = {} } = {}) {
         return (r) => norm(r[c]) !== v;
       }),
       contains: filtro((c, sub) => (r) => contem(r[c], sub)),
+      like: filtro((c, p) => (r) => new RegExp(`^${String(p).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*")}$`).test(String(r[c] ?? ""))),
       ilike: filtro((c, p) => (r) => String(r[c] ?? "").toLowerCase().includes(String(p).replace(/%/g, "").toLowerCase())),
       or: filtro((txt) => { const conds = txt.split(",").map(condicaoOr); return (r) => conds.some((f) => f(r)); }),
       order: (c, o = {}) => { st.ordem.push([c, o.ascending !== false]); return q; },

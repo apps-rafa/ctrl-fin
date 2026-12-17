@@ -26,6 +26,7 @@ import {
 } from "./util.ts";
 import {
   enviarRascunho,
+  ajustarCompetenciaFechamento,
   limparRascunhosAntigos,
   textoLancamento, textoLancado, tecladoCorrigir,
 } from "./lancamentos.ts";
@@ -208,6 +209,23 @@ async function avisarErroBot(admin: ReturnType<typeof createClient>, token: stri
  *  categoria/data/forma é sempre pelo "✏️ Editar" (mini app), não por
  *  responder texto, porque com vários rascunhos ao mesmo tempo não dava pra
  *  saber a qual deles uma resposta digitada se referia. */
+/** Dono de um segredo enviado por script/Atalho (e-mail de conta, encaminhamento de SMS):
+ *  - segredo PESSOAL (email_contas_config.segredo_hash, gerado em ⚙️ Configurações > E-mails): o usuário que o gerou;
+ *  - segredo antigo, único do app (app_cron_segredo `nomeLegado`): só identifica alguém quando há UM usuário vinculado ao
+ *    Telegram — com mais de um, não dá para saber de quem é (null);
+ *  - qualquer outro: "negado". O destino nunca vem do corpo da requisição. */
+async function donoDoSegredo(
+  admin: ReturnType<typeof createClient>, segredo: string, nomeLegado: string,
+): Promise<{ user_id: string; chat_id: number | null } | null | "negado"> {
+  const { data: usuarios } = await admin.from("telegram_users").select("user_id, chat_id");
+  const lista = (usuarios ?? []) as { user_id: string; chat_id: number }[];
+  const { data: pessoal } = await admin.from("email_contas_config").select("user_id").eq("segredo_hash", await sha256Hex(segredo)).maybeSingle();
+  if (pessoal) return { user_id: pessoal.user_id, chat_id: lista.find((u) => u.user_id === pessoal.user_id)?.chat_id ?? null };
+  const { data: seg } = await admin.from("app_cron_segredo").select("valor").eq("nome", nomeLegado).maybeSingle();
+  if (!seg || segredo !== seg.valor) return "negado";
+  return lista.length === 1 ? lista[0] : null;
+}
+
 /** Último dia do mês da data ISO ("2026-10-05" -> "2026-10-31"). */
 function ultimoDiaDoMes(iso: string): string {
   const [a, m] = iso.split("-").map(Number);
@@ -408,12 +426,16 @@ Deno.serve(async (req: Request) => {
   // e manda o rascunho de volta pro chat, como se o usuário tivesse digitado.
   const segredoSms = req.headers.get("x-sms-forward-secret");
   if (segredoSms) {
-    const { data: seg } = await supabaseAdmin.from("app_cron_segredo").select("valor").eq("nome", "sms_forward").maybeSingle();
-    if (!seg || segredoSms !== seg.valor) return json({ error: "Não autorizado" }, 401);
+    // O chat de destino vem SEMPRE do dono do segredo, nunca do corpo: com o segredo pessoal (o mesmo gerado em
+    // ⚙️ Configurações > E-mails), o dono é quem o gerou; o segredo antigo, único do app, só vale enquanto houver um
+    // único usuário vinculado ao Telegram (senão um usuário poderia mandar rascunhos para o chat de outro).
+    const dono = await donoDoSegredo(supabaseAdmin, segredoSms, "sms_forward");
+    if (dono === "negado") return json({ error: "Não autorizado" }, 401);
+    if (!dono?.chat_id) return json({ error: "Use o seu segredo pessoal (Configurações > E-mails) e vincule o Telegram" }, 400);
     const corpo = await req.json().catch(() => ({}));
-    const chatIdSms = Number(corpo.chat_id);
+    const chatIdSms = dono.chat_id;
     const textoSms = String(corpo.texto ?? "").trim();
-    if (!chatIdSms || !textoSms) return json({ error: "chat_id/texto ausente" }, 400);
+    if (!textoSms) return json({ error: "texto ausente" }, 400);
     try {
       await processarTextoLivre(supabaseAdmin, token, chatIdSms, textoSms);
       return json({ ok: true });
@@ -428,19 +450,12 @@ Deno.serve(async (req: Request) => {
   if (segredoEmail) {
     const corpo = await req.json().catch(() => ({}));
     if (!corpo.messageId || !corpo.from) return json({ error: "messageId/from ausente" }, 400);
-    const { data: usuarios } = await supabaseAdmin.from("telegram_users").select("user_id, chat_id");
-    const lista = (usuarios ?? []) as { user_id: string; chat_id: number }[];
     // Dono do e-mail: pelo segredo PESSOAL (gerado em ⚙️ Configurações > E-mails; no banco só o hash) — funciona também sem
-    // Telegram (o aviso vai por notificação no aparelho). O segredo antigo, único do app, só vale no caminho antigo:
-    // chat_id informado ou o único usuário vinculado ao Telegram.
-    let alvo: { user_id: string; chat_id: number | null } | undefined;
-    const { data: dono } = await supabaseAdmin.from("email_contas_config").select("user_id").eq("segredo_hash", await sha256Hex(segredoEmail)).maybeSingle();
-    if (dono) alvo = { user_id: dono.user_id, chat_id: lista.find((u) => u.user_id === dono.user_id)?.chat_id ?? null };
-    else {
-      const { data: seg } = await supabaseAdmin.from("app_cron_segredo").select("valor").eq("nome", "email_conta").maybeSingle();
-      if (!seg || segredoEmail !== seg.valor) return json({ error: "Não autorizado" }, 401);
-      alvo = corpo.chat_id ? lista.find((u) => u.chat_id === Number(corpo.chat_id)) : (lista.length === 1 ? lista[0] : undefined);
-    }
+    // Telegram (o aviso vai por notificação no aparelho). O segredo antigo, único do app, só vale enquanto houver um único
+    // usuário vinculado ao Telegram (o chat_id do corpo não é mais aceito: com ele dava para mirar o chat de outra pessoa).
+    const dono = await donoDoSegredo(supabaseAdmin, segredoEmail, "email_conta");
+    if (dono === "negado") return json({ error: "Não autorizado" }, 401);
+    const alvo = dono ?? undefined;
     if (!alvo) return json({ error: "Dono do e-mail não encontrado: gere o seu segredo em Configurações > E-mails" }, 400);
     try {
       const r = await processarEmailConta(supabaseAdmin, token, alvo.user_id, alvo.chat_id, {
@@ -449,6 +464,10 @@ Deno.serve(async (req: Request) => {
       return json(r);
     } catch (e) {
       console.error("Erro no e-mail de conta:", e);
+      // Falhou no meio: tira a marca de "já recebido" para o reenvio do script processar de novo (senão vira "duplicado"
+      // e a conta nunca chega). Só a linha que ficou parada em "recebido"; um e-mail já tratado não é reaberto.
+      await supabaseAdmin.from("emails_processados").delete()
+        .eq("user_id", alvo.user_id).eq("message_id", String(corpo.messageId).slice(0, 300)).eq("status", "recebido");
       return json({ error: String(e) }, 500);
     }
   }
@@ -566,6 +585,13 @@ Deno.serve(async (req: Request) => {
 
       if (acao === "ultedit" && chatId) {
         await tratarUltimoEditar({ supabaseAdmin, token, cq, chatId, idStr, acao });
+        return json({ ok: true });
+      }
+
+      // "Ver mais N" do /pendencias: a mesma mensagem passa a mostrar mais 5
+      if (acao === "pendmais" && chatId) {
+        await tg(token, "answerCallbackQuery", { callback_query_id: cq.id });
+        await responderPendencias(supabaseAdmin, token, chatId, Math.min(500, Number(idStr) || 5), cq.message.message_id);
         return json({ ok: true });
       }
 
@@ -713,7 +739,16 @@ Deno.serve(async (req: Request) => {
         const { data: pix } = await supabaseAdmin.from("menu_itens").select("nome, metodo_kind, banco, dia_fechamento").eq("user_id", tgUser.user_id).eq("tipo", "Método").eq("status", "Ativo").in("metodo_kind", ["PIX", "PIX/Débito"]).limit(1).maybeSingle();
         metodoObj = pix ?? null;
       }
-      const competencia = competenciaDe(item.data, metodoObj?.metodo_kind === "Crédito" ? metodoObj.dia_fechamento : null);
+      // Mesmo mês do rascunho e do aviso: no crédito, a fatura já fechada empurra a compra para a seguinte
+      const dadosPluggy: RascunhoLancamento = {
+        tipo: item.tipo === "entradas" ? "entradas" : "saidas", valor: Number(item.valor), data: String(item.data).slice(0, 10),
+        categoria: item.categoria_sugerida, descricao: limparLinks(item.descricao_banco || ""),
+        metodo: metodoObj ? rotuloMetodo(metodoObj) : null, metodoKind: metodoObj?.metodo_kind ?? null, diaFechamento: metodoObj?.dia_fechamento ?? null,
+        competencia: null, parcelas: null,
+      };
+      await ajustarCompetenciaFechamento(supabaseAdmin, tgUser.user_id, dadosPluggy);
+      const competencia = dadosPluggy.competencia || competenciaDe(item.data, metodoObj?.metodo_kind === "Crédito" ? metodoObj.dia_fechamento : null);
+      dadosPluggy.competencia = competencia;
 
       const { data: nova, error: insertError } = await supabaseAdmin
         .from("transacoes")
@@ -752,12 +787,6 @@ Deno.serve(async (req: Request) => {
       await supabaseAdmin.from("transacoes_importadas").update({ transacao_id: nova.id }).eq("id", importadaId);
       await tg(token, "answerCallbackQuery", { callback_query_id: cq.id, text: "Lançado ✅" });
       // Resposta padrão de lançamento (dados + ✅ Lançado + gasto diário) com o ✏️ Corrigir
-      const dadosPluggy: RascunhoLancamento = {
-        tipo: item.tipo === "entradas" ? "entradas" : "saidas", valor: Number(item.valor), data: String(item.data).slice(0, 10),
-        categoria: item.categoria_sugerida, descricao: limparLinks(item.descricao_banco || ""),
-        metodo: metodoObj ? rotuloMetodo(metodoObj) : null, metodoKind: metodoObj?.metodo_kind ?? null, diaFechamento: metodoObj?.dia_fechamento ?? null,
-        competencia, parcelas: null,
-      };
       await tg(token, "editMessageText", {
         chat_id: chatId, message_id: cq.message.message_id,
         text: await textoLancado(supabaseAdmin, tgUser.user_id, textoLancamento(dadosPluggy, "🏦 Lançamento do banco (Pluggy)")),

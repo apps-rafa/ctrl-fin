@@ -95,6 +95,20 @@ export async function confirmarRascunhoNoBanco(
     return { erro: erroParcelas, id: primeira?.id };
   }
 
+  // Veio do banco: reserva a transação importada ANTES de gravar (update condicional, atômico). Se ela já foi lançada por
+  // outro caminho (✅ Confirmar do aviso, app, outro rascunho), não grava de novo. Sem linha importada (ex.: /atualizar
+  // de algo que ainda não entrou na fila), segue normal.
+  let reservouImportada = false;
+  if (d.pluggyTransactionId) {
+    const { data: reservada } = await supabaseAdmin.from("transacoes_importadas").update({ status: "confirmada" })
+      .eq("user_id", userId).eq("pluggy_transaction_id", d.pluggyTransactionId).eq("status", "pendente").select("id");
+    reservouImportada = !!reservada?.length;
+    if (!reservouImportada) {
+      const { data: existe } = await supabaseAdmin.from("transacoes_importadas").select("status")
+        .eq("user_id", userId).eq("pluggy_transaction_id", d.pluggyTransactionId).maybeSingle();
+      if (existe?.status === "confirmada") return { erro: new Error("Essa transação do banco já foi lançada") };
+    }
+  }
   const { data: gravada, error } = await supabaseAdmin.from("transacoes").insert({
     tipo: tipoGravar,
     data: d.data,
@@ -112,9 +126,15 @@ export async function confirmarRascunhoNoBanco(
     ...(d.pluggyTransactionId ? { origem: "pluggy", dados_originais: { pluggy_transaction_id: d.pluggyTransactionId } } : {}),
   }).select("id").single();
   // Veio do banco (/atualizar): a transação sai da fila de revisão do app, ligada a este lançamento (não é importada de novo)
-  if (!error && d.pluggyTransactionId && gravada) {
-    await supabaseAdmin.from("transacoes_importadas").update({ status: "confirmada", transacao_id: (gravada as { id: number }).id })
-      .eq("user_id", userId).eq("pluggy_transaction_id", d.pluggyTransactionId).eq("status", "pendente");
+  if (d.pluggyTransactionId) {
+    if (!error && gravada) {
+      // a reservada (ou uma ignorada antes) fica ligada a este lançamento
+      await supabaseAdmin.from("transacoes_importadas").update({ status: "confirmada", transacao_id: (gravada as { id: number }).id })
+        .eq("user_id", userId).eq("pluggy_transaction_id", d.pluggyTransactionId).in("status", ["pendente", "ignorada", "confirmada"]).is("transacao_id", null);
+    } else if (reservouImportada) {
+      await supabaseAdmin.from("transacoes_importadas").update({ status: "pendente" }) // não gravou: volta para a fila
+        .eq("user_id", userId).eq("pluggy_transaction_id", d.pluggyTransactionId).eq("status", "confirmada").is("transacao_id", null);
+    }
   }
   return { erro: error, id: (gravada as { id: number } | null)?.id };
 }
