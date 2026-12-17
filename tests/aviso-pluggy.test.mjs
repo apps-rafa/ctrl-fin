@@ -44,3 +44,12 @@ test("aviso da Pluggy mostra o mês em que vai gravar (fatura já fechada -> seg
   const { texto } = montarAvisoPluggy(base, { rotulo: "Crédito Nubank", kind: "Crédito" }, (t) => t, "2026-11-01");
   assert.match(texto, /Mês da fatura: Nov\/2026/);
 });
+
+import { idAvisoPluggyDaResposta } from "../supabase/functions/telegram-webhook/pluggy-parecido.ts";
+
+test("resposta (reply) ao aviso da Pluggy é reconhecida pelo botão ✏️ Editar, como o rascunho do cartão", () => {
+  const { botoes } = montarAvisoPluggy(base, { rotulo: "PIX", kind: "PIX" }, (t) => t);
+  assert.equal(idAvisoPluggyDaResposta({ reply_markup: { inline_keyboard: botoes } }), 1);
+  assert.equal(idAvisoPluggyDaResposta({ reply_markup: { inline_keyboard: [[{ text: "✅", callback_data: "nlconfirmar:9" }]] } }), null);
+  assert.equal(idAvisoPluggyDaResposta(undefined), null);
+});

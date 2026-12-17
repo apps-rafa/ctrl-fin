@@ -60,6 +60,54 @@ export async function tratarDecisaoPluggy(
   });
 }
 
+/** Id da transação do banco (transacoes_importadas) de um aviso da Pluggy ainda não tratado: sai do botão ✏️ Editar (pgeditar:<id>). */
+// deno-lint-ignore no-explicit-any
+export function idAvisoPluggyDaResposta(respondida: any): number | null {
+  const botoes = (respondida?.reply_markup?.inline_keyboard ?? []).flat();
+  // deno-lint-ignore no-explicit-any
+  const b = botoes.find((x: any) => typeof x?.callback_data === "string" && /^pgeditar:\d+$/.test(x.callback_data));
+  const id = b ? Number(String(b.callback_data).split(":")[1]) : 0;
+  return id > 0 ? id : null;
+}
+
+/** Transforma o aviso da Pluggy (ainda pendente) em rascunho — o mesmo do ✏️ Editar e da resposta (reply) ao aviso.
+ *  Reaproveita o rascunho se já existir (não duplica). Devolve o id e os dados, ou o motivo de não conseguir. */
+export async function rascunhoDoAvisoPluggy(
+  admin: Admin, userId: string, chatId: number, importadaId: number, mensagemId: number,
+): Promise<{ rascunhoId: number; dados: RascunhoLancamento } | { erro: string }> {
+  const { data: item } = await admin.from("transacoes_importadas").select("*").eq("id", importadaId).eq("user_id", userId).maybeSingle();
+  if (!item) return { erro: "Esse lançamento já não existe mais" };
+  if (item.status !== "pendente") return { erro: "Já foi tratado antes" };
+  // deno-lint-ignore no-explicit-any
+  let met: any = null;
+  if (item.metodo_sugerido) {
+    const { data: m } = await admin.from("menu_itens").select("nome, metodo_kind, banco, dia_fechamento").eq("id", item.metodo_sugerido).eq("user_id", userId).maybeSingle();
+    met = m ?? null;
+  }
+  const tipo: "entradas" | "saidas" = item.tipo === "entradas" ? "entradas" : "saidas";
+  const listas = await carregarListasUsuario(admin, userId);
+  if (!met && tipo === "entradas") met = listas.metodos.find((m) => m.metodo_kind === "PIX" || m.metodo_kind === "PIX/Débito") ?? null;
+  const cats = listas.catsInfo.filter((c) => c.categoria_tipo === tipo);
+  const descricao = limparLinks(item.descricao_banco || "");
+  const dados: RascunhoLancamento = {
+    tipo, valor: Number(item.valor), descricao, categoria: item.categoria_sugerida || sugerirCategoriaTexto(descricao, tipo, cats).nome,
+    metodo: met ? rotuloMetodo(met) : null, metodoKind: met?.metodo_kind ?? null, diaFechamento: met?.dia_fechamento ?? null,
+    data: String(item.data).slice(0, 10), parcelas: null, competencia: null, metodoOrigem: "texto", pluggyTransactionId: item.pluggy_transaction_id,
+  };
+  // Mesmo rascunho se tocar de novo (não duplica)
+  const { data: existentes } = await admin.from("telegram_rascunhos").select("id").eq("user_id", userId).eq("chat_id", chatId)
+    .contains("dados", { pluggyTransactionId: item.pluggy_transaction_id }).limit(1);
+  let rascunhoId = existentes?.[0]?.id as number | undefined;
+  if (rascunhoId) await admin.from("telegram_rascunhos").update({ dados, status: "pendente" }).eq("id", rascunhoId);
+  else {
+    const { data: novo, error } = await admin.from("telegram_rascunhos").insert({ user_id: userId, chat_id: chatId, dados }).select("id").single();
+    if (error || !novo) { console.error(error); return { erro: "Erro ao montar o rascunho" }; }
+    rascunhoId = novo.id as number;
+  }
+  await admin.from("telegram_rascunhos").update({ mensagem_id: mensagemId }).eq("id", rascunhoId);
+  return { rascunhoId, dados };
+}
+
 /** Botões do aviso de lançamento novo da Pluggy:
  *  pgeditar:<id>   → a transação vira rascunho NA PRÓPRIA mensagem (✅ Confirmar · ✏️ Editar · ❌ Cancelar do rascunho);
  *  pgresgatar:<id> → depois do ❌ Cancelar (transação ignorada), volta ao aviso original. */
@@ -90,28 +138,9 @@ export async function tratarAvisoPluggy(
     return;
   }
 
-  if (item.status !== "pendente") { await responder("Já foi tratado antes"); return; }
-  const tipo: "entradas" | "saidas" = item.tipo === "entradas" ? "entradas" : "saidas";
-  const listas = await carregarListasUsuario(admin, userId);
-  if (!met && tipo === "entradas") met = listas.metodos.find((m) => m.metodo_kind === "PIX" || m.metodo_kind === "PIX/Débito") ?? null;
-  const cats = listas.catsInfo.filter((c) => c.categoria_tipo === tipo);
-  const descricao = limparLinks(item.descricao_banco || "");
-  const dados: RascunhoLancamento = {
-    tipo, valor: Number(item.valor), descricao, categoria: item.categoria_sugerida || sugerirCategoriaTexto(descricao, tipo, cats).nome,
-    metodo: met ? rotuloMetodo(met) : null, metodoKind: met?.metodo_kind ?? null, diaFechamento: met?.dia_fechamento ?? null,
-    data: String(item.data).slice(0, 10), parcelas: null, competencia: null, metodoOrigem: "texto", pluggyTransactionId: item.pluggy_transaction_id,
-  };
-  // Mesmo rascunho se tocar de novo (não duplica)
-  const { data: existentes } = await admin.from("telegram_rascunhos").select("id").eq("user_id", userId).eq("chat_id", chatId)
-    .contains("dados", { pluggyTransactionId: item.pluggy_transaction_id }).limit(1);
-  let rascunhoId = existentes?.[0]?.id as number | undefined;
-  if (rascunhoId) await admin.from("telegram_rascunhos").update({ dados, status: "pendente" }).eq("id", rascunhoId);
-  else {
-    const { data: novo, error } = await admin.from("telegram_rascunhos").insert({ user_id: userId, chat_id: chatId, dados }).select("id").single();
-    if (error || !novo) { console.error(error); await responder("Erro ao montar o rascunho"); return; }
-    rascunhoId = novo.id as number;
-  }
-  await admin.from("telegram_rascunhos").update({ mensagem_id: cq.message.message_id }).eq("id", rascunhoId);
+  const r = await rascunhoDoAvisoPluggy(admin, userId, chatId, importadaId, cq.message.message_id);
+  if ("erro" in r) { await responder(r.erro); return; }
+  const { rascunhoId, dados } = r;
   await responder();
   await tg(token, "editMessageText", {
     chat_id: chatId, message_id: cq.message.message_id,

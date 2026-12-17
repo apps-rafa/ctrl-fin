@@ -301,7 +301,8 @@ export async function tratarRespostaRascunho(
   const novo = aplicarRespostaAoRascunho(rasc.dados as RascunhoLancamento, texto, (cats ?? []) as { nome: string; categoria_tipo: string | null; palavras_chave: string[] | null }[], (mets ?? []) as MetodoMenu[]);
   await supabaseAdmin.from("telegram_rascunhos").update({ dados: novo }).eq("id", rascunhoId);
   if (mensagemRespondidaId) await tg(token, "editMessageReplyMarkup", { chat_id: chatId, message_id: mensagemRespondidaId, reply_markup: { inline_keyboard: [] } });
-  await enviarRascunho(token, chatId, rascunhoId, novo, supabaseAdmin, tgUser.user_id);
+  // Rascunho que veio da Pluggy mantém o cabeçalho do banco (a mensagem não muda de cara ao responder)
+  await enviarRascunho(token, chatId, rascunhoId, novo, supabaseAdmin, tgUser.user_id, novo.pluggyTransactionId ? "🏦 Lançamento do banco (Pluggy)" : undefined);
 }
 
 /** Id do LANÇAMENTO (já gravado) de uma mensagem do bot com ✏️ Corrigir (ou o menu Editar/Apagar aberto). */
