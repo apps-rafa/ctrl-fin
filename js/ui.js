@@ -1260,7 +1260,7 @@ function gerarHTMLTransacao(trans, tipo, opts = {}) {
     // Fica ao lado do "1/3", antes dos chips de método/categoria — não mais
     // junto dos ícones de editar/excluir no fim da linha.
     const quitarCheckbox = (ehParcela && !trans.quitada && !opts.semAcoes)
-        ? `<label class="quitar-check" title="Quitar a partir deste mês"><input type="checkbox" name="quitar-parcela" data-act="quitar-parc" data-id="${trans.id}" ${trans.quitadoEm ? 'checked' : ''}> quitar</label>`
+        ? `<label class="quitar-check" aria-label="Quitar" title="Quitar a partir deste mês"><input type="checkbox" name="quitar-parcela" data-act="quitar-parc" data-id="${trans.id}" ${trans.quitadoEm ? 'checked' : ''}> <span class="quitar-txt">quitar</span><span class="quitar-ico" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M2 3.5v9l6-4.5zM8 3.5v9l6-4.5z" fill="currentColor"/></svg></span></label>`
         : '';
     // Lançamento programado (data futura quando foi criado/editado): o "Pago"/"Recebido" aparece a partir do dia programado (se a data é
     // variável, o tempo todo) e some quando você marca; só volta se a data for mudada para o futuro e chegar de novo.
