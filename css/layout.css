@@ -190,6 +190,8 @@ header.header {
 .seta-lateral:hover:not(:disabled) { opacity: 1; }
 .seta-lateral:disabled { opacity: .25; cursor: default; }
 .seta-lateral[hidden] { display: none; }
+/* Casinha (início): na cor do olho e da engrenagem, sem o apagado das setas */
+.seta-lateral.btn-home { color: var(--text); opacity: 1; }
 
 /* Tema + Configurações alinhados com a 3ª coluna do dashboard (Balanço /
    Gasto diário / Próximos, 150px) — mesma largura, começando na mesma
