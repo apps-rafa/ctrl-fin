@@ -229,6 +229,16 @@ function ligarNavegacao() {
         buscaGlobalEl.focus();
     });
 
+    // "✕" das páginas (Receita, Despesa, Recorrências, Recentes, Próximos): no mesmo lugar do "✕" do formulário de lançamento.
+    // Recentes mora na área da busca: fecha como o toggle do botão Recentes; as outras fecham a aba.
+    document.addEventListener('click', e => {
+        const x = e.target.closest('[data-fechar-pagina]');
+        if (!x) return;
+        e.preventDefault(); e.stopPropagation();
+        if (x.closest('#resultadoBusca')) atualizarBuscaGlobal();
+        else fecharAbas();
+    }, true);
+
     // "✕" do formulário de lançamento: cancela a edição (voltando pra tela de
     // origem) ou, num lançamento novo, só fecha a aba.
     const fecharFormEl = document.getElementById('fecharFormulario');

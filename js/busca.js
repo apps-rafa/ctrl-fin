@@ -126,6 +126,7 @@ async function mostrarRecemLancados(qtd = 5) {
         <div class="busca-ampla-resumo">
             <b>🕓 Recentes</b>
             <span>${itens.length} últimos</span>
+            <button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button>
         </div>
         <div class="rec-grupo-itens recentes-lista">${itens.map(i => gerarHTMLTransacao(i, i.tipo === 'entradas' ? 'entrada' : 'saida')).join('') || '<p class="empty-message">Nenhum lançamento ainda</p>'}</div>
         ${temMais ? `<button type="button" class="busca-ampla-btn" data-recentes-mais="${qtd + 5}">Carregar mais 5</button>` : ''}`;
