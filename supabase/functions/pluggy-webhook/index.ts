@@ -22,6 +22,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { categoriaPorPalavraChave } from "../_shared/palavras-chave.ts";
 import { enviarPush } from "../_shared/webpush.ts";
 import { aplicarFaturaPluggy, compDaFatura, type FaturaBanco } from "../_shared/fatura-pluggy.ts";
+import { ehTransferenciaPropria } from "../_shared/transferencia-propria.ts";
 import { analisarParecidos, textoParecidos, tecladoParecidos, montarAvisoPluggy } from "../_shared/parecidos.ts";
 
 const PLUGGY_API_URL = "https://api.pluggy.ai";
@@ -536,6 +537,7 @@ Deno.serve(async (req: Request) => {
       try {
         const linhas: Record<string, unknown>[] = [];
         const billPorTransacao = new Map<string, string>(); // pluggy_transaction_id -> billId (fatura em que o banco pôs a compra)
+        const transfPropria = new Set<string>(); // pluggy_transaction_id de transferências entre contas próprias: sem aviso
         let path: string | null =
           `/v2/transactions?accountId=${conta.account_id}&dateFrom=${dateFrom}`;
         while (path) {
@@ -553,6 +555,7 @@ Deno.serve(async (req: Request) => {
             if (categoriaTraduzida === "Rendimentos e dividendos") continue;
             const descricaoBanco = t.description || t.descriptionRaw || "";
             if (t.creditCardMetadata?.billId) billPorTransacao.set(t.id, String(t.creditCardMetadata.billId));
+            if (ehTransferenciaPropria(t)) transfPropria.add(String(t.id));
             linhas.push({
               pluggy_transaction_id: t.id,
               conta_id: conta.id,
@@ -582,12 +585,13 @@ Deno.serve(async (req: Request) => {
           const { data: inseridas, error: upsertError } = await supabaseAdmin
             .from("transacoes_importadas")
             .upsert(linhas, { onConflict: "user_id,pluggy_transaction_id", ignoreDuplicates: true })
-            .select("id, tipo, valor, data, descricao_banco, categoria_sugerida, metodo_sugerido, status");
+            .select("id, pluggy_transaction_id, tipo, valor, data, descricao_banco, categoria_sugerida, metodo_sugerido, status");
           if (upsertError) throw upsertError;
           const pendentes = (inseridas ?? []).filter((i) => i.status === "pendente");
           // Já existe lançamento igual (manual/bot)? Concilia e não avisa.
           const conciliados = await conciliarComExistentes(supabaseAdmin, conta.user_id, pendentes);
-          const paraAvisar = pendentes.filter((i) => !conciliados.has(i.id));
+          // Transferência entre contas próprias / PIX de você para você: fica na fila do app, mas sem aviso no Telegram
+          const paraAvisar = pendentes.filter((i) => !conciliados.has(i.id) && !transfPropria.has(String(i.pluggy_transaction_id)));
           novasNoTotal += paraAvisar.length;
           // conta que já sincronizou antes: compra publicada com atraso (data antiga) também avisa; 1ª sync: só o recente
           await notificarTelegramNovas(supabaseAdmin, conta.user_id, paraAvisar);

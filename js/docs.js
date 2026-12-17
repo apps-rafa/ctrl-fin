@@ -202,7 +202,7 @@ const DOCS_SECOES = [
       { t: 'Forma de pagamento da conta', r: 'Cada conta precisa estar ligada a uma forma de pagamento do app para sincronizar.',
         m: 'Sem essa ligação ("Selecione...") a sincronização é bloqueada, para nunca importar lançamentos sem forma. Escolha quais contas entram na sincronização.' },
       { t: 'Sincronizar e revisar', r: 'A sincronização traz as transações para uma fila de revisão; você confere, ajusta e importa.',
-        m: 'Escolha o período (mês/ano) e a conta. Na fila você pode editar categoria e descrição, ignorar itens, marcar prontos e importar. O app aprende as categorias que você usa para sugerir melhor e detecta duplicatas de lançamentos que você já tinha. Algo já confirmado em outro lugar (ex.: pelo Telegram) não é importado de novo. Rendimentos e dividendos podem ser ignorados ou agrupados (um lançamento por conta e por mês, com a soma do mês).' },
+        m: 'Escolha o período (mês/ano) e a conta. Na fila você pode editar categoria e descrição, ignorar itens, marcar prontos e importar. O app aprende as categorias que você usa para sugerir melhor e detecta duplicatas de lançamentos que você já tinha. Algo já confirmado em outro lugar (ex.: pelo Telegram) não é importado de novo. Rendimentos e dividendos podem ser ignorados ou agrupados (um lançamento por conta e por mês, com a soma do mês). Transferências entre as suas próprias contas (inclusive PIX enviado ou recebido de você mesmo) entram na fila, mas não geram aviso no Telegram nem notificação no aparelho.' },
       { t: 'Histórico e ignoradas', r: 'O que já foi conciliado e o que foi ignorado ficam guardados, com opção de editar, excluir ou reativar.',
         m: 'Assim nada se perde e você pode voltar atrás numa decisão.' },
     ],

@@ -142,8 +142,8 @@ header.header {
     font-size: .68rem;
     font-weight: var(--font-weight-bold);
     color: var(--text-muted);
-    margin-left: .3rem;
-    padding-left: .5rem;
+    margin-left: .1rem;
+    padding-left: .3rem;
     border-left: 1px solid var(--border);
 }
 
@@ -171,6 +171,9 @@ header.header {
 .seta-lateral.seta-esq { transform: rotate(-90deg); }
 .seta-lateral.seta-dir { transform: rotate(90deg); }
 .seta-lateral.btn-home { display: inline-flex; align-items: center; justify-content: center; }
+/* Setas ◀ ▶ um pouco menores; a casinha (início) um pouco maior */
+.seta-lateral.seta-esq, .seta-lateral.seta-dir { min-width: 17px; width: 17px; height: 17px; font-size: 9px; }
+.seta-lateral.btn-home { min-width: 24px; width: 24px; height: 24px; }
 /* animations.css zera qualquer transform em :hover/:active/:focus (regra
    global, !important, pra evitar "pulos" de outros botões) — sem essas
    linhas aqui (mais específicas, então vencem mesmo com !important dos
@@ -241,12 +244,14 @@ header.header {
 }
 /* Impede que o "* { font-size }" do mobile aumente este texto filho */
 .month-bar .month-btn--config .cfg-label { font-size: inherit; }
-/* Emoji da engrenagem um pouco maior que o texto do botão */
+/* Engrenagem (SVG, na cor do texto) um pouco maior que o texto do botão */
 .month-bar .month-btn--config .cfg-ico {
+    display: inline-flex;
+    align-items: center;
     font-size: 1.05rem;
     line-height: 1;
-    vertical-align: -0.12em;
 }
+.month-bar .month-btn--config .cfg-ico svg { display: block; }
 /* 3 níveis: "Configurações" -> "Config." -> só a engrenagem. Prioridade é
    do calendário (a barra de mês é o que importa nessa linha) — por padrão
    já entra em "Config." (curto); só usa o texto cheio "Configurações" numa
