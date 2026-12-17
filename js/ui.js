@@ -327,11 +327,24 @@ function _ligarFilaManual(box, onde) {
 /** Botões "Confirmar/Aceitar todas" e "Apagar todas" (Duplicatas e A confirmar, inclusive os de cada conjunto de duplicatas): se o cabeçalho não comporta o texto (o título nunca quebra
  *  em 2 linhas), ficam só o ✓ e a lixeira. */
 function ajustarBotoesTodas() {
-    document.querySelectorAll('.rec-grupo[data-nome="__duplicatas__"] > summary, .rec-grupo[data-nome="__aconfirmar__"] > summary, details[data-pend$=":ac"] > summary, details[data-pend$=":dup"] > summary, details.subgrupo[data-dupset] > summary').forEach(sm => {
+    document.querySelectorAll('.rec-grupo[data-nome="__duplicatas__"] > summary, .rec-grupo[data-nome="__aconfirmar__"] > summary, .rec-grupo[data-nome="__busca_duplicatas__"] > summary, .rec-grupo[data-nome="__busca_aconfirmar__"] > summary, details[data-pend$=":ac"] > summary, details[data-pend$=":dup"] > summary, details.subgrupo[data-dupset] > summary').forEach(sm => {
         const btns = sm.querySelectorAll('.mini-btn');
         btns.forEach(b => b.classList.remove('so-ico'));
         if (!sm.clientWidth) return; // grupo oculto: mede quando aparecer
-        if (sm.scrollWidth > sm.clientWidth + 1) btns.forEach(b => b.classList.add('so-ico'));
+        // Soma o que o cabeçalho ocupa de verdade (sem os espaçadores que esticam) e exige uma folga: "cabe por 1px", com o
+        // total colado na borda, também vira só ícone.
+        // (a setinha ▸ do summary é pseudo-elemento: a conta começa no 1º filho)
+        const cs = getComputedStyle(sm);
+        const filhos = [...sm.children].filter(c => getComputedStyle(c).display !== 'none' && !/espaco/.test(c.className));
+        let apertado = sm.scrollWidth > sm.clientWidth + 1;
+        if (!apertado && filhos.length) {
+            const fim = sm.getBoundingClientRect().right - parseFloat(cs.borderRightWidth || 0) - parseFloat(cs.paddingRight || 0);
+            const util = fim - filhos[0].getBoundingClientRect().left;
+            const gap = parseFloat(cs.columnGap) || 0;
+            const ocupado = filhos.reduce((s, c) => s + c.getBoundingClientRect().width, 0) + gap * (filhos.length - 1);
+            apertado = ocupado > util - 16;
+        }
+        if (apertado) btns.forEach(b => b.classList.add('so-ico'));
     });
 }
 window.addEventListener('resize', () => ajustarBotoesTodas());
