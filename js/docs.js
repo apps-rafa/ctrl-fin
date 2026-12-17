@@ -173,6 +173,7 @@ const DOCS_SECOES = [
   {
     id: 'config', emoji: '⚙️', titulo: 'Configurações',
     itens: [
+      { t: 'Abas da Configuração', r: 'Categorias, Formas de pagamento, Feriados, Open Finance, Notificações, E-mails e Dados. Ao rolar a página, a fileira de abas fica fixa logo abaixo do topo, para trocar de aba sem voltar lá em cima.' },
       { t: 'Categorias', r: 'Categorias de Receita e de Despesa: criar, renomear, reordenar (▲▼), ordenar A→Z, ativar/desativar, remover e trocar a cor.',
         m: 'Receita e Despesa são listas separadas (o mesmo nome pode existir nas duas, cada uma com a sua cor). Fixas: <b>Reembolso</b> e <b>Dinheiro</b> (Receita) e <b>Estorno</b> (Despesa, só aparece com cartão de crédito). Renomear uma categoria atualiza todos os lançamentos antigos.' },
       { t: 'Como o app sugere a categoria', r: 'Em Categorias, o bloco "🪄 Como o app sugere a categoria" tem os grupos Despesas e Receitas, com as categorias coloridas como nos lançamentos. Toque numa para ver e editar as palavras-chave dela: apague com o × ou adicione novas.',

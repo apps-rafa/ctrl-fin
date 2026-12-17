@@ -21,6 +21,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Reserva a faixa da barra de rolagem só quando ela existe de fato
     configurarGutterScroll();
 
+    // Altura do topo fixo, pra menus sticky grudarem logo abaixo dele
+    configurarAlturaTopo();
+
     // Configurar event listeners
     configurarEventListeners();
 
@@ -99,6 +102,20 @@ function configurarGutterScroll() {
     new ResizeObserver(sincronizar).observe(main);
     new MutationObserver(sincronizar).observe(main, { childList: true, subtree: true });
     window.addEventListener('resize', sincronizar);
+}
+
+/**
+ * Publica a altura do topo fixo (.topo: header + barra de meses + pendências
+ * + mini-resumo, que varia) em --altura-topo no <html>. Menus "sticky" das
+ * páginas (ex.: sub-abas da Configuração) grudam logo abaixo dele ao rolar.
+ */
+function configurarAlturaTopo() {
+    const topo = document.querySelector('.topo');
+    if (!topo) return;
+    const sincronizar = () =>
+        document.documentElement.style.setProperty('--altura-topo', topo.offsetHeight + 'px');
+    sincronizar();
+    new ResizeObserver(sincronizar).observe(topo);
 }
 
 /**
