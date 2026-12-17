@@ -417,14 +417,15 @@
         font-size: 0.85rem;
     }
 
-    /* Aperta: só as setas ficam, o texto "Despesa"/"Receita" some */
-    .tipo-label { display: none; }
-
-    .tipo-btn {
-        flex: none;
-        padding: 0.4rem 0.55rem;
-    }
+    /* Celular: "Despesa"/"Receita" continuam, um pouco menores (só somem numa tela muito estreita, abaixo) */
+    .tipo-btn { font-size: 0.7rem; padding: 0 0.3rem; }
 }
+@media (max-width: 300px) {
+    .tipo-label { display: none; }
+}
+/* Despesa/Receita com a mesma altura do ✕ ao lado (2rem): a linha fica alinhada */
+.form-header > .tipo-selector { box-sizing: border-box; height: 2rem; padding: 0.15rem; align-self: flex-start; }
+.form-header > .tipo-selector > .tipo-btn { height: 100%; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
 
 [hidden] { display: none !important; }
 
