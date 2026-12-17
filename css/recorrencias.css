@@ -10,7 +10,7 @@
 @media (max-width: 542px) { .rec-btn-criar { font-size: .66rem; } }
 .rec-btn-criar[hidden], .rec-lista[hidden], .rec-acoes-topo[hidden] { display: none; }
 /* "+ Criar recorrência" e "Gerar recorrências" lado a lado, dividindo a largura por igual */
-.rec-acoes-topo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin: 0 0 .4rem; }
+.rec-acoes-topo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: center; gap: .4rem; margin: 0 0 .5rem; }
 .rec-acoes-topo .rec-btn-criar { margin: 0; }
 
 .rec-form { margin-bottom: var(--spacing-md); }

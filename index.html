@@ -187,13 +187,14 @@
             <!-- Tab: Entradas -->
             <section id="entradas" class="tab-content">
                 <div class="transacoes-container">
-                    <div id="duplicatasEntradas"></div>
                     <div class="modo-lista-linha">
                         <button type="button" class="modo-lista-icone" id="modoEntradasIcone" title="Tirar filtro (ordem cronológica)" aria-label="Tirar filtro"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 4h18v2.5l-7 8V19l-4 2v-6.5l-7-8V4z"/></svg></button>
                         <div class="modo-lista" id="modoEntradas">
                             <button type="button" class="modo-btn" data-modo="categoria" data-full="🏷️ Categoria" data-emoji="🏷️">🏷️ Categoria</button>
                         </div>
+                        <button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button>
                     </div>
+                    <div id="duplicatasEntradas"></div>
                     <div id="entradasLista" class="transacoes-lista">
                         <!-- Entradas serão listadas aqui -->
                     </div>
@@ -203,14 +204,15 @@
             <!-- Tab: Saídas -->
             <section id="saidas" class="tab-content">
                 <div class="transacoes-container">
-                    <div id="duplicatasSaidas"></div>
                     <div class="modo-lista-linha">
                         <button type="button" class="modo-lista-icone" id="modoSaidasIcone" title="Tirar filtro (ordem cronológica)" aria-label="Tirar filtro"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 4h18v2.5l-7 8V19l-4 2v-6.5l-7-8V4z"/></svg></button>
                         <div class="modo-lista" id="modoSaidas">
                             <button type="button" class="modo-btn" data-modo="metodo" data-full="💳 Forma de pagamento" data-emoji="💳">💳 Forma de pagamento</button>
                             <button type="button" class="modo-btn" data-modo="categoria" data-full="🏷️ Categoria" data-emoji="🏷️">🏷️ Categoria</button>
                         </div>
+                        <button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button>
                     </div>
+                    <div id="duplicatasSaidas"></div>
                     <div id="saidasLista" class="transacoes-lista">
                         <!-- Saídas serão listadas aqui -->
                     </div>
@@ -220,6 +222,7 @@
             <!-- Tab: Próximas (faturas de cartão de crédito do mês) -->
             <section id="proximas" class="tab-content">
                 <div class="proximas-container">
+                    <div class="pagina-topo"><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button></div>
                     <div id="proximasLista" class="transacoes-lista">
                         <!-- Faturas de cartão -->
                     </div>
@@ -374,6 +377,7 @@
                 <div id="recAcoesTopo" class="rec-acoes-topo">
                     <button type="button" id="recBtnCriar" class="rec-btn-criar"><span class="tab-mais">+</span> Criar recorrência</button>
                     <button type="button" id="recBtnGerar" class="rec-btn-criar" title="Lança as recorrências do mês selecionado (só as que ainda não existem)"><span class="tab-mais">⟳</span> Gerar recorrências</button>
+                    <button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button>
                 </div>
 
                 <form id="recForm" class="form-transacao rec-form" hidden novalidate>

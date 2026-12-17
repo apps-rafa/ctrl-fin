@@ -361,6 +361,12 @@ body.editando-lancamento #resultadoBusca { display: none !important; }
     font-size: .85rem; line-height: 1; cursor: pointer;
 }
 .form-fechar:hover { background: var(--surface-3); color: var(--text); }
+/* O mesmo "✕" nas páginas (Receita, Despesa, Recorrências, Recentes, Próximos): à direita da 1ª linha, no mesmo lugar do formulário */
+.pagina-fechar { margin-left: auto; }
+.form-header > .form-fechar { align-self: flex-start; } /* no formulário também no topo da linha: o ✕ fica na mesma altura em todas as páginas */
+.modo-lista-linha > .pagina-fechar { margin-left: 0; }
+.pagina-topo { display: flex; justify-content: flex-end; margin: 0 0 .5rem; }
+.busca-ampla-resumo > .pagina-fechar { flex: none; }
 
 /* Formulário na mesma largura da busca e do dashboard: o padding próprio dele
    somava com o da faixa (.area-conteudo) e o estreitava. Distância busca →
