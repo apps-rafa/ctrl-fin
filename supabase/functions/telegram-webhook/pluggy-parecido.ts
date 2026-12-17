@@ -3,11 +3,11 @@
 
 import type { createClient } from "npm:@supabase/supabase-js@2";
 import { rotuloMetodo } from "./util.ts";
-import { limparLinks, sugerirCategoriaTexto, type RascunhoLancamento } from "./parser.ts";
+import { limparLinks, type RascunhoLancamento } from "./parser.ts";
 import { carregarListasUsuario, tecladoRascunho, textoLancamento } from "./lancamentos.ts";
 import { tratarRascunhoEditar } from "./callbacks.ts";
 import { tg } from "./util.ts";
-import { analisarParecidos, montarAvisoPluggy, competenciaAvisoPluggy } from "../_shared/parecidos.ts";
+import { analisarParecidos, montarAvisoPluggy, competenciaAvisoPluggy, CATEGORIA_PADRAO_PLUGGY } from "../_shared/parecidos.ts";
 import { responderDecisaoParecido, acaoDe } from "./decisao-parecido.ts";
 
 type Admin = ReturnType<typeof createClient>;
@@ -87,10 +87,10 @@ export async function rascunhoDoAvisoPluggy(
   const tipo: "entradas" | "saidas" = item.tipo === "entradas" ? "entradas" : "saidas";
   const listas = await carregarListasUsuario(admin, userId);
   if (!met && tipo === "entradas") met = listas.metodos.find((m) => m.metodo_kind === "PIX" || m.metodo_kind === "PIX/Débito") ?? null;
-  const cats = listas.catsInfo.filter((c) => c.categoria_tipo === tipo);
   const descricao = limparLinks(item.descricao_banco || "");
   const dados: RascunhoLancamento = {
-    tipo, valor: Number(item.valor), descricao, categoria: item.categoria_sugerida || sugerirCategoriaTexto(descricao, tipo, cats).nome,
+    // sem categoria sugerida: "Outros", a mesma que o aviso mostra e o ✅ Confirmar grava
+    tipo, valor: Number(item.valor), descricao, categoria: item.categoria_sugerida || CATEGORIA_PADRAO_PLUGGY,
     metodo: met ? rotuloMetodo(met) : null, metodoKind: met?.metodo_kind ?? null, diaFechamento: met?.dia_fechamento ?? null,
     data: String(item.data).slice(0, 10), parcelas: null, competencia: null, metodoOrigem: "texto", pluggyTransactionId: item.pluggy_transaction_id,
   };

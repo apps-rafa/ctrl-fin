@@ -97,6 +97,9 @@ const MESES_ABREV = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Se
 const mesAbrevAno = (iso: string) => `${MESES_ABREV[Number(iso.slice(5, 7)) - 1]}/${iso.slice(0, 4)}`;
 
 /** Forma de pagamento ligada à conta: rótulo (como no app) e tipo ("Crédito" mostra "Mês da fatura" e "Parcelas"). */
+/** Categoria do lançamento do banco quando a sincronização não sugeriu nenhuma: o aviso, o ✅ Confirmar e o rascunho usam a mesma. */
+export const CATEGORIA_PADRAO_PLUGGY = "Outros";
+
 export type MetodoAviso = { rotulo: string; kind: string | null } | null;
 
 /** Mês (competência) em que a transação do banco será gravada: no cartão de crédito, a fatura já fechada empurra a compra
@@ -124,7 +127,7 @@ export function montarAvisoPluggy(
   const data = String(item.data).slice(0, 10);
   const mes = competencia || `${data.slice(0, 7)}-01`;
   const ehCreditoSaida = item.tipo !== "entradas" && metodo?.kind === "Crédito";
-  const categoria = item.categoria_sugerida;
+  const categoria = item.categoria_sugerida || CATEGORIA_PADRAO_PLUGGY;
   const descricao = limpar(item.descricao_banco || "");
   const parcelado = Number(item.parcelas_total) > 1 && Number(item.parcela_num) >= 1;
   const texto = [
@@ -132,7 +135,7 @@ export function montarAvisoPluggy(
     item.tipo === "entradas" ? "💰 Receita" : "💸 Despesa",
     `Valor: ${moeda(Math.abs(Number(item.valor)))}`,
     `Data: ${fmtDataLonga(data)}`,
-    `Categoria: ${categoria ? escHtml(categoria) : "(sem sugestão — escolha no ✏️ Editar)"}`,
+    `Categoria: ${escHtml(categoria)}`,
     `Descrição: ${descricao ? escHtml(descricao) : "(em branco)"}`,
     `Forma de pgto.: ${metodo ? escHtml(metodo.rotulo) : "nenhuma ligada à conta — ajuste no app"}`,
     `${ehCreditoSaida ? "Mês da fatura" : "Mês"}: ${mesAbrevAno(mes)}`,
@@ -141,9 +144,9 @@ export function montarAvisoPluggy(
     "Confirma?",
   ].filter((l) => l !== null).join("\n");
   // Mesmos botões do rascunho, numa linha: ✅ Confirmar lança · ✏️ Editar vira rascunho (com o formulário) ·
-  // ❌ Cancelar descarta a transação (e deixa ♻️ Resgatar pra voltar atrás). Sem categoria, só dá pra lançar pelo Editar.
+  // ❌ Cancelar descarta a transação (e deixa ♻️ Resgatar pra voltar atrás). Sem categoria sugerida, vai como "Outros".
   const botoes = [[
-    ...(categoria ? [{ text: "✅ Confirmar", callback_data: `confirmar:${item.id}` }] : []),
+    { text: "✅ Confirmar", callback_data: `confirmar:${item.id}` },
     { text: "✏️ Editar", callback_data: `pgeditar:${item.id}` },
     { text: "❌ Cancelar", callback_data: `ignorar:${item.id}` },
   ]];
