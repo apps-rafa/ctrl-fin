@@ -258,11 +258,14 @@
             <!-- Tab: Documentação (explica todas as funcionalidades; conteúdo em js/docs.js) -->
             <section id="docs" class="tab-content">
                 <div class="docs-container">
-                    <div class="docs-topo">
-                        <h2>📖 Documentação</h2>
-                        <button type="button" id="docsFechar" class="docs-fechar">✕ Fechar</button>
+                    <!-- Título + busca: fixos ao rolar (sticky, ver css/layout.css) -->
+                    <div class="docs-fixo">
+                        <div class="docs-topo">
+                            <h2>📖 Documentação</h2>
+                            <button type="button" id="docsFechar" class="docs-fechar">✕ Fechar</button>
+                        </div>
+                        <input type="search" id="docsBusca" class="docs-busca" placeholder="🔎 Buscar na documentação..." autocomplete="off" aria-label="Buscar na documentação">
                     </div>
-                    <input type="search" id="docsBusca" class="docs-busca" placeholder="🔎 Buscar na documentação..." autocomplete="off" aria-label="Buscar na documentação">
                     <div id="docsIndice" class="docs-indice" aria-label="Assuntos"></div>
                     <div id="docsConteudo"></div>
                 </div>
