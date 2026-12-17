@@ -90,24 +90,45 @@ export function tecladoParecidos(origem: OrigemAviso, id: number | string, podeA
 /** Texto para mensagem com parse_mode HTML: descrição do banco com "_", "*", "<"... nunca quebra o envio. */
 const escHtml = (s: string) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Aviso de lançamento novo da Pluggy (enviar com parse_mode "HTML"). */
+const MESES_ABREV = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+/** '2026-10-15' -> 'Out/2026' (igual ao mesAbrevAno do telegram-webhook) */
+const mesAbrevAno = (iso: string) => `${MESES_ABREV[Number(iso.slice(5, 7)) - 1]}/${iso.slice(0, 4)}`;
+
+/** Forma de pagamento ligada à conta: rótulo (como no app) e tipo ("Crédito" mostra "Mês da fatura" e "Parcelas"). */
+export type MetodoAviso = { rotulo: string; kind: string | null } | null;
+
+/** Aviso de lançamento novo da Pluggy (enviar com parse_mode "HTML"), no MESMO formato do rascunho de uma compra no
+ *  cartão (textoLancamento do telegram-webhook): Despesa/Valor/Data/Categoria/Descrição/Forma de pgto./Mês + "Confirma?".
+ *  O cabeçalho é o mesmo do rascunho e da resposta "✅ Lançado" da Pluggy: a mensagem não muda de cara ao editar/lançar. */
 export function montarAvisoPluggy(
-  item: { id: number; tipo: string; valor: number; data: string; descricao_banco: string | null; categoria_sugerida: string | null },
-  metodoTxt: string | null, limpar: (t: string) => string,
+  item: {
+    id: number; tipo: string; valor: number; data: string; descricao_banco: string | null; categoria_sugerida: string | null;
+    parcela_num?: number | null; parcelas_total?: number | null;
+  },
+  metodo: MetodoAviso, limpar: (t: string) => string,
 ): { texto: string; botoes: unknown[][] } {
-  const sinal = item.tipo === "entradas" ? "+" : "-";
-  const emoji = item.tipo === "entradas" ? "💰" : "💸";
-  const dataFmt = new Date(`${item.data}T00:00:00`).toLocaleDateString("pt-BR");
+  const data = String(item.data).slice(0, 10);
+  const ehCreditoSaida = item.tipo !== "entradas" && metodo?.kind === "Crédito";
+  const categoria = item.categoria_sugerida;
+  const descricao = limpar(item.descricao_banco || "");
+  const parcelado = Number(item.parcelas_total) > 1 && Number(item.parcela_num) >= 1;
   const texto = [
-    `${emoji} <b>Novo lançamento via Pluggy</b>`,
-    `${sinal} ${moeda(item.valor)} — ${dataFmt}`,
-    item.descricao_banco ? `<i>${escHtml(limpar(item.descricao_banco))}</i>` : null,
-    item.categoria_sugerida ? `Categoria sugerida: ${escHtml(item.categoria_sugerida)}` : "Sem sugestão de categoria — confirme pelo app",
-    metodoTxt ? `Método: ${escHtml(metodoTxt)}` : null,
-  ].filter(Boolean).join("\n");
-  // ✏️ Editar vira rascunho (com o formulário); ❌ Cancelar descarta a transação — e deixa ♻️ Resgatar pra voltar atrás
+    "🏦 Lançamento do banco (Pluggy)",
+    item.tipo === "entradas" ? "💰 Receita" : "💸 Despesa",
+    `Valor: ${moeda(Math.abs(Number(item.valor)))}`,
+    `Data: ${fmtDataLonga(data)}`,
+    `Categoria: ${categoria ? escHtml(categoria) : "(sem sugestão — escolha no ✏️ Editar)"}`,
+    `Descrição: ${descricao ? escHtml(descricao) : "(em branco)"}`,
+    `Forma de pgto.: ${metodo ? escHtml(metodo.rotulo) : "nenhuma ligada à conta — ajuste no app"}`,
+    `${ehCreditoSaida ? "Mês da fatura" : "Mês"}: ${mesAbrevAno(data)}`,
+    ehCreditoSaida && categoria !== "Estorno" ? (parcelado ? `Parcela: ${item.parcela_num} de ${item.parcelas_total}` : "Parcelas: à vista") : null,
+    "",
+    "Confirma?",
+  ].filter((l) => l !== null).join("\n");
+  // Mesmos botões do rascunho, numa linha: ✅ Confirmar lança · ✏️ Editar vira rascunho (com o formulário) ·
+  // ❌ Cancelar descarta a transação (e deixa ♻️ Resgatar pra voltar atrás). Sem categoria, só dá pra lançar pelo Editar.
   const botoes = [[
-    ...(item.categoria_sugerida ? [{ text: "✅ Confirmar", callback_data: `confirmar:${item.id}` }] : []),
+    ...(categoria ? [{ text: "✅ Confirmar", callback_data: `confirmar:${item.id}` }] : []),
     { text: "✏️ Editar", callback_data: `pgeditar:${item.id}` },
     { text: "❌ Cancelar", callback_data: `ignorar:${item.id}` },
   ]];

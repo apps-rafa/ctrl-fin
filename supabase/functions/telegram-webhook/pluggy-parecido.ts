@@ -42,12 +42,12 @@ export async function tratarDecisaoPluggy(
       return true;
     },
     outro: async () => {
-      let metodoTxt: string | null = null;
+      let metodo: { rotulo: string; kind: string | null } | null = null;
       if (item.metodo_sugerido) {
         const { data: m } = await admin.from("menu_itens").select("nome, metodo_kind, banco").eq("id", item.metodo_sugerido).maybeSingle();
-        metodoTxt = m ? rotuloMetodo(m) : null;
+        metodo = m ? { rotulo: rotuloMetodo(m), kind: m.metodo_kind } : null;
       }
-      const { texto, botoes } = montarAvisoPluggy(item, metodoTxt, limparLinks);
+      const { texto, botoes } = montarAvisoPluggy(item, metodo, limparLinks);
       await tg(token, "sendMessage", { chat_id: chatId, text: texto, parse_mode: "HTML", reply_markup: { inline_keyboard: botoes } });
     },
   });
@@ -76,7 +76,7 @@ export async function tratarAvisoPluggy(
     // só volta o que foi ignorado (não reabre o que já foi lançado)
     const { data: volta } = await admin.from("transacoes_importadas").update({ status: "pendente" }).eq("id", importadaId).eq("user_id", userId).eq("status", "ignorada").select("id");
     if (!volta?.length) { await responder("Esse lançamento já foi tratado"); return; }
-    const { texto, botoes } = montarAvisoPluggy(item, met ? rotuloMetodo(met) : null, limparLinks);
+    const { texto, botoes } = montarAvisoPluggy(item, met ? { rotulo: rotuloMetodo(met), kind: met.metodo_kind } : null, limparLinks);
     await responder("Resgatado ♻️");
     await tg(token, "editMessageText", { chat_id: chatId, message_id: cq.message.message_id, text: texto, parse_mode: "HTML", reply_markup: { inline_keyboard: botoes } });
     return;

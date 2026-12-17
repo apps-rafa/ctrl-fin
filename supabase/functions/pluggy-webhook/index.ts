@@ -82,6 +82,8 @@ interface ItemNovoTelegram {
   descricao_banco: string | null;
   categoria_sugerida: string | null;
   metodo_sugerido: number | null;
+  parcela_num?: number | null;
+  parcelas_total?: number | null;
 }
 
 /** Texto vindo do banco sem endereço de site ("apple.com/bill" -> "Apple"): o Telegram transformava em link com pré-visualização. */
@@ -143,10 +145,10 @@ async function notificarTelegramNovas(
     ? await supabaseAdmin.from("menu_itens").select("id, nome, metodo_kind, banco").in("id", metodoIds)
     : { data: [] as { id: number; nome: string; metodo_kind: string | null; banco: string | null }[] };
 
-  const nomeMetodo = (id: number | null) => {
+  const metodoDoItem = (id: number | null) => {
     if (!id) return null;
     const m = (metodos ?? []).find((x: { id: number }) => x.id === id);
-    return m ? rotuloMetodo(m) : null;
+    return m ? { rotulo: rotuloMetodo(m), kind: m.metodo_kind } : null;
   };
 
   for (const item of itens) {
@@ -159,7 +161,7 @@ async function notificarTelegramNovas(
         continue;
       }
     } catch (e) { console.error("parecidos (pluggy):", e); }
-    const { texto, botoes } = montarAvisoPluggy(item, nomeMetodo(item.metodo_sugerido), limparLinks);
+    const { texto, botoes } = montarAvisoPluggy(item, metodoDoItem(item.metodo_sugerido), limparLinks);
     await enviarMensagemTelegram(token, tgUser.chat_id, texto, botoes);
   }
 }
@@ -585,7 +587,7 @@ Deno.serve(async (req: Request) => {
           const { data: inseridas, error: upsertError } = await supabaseAdmin
             .from("transacoes_importadas")
             .upsert(linhas, { onConflict: "user_id,pluggy_transaction_id", ignoreDuplicates: true })
-            .select("id, pluggy_transaction_id, tipo, valor, data, descricao_banco, categoria_sugerida, metodo_sugerido, status");
+            .select("id, pluggy_transaction_id, tipo, valor, data, descricao_banco, categoria_sugerida, metodo_sugerido, parcela_num, parcelas_total, status");
           if (upsertError) throw upsertError;
           const pendentes = (inseridas ?? []).filter((i) => i.status === "pendente");
           // Já existe lançamento igual (manual/bot)? Concilia e não avisa.
