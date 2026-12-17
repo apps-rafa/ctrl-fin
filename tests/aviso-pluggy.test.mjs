@@ -36,8 +36,8 @@ test("aviso da Pluggy: parcela do banco, receita e sem categoria", () => {
   assert.match(rec.texto, /💰 Receita\nValor/);
   assert.match(rec.texto, /\nMês: Out\/2026\n/);
   assert.doesNotMatch(rec.texto, /Parcela/);
-  assert.match(rec.texto, /Categoria: \(sem sugestão — escolha no ✏️ Editar\)/);
-  assert.deepEqual(rec.botoes[0].map((b) => b.text), ["✏️ Editar", "❌ Cancelar"]);
+  assert.match(rec.texto, /Categoria: Outros\n/);
+  assert.deepEqual(rec.botoes[0].map((b) => b.text), ["✅ Confirmar", "✏️ Editar", "❌ Cancelar"]);
 });
 
 test("aviso da Pluggy mostra o mês em que vai gravar (fatura já fechada -> seguinte)", () => {

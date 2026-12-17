@@ -35,7 +35,7 @@ import { executarLembretes, tratarPagoVencimento } from "./lembretes.ts";
 import { tratarRespostaFechamento } from "./fechamento.ts";
 import { responderPendencias, abrirDuplicata, aprovarDuplicata } from "./pendencias.ts";
 import { processarEmailConta, tratarDecisaoEmail, tratarDecisaoSms } from "./email.ts";
-import { analisarParecidos, textoParecidos, tecladoParecidos } from "../_shared/parecidos.ts";
+import { analisarParecidos, textoParecidos, tecladoParecidos, CATEGORIA_PADRAO_PLUGGY } from "../_shared/parecidos.ts";
 import { tratarDecisaoPluggy, tratarAvisoPluggy, idAvisoPluggyDaResposta, rascunhoDoAvisoPluggy } from "./pluggy-parecido.ts";
 import { manutencaoOcorrencias } from "../_shared/ocorrencias.ts";
 import {
@@ -732,11 +732,8 @@ Deno.serve(async (req: Request) => {
         return json({ ok: true });
       }
 
-      // Confirmar — precisa de categoria sugerida (sem isso, pede pra ir no app).
-      if (!item.categoria_sugerida) {
-        await tg(token, "answerCallbackQuery", { callback_query_id: cq.id, text: "Sem categoria sugerida — confirme pelo app", show_alert: true });
-        return json({ ok: true });
-      }
+      // Confirmar — sem categoria sugerida, vai como "Outros" (o mesmo que o aviso mostra).
+      const categoriaPluggy = item.categoria_sugerida || CATEGORIA_PADRAO_PLUGGY;
 
       // Reserva a importada ANTES de gravar (update condicional, atômico): dois toques seguidos no Confirmar (ou o
       // Telegram reenviando o update) não criam o lançamento duas vezes — só quem reservou grava.
@@ -758,7 +755,7 @@ Deno.serve(async (req: Request) => {
       // Mesmo mês do rascunho e do aviso: no crédito, a fatura já fechada empurra a compra para a seguinte
       const dadosPluggy: RascunhoLancamento = {
         tipo: item.tipo === "entradas" ? "entradas" : "saidas", valor: Number(item.valor), data: String(item.data).slice(0, 10),
-        categoria: item.categoria_sugerida, descricao: limparLinks(item.descricao_banco || ""),
+        categoria: categoriaPluggy, descricao: limparLinks(item.descricao_banco || ""),
         metodo: metodoObj ? rotuloMetodo(metodoObj) : null, metodoKind: metodoObj?.metodo_kind ?? null, diaFechamento: metodoObj?.dia_fechamento ?? null,
         competencia: null, parcelas: null,
       };
@@ -773,7 +770,7 @@ Deno.serve(async (req: Request) => {
           data: item.data,
           valor: item.valor,
           metodo: metodoObj ? rotuloMetodo(metodoObj) : null,
-          categoria: item.categoria_sugerida,
+          categoria: categoriaPluggy,
           descricao: limparLinks(item.descricao_banco || ""),
           forma_pagamento: "À vista",
           tipo_recorrencia: "Pontual",
