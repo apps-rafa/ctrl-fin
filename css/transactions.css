@@ -737,6 +737,7 @@ body .despesa-item { padding-left: 1.55rem !important; }
 .busca-ampla-btn small { display: block; margin-top: .15rem; font-weight: 400; color: var(--text-muted); font-size: .68rem; }
 .busca-ampla-resumo { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 0 0 .8rem; font-size: .8rem; }
 .busca-ampla-resumo span { color: var(--text-muted); flex: 1 1 12rem; }
+.busca-ampla-resumo .busca-dica { flex: 1 1 100%; color: var(--text-muted); font-size: .68rem; }
 
 /* Dica "buscar em todos os meses" acoplada à barra de busca */
 
@@ -837,8 +838,9 @@ body:has(.tab-content.active) #filaHome, body.buscando #filaHome { display: none
 .conc-selos-col .conc-selo { position: static; font-size: .7rem; }
 .despesa-item.com-2-selos { min-height: 3.1rem; }
 @media (max-width: 480px) { .conc-selos-col .conc-selo { font-size: .58rem; } }
-/* Recentes: 2 linhas de descrição reservadas (linhas sem descrição têm a mesma altura das demais) */
-.despesa-desc--reserva { min-height: calc(2 * 1.15 * .78rem); }
+/* Recentes: a zebra vai de ponta a ponta da área (cobre o recuo lateral dela); o conteúdo fica no mesmo lugar */
+#resultadoBusca .recentes-lista { margin-inline: -16px; }
+#resultadoBusca .recentes-lista > .despesa-item { padding-left: calc(.8rem + 16px); padding-right: calc(.3rem + 16px); }
 /* 🔁 na descrição: centrado na 1ª linha (não no meio da caixa, que nos Recentes reserva 2 linhas e em textos longos quebra) */
 .despesa-desc > .conc-selo--in { top: calc(.78rem * 1.15 / 2); }
 /* grupo semanal: contorno contínuo (sem o tracejado do cabeçalho) */

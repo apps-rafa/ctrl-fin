@@ -1270,7 +1270,7 @@ function gerarHTMLTransacao(trans, tipo, opts = {}) {
     // Marcado hoje: continua marcado até o dia seguinte (desmarcar reverte); depois some.
     const _pagoHoje = !opts.semAcoes && marcadoPagoHoje(trans, hojeISO());
     const pagoCheck = (!opts.semAcoes && (_pagoHoje || deveMostrarPagoRecebido(trans, hojeISO(), { credito: !!(_metTrans && _metTrans.metodoKind === 'Crédito'), estorno: _ehEstornoCartao(trans), parcela: ehParcela })))
-        ? `<label class="pago-check" aria-label="${_rotPago}" title="${_pagoHoje ? `Desmarcar ${_rotPago.toLowerCase()} (volta a ser programado)` : `Marcar como ${_rotPago.toLowerCase()}${semDefinicao ? ' (a data passa a ser hoje)' : ''}`}"><input type="checkbox" name="marcar-pago" data-act="marcar-pago" data-id="${trans.id}"${_pagoHoje ? ' checked' : ''}> <span class="pago-txt-full">${_rotPago}</span><span class="pago-txt-ok">OK</span></label>`
+        ? `<label class="pago-check" aria-label="${_rotPago}" title="${_pagoHoje ? `Desmarcar ${_rotPago.toLowerCase()} (volta a ser programado)` : `Marcar como ${_rotPago.toLowerCase()}${semDefinicao ? ' (a data passa a ser hoje)' : ''}`}"><input type="checkbox" name="marcar-pago" data-act="marcar-pago" data-id="${trans.id}"${_pagoHoje ? ' checked' : ''}> <span class="pago-txt-full">${_rotPago}</span><span class="pago-txt-ok" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M3.4 8.6l3 3 6.2-7.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label>`
         : '';
     const quitadoTag = ehParcela && trans.quitadoEm
         ? `<span class="quitado-badge">quitado ${mesTri(String(trans.quitadoEm).slice(5, 7)) + '/' + String(trans.quitadoEm).slice(2, 4)}</span>`
@@ -1323,9 +1323,8 @@ function gerarHTMLTransacao(trans, tipo, opts = {}) {
     // completo continua no title) pra o chip não empurrar a linha pra baixo.
     const catChip = (!opts.semCategoriaChip && trans.categoria)
         ? chip(corDaCategoria(trans.categoria, (tipo === 'entrada' && !_ehEstornoCartao(trans)) ? 'entradas' : 'saidas'), _htmlNomeCategoriaChip(trans.categoria)) : '';
-    // descReservada (Recentes): a descrição sempre ocupa 2 linhas, mesmo vazia, pra todas as linhas terem a mesma altura
     // A linha da descrição existe sempre (a 2ª linha do lançamento), mesmo em branco: assim todos os lançamentos têm a mesma estrutura/altura
-    const descTxt = `<span class="despesa-desc${opts.descReservada ? ' despesa-desc--reserva' : ''}${trans.descricao ? '' : ' despesa-desc--vazia'}">${recNaDesc ? seloRec : ''}${trans.descricao ? escaparHtml(trans.descricao) : '&nbsp;'}</span>`;
+    const descTxt = `<span class="despesa-desc${trans.descricao ? '' : ' despesa-desc--vazia'}">${recNaDesc ? seloRec : ''}${trans.descricao ? escaparHtml(trans.descricao) : '&nbsp;'}</span>`;
 
     // Ações: todos os botões do lançamento ficam juntos, à direita, cada um com largura fixa e o próprio contorno.
     // Ordem (e coluna): Pago/Recebido, quitar, ✓ confirmar, ✏️ editar, ✗ não vai acontecer / 🗑️ excluir.

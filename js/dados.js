@@ -19,7 +19,6 @@ function iniciarDados() {
 const _dadosIncluir = { categorias: false, formas: false, feriados: false, lancamentos: false };
 const _dadosMesesSelecionados = new Set(); // competência ISO ('YYYY-MM-01')
 let _dadosMesesCache = null; // [{ competencia, label, total }], carregado 1x por abertura da aba
-let _dadosMesesTocado = false; // true assim que o usuário mexe manualmente num mês (pra não reimpor o "todos selecionados" default depois)
 
 /** Contagens pra mostrar junto de cada botão-toggle marcado. */
 async function _contagemDados() {
@@ -60,9 +59,6 @@ async function renderDados() {
     const sec = document.getElementById('secDados');
     if (!sec) return;
     sec.innerHTML = `
-    <p class="menu-hint">
-        Baixe uma cópia de tudo que você já lançou num arquivo de backup — dá pra restaurar depois com "Importar Backup". Restaurar <b>adiciona</b> os dados do arquivo por cima do que já existe — pra uma restauração limpa, apague tudo antes.
-    </p>
     <div class="modo-lista dados-incluir">
         <button type="button" class="modo-btn" data-dados-incluir="categorias"><span class="dados-incluir-check">✓</span> Categorias</button>
         <button type="button" class="modo-btn" data-dados-incluir="formas"><span class="dados-incluir-check">✓</span> Formas de pagamento</button>
@@ -70,16 +66,16 @@ async function renderDados() {
         <button type="button" class="modo-btn" data-dados-incluir="lancamentos"><span class="dados-incluir-check">✓</span> Lançamentos</button>
     </div>
     <div id="dadosMesesBox" hidden>
-        <p class="menu-hint">Escolha os meses — só o que for marcado entra no backup/apagamento.</p>
+        <button type="button" class="dados-todos" id="dadosMesesTodos" hidden>Selecionar todos</button>
         <div class="modo-lista dados-meses" id="dadosMesesLista"></div>
     </div>
     <p class="menu-hint" id="dadosContagem"></p>
     <div class="dados-acoes">
         <input type="file" id="importBackupArquivo" accept=".json,application/json" hidden>
-        <button type="button" class="dados-btn" id="btnImportarBackup">📁 Importar Backup</button>
-        <button type="button" class="dados-btn" id="btnBaixarBackup">⬇️ Baixar Backup</button>
-        <button type="button" class="dados-btn" id="btnEmailBackup" title="Manda o backup completo para o seu e-mail (ele também é enviado sozinho, na periodicidade de Configurações > E-mails)">✉️ Enviar por e-mail</button>
-        <button type="button" class="dados-btn dados-btn-perigo" id="btnApagarDados">${ICONE_LIXEIRA} Apagar</button>
+        <button type="button" class="dados-btn" id="btnImportarBackup" title="Restaurar um arquivo de backup: os dados do arquivo são adicionados por cima do que já existe (para uma restauração limpa, apague tudo antes)"><span class="db-emo">📁</span><span class="db-txt"><span>Importar</span> <span>backup</span></span></button>
+        <button type="button" class="dados-btn" id="btnBaixarBackup"><span class="db-emo">⬇️</span><span class="db-txt"><span>Baixar</span> <span>backup</span></span></button>
+        <button type="button" class="dados-btn" id="btnEmailBackup" title="Manda o backup completo para o seu e-mail (ele também é enviado sozinho, na periodicidade de Configurações > E-mails)"><span class="db-emo">✉️</span><span class="db-txt"><span>Enviar</span> <span>por e-mail</span></span></button>
+        <button type="button" class="dados-btn dados-btn-perigo" id="btnApagarDados">${ICONE_LIXEIRA}<span class="db-txt"><span>Apagar</span></span></button>
     </div>
     <div id="secImportarBackup"></div>
     <div id="dadosStatus" class="revisao-progresso" hidden></div>
@@ -98,6 +94,14 @@ async function renderDados() {
         document.querySelectorAll('#dadosMesesLista [data-mes]').forEach(btn => {
             btn.classList.toggle('active', _dadosMesesSelecionados.has(btn.dataset.mes));
         });
+        const btnTodos = document.getElementById('dadosMesesTodos');
+        if (btnTodos) {
+            const meses = _dadosMesesCache || [];
+            const todos = meses.length > 0 && meses.every(m => _dadosMesesSelecionados.has(m.competencia));
+            btnTodos.hidden = !meses.length;
+            btnTodos.textContent = todos ? 'Desmarcar todos' : 'Selecionar todos';
+            btnTodos.classList.toggle('active', todos);
+        }
 
         const lancamentosOk = _dadosIncluir.lancamentos && _dadosMesesSelecionados.size > 0;
         const algumaSelecionada = _dadosIncluir.categorias || _dadosIncluir.formas || _dadosIncluir.feriados || lancamentosOk;
@@ -157,26 +161,42 @@ async function _renderDadosMeses(aoMudar) {
         lista.innerHTML = '<p class="empty-text">Nenhum lançamento cadastrado ainda</p>';
         return;
     }
-    // Por padrão todos os meses entram selecionados (backup/apagamento
-    // completo é o caso mais comum) — só na primeira vez que a lista é
-    // montada nesta abertura da aba, pra não sobrescrever uma escolha que
-    // o usuário já tenha feito.
-    if (!_dadosMesesSelecionados.size && !_dadosMesesTocado) {
-        meses.forEach(m => _dadosMesesSelecionados.add(m.competencia));
-    }
+    // Nenhum mês vem marcado: escolha um a um ou "Selecionar todos" (toggle, acima da lista).
     lista.innerHTML = meses.map(m => `
         <button type="button" class="modo-btn" data-mes="${m.competencia}">
             <span class="dados-incluir-check">✓</span> ${m.label} (${m.total})
         </button>`).join('');
     lista.querySelectorAll('[data-mes]').forEach(btn => {
         btn.addEventListener('click', () => {
-            _dadosMesesTocado = true;
             const mes = btn.dataset.mes;
             if (_dadosMesesSelecionados.has(mes)) _dadosMesesSelecionados.delete(mes);
             else _dadosMesesSelecionados.add(mes);
             aoMudar();
         });
     });
+    const btnTodos = document.getElementById('dadosMesesTodos');
+    if (btnTodos) btnTodos.onclick = () => {
+        const todos = meses.every(m => _dadosMesesSelecionados.has(m.competencia));
+        meses.forEach(m => (todos ? _dadosMesesSelecionados.delete(m.competencia) : _dadosMesesSelecionados.add(m.competencia)));
+        aoMudar();
+    };
+    _distribuirMesesDados(lista);
+}
+
+/** Meses em colunas iguais ocupando 100% da largura, em linhas equilibradas (sem mês sozinho embaixo:
+ *  7 → 4+3, 10 → 5+5); se a última linha ficar incompleta, as caixas dela esticam. Recalcula ao redimensionar. */
+let _obsMesesDados = null;
+function _distribuirMesesDados(lista) {
+    const aplicar = () => {
+        const n = lista.querySelectorAll('[data-mes]').length;
+        if (!n || !lista.clientWidth) return;
+        const maxCols = Math.max(1, Math.floor((lista.clientWidth + 6) / (5.6 * 16 + 6))); // ~5.6rem por caixa
+        const linhas = Math.ceil(n / maxCols);
+        lista.style.setProperty('--cols-meses', String(Math.ceil(n / linhas)));
+    };
+    aplicar();
+    if (_obsMesesDados) _obsMesesDados.disconnect();
+    if (typeof ResizeObserver === 'function') { _obsMesesDados = new ResizeObserver(aplicar); _obsMesesDados.observe(lista); }
 }
 
 /** Manda o backup COMPLETO (não depende dos botões de seleção acima) por e-mail — edge function enviar-backup (Resend). */
