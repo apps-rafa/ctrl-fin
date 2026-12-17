@@ -10,6 +10,7 @@ export async function ajustarCompetenciaFechamento(
   admin: ReturnType<typeof createClient>, userId: string, r: RascunhoLancamento,
 ): Promise<void> {
   if (r.metodoKind !== "Crédito" || !r.metodo || !r.data || r.dataIndefinida) return;
+  if (r.pluggyTransactionId && r.competencia) return; // mês da fatura vindo do banco (Pluggy) vale mais
   const padrao = competenciaDe(r.data, r.diaFechamento);
   if (r.competencia && r.competencia !== padrao) return; // mês escolhido pelo usuário vale mais
   const { data } = await admin.from("faturas_fechadas").select("competencia, fechada, fechada_em").eq("user_id", userId).eq("metodo", r.metodo);
@@ -28,6 +29,7 @@ export async function confirmarRascunhoNoBanco(
   d: RascunhoLancamento,
 ): Promise<{ erro: unknown; id?: number }> {
   const ehCredito = d.metodoKind === "Crédito";
+  await ajustarCompetenciaFechamento(supabaseAdmin, userId, d); // fatura já fechada: compra nova vai para a seguinte
   const competencia = d.competencia || competenciaDe(d.data, ehCredito ? d.diaFechamento : null);
   // Ocorrência de recorrência ("a confirmar"): o lançamento JÁ existe — confirma/edita a própria linha, nunca insere outra.
   // O filtro a_confirmar=true evita duplicar/sobrescrever se ela já foi confirmada ou apagada pelo app.
@@ -317,6 +319,7 @@ export async function enviarRascunho(
   token: string, chatId: number, rascunhoId: number, r: RascunhoLancamento,
   admin?: ReturnType<typeof createClient>, userId?: string, cabecalho?: string,
 ) {
+  if (admin && userId) await ajustarCompetenciaFechamento(admin, userId, r); // mostra o mês certo se a fatura já fechou
   const linhas = `${textoLancamento(r, cabecalho)}\n\nConfirma?`;
   // "✏️ Editar" não abre o formulário direto: o Telegram só devolve os dados do mini app (sendData)
   // quando ele é aberto por um botão do TECLADO, não por botão inline. Então o toque vira o callback

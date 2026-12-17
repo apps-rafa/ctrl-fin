@@ -4,7 +4,7 @@ import type { createClient } from "npm:@supabase/supabase-js@2";
 import { executarBackup } from "./backup.ts";
 import { tg, rotuloMetodo } from "./util.ts";
 import { competenciaDe, hojeBrasiliaISO, aplicarRespostaAoRascunho, type RascunhoLancamento, type MetodoMenu } from "./parser.ts";
-import { enviarRascunho, carregarListasUsuario, confirmarRascunhoNoBanco, criarCategoria, criarMetodo, textoLancamento, textoLancado, tecladoCorrigir } from "./lancamentos.ts";
+import { enviarRascunho, ajustarCompetenciaFechamento, carregarListasUsuario, confirmarRascunhoNoBanco, criarCategoria, criarMetodo, textoLancamento, textoLancado, tecladoCorrigir } from "./lancamentos.ts";
 import { tirarTecladoDoChat } from "./callbacks.ts";
 import { carregarContasPluggy, executarAtualizacaoPluggy, rotuloBotaoConta, BOTAO_TODAS_CONTAS } from "./pluggy.ts";
 
@@ -81,6 +81,7 @@ export async function tratarFormularioMiniApp(c: ContextoFormulario): Promise<vo
       await tg(token, "sendMessage", { chat_id: chatId, text: "Estorno exige um cartão de crédito — tenta de novo.", reply_markup: remover });
       return;
     }
+    await ajustarCompetenciaFechamento(supabaseAdmin, tgUser.user_id, dadosF); // fatura já fechada: vai para a seguinte
     const { error: erroU } = await supabaseAdmin.from("transacoes").update({
       tipo: ehEst ? "entradas" : dadosF.tipo, data: dadosF.data, valor: dadosF.valor, metodo: dadosF.metodo, categoria: dadosF.categoria,
       descricao: dadosF.descricao, competencia: dadosF.competencia || competenciaDe(dadosF.data, dadosF.metodoKind === "Crédito" ? dadosF.diaFechamento : null),
@@ -329,8 +330,10 @@ export async function tratarRespostaLancado(
   if (!ehEstorno && novo.tipo === atual.tipo) {
     mudancas.valor = novo.valor; mudancas.categoria = novo.categoria; mudancas.metodo = novo.metodo; mudancas.data = novo.data;
     if (novo.data !== atual.data || novo.metodo !== atual.metodo) {
-      mudancas.competencia = competenciaDe(novo.data, novo.tipo === "saidas" && novo.metodoKind === "Crédito" ? novo.diaFechamento : null);
-      novo.competencia = mudancas.competencia as string;
+      novo.competencia = null;
+      await ajustarCompetenciaFechamento(supabaseAdmin, tgUser.user_id, novo); // fatura já fechada: vai para a seguinte
+      novo.competencia = novo.competencia || competenciaDe(novo.data, novo.tipo === "saidas" && novo.metodoKind === "Crédito" ? novo.diaFechamento : null);
+      mudancas.competencia = novo.competencia;
       if (novo.data !== atual.data) mudancas.data_indefinida = false;
     }
   }

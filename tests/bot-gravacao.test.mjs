@@ -284,3 +284,27 @@ test("Corrigir/Apagar de lançamento de outra pessoa não faz nada", async () =>
   assert.equal(banco.tabelas.transacoes.length, 1);
   assert.equal((banco.tabelas.lixeira ?? []).length, 0);
 });
+
+test("fatura já fechada: rascunho mostra e grava o mês da fatura seguinte (bot respeita a caixinha 'Fatura fechada')", async () => {
+  const tg = capturaTelegram();
+  const { enviarRascunho } = await import("../supabase/functions/telegram-webhook/lancamentos.ts");
+  const dados = { tipo: "saidas", valor: 80, data: "2026-12-17", categoria: "Casa", descricao: "Mercado", metodo: "Crédito Nubank", metodoKind: "Crédito", diaFechamento: 10, parcelas: null, competencia: null };
+  const banco = bancoFalso({
+    telegram_users: [{ chat_id: 10, user_id: "u1" }],
+    telegram_rascunhos: [{ id: 1, chat_id: 10, user_id: "u1", status: "pendente", dados: { ...dados } }],
+    faturas_fechadas: [{ user_id: "u1", metodo: "Crédito Nubank", competencia: "2026-12-01", fechada: true, fechada_em: "2026-12-10T12:00:00-03:00" }],
+  });
+  await enviarRascunho("T", 10, 1, { ...dados }, banco, "u1");
+  const msg = tg.find((c) => c.metodo === "sendMessage").corpo.text;
+  assert.match(msg, /Mês da fatura: Jan\/2027/);
+  await confirmar(banco);
+  assert.equal(banco.tabelas.transacoes[0].competencia, "2027-01-01");
+});
+
+test("fatura fechada depois da compra: compra anterior ao fechamento fica na fatura do mês", async () => {
+  capturaTelegram();
+  const d = { tipo: "saidas", valor: 80, data: "2026-12-05", categoria: "Casa", descricao: "Mercado", metodo: "Crédito Nubank", metodoKind: "Crédito", diaFechamento: 10, parcelas: null, competencia: null };
+  const banco = bancoFalso({ faturas_fechadas: [{ user_id: "u1", metodo: "Crédito Nubank", competencia: "2026-12-01", fechada: true, fechada_em: "2026-12-10T12:00:00-03:00" }] });
+  await confirmarRascunhoNoBanco(banco, "u1", d);
+  assert.equal(banco.tabelas.transacoes[0].competencia, "2026-12-01");
+});
