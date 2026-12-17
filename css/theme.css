@@ -734,6 +734,13 @@ body .despesa-actions .pago-check { width: auto; padding: 0 .5rem 0 .4rem; }
     body .despesa-actions .pago-check .pago-txt-ok { display: inline-flex; align-items: center; justify-content: center; }
     body .despesa-actions .pago-check:has(input:checked) { background: #16A34A; border-color: #16A34A; color: #fff; }
 }
+/* ✓ do "a confirmar": o mesmo ✓ verde do Pago/Recebido no celular */
+body .despesa-actions .btn-icon.btn-confirmar-check { color: #16A34A; border-color: rgba(22, 163, 74, .6); display: inline-flex; align-items: center; justify-content: center; }
+
+/* Chips (categoria, forma de pagamento): texto centralizado na vertical (não apoiado na base) */
+.chip { display: inline-flex; align-items: center; line-height: 1; }
+body .chip { padding: .08rem .42rem .15rem; line-height: 1; } /* um pouco mais embaixo: compensa o espaço que a fonte reserva acima das letras */
+
 /* Quitar: texto quando há espaço; no celular vira o ícone ⏩ (SVG), do tamanho dos outros botões.
    Marcado, enche na cor da marca com o ícone branco. */
 body .despesa-actions .quitar-check .quitar-ico { display: none; }
