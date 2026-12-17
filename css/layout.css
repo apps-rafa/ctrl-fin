@@ -465,6 +465,29 @@ main.main { overflow-x: hidden; }
     main.main { overflow-x: clip; overflow-y: visible; }
 }
 
+/* Barras fixas das páginas (sticky): ao rolar, a barra de cima de cada
+   página gruda logo abaixo do topo fixo (--altura-topo, medido em
+   js/main.js) em vez de sumir — sub-abas da Configuração, filtro de
+   Despesas/Receitas, ações de Recorrências, título de Próximos e título +
+   busca da Documentação. Fundo opaco pra o conteúdo que passa por baixo
+   não aparecer através dela; o padding vertical é compensado no
+   margin-top pra não mudar a posição parada. Seletores com
+   id/pai pra vencer as margens próprias de cada barra. */
+main.main .menus-gerenciamento .subtabs,
+main.main #entradas .modo-lista-linha,
+main.main #saidas .modo-lista-linha,
+main.main #recorrencias > .rec-acoes-topo,
+main.main #proximas .pagina-topo,
+main.main #docs .docs-fixo {
+    position: sticky;
+    top: var(--altura-topo, 0px);
+    z-index: 20;
+    background: var(--surface);
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+    margin-top: -0.4rem;
+}
+
 /* Configurações: sem altura mínima forçada (criava barra de rolagem sem conteúdo) */
 .area-conteudo:has(#menus.active) { min-height: 0; }
 

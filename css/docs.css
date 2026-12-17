@@ -1,6 +1,9 @@
 /* Documentação (aba #docs) — conteúdo em js/docs.js */
 .docs-container { display: flex; flex-direction: column; gap: .8rem; max-width: 860px; margin: 0 auto; }
 .docs-topo { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.docs-fixo { display: flex; flex-direction: column; gap: .8rem; }
+/* O índice é rolado pra vista ao abrir um assunto: não pode ficar sob o topo fixo + título/busca fixos. */
+.docs-indice { scroll-margin-top: calc(var(--altura-topo, 0px) + 6rem); }
 .docs-topo h2 { margin: 0; font-size: 1.1rem; }
 .docs-fechar { border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); border-radius: 999px; padding: .3rem .8rem; font-size: .75rem; font-weight: 600; cursor: pointer; }
 .docs-busca { width: 100%; box-sizing: border-box; padding: .5rem .7rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-size: .85rem; }
