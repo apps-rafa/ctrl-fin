@@ -366,6 +366,8 @@ body.editando-lancamento #resultadoBusca { display: none !important; }
 .form-header > .form-fechar { align-self: flex-start; } /* no formulário também no topo da linha: o ✕ fica na mesma altura em todas as páginas */
 .modo-lista-linha > .pagina-fechar { margin-left: 0; }
 .pagina-topo { display: flex; justify-content: flex-end; margin: 0 0 .5rem; }
+.pagina-topo.busca-ampla-resumo { justify-content: flex-start; flex-wrap: nowrap; }
+.pagina-topo.busca-ampla-resumo > span { flex: 1 1 auto; min-width: 0; }
 .busca-ampla-resumo > .pagina-fechar { flex: none; }
 
 /* Formulário na mesma largura da busca e do dashboard: o padding próprio dele
@@ -488,6 +490,14 @@ body #btnTema, body #btnLogout { height: 1.9rem; min-width: 1.9rem; box-sizing: 
     .dashboard.com-cartao .summary-card.balanco h3,
     .dashboard.com-cartao .summary-card.gasto-diario h3,
     .dashboard.com-cartao .summary-card.cartao-virou h3 { min-height: 2.4em; }
+}
+/* Celular: Balanço + Gasto diário (2 cards) e Balanço + Gasto diário + Cartão virou (3 cards) têm a MESMA altura, para a página não
+   "sambar" ao trocar de mês. Com 3 cards o título fica numa linha só (sem o emoji e um pouco menor) e o subtítulo também. */
+@media (max-width: 480px) {
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card { box-sizing: border-box; height: 4.4rem; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; gap: .15rem; padding-top: .55rem; }
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 { min-height: 0; white-space: nowrap; overflow: hidden; font-size: .6rem; letter-spacing: 0; }
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 .card-emoji { display: none; }
+    .dashboard.com-cartao :is(.gasto-diario, .cartao-virou).summary-card .sub { white-space: nowrap; font-size: .56rem; }
 }
 
 /* Revisão Pluggy: espaçamento uniforme entre os grupos */
