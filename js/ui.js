@@ -1327,17 +1327,17 @@ function gerarHTMLTransacao(trans, tipo, opts = {}) {
     const descTxt = `<span class="despesa-desc${trans.descricao ? '' : ' despesa-desc--vazia'}">${recNaDesc ? seloRec : ''}${trans.descricao ? escaparHtml(trans.descricao) : '&nbsp;'}</span>`;
 
     // Ações: todos os botões do lançamento ficam juntos, à direita, cada um com largura fixa e o próprio contorno.
-    // Ordem (e coluna): Pago/Recebido, quitar, ✓ confirmar, ✏️ editar, ✗ não vai acontecer / 🗑️ excluir.
+    // Ordem (e coluna): Pago/Recebido, quitar, ✓ confirmar, ✏️ editar, 🗑️ excluir / não vai acontecer.
     let acoes = '';
     if (!opts.semAcoes) {
         acoes += pagoCheck + quitarCheckbox;
         if (opts.comConfirmarOcorrencia || trans.aConfirmar) {
-            acoes += `<button class="btn-icon btn-success" data-act="confirmar-ocorrencia" data-id="${trans.id}" title="Confirmar: este lançamento veio de uma recorrência e ainda é só um rascunho" aria-label="Confirmar">✓</button>`;
+            acoes += `<button class="btn-icon btn-success btn-confirmar-check" data-act="confirmar-ocorrencia" data-id="${trans.id}" title="Confirmar: este lançamento veio de uma recorrência e ainda é só um rascunho" aria-label="Confirmar"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.4 8.6l3 3 6.2-7.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
         }
         const btnEditar = `<button class="btn-icon" data-act="editar-trans" data-id="${trans.id}" title="${ehParcela && !ehOriginal ? 'Editar (abre o lançamento original)' : 'Editar'}" aria-label="Editar">${ICONE_LAPIS}</button>`;
         if (opts.comConfirmarOcorrencia) {
-            // a confirmar: ✓, ✗ e por último ✏️
-            acoes += `<button class="btn-icon btn-danger" data-act="recusar-ocorrencia" data-id="${trans.id}" title="Não vai acontecer">✗</button>` + btnEditar;
+            // a confirmar: os mesmos botões do "a pagar": ✓ (confirmar), ✏️ e 🗑️ (não vai acontecer: descarta o rascunho)
+            acoes += btnEditar + `<button class="btn-icon btn-danger" data-act="recusar-ocorrencia" data-id="${trans.id}" title="Não vai acontecer (descarta o rascunho)" aria-label="Não vai acontecer">${ICONE_LIXEIRA}</button>`;
         } else {
             acoes += btnEditar;
             if (!trans.quitada) acoes += `<button class="btn-icon btn-danger" data-act="excluir-trans" data-id="${trans.id}" title="Excluir" aria-label="Excluir">${ICONE_LIXEIRA}</button>`;

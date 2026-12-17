@@ -168,6 +168,13 @@ function ajustarFonteParaCaber(el, minPx = 10, tamanhoInicial = null) {
 /** Elementos de valor que podem precisar encolher — reavaliados também no
  *  resize (a largura do card muda, então o que cabia pode deixar de caber). */
 function ajustarFontesDashboard() {
+    // Olho fechado: a caixa do valor encolhe para o "••••" (CSS); mede sem a máscara para as fontes serem as mesmas do olho aberto
+    const corpo = document.body;
+    const oculto = corpo.classList.contains('valores-ocultos');
+    if (oculto) corpo.classList.remove('valores-ocultos');
+    try { _ajustarFontesDashboard(); } finally { if (oculto) corpo.classList.add('valores-ocultos'); }
+}
+function _ajustarFontesDashboard() {
     ['totalEntradas', 'totalSaidas'].forEach(id => {
         const b = document.getElementById(id);
         const rot = b && b.parentElement.querySelector('.rot-total');
@@ -318,7 +325,7 @@ const LARGURA_CARD_COMPACTO = 240;
 const cardCompacto = el => { const c = el && el.closest && el.closest('.summary-card'); return !!c && c.clientWidth > 0 && c.clientWidth < LARGURA_CARD_COMPACTO; };
 
 /** Emojis dentro do texto de detalhe (ficam fora do itálico do resto). */
-const _htmlDetalhe = texto => String(texto).replace(/(⚡|💳|⏳)/g, '<span class="emo">$1</span>');
+const _htmlDetalhe = texto => String(texto).replace(/\d[\d.,]*/g, '<span class="num">$&</span>').replace(/(⚡|💳|⏳)/g, '<span class="emo">$1</span>');
 
 /** Rótulos dos cards (atual/pago, a receber/a pagar): viram 🟢 e ⏭️ quando não cabem ao lado do valor (os dois do card juntos). */
 function ajustarRotulosCards() {

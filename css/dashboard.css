@@ -439,12 +439,12 @@
 /* ===== Olhinho (valores escondidos) =====
    O texto real continua no card (os tamanhos de fonte/rótulos já foram calculados com ele) e só o desenho vira "••••":
    alternar o olho não muda o layout. Sem selecionar/copiar o número escondido. */
-body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saidasAPagar, #totalEntradas, #totalSaidas, #balanco, #gastoDiario, #cvFatura, .summary-card .linha-detalhe i) {
+body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saidasAPagar, #totalEntradas, #totalSaidas, #balanco, #gastoDiario, #cvFatura, .summary-card .linha-detalhe i .num) {
     position: relative;
     -webkit-text-fill-color: transparent;
     user-select: none;
 }
-body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saidasAPagar, #totalEntradas, #totalSaidas, #balanco, #gastoDiario, #cvFatura, .summary-card .linha-detalhe i)::after {
+body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saidasAPagar, #totalEntradas, #totalSaidas, #balanco, #gastoDiario, #cvFatura, .summary-card .linha-detalhe i .num)::after {
     content: '••••';
     position: absolute;
     top: 0;
@@ -453,3 +453,12 @@ body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saida
     white-space: nowrap;
 }
 body.valores-ocultos :is(#balanco, #gastoDiario, #cvFatura)::after { right: auto; left: 0; }
+/* Receita/Despesa e detalhes: a caixa do valor encolhe para o tamanho do "••••", que fica colado ao rótulo (🟢, ⏭️, ∑)
+   em vez de lá na ponta. O scrollWidth continua o do valor real, então fontes e rótulos não mudam ao alternar o olho.
+   Nos detalhes, só os números viram "••••": os emojis (⚡ pix, 💳 crédito, ⏳ pendentes) continuam. */
+body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saidasAPagar, #totalEntradas, #totalSaidas, .summary-card .linha-detalhe i .num) {
+    display: inline-block;
+    width: 1.65em;
+    overflow: hidden;
+    vertical-align: bottom;
+}
