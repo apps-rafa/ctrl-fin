@@ -83,7 +83,7 @@ export function vinculoDoEmail(recs: RecorrenciaEmail[], vinculos: VinculoEmail[
  *  - tipo: receita quando o e-mail fala em recebido/recebeu (e não em enviado/pagou), senão despesa;
  *  - descricao: o nome depois de "para"/"de" (quem recebeu/mandou), senão o assunto;
  *  - texto: assunto + o trecho em volta do valor, usado para adivinhar a categoria e a forma de pagamento. */
-export function dadosAvulsoDoEmail(subject: string, body: string): { valor: number | null; tipo: "entradas" | "saidas"; descricao: string; texto: string } {
+export function dadosAvulsoDoEmail(subject: string, body: string): { valor: number | null; tipo: "entradas" | "saidas"; descricao: string; texto: string; pessoa: string | null } {
   const corpo = body.replace(/\s+/g, " ").trim();
   let valor = extrairDadosConta(`${subject} ${corpo}`).valor;
   const primeiro = corpo.match(/R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2})/i);
@@ -96,7 +96,19 @@ export function dadosAvulsoDoEmail(subject: string, body: string): { valor: numb
   const nome = trecho.match(new RegExp(`\\b${recebeu ? "de" : "para"}:?\\s+([A-ZÀ-Ý][\\p{L}'&-]*(?:\\s+(?:d[aeo]s?\\s+)?[A-ZÀ-Ý][\\p{L}'&-]*){0,4})`, "u"))?.[1];
   const titulo = (s: string) => s.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_m, e, l) => e + l.toUpperCase()).replace(/\s(D[aeo]s?)\s/g, (m) => m.toLowerCase());
   const descricao = (nome ? titulo(nome.trim()) : subject.replace(/\s+/g, " ").trim()).slice(0, 60);
-  return { valor, tipo, descricao, texto: `${subject} ${trecho}`.trim() };
+  return { valor, tipo, descricao, texto: `${subject} ${trecho}`.trim(), pessoa: nome?.trim() || null };
+}
+
+const CONECTIVOS_NOME = new Set(["da", "de", "do", "das", "dos", "e"]);
+const palavrasDoNome = (s: string) => normalizarTexto(s).split(/[^a-z0-9]+/).filter((p) => p && !CONECTIVOS_NOME.has(p));
+
+/** Quem recebeu/mandou o Pix é você mesmo (o "Seu nome completo" de Configurações > E-mails)? Precisa de nome e sobrenome
+ *  (2+ palavras), o mesmo primeiro nome, e todas as palavras dele no seu nome ("Rafael Braz" casa com "Rafael da Silva Braz";
+ *  e-mails costumam abreviar o nome). Um nome só ("Rafael") é pouco para decidir. */
+export function ehOTitular(pessoa: string | null, titular: string | null | undefined): boolean {
+  const p = palavrasDoNome(pessoa ?? ""), t = palavrasDoNome(titular ?? "");
+  if (p.length < 2 || t.length < 2 || p[0] !== t[0]) return false;
+  return p.every((x) => t.includes(x));
 }
 
 /** Monta o rascunho de um lançamento avulso a partir de texto (o mesmo caminho do SMS de cartão: categoria adivinhada pelo
@@ -179,6 +191,12 @@ async function processarEmailAvulso(
   const avisar = avisador(admin, token, userId, chatId);
   const d = dadosAvulsoDoEmail(e.subject, e.body);
   const assunto = e.subject.replace(/\s+/g, " ").trim().slice(0, 80);
+  // Pix para/de uma conta sua (mesmo nome do titular): transferência entre suas contas, não é despesa nem receita — ignora
+  const { data: cfg } = await admin.from("email_contas_config").select("titular").eq("user_id", userId).maybeSingle();
+  if (ehOTitular(d.pessoa, (cfg as { titular?: string } | null)?.titular)) {
+    await marcar("transferencia_propria");
+    return { ok: true, status: "transferencia_propria" };
+  }
   if (d.valor === null) {
     await marcar("avulso_sem_valor");
     await avisar(`📧 ${assunto}\nNão achei o valor nesse e-mail: lance pelo app ou mande aqui algo tipo "gastei 35,90 no mercado".`);
