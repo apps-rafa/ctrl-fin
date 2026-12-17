@@ -118,18 +118,23 @@ export async function executarAtualizacaoPluggy(
   contas: ContaPluggy[],
 ): Promise<void> {
   try {
-    const apiKey = await getPluggyApiKey();
+    // Credencial do DONO das contas (a própria, se cadastrou; senão a global) — a mesma que conectou os itens
+    const { data: dono } = await admin.from("telegram_users").select("user_id").eq("chat_id", chatId).maybeSingle();
+    const apiKey = await getPluggyApiKey(admin, dono?.user_id ?? null);
 
     // Assíncrono do lado da Pluggy, por isso a pequena espera antes de
     // buscar as transações; itemIds repetidos (várias contas da mesma
     // conexão) só disparam uma vez.
     const itemIds = [...new Set(contas.map((c) => c.item_id))];
+    const itensComFalha = new Set<string>();
     await Promise.all(itemIds.map((itemId) =>
       fetch(`${PLUGGY_API_URL}/items/${itemId}`, {
         method: "PATCH",
         headers: { "X-API-KEY": apiKey, "Content-Type": "application/json" },
         body: JSON.stringify({}),
-      }).catch((e) => console.error(`Falha ao forçar atualização do item ${itemId}:`, e))
+      }).then(async (r) => {
+        if (!r.ok) { itensComFalha.add(itemId); console.error(`Falha ao forçar atualização do item ${itemId}:`, r.status, await r.text()); }
+      }).catch((e) => { itensComFalha.add(itemId); console.error(`Falha ao forçar atualização do item ${itemId}:`, e); })
     ));
     await new Promise((resolve) => setTimeout(resolve, 6000));
 
@@ -144,6 +149,10 @@ export async function executarAtualizacaoPluggy(
     type TxPluggy = { id: string; date: string; amount: number; type: string; description?: string; descriptionRaw?: string; category?: string };
     const achadas: { t: TxPluggy; conta: ContaPluggy }[] = [];
     const avisos: string[] = [];
+    // O banco não aceitou o pedido de atualização: a lista abaixo pode estar desatualizada — avisa em vez de só dizer "Atualizado"
+    for (const conta of contas.filter((c, i, l) => itensComFalha.has(c.item_id) && l.findIndex((x) => x.item_id === c.item_id) === i)) {
+      avisos.push(`⚠️ Não consegui pedir dados novos de ${escaparHtml(tituloContaPluggyDetalhado(conta))}: mostro o que a Pluggy já tinha.`);
+    }
     for (const conta of contas) {
       try {
         const resp = await pluggyGet(`/v2/transactions?accountId=${conta.account_id}&dateFrom=${dateFrom}`, apiKey);
@@ -162,7 +171,7 @@ export async function executarAtualizacaoPluggy(
       const valor = Math.abs(Number(t.amount) || 0);
       return `${i + 1}. ${data} ${sinal}${formatarMoedaBR(valor)} — ${escaparHtml(desc)}${varias ? ` · ${escaparHtml(tituloContaPluggyDetalhado(conta))}` : ""}`;
     });
-    const { data: tgUser } = await admin.from("telegram_users").select("user_id").eq("chat_id", chatId).maybeSingle();
+    const tgUser = dono;
     if (tgUser && ultimas.length) {
       await admin.from("telegram_ultimas").upsert({
         chat_id: chatId, user_id: tgUser.user_id, criado_em: new Date().toISOString(),
@@ -171,6 +180,11 @@ export async function executarAtualizacaoPluggy(
           descricao: t.description || t.descriptionRaw || "", conta_id: conta.id, metodo_id: conta.metodo_id, conta: tituloContaPluggyDetalhado(conta),
         })),
       }, { onConflict: "chat_id" });
+    }
+    const tudoFalhou = itemIds.every((id) => itensComFalha.has(id)) && !achadas.length;
+    if (tudoFalhou) {
+      await tg(token, "sendMessage", { chat_id: chatId, parse_mode: "HTML", text: ["⚠️ Não consegui atualizar com a Pluggy.", "", ...avisos, "", "Confira a conexão em Configurações > Open Finance no app."].join("\n") });
+      return;
     }
     const cabecalho = varias ? "✅ Atualizado. Últimos lançamentos das contas:" : `✅ Atualizado. Últimos lançamentos de 🏦 <b>${escaparHtml(tituloContaPluggyDetalhado(contas[0]))}</b>:`;
     const corpo = linhas.length ? `${linhas.join("\n")}\n\nToque no número para lançar (ou editar, se já foi lançado):` : "Nenhuma transação nos últimos 60 dias.";
@@ -189,13 +203,22 @@ export async function executarAtualizacaoPluggy(
   }
 }
 
-/** Mesmo par client_id/client_secret do pluggy-sync — gera uma API key
- *  válida por ~2h da Pluggy. */
-export async function getPluggyApiKey(): Promise<string> {
-  const clientId = Deno.env.get("PLUGGY_CLIENT_ID");
-  const clientSecret = Deno.env.get("PLUGGY_CLIENT_SECRET");
+/** Credencial da Pluggy de um usuário, igual ao pluggy-sync/pluggy-webhook: a PRÓPRIA (Configurações > Open Finance >
+ *  Dados cadastrais, tabela pluggy_credenciais) se ele cadastrou uma; senão os secrets globais. Gera uma API key (~2h). */
+export async function getPluggyApiKey(admin: ReturnType<typeof createClient>, userId: string | null): Promise<string> {
+  let clientId: string | undefined;
+  let clientSecret: string | undefined;
+  if (userId) {
+    const { data } = await admin.from("pluggy_credenciais").select("client_id, client_secret").eq("user_id", userId).maybeSingle();
+    clientId = (data?.client_id as string | undefined) || undefined;
+    clientSecret = (data?.client_secret as string | undefined) || undefined;
+  }
   if (!clientId || !clientSecret) {
-    throw new Error("PLUGGY_CLIENT_ID/PLUGGY_CLIENT_SECRET não configurados");
+    clientId = Deno.env.get("PLUGGY_CLIENT_ID");
+    clientSecret = Deno.env.get("PLUGGY_CLIENT_SECRET");
+  }
+  if (!clientId || !clientSecret) {
+    throw new Error("Nenhuma credencial da Pluggy disponível (nem própria, nem PLUGGY_CLIENT_ID/PLUGGY_CLIENT_SECRET)");
   }
   const resp = await fetch(`${PLUGGY_API_URL}/auth`, {
     method: "POST",

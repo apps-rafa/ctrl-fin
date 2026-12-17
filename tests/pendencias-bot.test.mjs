@@ -24,3 +24,30 @@ test("pendências numeradas tudo em sequência e dá um botão por item (a confi
   assert.deepEqual(f.botoes.map((b) => b.callback_data), ["recrasc:10", "penddup:20", "penddup:21"]);
   assert.deepEqual(f.botoes.map((b) => b.text), ["1", "2", "3"]);
 });
+
+import { linhasHarmonicas, tecladoPendencias } from "../supabase/functions/telegram-webhook/pendencias.ts";
+
+test("botões quebram de forma harmônica (sem botão sozinho)", () => {
+  const tam = (n) => linhasHarmonicas(Array.from({ length: n }, (_, i) => i), 5).map((l) => l.length);
+  assert.deepEqual(tam(5), [5]);
+  assert.deepEqual(tam(6), [3, 3]);
+  assert.deepEqual(tam(7), [4, 3]);
+  assert.deepEqual(tam(11), [4, 4, 3]);
+  assert.deepEqual(tam(0), []);
+});
+
+test("pendências de 5 em 5, com Ver mais N do que falta", () => {
+  const ac = Array.from({ length: 4 }, (_, i) => t({ id: 100 + i, a_confirmar: true }));
+  const dup = Array.from({ length: 4 }, (_, i) => t({ id: 200 + i }));
+  const f = montarPendencias(ac, dup);
+  assert.equal(f.botoes.length, 5);
+  assert.equal(f.restantes, 3);
+  assert.match(f.texto, /Duplicatas\n5\. /);
+  const kb = tecladoPendencias(f.botoes, f.restantes, f.botoes.length).inline_keyboard;
+  assert.deepEqual(kb.at(-1).map((b) => b.text), ["Ver mais 3", "❌ Cancelar"]);
+  assert.equal(kb.at(-1)[0].callback_data, "pendmais:10");
+  const tudo = montarPendencias(ac, dup, 10);
+  assert.equal(tudo.botoes.length, 8);
+  assert.equal(tudo.restantes, 0);
+  assert.deepEqual(tecladoPendencias(tudo.botoes, 0, 8).inline_keyboard.map((l) => l.length), [4, 4, 1]);
+});

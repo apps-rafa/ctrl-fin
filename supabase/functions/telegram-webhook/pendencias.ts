@@ -31,21 +31,40 @@ const dataCurta = (iso: string) => String(iso).slice(0, 10).split("-").reverse()
 const linhaItem = (n: number, t: ItemPendencia) =>
   `${n}. ${dataCurta(t.data)} ${t.tipo === "entradas" ? "+" : "-"}${formatarMoedaBR(Number(t.valor) || 0)} — ${[t.categoria, t.descricao, t.metodo].filter(Boolean).join(" · ")}`;
 
-const MAX_ITENS = 20;
+/** Quantos itens aparecem por vez (regra do app: toda lista mostra de 5 em 5, com "Ver mais"). */
+export const POR_VEZ = 5;
 
-/** Texto + botões das pendências (puro, testável). Sem nada pendente: `vazia`. */
-export function montarPendencias(aConfirmar: ItemPendencia[], duplicatas: ItemPendencia[]): { vazia: boolean; texto: string; botoes: { text: string; callback_data: string }[] } {
-  if (!aConfirmar.length && !duplicatas.length) return { vazia: true, texto: "✅ Nenhuma pendência — nada a confirmar nem duplicata.", botoes: [] };
+/** Quebra uma fileira de botões sem deixar botão sozinho nem linha desigual: no máximo `max` por linha, com as linhas
+ *  dividindo por igual (6 -> 3+3, 7 -> 4+3, 11 -> 4+4+3). */
+export function linhasHarmonicas<T>(itens: T[], max = 5): T[][] {
+  if (!itens.length) return [];
+  const nLinhas = Math.ceil(itens.length / max);
+  const base = Math.floor(itens.length / nLinhas);
+  const sobra = itens.length % nLinhas;
+  const linhas: T[][] = [];
+  let i = 0;
+  for (let l = 0; l < nLinhas; l++) {
+    const tam = base + (l < sobra ? 1 : 0);
+    linhas.push(itens.slice(i, i + tam));
+    i += tam;
+  }
+  return linhas;
+}
+
+/** Texto + botões das pendências (puro, testável). Mostra os `mostrar` primeiros (5 de cada vez); `restantes` = quantos
+ *  ficaram para o "Ver mais". Sem nada pendente: `vazia`. */
+export function montarPendencias(
+  aConfirmar: ItemPendencia[], duplicatas: ItemPendencia[], mostrar = POR_VEZ,
+): { vazia: boolean; texto: string; botoes: { text: string; callback_data: string }[]; restantes: number } {
+  if (!aConfirmar.length && !duplicatas.length) return { vazia: true, texto: "✅ Nenhuma pendência — nada a confirmar nem duplicata.", botoes: [], restantes: 0 };
   const linhas: string[] = ["📥 Pendências", ""];
   const botoes: { text: string; callback_data: string }[] = [];
   let n = 0;
-  let cortou = false;
   const secao = (titulo: string, itens: ItemPendencia[], cb: string) => {
-    if (!itens.length) return;
+    const cabem = itens.slice(0, Math.max(0, mostrar - n));
+    if (!cabem.length) return;
     linhas.push(titulo);
-    const cabem = Math.max(0, MAX_ITENS - n);
-    if (itens.length > cabem) cortou = true;
-    for (const t of itens.slice(0, cabem)) {
+    for (const t of cabem) {
       n += 1;
       linhas.push(linhaItem(n, t));
       botoes.push({ text: String(n), callback_data: `${cb}:${t.id}` });
@@ -54,13 +73,24 @@ export function montarPendencias(aConfirmar: ItemPendencia[], duplicatas: ItemPe
   };
   secao("🔁 A confirmar", aConfirmar, "recrasc");
   secao("📑 Duplicatas", duplicatas, "penddup");
-  if (cortou) linhas.push("… e mais no app", "");
   linhas.push("Toque no número para abrir:");
-  return { vazia: false, texto: linhas.join("\n"), botoes };
+  return { vazia: false, texto: linhas.join("\n"), botoes, restantes: aConfirmar.length + duplicatas.length - n };
 }
 
-/** "/pendencias": consulta e envia. */
-export async function responderPendencias(admin: ReturnType<typeof createClient>, token: string, chatId: number): Promise<void> {
+/** Teclado das pendências: números em linhas harmônicas; embaixo, "Ver mais N" (o que falta, até 5) e "❌ Cancelar". */
+export function tecladoPendencias(botoes: { text: string; callback_data: string }[], restantes: number, mostrados: number) {
+  const fim = [
+    ...(restantes > 0 ? [{ text: `Ver mais ${Math.min(POR_VEZ, restantes)}`, callback_data: `pendmais:${mostrados + POR_VEZ}` }] : []),
+    { text: "❌ Cancelar", callback_data: "cancelar" },
+  ];
+  return { inline_keyboard: [...linhasHarmonicas(botoes, 5), fim] };
+}
+
+/** "/pendencias": consulta e envia. `mostrar` > 5 e `mensagemId` vêm do "Ver mais" (callback "pendmais:<n>"): a mesma
+ *  mensagem passa a mostrar mais 5. */
+export async function responderPendencias(
+  admin: ReturnType<typeof createClient>, token: string, chatId: number, mostrar = POR_VEZ, mensagemId: number | null = null,
+): Promise<void> {
   const { data: tgUser } = await admin.from("telegram_users").select("user_id").eq("chat_id", chatId).maybeSingle();
   if (!tgUser) {
     await tg(token, "sendMessage", { chat_id: chatId, text: "Conta não vinculada — mande /start com o código do app primeiro." });
@@ -75,16 +105,15 @@ export async function responderPendencias(admin: ReturnType<typeof createClient>
     admin.from("transacoes").select(campos).eq("user_id", tgUser.user_id).eq("a_confirmar", true).lte("data", fimMes).order("data", { ascending: true }),
     admin.from("transacoes").select(campos).eq("user_id", tgUser.user_id).gte("competencia", ini).lte("competencia", fimMes),
   ]);
-  const f = montarPendencias((ac ?? []) as ItemPendencia[], detectarDuplicatas((mes ?? []) as ItemPendencia[]));
-  if (f.vazia) {
-    await tg(token, "sendMessage", { chat_id: chatId, text: f.texto });
-    return;
+  const f = montarPendencias((ac ?? []) as ItemPendencia[], detectarDuplicatas((mes ?? []) as ItemPendencia[]), Math.max(POR_VEZ, mostrar));
+  const envio = f.vazia
+    ? { chat_id: chatId, text: f.texto }
+    : { chat_id: chatId, text: f.texto, reply_markup: tecladoPendencias(f.botoes, f.restantes, f.botoes.length) };
+  if (mensagemId) {
+    const r = await tg(token, "editMessageText", { ...envio, message_id: mensagemId });
+    if (r?.ok) return;
   }
-  // botões numerados, 5 por linha, e "❌ Cancelar" no fim (todo menu do bot tem saída)
-  const linhasBotoes: { text: string; callback_data: string }[][] = [];
-  for (let i = 0; i < f.botoes.length; i += 5) linhasBotoes.push(f.botoes.slice(i, i + 5));
-  linhasBotoes.push([{ text: "❌ Cancelar", callback_data: "cancelar" }]);
-  await tg(token, "sendMessage", { chat_id: chatId, text: f.texto, reply_markup: { inline_keyboard: linhasBotoes } });
+  await tg(token, "sendMessage", envio);
 }
 
 /** Toque numa possível duplicata da /pendencias: mostra o lançamento com as opções. */

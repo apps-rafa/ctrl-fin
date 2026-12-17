@@ -23,7 +23,7 @@ import { categoriaPorPalavraChave } from "../_shared/palavras-chave.ts";
 import { enviarPush } from "../_shared/webpush.ts";
 import { aplicarFaturaPluggy, compDaFatura, type FaturaBanco } from "../_shared/fatura-pluggy.ts";
 import { ehTransferenciaPropria } from "../_shared/transferencia-propria.ts";
-import { analisarParecidos, textoParecidos, tecladoParecidos, montarAvisoPluggy } from "../_shared/parecidos.ts";
+import { analisarParecidos, textoParecidos, tecladoParecidos, montarAvisoPluggy, competenciaAvisoPluggy } from "../_shared/parecidos.ts";
 
 const PLUGGY_API_URL = "https://api.pluggy.ai";
 const DIAS_HISTORICO_PRIMEIRA_SYNC = 30;
@@ -161,7 +161,9 @@ async function notificarTelegramNovas(
         continue;
       }
     } catch (e) { console.error("parecidos (pluggy):", e); }
-    const { texto, botoes } = montarAvisoPluggy(item, metodoDoItem(item.metodo_sugerido), limparLinks);
+    const metodo = metodoDoItem(item.metodo_sugerido);
+    const competencia = await competenciaAvisoPluggy(supabaseAdmin, userId, String(item.data), metodo);
+    const { texto, botoes } = montarAvisoPluggy(item, metodo, limparLinks, competencia);
     await enviarMensagemTelegram(token, tgUser.chat_id, texto, botoes);
   }
 }

@@ -161,7 +161,8 @@ export async function tratarRascunhoConfirmarOuCancelar(c: ContextoCallback): Pr
     if (insertError) {
       await supabaseAdmin.from("telegram_rascunhos").update({ status: "pendente" }).eq("id", rascunhoId); // não gravou: segue pendente
       console.error(insertError);
-      await tg(token, "answerCallbackQuery", { callback_query_id: cq.id, text: ehOcorrencia ? String((insertError as Error)?.message || "Erro ao confirmar").slice(0, 190) : "Erro ao confirmar" });
+      const explica = ehOcorrencia || (rascunho.dados as RascunhoLancamento).pluggyTransactionId; // motivo conhecido (já confirmada/lançada)
+      await tg(token, "answerCallbackQuery", { callback_query_id: cq.id, text: explica ? String((insertError as Error)?.message || "Erro ao confirmar").slice(0, 190) : "Erro ao confirmar", ...(explica ? { show_alert: true } : {}) });
       return;
     }
     await tg(token, "answerCallbackQuery", { callback_query_id: cq.id, text: "Lançado ✅" });
@@ -392,7 +393,12 @@ export async function tratarRestaurarLancamento(c: ContextoCallback): Promise<vo
   const { data: itens } = dados.grupo_id
     ? await supabaseAdmin.from("lixeira").select("id, dados").eq("user_id", tgUser.user_id).contains("dados", { grupo_id: dados.grupo_id })
     : { data: [item] };
-  const todos = (itens ?? [item]) as { id: number; dados: Record<string, unknown> }[];
+  const candidatos = (itens ?? [item]) as { id: number; dados: Record<string, unknown> }[];
+  // Tira da Lixeira ANTES de devolver, e só devolve o que ESTE toque tirou: com dois toques seguidos (ou o Telegram
+  // reenviando o update), o segundo não acha mais nada e não restaura em dobro.
+  const { data: tirados } = await supabaseAdmin.from("lixeira").delete().in("id", candidatos.map((x) => x.id)).eq("user_id", tgUser.user_id).select("id, dados");
+  const todos = (tirados ?? []) as { id: number; dados: Record<string, unknown> }[];
+  if (!todos.length) { await tg(token, "answerCallbackQuery", { callback_query_id: cq.id, text: "Já não está mais na Lixeira" }); return; }
   // Volta exatamente como estava, menos o id (o banco gera outro) e a data de criação
   const linhas = todos.map(({ dados: d }) => {
     const resto = { ...d };
@@ -400,8 +406,12 @@ export async function tratarRestaurarLancamento(c: ContextoCallback): Promise<vo
     return { ...resto, user_id: tgUser.user_id };
   });
   const { data: voltaram, error } = await supabaseAdmin.from("transacoes").insert(linhas).select("id, parcela_num");
-  if (error) { console.error(error); await tg(token, "answerCallbackQuery", { callback_query_id: cq.id, text: "Não consegui restaurar" }); return; }
-  await supabaseAdmin.from("lixeira").delete().in("id", todos.map((x) => x.id)).eq("user_id", tgUser.user_id);
+  if (error) {
+    console.error(error);
+    await supabaseAdmin.from("lixeira").insert(todos.map(({ dados }) => ({ user_id: tgUser.user_id, dados }))); // não voltou: devolve à Lixeira
+    await tg(token, "answerCallbackQuery", { callback_query_id: cq.id, text: "Não consegui restaurar" });
+    return;
+  }
   const novos = (voltaram ?? []) as { id: number; parcela_num: number | null }[];
   const principal = novos.find((x) => (x.parcela_num ?? 1) === 1) ?? novos[0];
   await tg(token, "answerCallbackQuery", { callback_query_id: cq.id, text: "Restaurado ♻️" });
