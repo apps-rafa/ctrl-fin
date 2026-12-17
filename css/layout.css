@@ -457,6 +457,13 @@ main.main {
 
 /* Swipe de mês: o painel que sai pelo lado não gera rolagem horizontal */
 main.main { overflow-x: hidden; }
+/* "clip" corta igual, mas sem virar container de rolagem: com hidden/auto
+   o main (que nunca rola de fato: cresce com o conteúdo e quem rola é a
+   página) prendia os menus sticky (ex.: sub-abas da Configuração), que
+   grudavam nele e não no topo da tela. Navegador sem "clip" fica no hidden. */
+@supports (overflow-x: clip) {
+    main.main { overflow-x: clip; overflow-y: visible; }
+}
 
 /* Configurações: sem altura mínima forçada (criava barra de rolagem sem conteúdo) */
 .area-conteudo:has(#menus.active) { min-height: 0; }

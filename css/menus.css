@@ -15,6 +15,18 @@
   gap: 0.4rem;
   margin-bottom: var(--spacing-md);
 }
+/* Fixa (sticky): ao rolar a Configuração, as sub-abas grudam no topo da
+   página logo abaixo do topo fixo (--altura-topo, medido em js/main.js)
+   em vez de sumir. Fundo opaco pra o conteúdo que passa por baixo não
+   aparecer através dela. */
+.menus-gerenciamento .subtabs {
+  position: sticky;
+  top: var(--altura-topo, 0px);
+  z-index: 20;
+  background: var(--surface);
+  padding: 0.4rem 0;
+  margin-top: -0.4rem;
+}
 /* Grid em vez de flex-wrap: as linhas sempre preenchem 100% da largura e
    quebrar nunca deixa 1 botão sozinho (a "viúva"). 7 itens: 7 colunas numa
    linha só; ao quebrar, grade de 12 colunas com spans — 4+3 (até 700px) e
