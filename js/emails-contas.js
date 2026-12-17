@@ -5,7 +5,9 @@
  * e/ou palavra do assunto -> recorrência" (email_contas_vinculos) que o bot
  * usa para ligar um e-mail de conta (luz, gás, condomínio...) à recorrência
  * certa (supabase/functions/telegram-webhook/email.ts). Sem vínculo, o bot
- * ainda tenta pelas palavras da descrição da recorrência.
+ * ainda tenta pelas palavras da descrição da recorrência. Vínculo "Sem recorrência"
+ * (recorrencia_id nulo, ex.: "Pix enviado" do Mercado Pago) vira um lançamento
+ * avulso: o bot lê o valor e adivinha a categoria ("Outros" se não souber).
  *
  * A seção (#secEmails) é recriada junto com a aba Configurações
  * (carregarAbaMenus), por isso iniciarEmailsContas() roda a cada abertura.
@@ -21,6 +23,7 @@ let _emlBackup = 'mensal';    // periodicidade do backup por e-mail
 const EML_PERIODOS = [['nunca', 'Nunca'], ['semanal', 'Semanal'], ['mensal', 'Mensal'], ['bimestral', 'Bimestral'], ['trimestral', 'Trimestral'], ['semestral', 'Semestral']];
 
 const _emlEsc =s => escaparHtml(String(s ?? ''));
+const EML_SEM_REC = 'sem'; // valor do select para o vínculo sem recorrência (lançamento avulso)
 
 async function iniciarEmailsContas() {
     const sec = document.getElementById('secEmails');
@@ -43,7 +46,8 @@ async function iniciarEmailsContas() {
     _emlLigar(sec);
 }
 
-function _emlNomeRec(r) {
+function _emlNomeRec(r, semRecorrencia = false) {
+    if (semRecorrencia) return 'Sem recorrência';
     if (!r) return '(recorrência apagada)';
     const nome = r.descricao || r.categoria;
     return r.status === 'ativa' ? nome : `${nome} (encerrada)`;
@@ -74,21 +78,20 @@ function _emlHtml(email, usarCadastro) {
             <select id="emlBackup">${EML_PERIODOS.map(([v, t]) => `<option value="${v}"${v === _emlBackup ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
 
         <h3 class="dados-selecao-titulo">Contas vinculadas</h3>
-        <p class="menu-hint">Quando chegar um e-mail desse <b>remetente</b> e/ou com essa <b>palavra no assunto</b>, o bot atualiza a recorrência escolhida. Com os dois preenchidos, precisam casar os dois.</p>
+        <p class="menu-hint">Quando chegar um e-mail desse <b>remetente</b> e/ou com essa <b>palavra no assunto</b>, o bot atualiza a recorrência escolhida. Com os dois preenchidos, precisam casar os dois. Em <b>Sem recorrência</b>, vira um lançamento avulso.</p>
         <form id="emlVincForm" class="eml-form">
             <div class="form-group"><label for="emlRemetente">Remetente <span class="opt">(ou parte dele)</span></label>
                 <input type="text" id="emlRemetente" autocomplete="off" placeholder="fatura@empresa.com.br"></div>
             <div class="form-group"><label for="emlPalavra">Palavra do assunto</label>
                 <input type="text" id="emlPalavra" autocomplete="off" placeholder="ex.: condomínio"></div>
             <div class="form-group eml-campo-rec"><label for="emlRec">Recorrência</label>
-                <div class="eml-rec-linha"><select id="emlRec"><option value="">Selecione...</option>${opcoes}</select>
+                <div class="eml-rec-linha"><select id="emlRec"><option value="">Selecione...</option><option value="${EML_SEM_REC}">${_emlNomeRec(null, true)}</option>${opcoes}</select>
                 <button type="button" class="eml-rec-nova" id="emlRecNova" title="Criar recorrência" aria-label="Criar recorrência">+</button></div></div>
             <div class="form-actions eml-acoes">
                 <button type="submit" class="btn-submit" id="emlVincSalvar">Adicionar</button>
                 <button type="button" class="btn-cancelar" id="emlVincCancelar" hidden>Cancelar</button>
             </div>
         </form>
-        ${_emlRecs.length ? '' : '<p class="menu-hint">Cadastre antes uma recorrência de despesa (aba Recorrências).</p>'}
         <div id="emlLista" class="eml-lista"></div>
 
         <h3 class="dados-selecao-titulo">Instalar no Gmail (uma vez só)</h3>
@@ -112,7 +115,7 @@ function _emlRenderLista() {
         const termos = [v.remetente && `<span class="eml-rem">${_emlEsc(v.remetente)}</span>`,
             v.palavra && `<span class="eml-pal">assunto: “${_emlEsc(v.palavra)}”</span>`].filter(Boolean).join('<span class="eml-e"> + </span>');
         return `<div class="eml-item${v.id === _emlEditandoId ? ' eml-item--editando' : ''}" data-id="${v.id}">
-            <div class="eml-item-txt"><div class="eml-termos">${termos}</div><div class="eml-rec">&rarr; ${_emlEsc(_emlNomeRec(rec))}</div></div>
+            <div class="eml-item-txt"><div class="eml-termos">${termos}</div><div class="eml-rec">&rarr; ${_emlEsc(_emlNomeRec(rec, v.recorrencia_id == null))}</div></div>
             <div class="item-actions">
                 <button type="button" class="btn-icon eml-editar" title="Editar" aria-label="Editar">${ICONE_LAPIS}</button>
                 <button type="button" class="btn-icon btn-danger eml-remover" title="Remover" aria-label="Remover">${ICONE_LIXEIRA}</button>
@@ -160,9 +163,10 @@ function _emlLigar(sec) {
         ev.preventDefault();
         const remetente = document.getElementById('emlRemetente').value.trim().toLowerCase();
         const palavra = document.getElementById('emlPalavra').value.trim().toLowerCase();
-        const recorrencia_id = Number(document.getElementById('emlRec').value) || null;
+        const escolha = document.getElementById('emlRec').value;
+        const recorrencia_id = escolha === EML_SEM_REC ? null : Number(escolha) || null;
         if (!remetente && !palavra) return mostrarNotificacao('Informe o remetente ou uma palavra do assunto', 'info');
-        if (!recorrencia_id) return mostrarNotificacao('Escolha a recorrência', 'info');
+        if (!escolha) return mostrarNotificacao('Escolha a recorrência (ou "Sem recorrência")', 'info');
         const repetido = _emlVinculos.some(v => v.id !== _emlEditandoId && v.remetente === remetente && v.palavra === palavra);
         if (repetido) return mostrarNotificacao('Esse remetente/palavra já está vinculado', 'info');
         const campos = { remetente, palavra, recorrencia_id };
@@ -198,7 +202,7 @@ function _emlLigar(sec) {
             _emlEditandoId = id;
             document.getElementById('emlRemetente').value = v.remetente;
             document.getElementById('emlPalavra').value = v.palavra;
-            document.getElementById('emlRec').value = String(v.recorrencia_id);
+            document.getElementById('emlRec').value = v.recorrencia_id == null ? EML_SEM_REC : String(v.recorrencia_id);
             document.getElementById('emlVincSalvar').textContent = 'Salvar';
             document.getElementById('emlVincCancelar').hidden = false;
             _emlRenderLista();

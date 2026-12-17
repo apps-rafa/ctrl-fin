@@ -1,7 +1,7 @@
 // E-mail de conta -> recorrência: valor/vencimento do texto, vínculo pelo remetente e escolha da ocorrência.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extrairDadosConta, recorrenciaDoEmail, recorrenciaPorPalavras, escolherOcorrencia } from "../supabase/functions/telegram-webhook/email.ts";
+import { extrairDadosConta, recorrenciaDoEmail, recorrenciaPorPalavras, escolherOcorrencia, vinculoDoEmail, dadosAvulsoDoEmail } from "../supabase/functions/telegram-webhook/email.ts";
 
 const HOJE = "2026-10-04";
 
@@ -78,4 +78,31 @@ test("sem remetente cadastrado: acha a recorrência pelas palavras da descriçã
   assert.equal(recorrenciaPorPalavras(semRem, "promo@loja.com", "Oferta imperdível", ""), null);
   // palavra só no corpo (1 ponto) não basta
   assert.equal(recorrenciaPorPalavras(semRem, "x@y.com", "Aviso", "condominio"), null);
+});
+
+// Vínculo "Sem recorrência" (recorrencia_id nulo): o e-mail vira lançamento avulso.
+test("vínculo sem recorrência casa como avulso; o mais específico ganha", () => {
+  const recs = [{ id: 1, descricao: "Luz", categoria: "Casa" }];
+  const vinc = [
+    { remetente: "mercadopago", palavra: "", recorrencia_id: null },
+    { remetente: "mercadopago", palavra: "fatura", recorrencia_id: 1 },
+  ];
+  assert.deepEqual(vinculoDoEmail(recs, vinc, "Mercado Pago <info@mercadopago.com>", "Pix enviado"), { avulso: true });
+  assert.equal(vinculoDoEmail(recs, vinc, "Mercado Pago <info@mercadopago.com>", "Sua fatura chegou").rec.id, 1);
+  assert.equal(recorrenciaDoEmail(recs, vinc, "info@mercadopago.com", "Pix enviado"), null);
+  assert.equal(vinculoDoEmail(recs, vinc, "outro@x.com", "Pix enviado"), null);
+});
+test("dados do e-mail avulso: valor, despesa e nome de quem recebeu", () => {
+  const d = dadosAvulsoDoEmail("Pix enviado", "Olá, Rafael\nVocê enviou um Pix de R$ 52,30 para JOÃO DA SILVA SANTOS.\nSaldo disponível: R$ 1.000,00");
+  assert.equal(d.valor, 52.3);
+  assert.equal(d.tipo, "saidas");
+  assert.equal(d.descricao, "João da Silva Santos");
+  assert.match(d.texto, /Pix enviado/);
+});
+test("dados do e-mail avulso: Pix recebido vira receita; sem nome, a descrição é o assunto", () => {
+  const d = dadosAvulsoDoEmail("Você recebeu um Pix", "Chegou R$ 200,00 na sua conta.");
+  assert.equal(d.valor, 200);
+  assert.equal(d.tipo, "entradas");
+  assert.equal(d.descricao, "Você recebeu um Pix");
+  assert.equal(dadosAvulsoDoEmail("Pix enviado", "Sem valor aqui").valor, null);
 });

@@ -237,15 +237,20 @@ async function processarTextoLivre(
   token: string,
   chatId: number,
   texto: string,
+  /** E-mail "Sem recorrência" (ver email.ts): valor/tipo/descrição/data já lidos do e-mail; o texto só serve para
+   *  adivinhar categoria e forma de pagamento. */
+  avulso?: { valor: number; tipo: "entradas" | "saidas"; descricao: string; data: string; cabecalho: string },
 ): Promise<void> {
   // Texto livre: tenta entender como um lançamento ("gastei 35,90 no
   // mercado", "recebi 200 de salário"). Sem um valor em dinheiro no
   // texto, não dá pra saber o que é — cai no "não entendi" de sempre.
   // "sem data" / "data indefinida" / "não sei quando": lançamento só com o mês (fica no fim do mês, "?/mês")
   const reSemData = /\b(sem data|sem dia|data indefinida|n[aã]o sei quando)\b/i;
-  const semData = reSemData.test(texto);
+  const semData = !avulso && reSemData.test(texto);
   if (semData) texto = texto.replace(reSemData, " ").replace(/\s+/g, " ").trim();
-  const achado = interpretarSmsCartao(texto) ?? interpretarValorETipo(texto);
+  const achado = avulso
+    ? { valor: avulso.valor, tipo: avulso.tipo, resto: "", parcelas: null, data: avulso.data, estabelecimento: null }
+    : interpretarSmsCartao(texto) ?? interpretarValorETipo(texto);
   if (!achado) {
     await tg(token, "sendMessage", {
       chat_id: chatId,
@@ -327,7 +332,7 @@ async function processarTextoLivre(
   const parcelasFinal = tipo === "saidas" && !ehEstornoTxt && parcelas && metodoObj?.metodo_kind === "Crédito" ? parcelas : null;
 
   // Descrição: o que sobra do texto depois de tirar valor, tipo, data, forma de pagamento e categoria.
-  const descricao = achado.estabelecimento
+  const descricao = avulso ? limparLinks(avulso.descricao) : achado.estabelecimento
     ? limparLinks(achado.estabelecimento.charAt(0).toUpperCase() + achado.estabelecimento.slice(1).toLowerCase())
     : (montarDescricao(resto, { palavrasCategoria: cat.palavras, metodo: tipo === "saidas" ? metodoObj : null }) || descricaoExtra);
 
@@ -381,7 +386,7 @@ async function processarTextoLivre(
     return;
   }
   if (recCasada) await tg(token, "sendMessage", { chat_id: chatId, text: `🔁 Isto bate com a recorrência "${recCasada}" que estava a confirmar. Ao confirmar, ela é atualizada (não cria um lançamento repetido).` });
-  await enviarRascunho(token, chatId, novoRascunho.id, rascunho, supabaseAdmin, tgUser.user_id);
+  await enviarRascunho(token, chatId, novoRascunho.id, rascunho, supabaseAdmin, tgUser.user_id, avulso?.cabecalho);
 }
 
 Deno.serve(async (req: Request) => {
@@ -460,7 +465,7 @@ Deno.serve(async (req: Request) => {
     try {
       const r = await processarEmailConta(supabaseAdmin, token, alvo.user_id, alvo.chat_id, {
         messageId: String(corpo.messageId).slice(0, 300), from: String(corpo.from), subject: String(corpo.subject ?? ""), data: /^\d{4}-\d{2}-\d{2}$/.test(String(corpo.data ?? "")) ? String(corpo.data) : undefined, body: String(corpo.body ?? "").slice(0, 60000),
-      });
+      }, (chatId, texto, opcoes) => processarTextoLivre(supabaseAdmin, token, chatId, texto, opcoes));
       return json(r);
     } catch (e) {
       console.error("Erro no e-mail de conta:", e);

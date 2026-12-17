@@ -14,7 +14,7 @@ import { hojeBrasiliaISO, somarDiasISO, normalizarTexto, type RascunhoLancamento
 export interface EmailConta { messageId: string; from: string; subject: string; body: string; /** dia (AAAA-MM-DD) em que o e-mail chegou; ausente em scripts antigos */ data?: string }
 export interface RecorrenciaEmail { id: number; descricao: string; categoria: string }
 /** Vínculo cadastrado em ⚙️ Configurações > E-mails (tabela email_contas_vinculos): remetente e/ou palavra do assunto -> recorrência. */
-export interface VinculoEmail { remetente: string; palavra: string; recorrencia_id: number }
+export interface VinculoEmail { remetente: string; palavra: string; recorrencia_id: number | null }
 export interface OcorrenciaEmail { id: number; data: string; valor: number | string }
 
 const numeroBR = (s: string) => parseFloat(s.replace(/\./g, "").replace(",", "."));
@@ -56,6 +56,14 @@ export function extrairDadosConta(textoBruto: string, hoje = hojeBrasiliaISO()):
 /** Recorrência do vínculo que casa com o e-mail: remetente contido no "De", palavra contida no assunto (com os dois
  *  preenchidos, precisam casar os dois). Vínculo com os dois campos ganha do que tem um só (é mais específico). */
 export function recorrenciaDoEmail(recs: RecorrenciaEmail[], vinculos: VinculoEmail[], from: string, subject: string): RecorrenciaEmail | null {
+  const v = vinculoDoEmail(recs, vinculos, from, subject);
+  return v && "rec" in v ? v.rec : null;
+}
+
+/** Vínculo que casa com o e-mail: a recorrência dele, ou `avulso` quando o vínculo é "Sem recorrência" (recorrencia_id nulo:
+ *  o e-mail vira um lançamento avulso, ex.: "Pix enviado"). Vínculo com remetente E palavra ganha do que tem um só; vínculo
+ *  de recorrência apagada/encerrada é pulado. */
+export function vinculoDoEmail(recs: RecorrenciaEmail[], vinculos: VinculoEmail[], from: string, subject: string): { rec: RecorrenciaEmail } | { avulso: true } | null {
   const de = normalizarTexto(from), assunto = normalizarTexto(subject);
   const completo = (v: VinculoEmail) => Number(!!(v.remetente && v.palavra));
   const casam = vinculos.filter((v) => {
@@ -63,11 +71,37 @@ export function recorrenciaDoEmail(recs: RecorrenciaEmail[], vinculos: VinculoEm
     return (rem || pal) && (!rem || de.includes(rem)) && (!pal || assunto.includes(pal));
   }).sort((a, b) => completo(b) - completo(a));
   for (const v of casam) {
+    if (v.recorrencia_id == null) return { avulso: true };
     const r = recs.find((x) => x.id === v.recorrencia_id);
-    if (r) return r;
+    if (r) return { rec: r };
   }
   return null;
 }
+
+/** Dados de um e-mail "Sem recorrência" (ex.: "Pix enviado" do Mercado Pago) para montar o lançamento avulso:
+ *  - valor: o do rótulo ("valor", "total"...) ou o único R$ do texto; com vários R$ sem rótulo, o primeiro;
+ *  - tipo: receita quando o e-mail fala em recebido/recebeu (e não em enviado/pagou), senão despesa;
+ *  - descricao: o nome depois de "para"/"de" (quem recebeu/mandou), senão o assunto;
+ *  - texto: assunto + o trecho em volta do valor, usado para adivinhar a categoria e a forma de pagamento. */
+export function dadosAvulsoDoEmail(subject: string, body: string): { valor: number | null; tipo: "entradas" | "saidas"; descricao: string; texto: string } {
+  const corpo = body.replace(/\s+/g, " ").trim();
+  let valor = extrairDadosConta(`${subject} ${corpo}`).valor;
+  const primeiro = corpo.match(/R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2})/i);
+  if (valor === null && primeiro) valor = numeroBR(primeiro[1]);
+  const pos = primeiro?.index ?? 0;
+  const trecho = corpo.slice(Math.max(0, pos - 150), pos + 250);
+  const cab = normalizarTexto(`${subject} ${trecho}`);
+  const recebeu = /\b(recebid[oa]|recebeu|recebimento)\b/.test(cab) && !/\b(enviad[oa]|enviou|pagou|pagamento efetuado|transferiu)\b/.test(cab);
+  const tipo: "entradas" | "saidas" = recebeu ? "entradas" : "saidas";
+  const nome = trecho.match(new RegExp(`\\b${recebeu ? "de" : "para"}:?\\s+([A-ZÀ-Ý][\\p{L}'&-]*(?:\\s+(?:d[aeo]s?\\s+)?[A-ZÀ-Ý][\\p{L}'&-]*){0,4})`, "u"))?.[1];
+  const titulo = (s: string) => s.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_m, e, l) => e + l.toUpperCase()).replace(/\s(D[aeo]s?)\s/g, (m) => m.toLowerCase());
+  const descricao = (nome ? titulo(nome.trim()) : subject.replace(/\s+/g, " ").trim()).slice(0, 60);
+  return { valor, tipo, descricao, texto: `${subject} ${trecho}`.trim() };
+}
+
+/** Monta o rascunho de um lançamento avulso a partir de texto (o mesmo caminho do SMS de cartão: categoria adivinhada pelo
+ *  texto, "Outros" se não souber). Vem do index.ts (processarTextoLivre) para não haver import circular. */
+export type LancarAvulso = (chatId: number, texto: string, opcoes: { valor: number; tipo: "entradas" | "saidas"; descricao: string; data: string; cabecalho: string }) => Promise<void>;
 
 const PALAVRAS_COMUNS = new Set(["conta", "contas", "fatura", "boleto", "pagamento", "valor", "casa", "mensal", "digital", "servico", "servicos", "cobranca"]);
 
@@ -136,9 +170,33 @@ function avisador(admin: Admin, token: string, userId: string, chatId: number | 
     : enviarPush(admin, userId, { titulo: "📧 Conta por e-mail", corpo: texto, url: "./", tag: "email-conta" });
 }
 
+/** E-mail de um vínculo "Sem recorrência": vira um rascunho de lançamento avulso (como um SMS de cartão), com o valor do
+ *  e-mail, a data em que chegou e a categoria adivinhada pelo texto ("Outros" se não souber). Sem Telegram não há rascunho:
+ *  o aviso no aparelho diz o valor para lançar no app. */
+async function processarEmailAvulso(
+  admin: Admin, token: string, userId: string, chatId: number | null, e: EmailConta, marcar: Marcar, lancarAvulso?: LancarAvulso,
+): Promise<{ ok: boolean; status: string }> {
+  const avisar = avisador(admin, token, userId, chatId);
+  const d = dadosAvulsoDoEmail(e.subject, e.body);
+  const assunto = e.subject.replace(/\s+/g, " ").trim().slice(0, 80);
+  if (d.valor === null) {
+    await marcar("avulso_sem_valor");
+    await avisar(`📧 ${assunto}\nNão achei o valor nesse e-mail: lance pelo app ou mande aqui algo tipo "gastei 35,90 no mercado".`);
+    return { ok: true, status: "avulso_sem_valor" };
+  }
+  if (!chatId || !lancarAvulso) {
+    await marcar("avulso");
+    await avisar(`${assunto}: ${formatarMoedaBR(d.valor)} (${d.descricao}). Lance no app.`);
+    return { ok: true, status: "avulso" };
+  }
+  await lancarAvulso(chatId, d.texto, { valor: d.valor, tipo: d.tipo, descricao: d.descricao, data: e.data ?? hojeBrasiliaISO(), cabecalho: `📧 ${assunto}` });
+  await marcar("avulso");
+  return { ok: true, status: "avulso" };
+}
+
 /** chatId null = usuário sem Telegram: os avisos vão por notificação no aparelho e a conta fica no grupo "A confirmar" do app. */
 export async function processarEmailConta(
-  admin: Admin, token: string, userId: string, chatId: number | null, e: EmailConta,
+  admin: Admin, token: string, userId: string, chatId: number | null, e: EmailConta, lancarAvulso?: LancarAvulso,
 ): Promise<{ ok: boolean; status: string }> {
   const { error: jaTem } = await admin.from("emails_processados").insert({ user_id: userId, message_id: e.messageId, remetente: e.from.slice(0, 200), assunto: e.subject.slice(0, 200), status: "recebido" });
   if (jaTem) return { ok: true, status: "duplicado" }; // mesmo e-mail nunca é processado duas vezes
@@ -149,7 +207,9 @@ export async function processarEmailConta(
     .eq("user_id", userId).eq("status", "ativa");
   const { data: vincs } = await admin.from("email_contas_vinculos").select("remetente, palavra, recorrencia_id").eq("user_id", userId);
   const despesas = ((recs ?? []) as (RecorrenciaEmail & { tipo: string })[]).filter((r) => r.tipo === "saidas");
-  const rec = recorrenciaDoEmail(despesas, (vincs ?? []) as VinculoEmail[], e.from, e.subject) ?? recorrenciaPorPalavras(despesas, e.from, e.subject, e.body);
+  const vinculo = vinculoDoEmail(despesas, (vincs ?? []) as VinculoEmail[], e.from, e.subject);
+  if (vinculo && "avulso" in vinculo) return await processarEmailAvulso(admin, token, userId, chatId, e, marcar, lancarAvulso);
+  const rec = vinculo?.rec ?? recorrenciaPorPalavras(despesas, e.from, e.subject, e.body);
   if (!rec) {
     await marcar("sem_recorrencia");
     await avisador(admin, token, userId, chatId)(`📧 E-mail de ${nomeCurto(e.from)} — "${e.subject.slice(0, 80)}"\nNão consegui ligar a nenhuma recorrência. Cadastre o remetente ou uma palavra do assunto em ⚙️ Configurações > E-mails para eu vincular da próxima vez.`);
