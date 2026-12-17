@@ -127,7 +127,7 @@ async function mostrarRecemLancados(qtd = 5) {
             <b>🕓 Recentes</b>
             <span>${itens.length} últimos</span>
         </div>
-        <div class="rec-grupo-itens recentes-lista">${itens.map(i => gerarHTMLTransacao(i, i.tipo === 'entradas' ? 'entrada' : 'saida', { descReservada: true })).join('') || '<p class="empty-message">Nenhum lançamento ainda</p>'}</div>
+        <div class="rec-grupo-itens recentes-lista">${itens.map(i => gerarHTMLTransacao(i, i.tipo === 'entradas' ? 'entrada' : 'saida')).join('') || '<p class="empty-message">Nenhum lançamento ainda</p>'}</div>
         ${temMais ? `<button type="button" class="busca-ampla-btn" data-recentes-mais="${qtd + 5}">Carregar mais 5</button>` : ''}`;
     box.onclick = e => {
         const mais = e.target.closest('[data-recentes-mais]');
@@ -179,7 +179,9 @@ function _idsDuplicatasLista(lista, chaveMes) {
     return ids;
 }
 
-let _amplaCache = null; // { termo, linhas } — "Carregar mais" não refaz a consulta
+let _amplaCache = null; // { ano, linhas } — digitar/"Carregar mais" não refaz a consulta (o filtro de texto é local)
+// A busca procura em TODOS os meses por padrão; "📅 Só <mês>" filtra para o mês em tela até a busca ser limpa.
+let _buscaSoMes = false;
 
 /** Busca em TODOS os meses (não só o que está em tela), com os mesmos filtros de
  *  texto/valor/ano/mês, e mostra os achados agrupados por mês com os totais. */
@@ -192,17 +194,17 @@ async function buscarAmpla(termo) {
     const q = _parseConsulta(termo);
     const t = _normalizarBusca(q.texto).trim();
     let linhas = [];
-    if (_amplaCache && _amplaCache.termo === termo) linhas = _amplaCache.linhas;
+    if (_amplaCache && _amplaCache.ano === q.ano) linhas = _amplaCache.linhas;
     else try {
-        box.innerHTML = '<p class="loading">Buscando em todos os meses...</p>';
+        if (!box.querySelector('.rec-grupo')) box.innerHTML = '<p class="loading">Buscando em todos os meses...</p>';
         linhas.push(...await buscarTransacoesAPI(q.ano));
     } catch (e) {
         console.error(e);
         box.innerHTML = '<p class="empty-message">Erro na busca</p>';
         return;
     }
-    _amplaCache = { termo, linhas };
-    if ((document.getElementById('buscaGlobal')?.value || '').trim() !== termo) return;
+    _amplaCache = { ano: q.ano, linhas };
+    if ((document.getElementById('buscaGlobal')?.value || '').trim() !== termo || box.dataset.modo !== 'ampla') return;
     const todosMapeados = linhas.map(r => ({ ...mapearTransacao(r), tipo: r.tipo }));
     const achadosTodos = todosMapeados.filter(tr => _bateConsulta(tr, q, t));
     const acs = achadosTodos.filter(tr => tr.aConfirmar);
@@ -232,14 +234,15 @@ async function buscarAmpla(termo) {
         <div class="busca-ampla-resumo">
             <b>Todos os meses</b>
             <span>${itens.length} lançamento${itens.length === 1 ? '' : 's'}${itens.length ? ` · Despesas ${brl(soma('saidas'))} · Receitas ${brl(soma('entradas'))}` : ''}</span>
-            ${(q.mes != null || q.ano != null) ? '' : '<button type="button" class="mini-btn" data-busca-mes>← só este mês</button>'}
+            ${(q.mes != null || q.ano != null) ? '' : `<button type="button" class="mini-btn" data-busca-mes>📅 Só ${_rotuloMesBusca()}</button>`}
+            <small class="busca-dica">dica: &gt;100 &lt;50 100-200 2026 jan &quot;frase exata&quot;</small>
         </div>
         ${_htmlGruposFilaBusca(acs, dups, 'a:' + termo, abertos)}
         ${(grupos || acs.length) ? grupos : `<div class="rec-grupo rec-grupo--vazio"><span class="rec-grupo-nome">🔎 Nada encontrado pra "${escaparHtml(termo)}"</span></div>`}`;
     _transacoesExtra = [...acs, ...itens]; // editar/excluir precisam achar lançamentos de qualquer mês
     box.dataset.termoAmpla = termo;
     box.onclick = e => {
-        if (e.target.closest('[data-busca-mes]')) { atualizarBuscaGlobal(); return; }
+        if (e.target.closest('[data-busca-mes]')) { _buscaSoMes = true; atualizarBuscaGlobal(); return; }
         const mais = e.target.closest('[data-mais-grupo]');
         if (mais) { _maisNoGrupoBusca('a:' + termo, mais.dataset.maisGrupo); buscarAmpla(termo); return; }
         onListaTransacaoClick(e);
@@ -259,11 +262,11 @@ function atualizarBuscaGlobal() {
     box.dataset.modo = '';
     box.dataset.recentes = '';
     sincronizarBotoesTopo();
-    if (!termo) { box.innerHTML = ''; box.onclick = null; return; }
+    if (!termo) { _buscaSoMes = false; box.innerHTML = ''; box.onclick = null; return; }
 
-    // Mês ou ano na busca ("uber agosto", "2025") pede outros períodos: vai direto pra todos os meses
+    // Padrão: todos os meses. Mês ou ano na busca ("uber agosto", "2025") também vai pra todos os meses.
     const consulta = _parseConsulta(termo);
-    if (consulta.mes != null || consulta.ano != null) { buscarAmpla(termo); return; }
+    if (!_buscaSoMes || consulta.mes != null || consulta.ano != null) { buscarAmpla(termo); return; }
     _renderBuscaDoMes(termo, box, _lerAbertosRecGrupo(box));
 }
 
@@ -284,10 +287,16 @@ async function _linhasDoMesPorData() {
     return itens;
 }
 
+/** "dez/2026": o mês em tela, para o botão que filtra a busca. */
+function _rotuloMesBusca() {
+    const m = estadoApp.mesAtual || new Date();
+    return ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][m.getMonth()] + '/' + m.getFullYear();
+}
+
 /** Resultado da busca no mês: só os grupos Receitas e Despesas (por data do lançamento) + lixeira. */
 async function _renderBuscaDoMes(termo, box, abertos) {
     const valorDe = t => (t.valorMes != null ? t.valorMes : t.valor) || 0;
-    const linkAmpla = `<button type="button" class="busca-ampla-btn" data-busca-ampla>🔎 Buscar em todos os meses <small>dica: &gt;100 &lt;50 100-200 2026 jan &quot;frase exata&quot;</small></button>`;
+    const linkAmpla = `<button type="button" class="busca-ampla-btn" data-busca-ampla>🔎 Buscar em todos os meses <small>agora só em ${_rotuloMesBusca()}</small></button>`;
     const atual = () => (document.getElementById('buscaGlobal')?.value || '').trim() === termo && box.dataset.modo !== 'ampla';
     if (!box.querySelector('.rec-grupo')) box.innerHTML = linkAmpla + '<p class="loading">Buscando...</p>';
     let itens;
@@ -321,7 +330,7 @@ async function _renderBuscaDoMes(termo, box, abertos) {
 
     box.innerHTML = linkAmpla + html;
     box.onclick = e => {
-        if (e.target.closest('[data-busca-ampla]')) return buscarAmpla(termo);
+        if (e.target.closest('[data-busca-ampla]')) { _buscaSoMes = false; return buscarAmpla(termo); }
         const mais = e.target.closest('[data-mais-grupo]');
         if (mais) { _maisNoGrupoBusca('m:' + termo, mais.dataset.maisGrupo); return _renderBuscaDoMes(termo, box, _lerAbertosRecGrupo(box)); }
         return e.target.closest('[data-lixeira-restaurar], [data-lixeira-apagar]') ? onCliqueLixeira(e) : _onCliqueProximas(e);

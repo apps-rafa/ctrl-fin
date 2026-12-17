@@ -167,7 +167,7 @@ function _aplicarTelaBusca(snap, restaurarPorCima) {
     if (limpar) limpar.hidden = !snap.termo;
     if (snap.recentes) mostrarRecemLancados(snap.recentes);
     else if (snap.ampla && snap.termo) { atualizarBuscaGlobal(); buscarAmpla(snap.termo); }
-    else atualizarBuscaGlobal();
+    else { if (snap.termo) _buscaSoMes = true; atualizarBuscaGlobal(); } // estava filtrada só no mês
     if (restaurarPorCima && snap.porCima && document.querySelector('.tab-content.active')) document.body.classList.add('aba-por-cima');
 }
 

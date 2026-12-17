@@ -1068,7 +1068,28 @@
   flex-wrap: wrap;
   margin-bottom: .8rem;
 }
-.dados-meses .modo-btn { flex: 0 1 auto; }
+/* colunas iguais (--cols-meses vem de _distribuirMesesDados); a última linha incompleta estica */
+.dados-meses .modo-btn {
+  flex: 1 1 calc((100% - (var(--cols-meses, 4) - 1) * .3rem) / var(--cols-meses, 4));
+  max-width: none;
+  white-space: nowrap;
+}
+/* "Selecionar todos" / "Desmarcar todos": toggle de largura inteira acima dos meses */
+.dados-todos {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 .4rem;
+  padding: .45rem .7rem;
+  border: 1px dashed var(--border-strong, var(--border));
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dados-todos.active { border-style: solid; border-color: var(--primary); color: var(--primary); }
 #dadosContagem { margin: 0 0 .8rem; }
 .dados-acoes {
   display: flex;
@@ -1079,7 +1100,7 @@
   opacity: .4;
   cursor: not-allowed;
 }
-/* 3 botões lado a lado, mesma altura, dividindo 100% da largura */
+/* 4 botões lado a lado, mesma altura (fixa), dividindo 100% da largura */
 .dados-acoes .dados-btn {
   flex: 1 1 0;
   min-width: 0;
@@ -1101,7 +1122,16 @@
 .dados-acoes .dados-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
 .dados-acoes .dados-btn-perigo { color: var(--despesa-text); border-color: var(--despesa-text); }
 .dados-acoes .dados-btn-perigo:hover:not(:disabled) { color: var(--despesa-text); border-color: var(--despesa-text); }
-@media (max-width: 420px) { .dados-acoes .dados-btn { font-size: .68rem; } }
+.dados-acoes .dados-btn { gap: .3rem; }
+.dados-acoes .dados-btn .db-txt { min-width: 0; }
+/* Celular: o texto quebra em duas linhas ("Importar / backup") em vez de vazar da caixa; todas as caixas
+   (inclusive a do Apagar, de uma linha só) mantêm a mesma altura */
+@media (max-width: 480px) {
+  .dados-acoes { gap: .4rem; }
+  .dados-acoes .dados-btn { height: 3rem; padding: 0 .3rem; font-size: .68rem; gap: .25rem; }
+  .dados-acoes .dados-btn .db-txt { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; }
+  .dados-acoes .dados-btn .db-txt > span { white-space: nowrap; }
+}
 
 /* <span role="button"> dentro de <summary> (ver events.js): reproduz o padrão
    que o navegador dá a um <button> (fonte Arial, texto centralizado, 13.33px

@@ -57,7 +57,7 @@ const DOCS_SECOES = [
         m: 'O <b>Mês</b> é calculado pela data da compra: vale o mês da data, a não ser que a fatura desse mês já esteja marcada como fechada (aí cai na seguinte). Você pode ajustar. Com mais de 1 parcela, o app cria uma linha por mês (centavos distribuídos), todas ligadas ao mesmo parcelamento; o valor total aparece ao lado.' },
       { t: 'Estorno', r: 'Estorno é uma categoria de Despesa, só para cartão de crédito: abate o valor da fatura.',
         m: 'Ao escolher a categoria <b>Estorno</b>, só os cartões de crédito ficam disponíveis, aparece o mês da fatura e some o parcelamento. Por dentro ele é gravado como crédito no cartão, então dashboard, fatura e {ver:anual} continuam corretos. A categoria só existe a partir do primeiro cartão cadastrado e é fixa (não dá para renomear, desativar nem remover).' },
-      { t: 'Pago / Recebido (lançamento programado)', r: 'Todo lançamento "a pagar"/"a receber" (data futura ou sem data definida) mostra, à direita, o botão "Pago"/"Recebido" ("OK" no celular; marca como pago, na despesa, ou recebido, na receita), seja qual for a data.',
+      { t: 'Pago / Recebido (lançamento programado)', r: 'Todo lançamento "a pagar"/"a receber" (data futura ou sem data definida) mostra, à direita, o botão "Pago"/"Recebido" (no celular, um ✓ verde, que enche de verde quando marcado; marca como pago, na despesa, ou recebido, na receita), seja qual for a data.',
         m: 'Enquanto não estiver marcado, conta como "a pagar"/"a receber", mesmo com a data já passada. Todos os botões de um lançamento (Pago/Recebido, quitar, ✓, ✏️, ✗/🗑️) ficam juntos à direita, cada um com largura fixa e contorno próprio. Marcado, conta como pago e fica marcado até o dia seguinte (no mesmo dia dá para desmarcar, e ele volta a ser programado). Sem data definida, o checkbox aparece o tempo todo e marcar define a data como hoje. Não vale para cartão de crédito (compra no cartão nunca é programada: com a data chegando, ela entra sozinha na fatura), parcelas e ocorrências a confirmar. O bot também avisa no dia e tem o botão "Marcar como pago" (veja {ver:telegram}).' },
       { t: 'Editar e excluir', r: 'Toque num lançamento para editar; ao salvar você volta para a tela em que estava.',
         m: 'Se o lançamento veio da busca ou dos Recentes, a busca volta exatamente como estava. Parcelas que não são a primeira abrem o lançamento original (o parcelamento é editado nele). Editar e salvar uma ocorrência "a confirmar" a confirma. Excluir manda para a {ver:lixeira}, com "Desfazer" por 5 segundos.' },
@@ -135,9 +135,9 @@ const DOCS_SECOES = [
   {
     id: 'busca', emoji: '🔎', titulo: 'Busca e Recentes',
     itens: [
-      { t: 'Busca universal', r: 'Procura em todo o app, de qualquer tela, no mês em exibição; resultado separado em Receitas e Despesas.',
-        m: 'Aceita dicas: <em>&gt;100</em> (maior que), <em>&lt;50</em>, <em>100-200</em> (faixa), um ano (<em>2026</em>), mês (<em>jan</em>) e frases exatas entre aspas. "Buscar em todos os meses" amplia para o histórico inteiro. Também aparecem, em grupos próprios, as ocorrências "a confirmar" e as duplicatas que batem com o termo (com a etiqueta "ref. mês/ano" quando são de outro mês) e os itens da {ver:lixeira}. Estornos de cartão aparecem em Despesas, com "+".' },
-      { t: 'Recentes', r: 'Os últimos lançamentos criados, de qualquer mês, 5 por vez.',
+      { t: 'Busca universal', r: 'Procura em todo o app, de qualquer tela, em todos os meses; resultado agrupado por mês. O botão "📅 Só mês/ano" filtra para o mês em exibição (separado em Receitas e Despesas).',
+        m: 'Aceita dicas: <em>&gt;100</em> (maior que), <em>&lt;50</em>, <em>100-200</em> (faixa), um ano (<em>2026</em>), mês (<em>jan</em>) e frases exatas entre aspas. Filtrada no mês, "Buscar em todos os meses" volta ao histórico inteiro; limpar a busca volta ao padrão (todos os meses). Também aparecem, em grupos próprios, as ocorrências "a confirmar" e as duplicatas que batem com o termo (com a etiqueta "ref. mês/ano" quando são de outro mês) e os itens da {ver:lixeira}. Estornos de cartão aparecem em Despesas, com "+".' },
+      { t: 'Recentes', r: 'Os últimos lançamentos criados, de qualquer mês, 5 por vez, em linhas compactas e zebradas de ponta a ponta.',
         m: 'Útil para conferir o que acabou de entrar (inclusive pelo {ver:telegram} ou pelo {ver:openfinance}) e corrigir rápido.' },
     ],
   },
@@ -189,7 +189,7 @@ const DOCS_SECOES = [
       { t: 'E-mails', r: 'Seu Gmail monitorado (abaixo do campo aparece "✅ Salvo" quando já está salvo; "Usar o mesmo e-mail do cadastro" preenche o campo com o e-mail do login; cada Gmail só pode estar em uma conta do app), a periodicidade do backup por e-mail (Nunca, Semanal, Mensal, Bimestral, Trimestral ou Semestral; padrão Mensal) e as contas vinculadas: remetente e/ou palavra do assunto → recorrência de despesa. Lista com ✏️ editar e 🗑️ remover (com Desfazer).',
         m: 'Com remetente e palavra preenchidos, o e-mail precisa casar os dois (e esse vínculo ganha do que só tem o remetente). Sem vínculo, o bot tenta pelas palavras da descrição da recorrência. O botão + ao lado da recorrência abre o cadastro de uma nova em Recorrências. O "🔑 Gerar meu segredo" cria o segredo pessoal que vai no script: é por ele que o app sabe que a conta é sua (aparece uma vez só; no banco fica só uma versão cifrada; gerar outro invalida o anterior). A seção traz também o link para baixar o Google Apps Script (gmail-contas.gs) e o passo a passo para instalá-lo com o rótulo "Contas".' },
       { t: 'Dados', r: 'Baixar backup (JSON), restaurar um backup e apagar dados por seleção. "✉️ Enviar por e-mail" manda o backup completo para o e-mail da sua conta; além disso, ele é enviado sozinho na periodicidade escolhida em {ver:config} > E-mails.',
-        m: 'Você escolhe o que entra (categorias, formas, feriados, lançamentos e quais meses); o envio por e-mail leva sempre tudo, num arquivo .json que o "Importar Backup" restaura. Apagar é irreversível — exige confirmação. O envio usa o Resend: sem domínio próprio verificado, o e-mail só chega ao endereço da conta do Resend.' },
+        m: 'Você escolhe o que entra (categorias, formas, feriados, lançamentos e quais meses: nenhum mês vem marcado; "Selecionar todos" marca e desmarca todos de uma vez). Importar backup <b>adiciona</b> os dados do arquivo por cima do que já existe (para uma restauração limpa, apague antes); o envio por e-mail leva sempre tudo, num arquivo .json que o "Importar Backup" restaura. Apagar é irreversível — exige confirmação. O envio usa o Resend: sem domínio próprio verificado, o e-mail só chega ao endereço da conta do Resend.' },
     ],
   },
   {
@@ -337,7 +337,7 @@ const DOCS_DETALHES = {
       <li><em>&gt;100</em>: valor maior que 100; <em>&lt;50</em>: menor que 50; <em>100-200</em>: entre 100 e 200.</li>
       <li><em>2026</em> ou <em>jan</em>: filtra por ano ou mês; <em>"frase exata"</em> procura o trecho inteiro.</li>
       <li>A busca olha categoria, forma de pagamento, descrição, valor e data.</li>
-      <li>"Buscar em todos os meses" amplia o resultado para o histórico inteiro; resultados são agrupados em Receitas e Despesas, cada um com "Carregar mais 5".</li>
+      <li>A busca procura em todos os meses (agrupados por mês); "📅 Só mês/ano" filtra para o mês em exibição, agrupado em Receitas e Despesas. Cada grupo tem "Carregar mais 5".</li>
       <li>Editar um resultado e salvar devolve você à mesma busca.</li>
     </ul>`,
   'Comparar meses': `
