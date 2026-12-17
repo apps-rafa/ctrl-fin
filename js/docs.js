@@ -107,7 +107,7 @@ const DOCS_SECOES = [
     id: 'proximos', emoji: '⏰', titulo: 'Próximos e Pendências',
     itens: [
       { t: 'O que aparece', r: 'O que ainda vai acontecer, do mês em exibição em diante: um grupo por mês (só os que têm lançamento), com Despesas e Receitas dentro.',
-        m: 'No topo, o título "⏰ Próximos · de mês/ano em diante" e o ✕ para fechar. Os meses aparecem em zebrado, 5 por vez, e começam fechados; ao trocar o mês no calendário, ele vira o início da lista. A fatura de cada cartão aparece igual a "A pagar" (veja {ver:listas} e {ver:cartao}). Ocorrências "a confirmar" não aparecem aqui (ficam no grupo próprio, veja {ver:recorrencias}).' },
+        m: 'No topo, o título "⏰ Próximos lançamentos · de mm/aaaa em diante" (ex.: "de 12/2026 em diante") e o ✕ para fechar. Os meses aparecem em zebrado, 5 por vez, e começam fechados; ao trocar o mês no calendário, ele vira o início da lista. A fatura de cada cartão aparece igual a "A pagar" (veja {ver:listas} e {ver:cartao}). Ocorrências "a confirmar" não aparecem aqui (ficam no grupo próprio, veja {ver:recorrencias}).' },
       { t: 'Botões do dashboard', r: 'Abaixo dos cards: + Lançamento, 🔁 Recorrências, ⏰ Próximos e 🕓 Recentes; depois a busca e a 🗑️ Lixeira.',
         m: 'Em telas estreitas os botões encolhem e, no limite, mostram só o emoji. Cada página aberta por eles (e por Receita/Despesa) tem um ✕ para fechar, sempre no mesmo lugar: à direita da primeira linha, como no + Lançamento (em Receita/Despesa, na linha do filtro; em Recorrências, ao lado de Criar/Gerar; em Recentes, ao lado do título).' },
       { t: 'Pendências', r: 'Uma barra fixa logo abaixo da barra de meses avisa quando há algo para resolver ("N pendências para resolver") e abre a lista.',

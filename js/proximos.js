@@ -112,7 +112,7 @@ async function atualizarProximasTransacoes() {
         if (window._proximasCompInicio !== compA) { delete abertosPend['mes:' + compA]; window._proximasCompInicio = compA; }
         // Título da página (como "🕓 Recentes · 5 últimos"): de que mês em diante
         const sub = document.getElementById('proximosSub');
-        if (sub) sub.textContent = `de ${['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][mA.getMonth()]}/${mA.getFullYear()} em diante`;
+        if (sub) sub.textContent = `de ${String(mA.getMonth() + 1).padStart(2, '0')}/${mA.getFullYear()} em diante`;
         const futuras = await _carregarProximosMesesFuturos();
         const html = renderProximasAgrupado(abertosPend, futuras);
         container.innerHTML = html || `<p class="empty-message">Nada a receber, a pagar nem fatura daqui em diante</p>`;
