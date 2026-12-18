@@ -20,8 +20,11 @@ const _limEstado = {
     mostrar: 5,       // quantos lançamentos dela aparecem ("Ver mais 5")
     historico: null,  // Map nome -> gasto de cada um dos meses anteriores (para a sugestão); null = sem sugestões
     meta: '',         // "Quanto quer que sobre?" digitado
-    proposta: null    // {html, cortes: Map id -> fração cortada} da última proposta (some ao mexer num limite)
+    proposta: null,   // {html, cortes: Map id -> fração cortada} da última proposta (some ao mexer num limite)
+    antesProposta: null // rascunho de antes de "Propor limites" (o "Desfazer" volta a ele); null = nada a desfazer
 };
+
+const ICONE_DESFAZER = '<svg viewBox="0 0 24 24" width="1.05em" height="1.05em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
 
 const LIM_MESES_SUGESTAO = 6;
 
@@ -44,6 +47,7 @@ function _limTrancado() {
 function limitesDescartarRascunho() {
     _limEstado.rascunho = {};
     _limEstado.proposta = null;
+    _limEstado.antesProposta = null;
     _limEstado.meta = '';
     _limEstado.aberta = null;
 }
@@ -54,7 +58,7 @@ async function abrirLimites() {
     if (!sec) return;
     const data = estadoApp.mesAtual || new Date();
     const mes = mesDoLimite(data);
-    if (_limEstado.mes !== mes) { _limEstado.rascunho = {}; _limEstado.itens = null; _limEstado.aberta = null; _limEstado.historico = null; _limEstado.meta = ''; _limEstado.proposta = null; }
+    if (_limEstado.mes !== mes) { _limEstado.rascunho = {}; _limEstado.itens = null; _limEstado.aberta = null; _limEstado.historico = null; _limEstado.meta = ''; _limEstado.proposta = null; _limEstado.antesProposta = null; }
     _limEstado.mes = mes;
     if (!_limEstado.itens) sec.innerHTML = _limHtmlTopo() + '<p class="menu-hint">Calculando os limites do mês</p>';
     const [menus, lancs, historico] = await Promise.all([
@@ -172,7 +176,8 @@ function _limHtmlMeta() {
             <div class="lim-meta-linha">
                 <label for="limMeta" title="Quanto você quer que sobre da receita no mês">Quero que sobre</label>
                 <div class="lim-campo"><span aria-hidden="true">R$</span><input type="text" id="limMeta" inputmode="numeric" autocomplete="off" data-lim-meta value="${_limEsc(_limEstado.meta)}" placeholder="0,00"></div>
-                <button type="button" class="lim-propor" data-lim-propor>Propor limites</button>
+                <button type="button" class="lim-propor" data-lim-propor title="Propor limites">Propor<span class="lim-propor-txt"> limites</span></button>
+                <button type="button" class="lim-desfazer" data-lim-desfazer title="Desfazer a proposta: os limites voltam ao que estavam" aria-label="Desfazer" ${_limEstado.antesProposta ? '' : 'disabled'}>${ICONE_DESFAZER}<span class="lim-desfazer-txt">Desfazer</span></button>
             </div>
             <div id="limMetaRes">${_limEstado.proposta ? _limEstado.proposta.html : ''}</div>
         </div>`;
@@ -201,6 +206,7 @@ function _limPropor() {
     } else if (!res.ok) {
         html = msg('erro', `Não dá para sobrar ${fmt(desejado)}: só o que já foi gasto neste mês soma ${fmt(res.minimo + semBase)}. O máximo que pode sobrar é ${fmt(Math.max(0, receita - semBase - res.minimo))}.`);
     } else {
+        if (!_limEstado.antesProposta) _limEstado.antesProposta = { ..._limEstado.rascunho }; // propor de novo: o Desfazer volta ao de antes da 1ª
         res.limites.forEach((v, id) => { _limEstado.rascunho[id] = v; });
         res.avisos.forEach(a => cortes.set(a.id, a.corte));
         if (res.corte <= 0) {
@@ -215,6 +221,16 @@ function _limPropor() {
     _limEstado.meta = input.value;
     _limEstado.proposta = { html, cortes };
     _limDesenhar();
+}
+
+/** "Desfazer": os limites voltam ao que estavam antes de "Propor limites" (o que estava digitado e não salvo também volta). */
+function _limDesfazerProposta() {
+    if (!_limEstado.antesProposta) return;
+    _limEstado.rascunho = _limEstado.antesProposta;
+    _limEstado.antesProposta = null;
+    _limEstado.proposta = null;
+    _limDesenhar();
+    mostrarNotificacao('Proposta desfeita', 'info');
 }
 
 /** "sugestão: R$ X" embaixo do nome (some quando o limite já é esse). O title mostra o gasto de cada mês usado. */
@@ -289,6 +305,10 @@ function _limDigitou(input) {
     mascaraValorMoeda(input);
     const id = Number(input.dataset.limId);
     _limEstado.rascunho[id] = valorCampoParaNumero(input) || null;
+    if (_limEstado.antesProposta) { // mexeu num limite à mão: o Desfazer não apaga o que você digitou
+        _limEstado.antesProposta = null;
+        const b = document.querySelector('#limitesPagina [data-lim-desfazer]'); if (b) b.disabled = true;
+    }
     if (_limEstado.proposta) { // mexeu num limite: a proposta deixa de valer
         _limEstado.proposta = null;
         const res = document.getElementById('limMetaRes'); if (res) res.innerHTML = '';
@@ -320,6 +340,7 @@ async function _limSalvar() {
         mostrarNotificacao(mudancas.length === 1 ? 'Limite salvo' : `${mudancas.length} limites salvos`, 'sucesso');
         _limEstado.rascunho = {};
         _limEstado.proposta = null;
+        _limEstado.antesProposta = null;
         if (typeof menusAtual !== 'undefined') menusAtual = null; // Configurações recarrega com os limites novos
         await carregarMenus();   // a faixa do dashboard e o resto do app passam a ver os limites novos
         atualizarUI();           // redesenha a faixa e, com esta página aberta, a própria página (abrirLimites)
@@ -347,6 +368,7 @@ function iniciarLimites() {
     sec.addEventListener('click', e => {
         if (e.target.closest('[data-lim-salvar]')) return _limSalvar();
         if (e.target.closest('[data-lim-propor]')) return _limPropor();
+        if (e.target.closest('[data-lim-desfazer]')) return _limDesfazerProposta();
         const sug = e.target.closest('[data-lim-sug]');
         if (sug) {
             const l = _limLinhas().find(x => x.item.linha === Number(sug.dataset.limSug));
@@ -355,7 +377,7 @@ function iniciarLimites() {
             return;
         }
         if (e.target.closest('[data-lim-usar-sug]')) {
-            _limLinhas().filter(l => !(l.limite > 0) && l.sug).forEach(l => { _limEstado.rascunho[l.item.linha] = l.sug.valor; });
+            _limLinhas().filter(l => !(l.limite > 0) && l.sug).forEach(l => { _limEstado.rascunho[l.item.linha] = l.sug.valor; }); _limEstado.antesProposta = null; // mudança à mão: o Desfazer não a apaga
             return _limDesenhar();
         }
         // a linha toda abre/fecha os lançamentos (menos o campo do limite e a sugestão)
