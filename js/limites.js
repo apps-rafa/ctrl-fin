@@ -144,9 +144,10 @@ function _limHtmlResumo(r) {
 }
 
 function _limHtmlUso(l) {
-    if (!(l.limite > 0)) return `<div class="lim-uso-txt">${formatarMoeda(l.gasto)}</div>`;
-    const passou = l.gasto > l.limite ? ` <span class="lim-passou">· passou ${formatarMoeda(l.gasto - l.limite)}</span>` : '';
-    return `<div class="lim-uso-txt">${formatarMoeda(l.gasto)} ${_limHtmlPct(l)}${passou}</div><div class="cat-uso-barra cat-uso--${l.nivel}"><span style="width:${Math.min(100, l.pct)}%"></span></div>`;
+    // colunas fixas (gasto | % | barra | quanto passou): os chips de % de todas as linhas ficam alinhados
+    if (!(l.limite > 0)) return `<span class="lim-gasto">${formatarMoeda(l.gasto)}</span>`;
+    const passou = l.gasto > l.limite ? `<span class="lim-passou" title="Passou do limite">+${formatarMoeda(l.gasto - l.limite)}</span>` : '';
+    return `<span class="lim-gasto">${formatarMoeda(l.gasto)}</span>${_limHtmlPct(l)}<div class="cat-uso-barra cat-uso--${l.nivel}"><span style="width:${Math.min(100, l.pct)}%"></span></div>${passou}`;
 }
 
 function _limHtmlPct(l) {
@@ -261,11 +262,10 @@ function _limDesenhar() {
         <div class="lim-pagina">
             <div id="limResumo">${_limHtmlResumo(r)}</div>
             ${trancado ? '' : _limHtmlMeta()}
-            ${trancado || !semSug ? '' : `<button type="button" class="lim-usar-sug" data-lim-usar-sug>Preencher ${semSug === 1 ? '1 categoria sem limite' : `${semSug} categorias sem limite`} com a sugestão</button>`}
             ${trancado ? `<p class="lim-aviso">🔒 ${_limEsc(mesNome.charAt(0).toUpperCase() + mesNome.slice(1))} já passou: os limites ficam como estavam. Para mudar, vá para este mês ou um próximo.</p>` : ''}
             <div class="lim-lista">
                 ${com.length ? com.map(l => _limHtmlLinha(l, trancado)).join('') : '<p class="menu-hint">Nenhuma categoria com limite neste mês. Digite um valor abaixo para começar.</p>'}
-                ${sem.length ? `<p class="cat-subtitulo">Sem limite · <span id="limSemTotal">${formatarMoeda(r.semLimite)}</span> gasto</p>${sem.map(l => _limHtmlLinha(l, trancado)).join('')}` : ''}
+                ${sem.length ? `<div class="lim-sem-cab"><p class="cat-subtitulo">Sem limite · <span id="limSemTotal">${formatarMoeda(r.semLimite)}</span> gasto</p>${trancado || !semSug ? '' : `<button type="button" class="lim-usar-sug" data-lim-usar-sug>Preencher ${semSug === 1 ? 'a categoria' : `as ${semSug}`} com a sugestão</button>`}</div>${sem.map(l => _limHtmlLinha(l, trancado)).join('')}` : ''}
             </div>
             <p class="lim-nota">${trancado ? '' : `Mudar um limite vale de ${_limEsc(mesNome)} em diante; os meses anteriores não mudam. A sugestão é a mediana do gasto nos últimos ${LIM_MESES_SUGESTAO} meses: um mês fora do padrão (uma obra, a compra do ano) não puxa o valor.`}</p>
             ${trancado ? '' : '<button type="button" class="btn-submit lim-salvar" data-lim-salvar>Salvar limites</button>'}
