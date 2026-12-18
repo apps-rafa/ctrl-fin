@@ -176,7 +176,7 @@ function _limHtmlMeta() {
             <div class="lim-meta-linha">
                 <label for="limMeta" title="Quanto você quer que sobre da receita no mês">Quero que sobre</label>
                 <div class="lim-campo"><span aria-hidden="true">R$</span><input type="text" id="limMeta" inputmode="numeric" autocomplete="off" data-lim-meta value="${_limEsc(_limEstado.meta)}" placeholder="0,00"></div>
-                <button type="button" class="lim-propor" data-lim-propor title="Propor limites">Propor<span class="lim-propor-txt"> limites</span></button>
+                <button type="button" class="lim-propor" data-lim-propor>Propor limites</button>
                 <button type="button" class="lim-desfazer" data-lim-desfazer title="Desfazer a proposta: os limites voltam ao que estavam" aria-label="Desfazer" ${_limEstado.antesProposta ? '' : 'disabled'}>${ICONE_DESFAZER}<span class="lim-desfazer-txt">Desfazer</span></button>
             </div>
             <div id="limMetaRes">${_limEstado.proposta ? _limEstado.proposta.html : ''}</div>

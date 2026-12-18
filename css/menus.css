@@ -1493,7 +1493,7 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-desfazer { margin: 0; align-self: stretch; display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .lim-desfazer:hover:not(:disabled) { border-color: var(--text-muted); }
 .lim-desfazer:disabled { opacity: .4; cursor: not-allowed; }
-@media (max-width: 600px) { .lim-desfazer-txt, .lim-propor-txt { display: none; } } /* celular: "Propor" e só o ícone do Desfazer, tudo numa linha */
+@media (max-width: 600px) { .lim-desfazer-txt { display: none; } } /* celular: só o ícone do Desfazer */
 .lim-meta-msg { margin: .1rem 0 0; font-size: .76rem; line-height: 1.35; }
 .lim-meta-msg--ok { color: #22C55E; }
 .lim-meta-msg--alerta { color: #F59E0B; }
