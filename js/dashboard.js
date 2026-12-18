@@ -257,7 +257,7 @@ function atualizarResumo() {
 
     if (balancoEl) {
         balancoEl.textContent = mask(resumo.balanco);
-        // Balanço sempre com a cor "balanço" (amarelo) — sem tema por saldo.
+        // Balanço com a cor neutra do Gasto diário — sem tema por saldo.
         const card = balancoEl.closest('.summary-card');
         if (card) card.style.cssText = '';
     }
