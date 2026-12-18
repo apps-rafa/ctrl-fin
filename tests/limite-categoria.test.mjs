@@ -21,10 +21,11 @@ const linhas = [
   { tipo: "entradas", valor: 60, categoria: "Racha", categoria_abatida: "Transporte app" },   // Racha abate
   { tipo: "entradas", valor: 1000, categoria: "Salário", categoria_abatida: null },           // receita comum não mexe
   { tipo: "saidas", valor: 999, categoria: "Transporte app", a_confirmar: true },             // a confirmar não conta
+  { tipo: "saidas", valor: 450, categoria: "Mercado", fora_do_limite: true },                // gasto pontual "Não conta no limite"
   { tipo: "saidas", valor: 0, categoria: "Transporte app", tipo_recorrencia: "Semanal", semanas: ["2026-12-01", "2026-12-08", "2026-12-15"], valor_sessao: 10 },
 ];
 
-test("bot: soma a categoria, desconta o Racha e ignora o que ainda está a confirmar", () => {
+test("bot: soma a categoria, desconta o Racha e ignora o que ainda está a confirmar e o que está fora do limite", () => {
   assert.equal(somarGastoCategoria(linhas, "Transporte app"), 300 + 120.5 - 60 + 30);
   assert.equal(somarGastoCategoria(linhas, "Mercado"), 50);
   assert.equal(somarGastoCategoria(linhas, "Lazer"), 0);

@@ -32,6 +32,7 @@ function mapearTransacao(row) {
         semanas,
         metodo: row.metodo || '',
         categoria: row.categoria || '',
+        foraDoLimite: !!row.fora_do_limite, // gasto pontual: não conta no limite nem na sugestão (somarGastoPorCategoria)
         categoriaAbatida: row.categoria_abatida || null, // Racha/Reembolso/Estorno: a despesa que este valor abate (limite mensal)
         descricao: row.descricao || '',
         formaPagamento: row.forma_pagamento || 'À vista',
@@ -105,12 +106,17 @@ function somarGastoPorCategoria(lista) {
     const gasto = new Map();
     const soma = (cat, v) => gasto.set(cat, Math.round(((gasto.get(cat) || 0) + v) * 100) / 100);
     (lista || []).forEach(t => {
-        if (t.aConfirmar) return;
+        if (t.aConfirmar || t.foraDoLimite) return; // fora do limite: gasto pontual, marcado no lançamento
         const v = (t.valorMes != null ? t.valorMes : t.valor) || 0;
         if (t.tipo === 'saidas' && t.categoria) soma(t.categoria, v);
         else if (t.tipo === 'entradas' && t.categoriaAbatida) soma(t.categoriaAbatida, -v);
     });
     return gasto;
+}
+
+/** Marca (ou desmarca) um lançamento como "Não conta no limite": gasto pontual, fora do limite e da sugestão. */
+function marcarForaDoLimiteAPI(id, fora) {
+    return sb.from('transacoes').update({ fora_do_limite: !!fora }).eq('id', id);
 }
 
 /** Lançamentos com DATA no mês (não pela competência), já no formato do app e com o tipo. null = falhou. */
@@ -286,6 +292,7 @@ function montarRegistro(dados) {
         metodo: dados.metodo || null,
         categoria: dados.categoria,
         categoria_abatida: dados.categoriaAbatida || null,
+        fora_do_limite: dados.tipo === 'saidas' && !!dados.foraDoLimite,
         descricao: dados.descricao || '',
         forma_pagamento: dados.formaPagamento || 'À vista',
         tipo_recorrencia: tipoRecorrencia,

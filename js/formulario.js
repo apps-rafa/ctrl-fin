@@ -154,6 +154,8 @@ function atualizarValorTotal() {
  */
 function atualizarLabelsPorTipo() {
     const ehReceita = document.querySelector(SELECTORS.tipoTransacao)?.value === 'entradas';
+    const foraGrp = document.getElementById('foraLimiteGroup'); // "Não conta no limite": só despesa
+    if (foraGrp) { foraGrp.hidden = ehReceita; if (ehReceita) document.getElementById('foraDoLimite').checked = false; }
     atualizarCampoAbate();
 
     const metodoSel = document.querySelector(SELECTORS.metodo);

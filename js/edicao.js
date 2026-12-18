@@ -106,6 +106,7 @@ function iniciarEdicaoTransacao(trans, tipoTransacao) {
     // Método aparece pra receita (categorias "Estorno"/"Reembolso").
     atualizarCampoMetodoReceita();
     atualizarCampoAbate(trans.categoriaAbatida); // depois da categoria: ela decide se o "Abate de" aparece
+    const fora = document.getElementById('foraDoLimite'); if (fora) fora.checked = !!trans.foraDoLimite;
     // Forma de pagamento desativada: entra no menu só nesta edição, marcada "(Desativada)"
     const ativas = (estadoApp.menus.metodos || []).map(rotuloMetodo);
     estadoApp.metodoInativoEdicao = trans.metodo && !ativas.includes(trans.metodo) ? trans.metodo : null;

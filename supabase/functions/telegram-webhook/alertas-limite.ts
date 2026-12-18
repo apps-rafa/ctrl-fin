@@ -60,7 +60,7 @@ export async function executarAlertasLimite(admin: ReturnType<typeof createClien
     const chat = chatDe.get(userId);
     if (!chat && !comPush.has(userId)) continue; // sem Telegram nem notificação no aparelho: a faixa do app já mostra
     const { data: linhas, error } = await admin.from("transacoes")
-      .select("tipo, valor, categoria, categoria_abatida, a_confirmar, tipo_recorrencia, semanas, valor_sessao")
+      .select("tipo, valor, categoria, categoria_abatida, a_confirmar, fora_do_limite, tipo_recorrencia, semanas, valor_sessao")
       .eq("user_id", userId).gte("data", ini).lt("data", fim).limit(10000);
     if (error) { console.error("alertas de limite:", error); continue; }
     const candidatos = limites.map((l) => {
@@ -115,7 +115,7 @@ export async function responderLimites(admin: ReturnType<typeof createClient>, t
   const ini = `${mes}-01`, fim = addMeses(ini, 1);
   const [{ data: cats }, { data: linhas, error }] = await Promise.all([
     admin.from("menu_itens").select("nome, limites").eq("user_id", u.user_id).eq("tipo", "Categoria").eq("categoria_tipo", "saidas"),
-    admin.from("transacoes").select("tipo, valor, categoria, categoria_abatida, a_confirmar, tipo_recorrencia, semanas, valor_sessao")
+    admin.from("transacoes").select("tipo, valor, categoria, categoria_abatida, a_confirmar, fora_do_limite, tipo_recorrencia, semanas, valor_sessao")
       .eq("user_id", u.user_id).gte("data", ini).lt("data", fim).limit(10000),
   ]);
   if (error) { console.error(error); await tg(token, "sendMessage", { chat_id: chatId, text: "Deu erro ao consultar seus limites — tenta de novo." }); return; }

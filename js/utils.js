@@ -541,6 +541,7 @@ function obterDadosFormulario() {
         metodo: document.querySelector(SELECTORS.metodo).value,
         categoria: document.querySelector(SELECTORS.categoria).value,
         categoriaAbatida: _formPodeAbater() ? (document.getElementById('categoriaAbatida')?.value || null) : null,
+        foraDoLimite: !ehEstorno && document.querySelector(SELECTORS.tipoTransacao).value === 'saidas' && !!document.getElementById('foraDoLimite')?.checked,
         formaPagamento: tipoRecorrencia === 'Parcelada' ? 'Parcelada' : 'À vista',
         tipoRecorrencia,
         diaRecorrencia,
