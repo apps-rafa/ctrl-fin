@@ -140,10 +140,16 @@ function _limResumo(linhas) {
     return { receita, abatido, limites, gastoLim, dentro, cabe, excesso, semLimite, livre };
 }
 
-function _limHtmlTopo() {
+/** Barra fixa do topo: título e, com os limites carregados num mês aberto, a linha "Quero que sobre" … Salvar
+ *  (fica sempre à mão ao rolar a lista; por isso não há mais o botão de salvar no fim da página). */
+function _limHtmlTopo(comMeta = false) {
     const mes = _limEstado.mes ? _limNomeMes(_limEstado.mes) : '';
-    return `<div class="pagina-topo busca-ampla-resumo"><b>${ICONE_LIMITE} Limites de ${_limEsc(mes)}</b><span>${_limTrancado() ? '🔒 mês encerrado' : ''}</span><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button></div>`;
+    const titulo = `<div class="busca-ampla-resumo lim-topo-titulo"><b>${ICONE_LIMITE} Limites de ${_limEsc(mes)}</b><span>${_limTrancado() ? '🔒 mês encerrado' : ''}</span><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button></div>`;
+    return `<div class="pagina-topo lim-topo">${titulo}${comMeta && !_limTrancado() ? _limHtmlMetaLinha() : ''}</div>`;
 }
+
+const ICONE_PROPOR = '<svg viewBox="0 0 24 24" width="1.05em" height="1.05em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/></svg>';
+const ICONE_FOLGA = '<svg viewBox="0 0 24 24" width="1.05em" height="1.05em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.17-2.87L3 3M15 9l6-6"/></svg>';
 
 function _limHtmlResumo(r) {
     const pct = (a, b) => b > 0 ? Math.round(a / b * 100) : 0;
@@ -177,22 +183,25 @@ function _limHtmlPct(l) {
     return l.limite > 0 ? `<span class="cat-uso-mini cat-uso--${l.nivel}">${l.pct}%</span>` : '';
 }
 
-/** Quanto quer que sobre: campo + botão, e o resultado da última proposta. */
-function _limHtmlMeta() {
+/** Quanto quer que sobre: campo, Propor, Distribuir folga, Desfazer e Salvar — na barra fixa do topo. No celular
+ *  o rótulo vira "Sobra" e os botões ficam só com o ícone, tudo numa linha. */
+function _limHtmlMetaLinha() {
     return `
-        <div class="lim-meta">
-            <div class="lim-meta-linha">
-                <label for="limMeta" title="Quanto você quer que sobre da receita no mês">Quero que sobre</label>
-                <div class="lim-campo"><span aria-hidden="true">R$</span><input type="text" id="limMeta" inputmode="numeric" autocomplete="off" data-lim-meta value="${_limEsc(_limEstado.meta)}" placeholder="0,00"></div>
-                <button type="button" class="lim-propor" data-lim-propor>Propor limites</button>
-                <div class="lim-meta-botoes">
-                    ${_limHtmlBotaoFolga()}
-                    <button type="button" class="lim-desfazer" data-lim-desfazer title="${_limEsc(_limEstado.passos.at(-1)?.rotulo || 'Desfazer')}" aria-label="Desfazer" ${_limEstado.passos.length ? '' : 'disabled'}>${ICONE_DESFAZER}<span class="lim-desfazer-txt">Desfazer</span></button>
-                    ${_limTrancado() ? '' : `<button type="button" class="lim-salvar-topo" data-lim-salvar title="Salvar limites (o mesmo do botão lá embaixo)">${comDisquete()}</button>`}
-                </div>
+        <div class="lim-meta-linha">
+            <label for="limMeta" title="Quanto você quer que sobre da receita no mês"><span class="lim-txt-longo">Quero que sobre</span><span class="lim-txt-curto">Sobra</span></label>
+            <div class="lim-campo"><span aria-hidden="true">R$</span><input type="text" id="limMeta" inputmode="numeric" autocomplete="off" data-lim-meta value="${_limEsc(_limEstado.meta)}" placeholder="0,00"></div>
+            <button type="button" class="lim-propor" data-lim-propor title="Propor limites" aria-label="Propor limites">${ICONE_PROPOR}<span class="lim-btn-txt">Propor limites</span></button>
+            <div class="lim-meta-botoes">
+                ${_limHtmlBotaoFolga()}
+                <button type="button" class="lim-desfazer" data-lim-desfazer title="${_limEsc(_limEstado.passos.at(-1)?.rotulo || 'Desfazer')}" aria-label="Desfazer" ${_limEstado.passos.length ? '' : 'disabled'}>${ICONE_DESFAZER}<span class="lim-btn-txt">Desfazer</span></button>
+                <button type="button" class="lim-salvar-topo" data-lim-salvar title="Salvar limites" aria-label="Salvar limites">${ICONE_DISQUETE}<span class="lim-btn-txt">Salvar</span></button>
             </div>
-            <div id="limMetaRes">${_limHtmlMetaRes()}</div>
         </div>`;
+}
+
+/** O resultado da última proposta, embaixo do resumo (a linha do pedido fica na barra fixa do topo). */
+function _limHtmlMeta() {
+    return `<div class="lim-meta"><div id="limMetaRes">${_limHtmlMetaRes()}</div></div>`;
 }
 
 /** Quanto sobra além do que você quer, depois de propor (0 sem proposta). */
@@ -212,7 +221,8 @@ function _limHtmlBotaoFolga(r) {
     const dica = ['Etapa 1: cada categoria sobe até o 2º maior gasto dos últimos meses (uma margem de segurança)',
         'Etapa 2: cada categoria sobe até o maior gasto dos últimos meses',
         'Etapa 3: o resto da folga se reparte pela sugestão, até sobrar exatamente o que você quer'][prox - 1];
-    return `<button type="button" class="lim-folga" data-lim-folga title="${dica}" ${ativo ? '' : 'disabled'}>${etapa ? `<span><span class="lim-folga-longo">Distribuir folga</span><span class="lim-folga-curto">Folga</span> ${etapa}/${LIM_ETAPAS_FOLGA}</span>` : 'Distribuir folga'}</button>`;
+    // no celular só o ícone (e a etapa "2/3", depois do 1º toque)
+    return `<button type="button" class="lim-folga" data-lim-folga title="${dica}" aria-label="Distribuir folga" ${ativo ? '' : 'disabled'}>${ICONE_FOLGA}<span class="lim-btn-txt">Distribuir folga</span>${etapa ? `<span class="lim-folga-etapa">${etapa}/${LIM_ETAPAS_FOLGA}</span>` : ''}</button>`;
 }
 
 /** "Distribuir folga", em etapas pelo histórico: 1 = até o 2º maior gasto dos últimos meses, 2 = até o maior,
@@ -438,7 +448,7 @@ function _limDesenhar() {
     const mesNome = _limNomeMes(_limEstado.mes);
     const semSug = sem.filter(l => !(l.limite > 0) && l.sug).length; // na lista "sem limite" pode haver uma que ganhou limite (a ordem só muda ao salvar)
     sec.innerHTML = `
-        ${_limHtmlTopo()}
+        ${_limHtmlTopo(true)}
         <div class="lim-pagina">
             <div id="limResumo">${_limHtmlResumo(r)}</div>
             ${trancado ? '' : _limHtmlMeta()}
@@ -448,7 +458,6 @@ function _limDesenhar() {
                 ${sem.length ? `<div class="lim-sem-cab"><p class="cat-subtitulo">Sem limite · <span id="limSemTotal">${formatarMoeda(r.semLimite)}</span> gasto</p>${trancado || !semSug ? '' : `<button type="button" class="lim-usar-sug" data-lim-usar-sug>Preencher ${semSug === 1 ? 'a categoria' : `as ${semSug}`} com a sugestão</button>`}</div>${sem.map(l => _limHtmlLinha(l, trancado)).join('')}` : ''}
             </div>
             <p class="lim-nota">${trancado ? '' : `Mudar um limite vale de ${_limEsc(mesNome)} em diante; os meses anteriores não mudam. A sugestão é a mediana do gasto nos últimos ${LIM_MESES_SUGESTAO} meses: um mês fora do padrão (uma obra, a compra do ano) não puxa o valor.`}</p>
-            ${trancado ? '' : `<button type="button" class="btn-submit lim-salvar" data-lim-salvar>${comDisquete('Salvar limites')}</button>`}
         </div>`;
 }
 
@@ -479,7 +488,7 @@ async function _limSalvar() {
     const mudancas = (_limEstado.itens || []).filter(item => item.linha in _limEstado.rascunho
         && (_limEstado.rascunho[item.linha] || null) !== limiteNoMes(item.limites, mes));
     if (!mudancas.length) { mostrarNotificacao('Nenhum limite mudou', 'info'); return; }
-    const btns = document.querySelectorAll('#limitesPagina [data-lim-salvar]'); // o de cima e o de baixo
+    const btns = document.querySelectorAll('#limitesPagina [data-lim-salvar]'); // o da barra fixa do topo
     btns.forEach(b => { b.disabled = true; });
     try {
         for (const item of mudancas) {
