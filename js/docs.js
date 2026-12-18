@@ -175,13 +175,13 @@ const DOCS_SECOES = [
     id: 'config', emoji: '⚙️', titulo: 'Configurações',
     itens: [
       { t: 'Abas da Configuração', r: 'Categorias, Formas de pagamento, Feriados, Open Finance, Notificações, E-mails e Dados. Ao rolar a página, a fileira de abas fica fixa logo abaixo do topo, para trocar de aba sem voltar lá em cima.' },
-      { t: 'Categorias', r: 'Categorias de Receita e de Despesa: criar, renomear, reordenar (▲▼), ordenar A→Z, ativar/desativar, remover e trocar a cor.',
-        m: 'Receita e Despesa são listas separadas (o mesmo nome pode existir nas duas, cada uma com a sua cor). Fixas: <b>Reembolso</b> e <b>Dinheiro</b> (Receita) e <b>Estorno</b> (Despesa, só aparece com cartão de crédito). Renomear uma categoria atualiza todos os lançamentos antigos.' },
-      { t: 'Como o app sugere a categoria', r: 'Em Categorias, o bloco "🪄 Como o app sugere a categoria" tem os grupos Despesas e Receitas, com as categorias coloridas como nos lançamentos. Toque numa para ver e editar as palavras-chave dela: apague com o × ou adicione novas.',
+      { t: 'Categorias', r: 'No topo, o seletor Despesa | Receita (como no lançamento) mostra as categorias de um tipo por vez. Toque numa categoria para abrir a página dela.',
+        m: 'A lista mostra 5 por vez ("Ver mais 5"); as inativas ficam recolhidas embaixo, em "Inativas". As setas ▲▼ mudam a ordem (é a do dropdown do lançamento) e "A→Z" ordena tudo. "+ Nova categoria" abre a mesma página em branco, com o seletor Despesa | Receita. Na página da categoria: <b>Nome</b> (obrigatório), Descrição, Cor e Palavras-chave; os botões Salvar, Desativar (ou Ativar) e Remover ocupam a largura toda. Nada é gravado até tocar em Salvar (ou Adicionar, numa categoria nova); o ✕ fecha sem salvar. Remover tem "Desfazer" por 5 segundos. Receita e Despesa são listas separadas (o mesmo nome pode existir nas duas, cada uma com a sua cor), mas não dá para ter dois nomes iguais no mesmo tipo. Fixas: <b>Reembolso</b> e <b>Dinheiro</b> (Receita, não podem ser removidas) e <b>Estorno</b> (Despesa, só aparece com cartão de crédito; o nome não muda e não pode ser desativada nem removida, mas a cor e as palavras sim). Renomear uma categoria atualiza todos os lançamentos antigos.' },
+      { t: 'Palavras-chave das categorias', r: 'Na página de cada categoria, as palavras-chave dizem quando o app sugere aquela categoria: apague com o × ou adicione novas (várias de uma vez, separadas por vírgula).',
         m: 'O bot do Telegram e a importação do banco usam essas palavras para sugerir a categoria (ex.: "uber" → <b>Transporte app</b>). A palavra precisa aparecer no início de uma palavra do texto, sem diferenciar maiúsculas e acentos ("drogaria" casa com "Drogarias Imperial", "posto" não casa com "imposto"); palavras de até 3 letras ("luz", "gás") só casam inteiras. Se mais de uma categoria casar, vale a palavra mais longa. Compras do cartão/banco: primeiro a categoria que você já usou para a mesma descrição, depois a de mesmo nome, depois as palavras e, por fim, a categoria da Pluggy traduzida; sem nenhuma, fica em branco. Texto no bot: primeiro uma categoria sua citada no texto, depois as palavras e, por último, "Outros". Só vale para categorias do seu cadastro. O botão "↺ Padrão" volta à lista que vem com o app.' },
       { t: 'Formas de pagamento', r: 'Cadastre PIX, Dinheiro e cartões de crédito (banco, dia de fechamento, dia de vencimento, melhor dia de compra).',
         m: 'O <b>melhor dia de compra</b> é sugerido a partir do fechamento. Desativar uma forma a tira dos formulários, mas ela continua valendo nos lançamentos antigos e mantém a cor. Ao editar um lançamento feito numa forma desativada, ela aparece no dropdown só dessa edição, com "(Desativada)" no fim; trocar por outra mostra um aviso de que ela vai sumir do menu (a não ser que seja reativada). A ordem que você definir é a do dropdown do lançamento.' },
-      { t: 'Cores', r: 'Toque na bolinha de cor de uma categoria ou forma para escolher a cor do chip. O botão "🎲 Cor aleatória" sorteia uma cor bem diferente de todas as que já existem.',
+      { t: 'Cores', r: 'A cor de uma categoria se escolhe na página dela (campo Cor); a de uma forma de pagamento, na bolinha de cor da lista. O botão "🎲 Cor aleatória" sorteia uma cor bem diferente de todas as que já existem.',
         m: 'A cor vale no app inteiro: listas, busca, barras, gráficos e visão anual — e é retroativa para lançamentos antigos.' },
       { t: 'Feriados', r: 'Feriados nacionais, estaduais (por UF) e municipais; servem para ajustar vencimentos ao dia útil.',
         m: 'Nacionais e estaduais oficiais não podem ser apagados, só desativados; "sincronizar" completa pela Nager.Date. Municipais e avulsos você cadastra.' },
@@ -480,6 +480,19 @@ function renderDocs() {
     alvo.innerHTML = s ? `<section class="docs-secao"><h3>${s.emoji} ${s.titulo}</h3>${s.itens.map(_htmlDocItem).join('')}</section>` : '';
   }
   _montarIndiceDocs();
+}
+
+/** Abre a Documentação já num assunto (usado pelos links "Como funciona" das outras telas); com titulo, rola até esse item. */
+function abrirDocsAssunto(id, titulo) {
+  if (!document.getElementById('docs')?.classList.contains('active') && typeof mudarAba === 'function') mudarAba('docs');
+  _docsAberta = id;
+  const busca = document.getElementById('docsBusca'); if (busca) busca.value = '';
+  renderDocs();
+  const alvo = titulo && [...document.querySelectorAll('#docsConteudo .doc-item h4')].find(h => h.textContent === titulo);
+  if (!alvo) { document.getElementById('docsIndice')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  const fx = document.querySelector('#docs .docs-fixo'); // barra fixa da Documentação: grudada abaixo do topo, cobriria o título
+  const fixo = fx ? (parseFloat(getComputedStyle(fx).top) || 0) + fx.offsetHeight : 0;
+  window.scrollTo({ top: alvo.closest('.doc-item').getBoundingClientRect().top + window.scrollY - fixo - 8, behavior: 'smooth' });
 }
 
 function iniciarDocs() {
