@@ -126,7 +126,7 @@ function iniciarEdicaoTransacao(trans, tipoTransacao) {
     atualizarCampoCredito();
 
     const btn = document.querySelector('#formTransacao .btn-submit');
-    if (btn) btn.textContent = 'Salvar alterações';
+    if (btn) btn.innerHTML = comDisquete('Salvar alterações');
 
     const excluir = document.getElementById('excluirEdicao');
     if (excluir) excluir.hidden = false;

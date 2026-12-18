@@ -176,10 +176,11 @@ function _limHtmlMeta() {
             <div class="lim-meta-linha">
                 <label for="limMeta" title="Quanto você quer que sobre da receita no mês">Quero que sobre</label>
                 <div class="lim-campo"><span aria-hidden="true">R$</span><input type="text" id="limMeta" inputmode="numeric" autocomplete="off" data-lim-meta value="${_limEsc(_limEstado.meta)}" placeholder="0,00"></div>
+                <button type="button" class="lim-propor" data-lim-propor>Propor limites</button>
                 <div class="lim-meta-botoes">
-                    <button type="button" class="lim-propor" data-lim-propor>Propor limites</button>
                     <button type="button" class="lim-folga" data-lim-folga title="Sobe os limites até sobrar exatamente o que você quer" ${_limFolga() >= 10 ? '' : 'disabled'}>Distribuir folga</button>
                     <button type="button" class="lim-desfazer" data-lim-desfazer title="Desfazer a proposta: os limites voltam ao que estavam" aria-label="Desfazer" ${_limEstado.antesProposta ? '' : 'disabled'}>${ICONE_DESFAZER}<span class="lim-desfazer-txt">Desfazer</span></button>
+                    ${_limTrancado() ? '' : `<button type="button" class="lim-salvar-topo" data-lim-salvar title="Salvar limites (o mesmo do botão lá embaixo)">${comDisquete()}</button>`}
                 </div>
             </div>
             <div id="limMetaRes">${_limHtmlMetaRes()}</div>
@@ -348,7 +349,7 @@ function _limDesenhar() {
                 ${sem.length ? `<div class="lim-sem-cab"><p class="cat-subtitulo"><i class="lim-dot lim-seg--sem" aria-hidden="true"></i>Sem limite · <span id="limSemTotal">${formatarMoeda(r.semLimite)}</span> gasto</p>${trancado || !semSug ? '' : `<button type="button" class="lim-usar-sug" data-lim-usar-sug>Preencher ${semSug === 1 ? 'a categoria' : `as ${semSug}`} com a sugestão</button>`}</div>${sem.map(l => _limHtmlLinha(l, trancado)).join('')}` : ''}
             </div>
             <p class="lim-nota">${trancado ? '' : `Mudar um limite vale de ${_limEsc(mesNome)} em diante; os meses anteriores não mudam. A sugestão é a mediana do gasto nos últimos ${LIM_MESES_SUGESTAO} meses: um mês fora do padrão (uma obra, a compra do ano) não puxa o valor.`}</p>
-            ${trancado ? '' : '<button type="button" class="btn-submit lim-salvar" data-lim-salvar>Salvar limites</button>'}
+            ${trancado ? '' : `<button type="button" class="btn-submit lim-salvar" data-lim-salvar>${comDisquete('Salvar limites')}</button>`}
         </div>`;
 }
 
@@ -379,8 +380,8 @@ async function _limSalvar() {
     const mudancas = (_limEstado.itens || []).filter(item => item.linha in _limEstado.rascunho
         && (_limEstado.rascunho[item.linha] || null) !== limiteNoMes(item.limites, mes));
     if (!mudancas.length) { mostrarNotificacao('Nenhum limite mudou', 'info'); return; }
-    const btn = document.querySelector('[data-lim-salvar]');
-    if (btn) btn.disabled = true;
+    const btns = document.querySelectorAll('#limitesPagina [data-lim-salvar]'); // o de cima e o de baixo
+    btns.forEach(b => { b.disabled = true; });
     try {
         for (const item of mudancas) {
             const limites = definirLimiteDesde(item.limites, mes, _limEstado.rascunho[item.linha]);
@@ -397,7 +398,7 @@ async function _limSalvar() {
     } catch (error) {
         console.error('Erro ao salvar limites:', error);
         mostrarNotificacao('Erro ao salvar os limites', 'erro');
-        if (btn) btn.disabled = false;
+        btns.forEach(b => { b.disabled = false; });
     }
 }
 

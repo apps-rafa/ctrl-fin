@@ -1254,12 +1254,11 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .eml-hint { margin: 0 0 .9rem; }
 .eml-linha .eml-salvo { flex: 0 0 auto; align-self: center; font-size: .8rem; color: var(--text-muted); white-space: nowrap; }
 .eml-linha .eml-salvo:empty { display: none; }
-/* Salvar: texto; sem espaço (celular), só o disquete */
-.eml-btn-salvar .ico-disquete { display: none; }
+/* Salvar: disquete + texto; sem espaço (celular), só o disquete */
 @media (max-width: 480px) {
     .eml-btn-salvar { padding-left: .75rem !important; padding-right: .75rem !important; }
     .eml-btn-salvar .eml-btn-txt { display: none; }
-    .eml-btn-salvar .ico-disquete { display: block; }
+    .eml-btn-salvar .ico-disquete { display: block; margin-right: 0; }
 }
 /* Grupos recolhíveis (vínculos e passo a passo de instalação), fechados por padrão */
 .eml-grupo { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); margin-bottom: .8rem; }
@@ -1495,7 +1494,11 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-desfazer:hover:not(:disabled), .lim-folga:hover:not(:disabled) { border-color: var(--text-muted); }
 .lim-desfazer:disabled, .lim-folga:disabled { opacity: .4; cursor: not-allowed; }
 /* sem espaço numa linha só (celular): os 3 botões vão para a linha de baixo, dividindo a largura por igual */
-@container (max-width: 600px) { .lim-meta-botoes { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lim-salvar-topo { margin: 0; display: inline-flex; align-items: center; padding: .4rem .6rem; border: 1px solid var(--primary); border-radius: var(--radius-sm); background: var(--primary); color: #fff; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.lim-salvar-topo:hover:not(:disabled) { filter: brightness(1.1); }
+.lim-salvar-topo:disabled { opacity: .5; cursor: wait; }
+/* sem espaço numa linha só (celular): "Quero que sobre" [valor] [Propor limites] em cima; Distribuir folga, Desfazer e Salvar embaixo, dividindo a largura */
+@container (max-width: 680px) { .lim-meta-botoes { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @container (max-width: 330px) { .lim-desfazer-txt { display: none; } }
 .lim-meta-msg { margin: .1rem 0 0; font-size: .76rem; line-height: 1.35; }
 .lim-meta-msg--ok { color: #22C55E; }
@@ -1516,3 +1519,6 @@ button.lim-nome:hover { color: var(--primary); }
   .lim-sem-cab { flex-direction: column; align-items: stretch; gap: .35rem; }
   .lim-sem-cab > .lim-usar-sug { width: 100%; }
 }
+
+/* disquete antes do texto em todo botão de salvar */
+button .ico-disquete { flex: none; vertical-align: -.2em; margin-right: .35rem; }

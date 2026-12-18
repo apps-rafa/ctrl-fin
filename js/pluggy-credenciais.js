@@ -83,7 +83,7 @@ function _pluggyCredAplicarModoUI() {
     // Ao lado de "Editar" (travado), nunca junto de "Salvar"/"Fechar sem
     // alterações" (editando) — a linha de ações mostra sempre só 2 botões.
     if (btnRemover) btnRemover.hidden = !(temCredencial && !_pluggyCredEditando);
-    if (btnPrincipal) btnPrincipal.textContent = !temCredencial ? 'Salvar' : (_pluggyCredEditando ? 'Salvar' : 'Editar');
+    if (btnPrincipal) { if (!temCredencial || _pluggyCredEditando) btnPrincipal.innerHTML = comDisquete(); else btnPrincipal.textContent = 'Editar'; }
 }
 
 /** Chamada toda vez que o painel abre. */

@@ -72,7 +72,7 @@ function _emlHtml(email, usarCadastro) {
         </div>
         <form id="emlCfgForm" class="eml-linha">
             <div class="form-group"><input type="email" id="emlEmail" autocomplete="off" aria-label="Seu Gmail" placeholder="voce@gmail.com" value="${_emlEsc(valor)}"${usarCadastro ? ' readonly' : ''}></div>
-            <button type="submit" class="btn-submit eml-btn eml-btn-salvar" title="Salvar" aria-label="Salvar"><span class="eml-btn-txt">Salvar</span>${ICONE_DISQUETE}</button>
+            <button type="submit" class="btn-submit eml-btn eml-btn-salvar" title="Salvar" aria-label="Salvar">${ICONE_DISQUETE}<span class="eml-btn-txt">Salvar</span></button>
             <span class="eml-salvo" id="emlStatus">${_emlStatusTxt(email)}</span>
         </form>
         <p class="menu-hint eml-hint">O e-mail onde chegam as contas (luz, gás, condomínio...). As contas com o rótulo <b>Contas</b> viram rascunho no bot do Telegram (ou notificação no aparelho).</p>
@@ -104,7 +104,7 @@ function _emlHtml(email, usarCadastro) {
         <form id="emlTitularForm" class="eml-linha eml-titular">
             <div class="form-group"><label for="emlTitular">Seu nome completo</label>
                 <input type="text" id="emlTitular" autocomplete="name" placeholder="como aparece no Pix" value="${_emlEsc(_emlTitular)}"></div>
-            <button type="submit" class="btn-submit eml-btn">Salvar</button>
+            <button type="submit" class="btn-submit eml-btn">${comDisquete()}</button>
         </form>
         <p class="eml-status">Pix avulso para ou de alguém com esse nome (uma conta sua) é ignorado.</p>
 
@@ -236,7 +236,7 @@ function _emlLigar(sec) {
             document.getElementById('emlRemetente').value = v.remetente;
             document.getElementById('emlPalavra').value = v.palavra;
             document.getElementById('emlRec').value = v.recorrencia_id == null ? EML_SEM_REC : String(v.recorrencia_id);
-            document.getElementById('emlVincSalvar').textContent = 'Salvar';
+            document.getElementById('emlVincSalvar').innerHTML = comDisquete();
             document.getElementById('emlVincCancelar').hidden = false;
             _emlRenderLista();
             document.getElementById('emlRemetente').focus();

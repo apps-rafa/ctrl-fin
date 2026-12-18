@@ -161,7 +161,7 @@ function htmlSecaoOpenFinance() {
             pode parar de conseguir sincronizar. Só mexa se tiver certeza dos novos valores.
           </p>
           <div class="pluggy-cred-acoes">
-            <button type="button" class="btn-submit" id="pluggyCredSalvar">Salvar</button>
+            <button type="button" class="btn-submit" id="pluggyCredSalvar">${comDisquete()}</button>
             <button type="button" class="btn-cancelar" id="pluggyCredCancelarEdicao" hidden>Fechar sem alterações</button>
             <button type="button" class="btn-cancelar" id="pluggyCredRemover" hidden>Remover (voltar ao padrão)</button>
           </div>
@@ -722,7 +722,7 @@ function abrirEdicaoInline(row, id, tipo) {
         <div class="campo"><label>Descrição</label>
           <input type="text" class="edt-desc" name="descricao" aria-label="Descrição" value="${esc(item.descricao)}"></div>
         <div class="item-edit-acoes">
-          <button class="btn-add edt-salvar">Salvar</button>
+          <button class="btn-add edt-salvar">${comDisquete()}</button>
           <button class="btn-icon edt-cancelar" title="Cancelar">✕</button>
         </div>
       </div>`;
@@ -759,7 +759,7 @@ function abrirEdicaoInline(row, id, tipo) {
           <input type="text" class="edt-melhor" name="melhor-dia" aria-label="Melhor dia de compra" inputmode="numeric" maxlength="2" value="${item.melhorDiaCompra || ''}"></div>
       ` : ''}
       <div class="item-edit-acoes">
-        <button class="btn-add edt-salvar">Salvar</button>
+        <button class="btn-add edt-salvar">${comDisquete()}</button>
         <button class="btn-icon edt-cancelar" title="Cancelar">✕</button>
       </div>
     </div>`;
