@@ -179,8 +179,34 @@ function _limHtmlMeta() {
                 <button type="button" class="lim-propor" data-lim-propor title="Propor limites">Propor<span class="lim-propor-txt"> limites</span></button>
                 <button type="button" class="lim-desfazer" data-lim-desfazer title="Desfazer a proposta: os limites voltam ao que estavam" aria-label="Desfazer" ${_limEstado.antesProposta ? '' : 'disabled'}>${ICONE_DESFAZER}<span class="lim-desfazer-txt">Desfazer</span></button>
             </div>
-            <div id="limMetaRes">${_limEstado.proposta ? _limEstado.proposta.html : ''}</div>
+            <div id="limMetaRes">${_limHtmlMetaRes()}</div>
         </div>`;
+}
+
+/** O texto embaixo de "Propor limites". A sobra vem do resumo de agora (é o Livre do card), então acompanha os ajustes feitos à mão. */
+function _limHtmlMetaRes(r) {
+    const p = _limEstado.proposta;
+    if (!p) return '';
+    if (!p.desejado) return p.html; // erro: não houve proposta
+    const livre = (r || _limResumo(_limLinhas())).livre;
+    const fmt = v => formatarMoeda(v);
+    const msg = (classe, txt) => `<p class="lim-meta-msg lim-meta-msg--${classe}">${txt}</p>`;
+    if (p.editada) {
+        return livre >= p.desejado
+            ? msg('ok', `Com os seus ajustes, sobram ${fmt(livre)} (você quer ${fmt(p.desejado)}). Confira e toque em Salvar limites.`)
+            : msg('alerta', `Com os seus ajustes, sobram ${fmt(livre)}: faltam ${fmt(p.desejado - livre)} para os ${fmt(p.desejado)} que você quer.`);
+    }
+    if (p.cabe) return msg('ok', `Cabe sem cortar: com as sugestões, sobram ${fmt(livre)}. Confira e toque em Salvar limites.`);
+    return p.html;
+}
+
+/** Mexeu num limite depois de propor: os avisos de corte saem e o texto passa a mostrar quanto sobra com os ajustes. */
+function _limPropostaEditada() {
+    const p = _limEstado.proposta;
+    if (!p || !p.desejado) { _limEstado.proposta = null; return; }
+    p.editada = true;
+    p.cortes = new Map();
+    document.querySelectorAll('#limitesPagina .lim-corte').forEach(el => el.remove());
 }
 
 /** Propõe os limites para sobrar o valor digitado: base = a sugestão (ou o limite atual, se não há sugestão). */
@@ -198,7 +224,7 @@ function _limPropor() {
     const msg = (classe, txt) => `<p class="lim-meta-msg lim-meta-msg--${classe}">${txt}</p>`;
     const fmt = v => formatarMoeda(v);
     const semHist = semBase > 0 ? ` As categorias sem histórico já gastaram ${fmt(semBase)} neste mês.` : '';
-    let html, cortes = new Map();
+    let html, cortes = new Map(), cabe = false;
     if (!res.ok && !(receita > 0)) {
         html = msg('erro', `Não há receita prevista em ${_limEsc(_limNomeMes(_limEstado.mes))}. Lance as receitas do mês para propor os limites.`);
     } else if (!res.ok && res.motivo === 'receita') {
@@ -210,6 +236,7 @@ function _limPropor() {
         res.limites.forEach((v, id) => { _limEstado.rascunho[id] = v; });
         res.avisos.forEach(a => cortes.set(a.id, a.corte));
         if (res.corte <= 0) {
+            cabe = true;
             html = msg('ok', `Cabe sem cortar: com as sugestões, sobram ${fmt(desejado + res.sobra)}. Confira e toque em Salvar limites.`);
         } else if (!res.avisos.length) {
             html = msg('ok', `Limites propostos com corte de ${pct(res.corte)} sobre o que você costuma gastar. Confira e toque em Salvar limites.`);
@@ -219,7 +246,7 @@ function _limPropor() {
         }
     }
     _limEstado.meta = input.value;
-    _limEstado.proposta = { html, cortes };
+    _limEstado.proposta = { html, cortes, cabe, desejado: res.ok ? desejado : 0 };
     _limDesenhar();
 }
 
@@ -309,11 +336,7 @@ function _limDigitou(input) {
         _limEstado.antesProposta = null;
         const b = document.querySelector('#limitesPagina [data-lim-desfazer]'); if (b) b.disabled = true;
     }
-    if (_limEstado.proposta) { // mexeu num limite: a proposta deixa de valer
-        _limEstado.proposta = null;
-        const res = document.getElementById('limMetaRes'); if (res) res.innerHTML = '';
-        document.querySelectorAll('#limitesPagina .lim-corte').forEach(el => el.remove());
-    }
+    if (_limEstado.proposta) _limPropostaEditada();
     const linhas = _limLinhas();
     const l = linhas.find(x => x.item.linha === id);
     if (l) {
@@ -322,6 +345,7 @@ function _limDigitou(input) {
     const r = _limResumo(linhas);
     const res = document.getElementById('limResumo'); if (res) res.innerHTML = _limHtmlResumo(r);
     const semTot = document.getElementById('limSemTotal'); if (semTot) semTot.textContent = formatarMoeda(r.semLimite);
+    const metaRes = document.getElementById('limMetaRes'); if (metaRes) metaRes.innerHTML = _limHtmlMetaRes(r);
 }
 
 async function _limSalvar() {
@@ -378,6 +402,7 @@ function iniciarLimites() {
         }
         if (e.target.closest('[data-lim-usar-sug]')) {
             _limLinhas().filter(l => !(l.limite > 0) && l.sug).forEach(l => { _limEstado.rascunho[l.item.linha] = l.sug.valor; }); _limEstado.antesProposta = null; // mudança à mão: o Desfazer não a apaga
+            if (_limEstado.proposta) _limPropostaEditada();
             return _limDesenhar();
         }
         // a linha toda abre/fecha os lançamentos (menos o campo do limite e a sugestão)
