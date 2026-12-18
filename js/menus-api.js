@@ -182,6 +182,28 @@ function pilulasLimites(limitesPorCategoria, gasto, mes) {
         .sort((a, b) => (b.nivel === 'passou') - (a.nivel === 'passou') || (b.gasto / b.limite) - (a.gasto / a.limite) || b.gasto - a.gasto);
 }
 
+/** Mediana de uma lista de números (média dos dois do meio quando o tamanho é par). */
+function mediana(valores) {
+    const v = [...valores].sort((a, b) => a - b);
+    if (!v.length) return 0;
+    const m = Math.floor(v.length / 2);
+    return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+}
+
+/** Sugestão de limite pelo gasto dos meses anteriores (um valor por mês, 0 = mês sem gasto nela).
+ *  Usa a MEDIANA, não a média: um mês fora do padrão (obra, remédio comprado para o ano todo) fica isolado e não
+ *  puxa o valor. Meses antes do primeiro gasto nela ficam de fora (categoria nova). Arredonda para cima, de 10 em 10.
+ *  Precisa de pelo menos 2 meses de histórico; sem gasto, sem sugestão.
+ *  @returns {{valor:number, base:number, meses:number}|null} base = a mediana antes do arredondamento */
+function sugestaoLimite(gastosMensais) {
+    const lista = (gastosMensais || []).map(v => Math.max(0, Number(v) || 0));
+    while (lista.length && !(lista[0] > 0)) lista.shift(); // meses antes do primeiro gasto: a categoria ainda não era usada
+    if (lista.length < 2) return null;
+    const base = mediana(lista);
+    if (!(base > 0)) return null;
+    return { valor: Math.ceil(base / 10) * 10, base: Math.round(base * 100) / 100, meses: lista.length };
+}
+
 /** O item já valia nessa data? Ativo (ou sem data de desativação) vale sempre; inativo vale até o dia em que foi desativado.
  *  Assim uma regra nova (fatura, sugestão...) nunca se aplica retroativamente a quem já estava desativado. */
 function itemAtivoEm(item, dataISO) {
