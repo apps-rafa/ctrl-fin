@@ -21,6 +21,7 @@ const _limEstado = {
     historico: null,  // Map nome -> gasto de cada um dos meses anteriores (para a sugestão); null = sem sugestões
     meta: '',         // "Quanto quer que sobre?" digitado
     proposta: null,   // {html, cortes: Map id -> fração cortada} da última proposta (some ao mexer num limite)
+    ordem: null,      // {com: [ids], sem: [ids]} da última ordenação: editando (limite, caixa do lançamento) as linhas não pulam; reordena ao abrir a página, trocar de mês e salvar
     passos: []        // pilha do "Desfazer": {rascunho, proposta, rotulo} de antes de propor e de cada etapa da folga; [] = nada a desfazer
 };
 
@@ -46,6 +47,7 @@ function _limTrancado() {
 /** Abrindo a página de novo (não recarregando a que está aberta): o que foi digitado e não salvo é descartado. */
 function limitesDescartarRascunho() {
     _limEstado.rascunho = {};
+    _limEstado.ordem = null; // entrou na página: ordena de novo
     _limEstado.proposta = null;
     _limEstado.passos = [];
     _limEstado.meta = '';
@@ -58,7 +60,7 @@ async function abrirLimites() {
     if (!sec) return;
     const data = estadoApp.mesAtual || new Date();
     const mes = mesDoLimite(data);
-    if (_limEstado.mes !== mes) { _limEstado.rascunho = {}; _limEstado.itens = null; _limEstado.aberta = null; _limEstado.historico = null; _limEstado.meta = ''; _limEstado.proposta = null; _limEstado.passos = []; }
+    if (_limEstado.mes !== mes) { _limEstado.rascunho = {}; _limEstado.itens = null; _limEstado.aberta = null; _limEstado.historico = null; _limEstado.meta = ''; _limEstado.proposta = null; _limEstado.passos = []; _limEstado.ordem = null; }
     _limEstado.mes = mes;
     if (!_limEstado.itens) sec.innerHTML = _limHtmlTopo() + '<p class="menu-hint">Calculando os limites do mês</p>';
     const [menus, lancs, historico] = await Promise.all([
@@ -405,18 +407,35 @@ function _limHtmlLancamentos(nome) {
     </div>`;
 }
 
+/** Linhas em duas listas, com e sem limite. Com limite: primeiro as que passaram, depois as mais perto do limite (empate:
+ *  quem gastou mais); sem limite: por gasto. A ordem fica guardada até salvar (ou reabrir a página): mexer num limite ou
+ *  tirar um lançamento do limite não faz a linha pular de lugar no meio da edição. */
+function _limOrdenar(linhas) {
+    if (!_limEstado.ordem) {
+        const com = linhas.filter(l => l.limite > 0).sort((a, b) =>
+            (b.nivel === 'passou') - (a.nivel === 'passou') || (b.gasto / b.limite) - (a.gasto / a.limite) || b.gasto - a.gasto);
+        const sem = linhas.filter(l => !(l.limite > 0)).sort((a, b) => b.gasto - a.gasto || String(a.item.nome).localeCompare(String(b.item.nome), 'pt-BR'));
+        _limEstado.ordem = { com: com.map(l => l.item.linha), sem: sem.map(l => l.item.linha) };
+        return { com, sem };
+    }
+    const { com: oc, sem: os } = _limEstado.ordem;
+    const pos = l => { const i = oc.indexOf(l.item.linha); return i >= 0 ? i : 1e6; };
+    const posSem = l => { const i = os.indexOf(l.item.linha); return i >= 0 ? i : 1e6; };
+    // cada linha fica na lista e no lugar em que estava; uma que não existia entra no fim, pela regra de hoje
+    const com = linhas.filter(l => oc.includes(l.item.linha) || (!os.includes(l.item.linha) && l.limite > 0)).sort((a, b) => pos(a) - pos(b));
+    const sem = linhas.filter(l => !com.includes(l)).sort((a, b) => posSem(a) - posSem(b));
+    return { com, sem };
+}
+
 function _limDesenhar() {
     const sec = document.getElementById('limitesPagina');
     if (!sec || !_limEstado.itens) return;
     const trancado = _limTrancado();
     const linhas = _limLinhas();
-    // com limite: primeiro as que passaram, depois as mais perto do limite (empate: quem gastou mais); sem limite: por gasto
-    const com = linhas.filter(l => l.limite > 0).sort((a, b) =>
-        (b.nivel === 'passou') - (a.nivel === 'passou') || (b.gasto / b.limite) - (a.gasto / a.limite) || b.gasto - a.gasto);
-    const sem = linhas.filter(l => !(l.limite > 0)).sort((a, b) => b.gasto - a.gasto || String(a.item.nome).localeCompare(String(b.item.nome), 'pt-BR'));
+    const { com, sem } = _limOrdenar(linhas);
     const r = _limResumo(linhas);
     const mesNome = _limNomeMes(_limEstado.mes);
-    const semSug = sem.filter(l => l.sug).length;
+    const semSug = sem.filter(l => !(l.limite > 0) && l.sug).length; // na lista "sem limite" pode haver uma que ganhou limite (a ordem só muda ao salvar)
     sec.innerHTML = `
         ${_limHtmlTopo()}
         <div class="lim-pagina">
@@ -471,6 +490,7 @@ async function _limSalvar() {
         _limEstado.rascunho = {};
         _limEstado.proposta = null;
         _limEstado.passos = [];
+        _limEstado.ordem = null; // salvou: agora ordena pelos limites novos
         if (typeof menusAtual !== 'undefined') menusAtual = null; // Configurações recarrega com os limites novos
         await carregarMenus();   // a faixa do dashboard e o resto do app passam a ver os limites novos
         atualizarUI();           // redesenha a faixa e, com esta página aberta, a própria página (abrirLimites)
