@@ -16,6 +16,7 @@
 let _emlVinculos = [];
 let _emlRecs = [];        // recorrências de despesa (as que recebem conta por e-mail)
 let _emlEditandoId = null;
+let _emlQtd = 5;          // quantos vínculos aparecem ("Ver mais" soma 5)
 let _emlTemSegredo = false;   // já existe segredo pessoal do script (no banco só o hash)
 let _emlEmailCadastro = ''; // e-mail do login (já confirmado no cadastro); vazio no modo teste
 
@@ -39,6 +40,7 @@ async function iniciarEmailsContas() {
     _emlVinculos = vinc.data || [];
     _emlRecs = (recs.data || []).filter(r => r.tipo === 'saidas');
     _emlEditandoId = null;
+    _emlQtd = 5;
     _emlTemSegredo = !!cfg.data?.segredo_hash;
     _emlBackup = cfg.data?.backup_periodicidade || 'mensal';
     _emlTitular = cfg.data?.titular || '';
@@ -55,32 +57,32 @@ function _emlNomeRec(r, semRecorrencia = false) {
     return r.status === 'ativa' ? nome : `${nome} (encerrada)`;
 }
 
-/** Diz se já há e-mail salvo (o campo sozinho não deixa claro). */
+/** Diz, ao lado do Salvar, se já há e-mail salvo (o campo sozinho não deixa claro). */
 function _emlStatusTxt(email) {
-    return email ? '✅ Salvo' :'Nenhum e-mail salvo ainda: digite o seu Gmail e toque em Salvar.';
+    return email ? '✅ Salvo' : '';
 }
 
 function _emlHtml(email, usarCadastro) {
     const opcoes = _emlRecs.map(r => `<option value="${r.id}">${_emlEsc(_emlNomeRec(r))}</option>`).join('');
     const valor = usarCadastro ? _emlEmailCadastro : email;
     return `
-        <h3 class="dados-selecao-titulo">Seu Gmail</h3>
-        <p class="menu-hint">O e-mail onde chegam as contas (luz, gás, condomínio...). As contas com o rótulo <b>Contas</b> viram rascunho no bot do Telegram (ou notificação no aparelho).</p>
+        <div class="eml-titulo-linha">
+            <h3 class="dados-selecao-titulo">Seu Gmail</h3>
+            ${_emlEmailCadastro ? `<label class="eml-cadastro"><input type="checkbox" id="emlUsarCadastro"${usarCadastro ? ' checked' : ''}> Usar o mesmo e-mail do cadastro</label>` : ''}
+        </div>
         <form id="emlCfgForm" class="eml-linha">
-            <div class="form-group"><label for="emlEmail">E-mail monitorado</label>
-                <input type="email" id="emlEmail" autocomplete="off" placeholder="voce@gmail.com" value="${_emlEsc(valor)}"${usarCadastro ? ' readonly' : ''}></div>
-            <button type="submit" class="btn-submit eml-btn">Salvar</button>
+            <div class="form-group"><input type="email" id="emlEmail" autocomplete="off" aria-label="Seu Gmail" placeholder="voce@gmail.com" value="${_emlEsc(valor)}"${usarCadastro ? ' readonly' : ''}></div>
+            <button type="submit" class="btn-submit eml-btn eml-btn-salvar" title="Salvar" aria-label="Salvar"><span class="eml-btn-txt">Salvar</span>${ICONE_DISQUETE}</button>
+            <span class="eml-salvo" id="emlStatus">${_emlStatusTxt(email)}</span>
         </form>
-        ${_emlEmailCadastro ? `<label class="eml-cadastro"><input type="checkbox" id="emlUsarCadastro"${usarCadastro ? ' checked' : ''}> Usar o mesmo e-mail do cadastro</label>` : ''}
-        <p class="eml-status" id="emlStatus">${_emlStatusTxt(email)}</p>
+        <p class="menu-hint eml-hint">O e-mail onde chegam as contas (luz, gás, condomínio...). As contas com o rótulo <b>Contas</b> viram rascunho no bot do Telegram (ou notificação no aparelho).</p>
 
         <h3 class="dados-selecao-titulo">Backup por e-mail</h3>
-        <p class="menu-hint">Com que frequência o backup completo é enviado sozinho para o e-mail da sua conta.</p>
         <div class="form-group eml-backup"><label for="emlBackup">Periodicidade</label>
             <select id="emlBackup">${EML_PERIODOS.map(([v, t]) => `<option value="${v}"${v === _emlBackup ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+        <p class="menu-hint eml-hint">Com que frequência o backup completo é enviado sozinho para o e-mail da sua conta.</p>
 
         <h3 class="dados-selecao-titulo">Contas vinculadas</h3>
-        <p class="menu-hint">Quando chegar um e-mail desse <b>remetente</b> e/ou com essa <b>palavra no assunto</b>, o bot atualiza a recorrência escolhida. Com os dois preenchidos, precisam casar os dois. Em <b>Sem recorrência</b>, vira um lançamento avulso.</p>
         <form id="emlVincForm" class="eml-form">
             <div class="form-group"><label for="emlRemetente">Remetente <span class="opt">(ou parte dele)</span></label>
                 <input type="text" id="emlRemetente" autocomplete="off" placeholder="fatura@empresa.com.br"></div>
@@ -94,7 +96,11 @@ function _emlHtml(email, usarCadastro) {
                 <button type="button" class="btn-cancelar" id="emlVincCancelar" hidden>Cancelar</button>
             </div>
         </form>
-        <div id="emlLista" class="eml-lista"></div>
+        <p class="empty-text" id="emlVazio" hidden>Nenhuma conta vinculada</p>
+        <details class="eml-grupo" id="emlGrupo" hidden>
+            <summary>Vínculos <span class="eml-grupo-n" id="emlGrupoN"></span></summary>
+            <div id="emlLista" class="eml-lista"></div>
+        </details>
         <form id="emlTitularForm" class="eml-linha eml-titular">
             <div class="form-group"><label for="emlTitular">Seu nome completo</label>
                 <input type="text" id="emlTitular" autocomplete="name" placeholder="como aparece no Pix" value="${_emlEsc(_emlTitular)}"></div>
@@ -102,7 +108,8 @@ function _emlHtml(email, usarCadastro) {
         </form>
         <p class="eml-status">Pix avulso para ou de alguém com esse nome (uma conta sua) é ignorado.</p>
 
-        <h3 class="dados-selecao-titulo">Instalar no Gmail (uma vez só)</h3>
+        <details class="eml-grupo eml-instalar">
+            <summary>Instalar no Gmail (uma vez só)</summary>
         <ol class="eml-passos">
             <li>No Gmail, crie o rótulo <b>Contas</b> e um filtro que aplique esse rótulo aos e-mails das suas contas.</li>
             <li><a href="scripts/gmail-contas.gs" download="gmail-contas.gs">⬇️ Baixe o script <b>gmail-contas.gs</b></a>, abra o arquivo (no Bloco de Notas, por exemplo) e copie todo o texto.</li>
@@ -111,14 +118,21 @@ function _emlHtml(email, usarCadastro) {
             <li>Escolha a função <b>instalar</b> e clique em <b>Executar</b>; aceite as permissões do Google (Gmail e conexão externa).</li>
             <li>Já instalou com o segredo antigo (o que o administrador passava)? Troque pelo seu segredo e rode <b>instalar</b> de novo: é ele que diz ao app que a conta é sua.</li>
             <li>Pronto: a cada 5 minutos, os e-mails com <b>Contas</b> vão para o bot e ganham o rótulo <b>Contas/enviado</b>.</li>
-        </ol>`;
+        </ol>
+        </details>`;
 }
 
 function _emlRenderLista() {
     const el = document.getElementById('emlLista');
     if (!el) return;
-    if (!_emlVinculos.length) { el.innerHTML = '<p class="empty-text">Nenhuma conta vinculada</p>'; return; }
-    el.innerHTML = _emlVinculos.map(v => {
+    // Os cartões ficam num grupo recolhível (fechado ao abrir a página), 5 por vez
+    const total = _emlVinculos.length;
+    document.getElementById('emlVazio').hidden = total > 0;
+    document.getElementById('emlGrupo').hidden = total === 0;
+    document.getElementById('emlGrupoN').textContent = total;
+    const vistos = _emlVinculos.slice(0, Math.max(5, _emlQtd));
+    const faltam = total - vistos.length;
+    el.innerHTML = vistos.map(v => {
         const rec = _emlRecs.find(r => r.id === v.recorrencia_id);
         const termos = [v.remetente && `<span class="eml-rem">${_emlEsc(v.remetente)}</span>`,
             v.palavra && `<span class="eml-pal">assunto: “${_emlEsc(v.palavra)}”</span>`].filter(Boolean).join('<span class="eml-e"> + </span>');
@@ -129,7 +143,7 @@ function _emlRenderLista() {
                 <button type="button" class="btn-icon btn-danger eml-remover" title="Remover" aria-label="Remover">${ICONE_LIXEIRA}</button>
             </div>
         </div>`;
-    }).join('');
+    }).join('') + (faltam > 0 ? `<button type="button" class="busca-ampla-btn eml-ver-mais" id="emlVerMais">Ver mais ${Math.min(5, faltam)}</button>` : '');
 }
 
 function _emlLimparForm() {
@@ -211,6 +225,7 @@ function _emlLigar(sec) {
     sec.querySelector('#emlVincCancelar').addEventListener('click', _emlLimparForm);
 
     sec.querySelector('#emlLista').addEventListener('click', e => {
+        if (e.target.closest('#emlVerMais')) { _emlQtd += 5; return _emlRenderLista(); }
         const item = e.target.closest('.eml-item');
         if (!item) return;
         const id = Number(item.dataset.id);
