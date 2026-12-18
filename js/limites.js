@@ -61,7 +61,24 @@ async function abrirLimites() {
     if (_limEstado.mes !== mes || !menus) return; // trocou de mês no meio do caminho
     _limEstado.itens = menus.categoriasDespesa.filter(c => c.nome !== CATEGORIA_ESTORNO);
     _limEstado.gasto = gasto;
+    // veio de uma pílula do dashboard: abre os lançamentos dessa categoria e rola até ela
+    const alvo = typeof limitesAbrirCategoria !== 'undefined' ? limitesAbrirCategoria : null;
+    const itemAlvo = alvo && _limEstado.itens.find(i => i.nome === alvo);
+    if (alvo) limitesAbrirCategoria = null;
+    if (itemAlvo) { _limEstado.aberta = itemAlvo.linha; _limEstado.mostrar = 5; _transacoesExtra = _limEstado.lancamentos; }
     _limDesenhar();
+    if (itemAlvo) {
+        // rola até a linha, abaixo do topo preso da página; mede de novo algumas vezes, porque o resumo do dashboard encolhe (com animação) ao rolar
+        const rolar = () => {
+            const linha = document.querySelector(`#limitesPagina [data-lim-linha="${itemAlvo.linha}"]`);
+            const presa = document.querySelector('#limites .pagina-topo');
+            if (!linha) return;
+            const fundo = presa ? presa.getBoundingClientRect().height + (parseFloat(getComputedStyle(presa).top) || 0) : 0;
+            const falta = linha.getBoundingClientRect().top - fundo - 8;
+            if (Math.abs(falta) > 2) window.scrollTo({ top: window.scrollY + falta, behavior: 'auto' });
+        };
+        [50, 200, 400, 700, 1000].forEach(ms => setTimeout(rolar, ms)); // até a animação do resumo acabar
+    }
 }
 
 /** Linhas do mês: {item, limite, gasto, pct, nivel}. Inativas só entram se tinham limite ou gasto nele. */
