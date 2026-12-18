@@ -144,3 +144,18 @@ test("propor limites: a sobra do arredondamento volta para as categorias pequena
   // 670/1090 = 0,615: 615 · 18 · 37 → 610 · 20 · 40 (soma 670, sem passar)
   assert.deepEqual(r.limites, { 1: 610, 2: 20, 3: 40 });
 });
+
+test("distribuir folga: sobe os limites de 10 em 10, proporcional ao peso, até sobrar o pedido", () => {
+  const ctx = app();
+  const d = (itens, folga) => JSON.parse(vm.runInContext(`JSON.stringify(Object.fromEntries(distribuirFolga(${JSON.stringify(itens)}, ${folga})))`, ctx));
+  // 300 de folga, pesos 1000 e 500: +200 e +100
+  assert.deepEqual(d([{ id: 1, limite: 1000, gasto: 0, peso: 1000 }, { id: 2, limite: 500, gasto: 0, peso: 500 }], 300), { 1: 1200, 2: 600 });
+  // quem já passou do limite parte do gasto (de 10 em 10); o arredondamento sai da folga; sem limite não entra
+  assert.deepEqual(d([{ id: 1, limite: 1000, gasto: 0, peso: 1000 }, { id: 2, limite: 500, gasto: 712.4, peso: 500 }, { id: 3, limite: 0, gasto: 50, peso: 0 }], 307.6),
+    { 1: 1200, 2: 820 });
+  // a soma do que subiu nunca passa da folga
+  const r = d([{ id: 1, limite: 333, gasto: 0, peso: 333 }, { id: 2, limite: 667, gasto: 0, peso: 667 }, { id: 3, limite: 129, gasto: 0, peso: 129 }], 777);
+  assert.ok(r[1] - 333 + r[2] - 667 + r[3] - 129 <= 777);
+  // folga menor que 10: nada muda
+  assert.deepEqual(d([{ id: 1, limite: 1000, gasto: 0, peso: 1000 }], 9.99), {});
+});

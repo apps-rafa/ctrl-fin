@@ -1486,16 +1486,17 @@ button.lim-nome:hover { color: var(--primary); }
 /* tudo numa linha: texto, campo (do tamanho do valor) e botão, à esquerda */
 .lim-meta-linha { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .5rem; align-items: center; } /* lado a lado, à esquerda */
 .lim-meta-linha > label { font-size: .8rem; font-weight: 600; color: var(--text); }
-.lim-meta-linha > .lim-propor { align-self: stretch; white-space: nowrap; }
+.lim-meta-botoes { display: flex; gap: .5rem; align-self: stretch; }
+.lim-meta-botoes > button { align-self: stretch; white-space: nowrap; justify-content: center; }
 .lim-propor { margin: 0; padding: .4rem .6rem; border: 1px solid var(--primary); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
 .lim-propor:hover { background: color-mix(in srgb, var(--primary) 24%, transparent); }
 /* Desfazer: desativado até "Propor limites"; no celular só o ícone */
-.lim-desfazer { margin: 0; align-self: stretch; display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
-.lim-desfazer:hover:not(:disabled) { border-color: var(--text-muted); }
-.lim-desfazer:disabled { opacity: .4; cursor: not-allowed; }
-/* pela largura da própria linha: sem espaço, o Desfazer fica só com o ícone; ainda sem, "Propor limites" vira "Propor" */
-@container (max-width: 440px) { .lim-desfazer-txt { display: none; } }
-@container (max-width: 365px) { .lim-propor-txt { display: none; } }
+.lim-desfazer, .lim-folga { margin: 0; align-self: stretch; display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.lim-desfazer:hover:not(:disabled), .lim-folga:hover:not(:disabled) { border-color: var(--text-muted); }
+.lim-desfazer:disabled, .lim-folga:disabled { opacity: .4; cursor: not-allowed; }
+/* sem espaço numa linha só (celular): os 3 botões vão para a linha de baixo, dividindo a largura por igual */
+@container (max-width: 600px) { .lim-meta-botoes { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (max-width: 330px) { .lim-desfazer-txt { display: none; } }
 .lim-meta-msg { margin: .1rem 0 0; font-size: .76rem; line-height: 1.35; }
 .lim-meta-msg--ok { color: #22C55E; }
 .lim-meta-msg--alerta { color: #F59E0B; }

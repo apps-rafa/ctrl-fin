@@ -176,11 +176,35 @@ function _limHtmlMeta() {
             <div class="lim-meta-linha">
                 <label for="limMeta" title="Quanto você quer que sobre da receita no mês">Quero que sobre</label>
                 <div class="lim-campo"><span aria-hidden="true">R$</span><input type="text" id="limMeta" inputmode="numeric" autocomplete="off" data-lim-meta value="${_limEsc(_limEstado.meta)}" placeholder="0,00"></div>
-                <button type="button" class="lim-propor" data-lim-propor title="Propor limites">Propor<span class="lim-propor-txt"> limites</span></button>
-                <button type="button" class="lim-desfazer" data-lim-desfazer title="Desfazer a proposta: os limites voltam ao que estavam" aria-label="Desfazer" ${_limEstado.antesProposta ? '' : 'disabled'}>${ICONE_DESFAZER}<span class="lim-desfazer-txt">Desfazer</span></button>
+                <div class="lim-meta-botoes">
+                    <button type="button" class="lim-propor" data-lim-propor>Propor limites</button>
+                    <button type="button" class="lim-folga" data-lim-folga title="Sobe os limites até sobrar exatamente o que você quer" ${_limFolga() >= 10 ? '' : 'disabled'}>Distribuir folga</button>
+                    <button type="button" class="lim-desfazer" data-lim-desfazer title="Desfazer a proposta: os limites voltam ao que estavam" aria-label="Desfazer" ${_limEstado.antesProposta ? '' : 'disabled'}>${ICONE_DESFAZER}<span class="lim-desfazer-txt">Desfazer</span></button>
+                </div>
             </div>
             <div id="limMetaRes">${_limHtmlMetaRes()}</div>
         </div>`;
+}
+
+/** Quanto sobra além do que você quer, depois de propor (0 sem proposta). */
+function _limFolga(r) {
+    const p = _limEstado.proposta;
+    if (!p || !p.desejado) return 0;
+    return Math.round(((r || _limResumo(_limLinhas())).livre - p.desejado) * 100) / 100;
+}
+
+/** "Distribuir folga": sobe os limites até sobrar o que você quer (peso = a sugestão de cada categoria, ou o limite). */
+function _limDistribuirFolga() {
+    const p = _limEstado.proposta;
+    const linhas = _limLinhas();
+    const folga = _limFolga(_limResumo(linhas));
+    const novos = distribuirFolga(linhas.map(l => ({ id: l.item.linha, limite: l.limite, gasto: l.gasto, peso: l.sug ? l.sug.valor : l.limite })), folga);
+    if (!p || !novos.size) { mostrarNotificacao('Não há folga para distribuir', 'info'); return; }
+    novos.forEach((v, id) => { _limEstado.rascunho[id] = v; });
+    p.distribuida = true;
+    p.editada = false;
+    p.cortes = new Map();
+    _limDesenhar();
 }
 
 /** O texto embaixo de "Propor limites". A sobra vem do resumo de agora (é o Livre do card), então acompanha os ajustes feitos à mão. */
@@ -196,6 +220,7 @@ function _limHtmlMetaRes(r) {
             ? msg('ok', `Com os seus ajustes, sobram ${fmt(livre)} (você quer ${fmt(p.desejado)}). Confira e toque em Salvar limites.`)
             : msg('alerta', `Com os seus ajustes, sobram ${fmt(livre)}: faltam ${fmt(p.desejado - livre)} para os ${fmt(p.desejado)} que você quer.`);
     }
+    if (p.distribuida) return msg('ok', `Folga distribuída: os limites subiram e sobram ${fmt(livre)} (você quer ${fmt(p.desejado)}). Confira e toque em Salvar limites.`);
     if (p.cabe) return msg('ok', `Cabe sem cortar: com as sugestões, sobram ${fmt(livre)}. Confira e toque em Salvar limites.`);
     return p.html;
 }
@@ -346,6 +371,7 @@ function _limDigitou(input) {
     const res = document.getElementById('limResumo'); if (res) res.innerHTML = _limHtmlResumo(r);
     const semTot = document.getElementById('limSemTotal'); if (semTot) semTot.textContent = formatarMoeda(r.semLimite);
     const metaRes = document.getElementById('limMetaRes'); if (metaRes) metaRes.innerHTML = _limHtmlMetaRes(r);
+    const bFolga = document.querySelector('#limitesPagina [data-lim-folga]'); if (bFolga) bFolga.disabled = !(_limFolga(r) >= 10);
 }
 
 async function _limSalvar() {
@@ -393,6 +419,7 @@ function iniciarLimites() {
         if (e.target.closest('[data-lim-salvar]')) return _limSalvar();
         if (e.target.closest('[data-lim-propor]')) return _limPropor();
         if (e.target.closest('[data-lim-desfazer]')) return _limDesfazerProposta();
+        if (e.target.closest('[data-lim-folga]')) return _limDistribuirFolga();
         const sug = e.target.closest('[data-lim-sug]');
         if (sug) {
             const l = _limLinhas().find(x => x.item.linha === Number(sug.dataset.limSug));
