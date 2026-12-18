@@ -32,6 +32,7 @@ import {
 } from "./lancamentos.ts";
 import { executarBackup } from "./backup.ts";
 import { executarLembretes, tratarPagoVencimento } from "./lembretes.ts";
+import { executarAlertasLimite } from "./alertas-limite.ts";
 import { tratarRespostaFechamento } from "./fechamento.ts";
 import { responderPendencias, abrirDuplicata, aprovarDuplicata } from "./pendencias.ts";
 import { processarEmailConta, tratarDecisaoEmail, tratarDecisaoSms } from "./email.ts";
@@ -410,6 +411,7 @@ Deno.serve(async (req: Request) => {
     try {
       if (corpo.tarefa === "backup") { await executarBackup(adminCron, token); return json({ ok: true }); }
       if (corpo.tarefa === "recorrencias") { await manutencaoOcorrencias(adminCron, hojeBrasiliaISO()); return json({ ok: true, criadas: 0 }); } // só manutenção: nada é lançado sozinho
+      if (corpo.tarefa === "limites") { const n = await executarAlertasLimite(adminCron, token); return json({ ok: true, enviados: n }); }
       if (corpo.tarefa === "lembretes") { const n = await executarLembretes(adminCron, token); return json({ ok: true, enviados: n }); }
       return json({ error: "Tarefa desconhecida" }, 400);
     } catch (e) {

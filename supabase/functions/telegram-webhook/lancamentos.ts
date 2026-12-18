@@ -334,7 +334,7 @@ export function limiteNoMes(limites: LimiteMes[] | null | undefined, mes: string
   return vigente;
 }
 
-/** Linha do limite mensal para a resposta depois de lançar: "🎯 Alimentação em dez: R$ 820,00 de R$ 1.000,00 (82%)".
+/** Linha do limite mensal para a resposta depois de lançar: "🟢 Alimentação em dez: R$ 820,00 de R$ 1.000,00 (82%)".
  *  Vale para a categoria do lançamento (despesa) ou a do "Abate de" (Racha/Reembolso/Estorno), no mês da DATA dele.
  *  Sem limite cadastrado (ou sem categoria), volta vazio. */
 export function textoUsoLimite(categoria: string, gasto: number, limite: number, mesISO: string): string {
@@ -344,6 +344,19 @@ export function textoUsoLimite(categoria: string, gasto: number, limite: number,
   const icone = g >= limite ? "🔴" : pct >= 80 ? "🟡" : "🟢";
   const passou = g > limite ? ` — passou ${formatarMoedaBR(g - limite)}` : "";
   return `${icone} ${categoria} em ${mes}: ${formatarMoedaBR(g)} de ${formatarMoedaBR(limite)} (${pct}%)${passou}`;
+}
+
+/** Nível do alerta de limite: 100 (chegou/passou do limite), 80 (de 80% a 99%) ou 0 (abaixo de 80%). */
+export function nivelAlertaLimite(gasto: number, limite: number): 0 | 80 | 100 {
+  if (!(limite > 0)) return 0;
+  if (gasto >= limite) return 100;
+  return Math.floor(gasto / limite * 100) >= 80 ? 80 : 0;
+}
+
+/** Chaves (em alertas_bot) dos alertas que esse nível já cobre: quem pula direto para 100% não recebe o de 80% depois. */
+export function chavesAlertaLimite(userId: string, mes: string, categoria: string, nivel: 0 | 80 | 100): string[] {
+  const niveis = nivel === 100 ? [80, 100] : nivel === 80 ? [80] : [];
+  return niveis.map((n) => `limite:${userId}:${mes.slice(0, 7)}:${n}:${categoria}`);
 }
 
 export async function textoLimiteCategoria(admin: ReturnType<typeof createClient>, userId: string, transacaoId?: number | null): Promise<string> {
@@ -365,7 +378,11 @@ export async function textoLimiteCategoria(admin: ReturnType<typeof createClient
       .eq("user_id", userId).gte("data", ini).lt("data", fim)
       .or(`categoria.eq."${categoria.replace(/"/g, '\\"')}",categoria_abatida.eq."${categoria.replace(/"/g, '\\"')}"`).limit(5000);
     if (error) { console.error(error); return ""; }
-    return `\n${textoUsoLimite(categoria, somarGastoCategoria((linhas ?? []) as LinhaGasto[], categoria), limite, ini)}`;
+    const gasto = somarGastoCategoria((linhas ?? []) as LinhaGasto[], categoria);
+    // a linha 🟡/🔴 desta resposta já é o alerta: marca para a tarefa "limites" não repetir o aviso
+    const chaves = chavesAlertaLimite(userId, ini, categoria, nivelAlertaLimite(gasto, limite));
+    if (chaves.length) await admin.from("alertas_bot").upsert(chaves.map((chave) => ({ chave })), { onConflict: "chave", ignoreDuplicates: true });
+    return `\n${textoUsoLimite(categoria, gasto, limite, ini)}`;
   } catch (e) { console.error("limite da categoria:", e); return ""; } // nunca atrapalha a confirmação
 }
 
