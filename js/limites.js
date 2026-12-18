@@ -89,7 +89,7 @@ function _limHtmlResumo(r) {
             <div class="lim-card"><span class="lim-card-k">Receita prevista</span><b>${formatarMoeda(r.receita)}</b><span class="lim-card-s">recebida + a receber</span></div>
             <div class="lim-card"><span class="lim-card-k">Limites</span><b>${formatarMoeda(r.limites)}</b><span class="lim-card-s">${r.receita > 0 ? `${pct(r.limites, r.receita)}% da receita` : 'sem receita no mês'}</span></div>
             <div class="lim-card"><span class="lim-card-k">Gasto</span><b>${formatarMoeda(r.gastoLim)}</b><span class="lim-card-s">${r.limites > 0 ? `${pct(r.gastoLim, r.limites)}% dos limites` : 'nas categorias com limite'}</span></div>
-            <div class="lim-card lim-card--livre${livreNeg ? ' lim-card--neg' : ''}"><span class="lim-card-k">${livreNeg ? 'Faltam' : 'Livre'}</span><b>${formatarMoeda(Math.abs(r.livre))}</b><span class="lim-card-s">${livreNeg ? 'os limites passam da receita' : 'receita − limites − sem limite'}</span></div>
+            <div class="lim-card lim-card--livre${livreNeg ? ' lim-card--neg' : ''}"><span class="lim-card-k">${livreNeg ? 'Faltam' : 'Livre'}</span><b>${formatarMoeda(Math.abs(r.livre))}</b><span class="lim-card-s">${livreNeg ? 'acima da receita' : 'sobra da receita'}</span></div>
         </div>
         <div class="lim-barra" role="img" aria-label="Divisão da receita do mês entre limites, gasto sem limite e o que sobra">
             <span class="lim-seg lim-seg--gasto" style="width:${w(r.dentro)}"></span><span class="lim-seg lim-seg--cabe" style="width:${w(r.cabe)}"></span><span class="lim-seg lim-seg--passou" style="width:${w(r.excesso)}"></span><span class="lim-seg lim-seg--sem" style="width:${w(r.semLimite)}"></span>

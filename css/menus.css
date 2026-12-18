@@ -1398,7 +1398,7 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .campo-invalido { border-color: #EF4444 !important; box-shadow: 0 0 0 2px rgba(239, 68, 68, .25); }
 /* Limite mensal: campo em R$ e, ao lado (embaixo no celular), quanto já foi gasto no mês com a barra */
 .cat-limite-linha { display: flex; align-items: center; gap: .5rem .8rem; flex-wrap: wrap; }
-.cat-limite-campo { flex: 0 0 10rem; display: flex; align-items: center; gap: .35rem; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 .55rem; background: var(--input-bg, var(--surface-2, var(--surface))); }
+.cat-limite-campo { flex: 0 0 10rem; display: flex; align-items: baseline; /* "R$" na mesma linha de base do valor */ gap: .35rem; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 .55rem; background: var(--input-bg, var(--surface-2, var(--surface))); }
 .cat-limite-campo > span { font-size: .8rem; font-weight: 600; color: var(--text-muted); }
 .cat-pagina .cat-limite-campo input[type="text"] { border: 0; background: transparent; box-shadow: none; padding-left: 0; padding-right: 0; min-width: 0; }
 .cat-limite-campo:focus-within { border-color: var(--primary); }
@@ -1448,13 +1448,14 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .lim-nome small { font-weight: 400; color: var(--text-muted); }
 .lim-linha--inativa { opacity: .75; }
 .lim-pct { grid-area: pct; text-align: right; }
-.lim-campo { grid-area: campo; display: flex; align-items: center; gap: .3rem; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 .45rem; background: var(--input-bg, var(--surface-2, var(--surface))); }
-.lim-campo > span { font-size: .72rem; font-weight: 600; color: var(--text-muted); }
+.lim-campo { grid-area: campo; display: flex; align-items: baseline; /* "R$" na mesma linha de base do valor */ gap: .3rem; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 .45rem; background: var(--input-bg, var(--surface-2, var(--surface))); }
+.lim-campo > span { font-size: .82rem; font-weight: 600; color: var(--text-muted); }
 .lim-campo input { flex: 1 1 auto; min-width: 0; width: 100%; border: 0; background: transparent; box-shadow: none; padding: .35rem 0; color: var(--text); font: inherit; font-size: .82rem; }
 .lim-campo:focus-within { border-color: var(--primary); }
 .lim-campo input:disabled { cursor: not-allowed; opacity: .7; }
-.lim-uso { grid-area: uso; min-width: 0; }
-.lim-uso-txt { font-size: .78rem; color: var(--text); margin-bottom: .2rem; }
+.lim-uso { grid-area: uso; min-width: 0; position: relative; } /* o texto fica na altura do valor do campo; a barra, logo abaixo */
+.lim-uso > .cat-uso-barra { position: absolute; left: 0; right: 0; top: calc(100% + .1rem); }
+.lim-uso-txt { font-size: .82rem; color: var(--text); }
 .lim-passou { color: #F87171; }
 /* celular: "cor nome %" em cima, "campo gasto" embaixo */
 @media (max-width: 600px) {
