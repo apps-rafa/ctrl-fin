@@ -67,6 +67,13 @@ function _calcularAno(linhas, tipo) {
         const valor = Number(t.valor) || 0;
         const estorno = t.tipo === 'entradas' && rotulosCredito.has(t.metodo);
         const nomeLinha = agrupar === 'categoria' ? (t.categoria || '(sem categoria)') : _chaveMetodoAnual(t.metodo);
+        // Por categoria, Racha/Reembolso/Estorno com "Abate de" descontam da despesa escolhida (valor líquido) e saem
+        // das receitas: o saldo do mês não muda. Por forma de pagamento, nada muda (o dinheiro entrou por aquela forma).
+        const abatida = agrupar === 'categoria' && t.tipo === 'entradas' && t.categoria_abatida;
+        if (abatida) {
+            if (tipo === 'saidas') somar(abatida, mes, -valor);
+            continue;
+        }
         if (tipo === 'saidas') {
             if (t.tipo === 'saidas') somar(nomeLinha, mes, valor);
             else if (estorno) {
@@ -117,6 +124,12 @@ function _transacoesDoFiltro(ano) {
         if (!(mes >= 0 && mes < 12)) continue;
         if (foco !== null && foco !== undefined && mes !== foco) continue;
         const nomeLinha = agrupar === 'categoria' ? (t.categoria || '(sem categoria)') : _chaveMetodoAnual(t.metodo);
+        // por categoria: o que tem "Abate de" aparece no extrato da despesa abatida (com +), não no da receita
+        if (agrupar === 'categoria' && t.tipo === 'entradas' && t.categoria_abatida) {
+            if (estadoAnual.filtroTipo === 'saidas' && t.categoria_abatida === estadoAnual.filtro)
+                itens.push({ ...t, categoriaAbatida: t.categoria_abatida, tipoUI: 'entrada' });
+            continue;
+        }
         if (nomeLinha !== estadoAnual.filtro) continue;
         if (t.tipo !== estadoAnual.filtroTipo) continue;
         const estorno = t.tipo === 'entradas' && rotulosCredito.has(t.metodo);

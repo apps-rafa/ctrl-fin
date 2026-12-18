@@ -525,6 +525,19 @@ function atualizarSaidasLista() {
     renderListaPorModo(container, estadoApp.transacoes.saidas, 'saida', modoListaSaidas, 'Nenhuma despesa neste mês');
 }
 
+/** Racha/Reembolso/Estorno do mês com "Abate de", somados por categoria abatida: Map nome -> {valor, cats:Set}. */
+function _abatidoPorCategoriaMes() {
+    const m = new Map();
+    ((estadoApp.transacoes && estadoApp.transacoes.entradas) || []).forEach(t => {
+        if (!t.categoriaAbatida || t.aConfirmar) return;
+        const v = (t.valorMes != null ? t.valorMes : t.valor) || 0;
+        const a = m.get(t.categoriaAbatida) || { valor: 0, cats: new Set() };
+        a.valor += v; a.cats.add(t.categoria);
+        m.set(t.categoriaAbatida, a);
+    });
+    return m;
+}
+
 /** Agrupa e renderiza `transacoes` por `chaveDe(t)`, ordenado por total (maior primeiro).
  *  Usado por "Por método" e "Por categoria" — mesmo formato de card recolhível,
  *  com o mesmo organizador inline (outras 2 dimensões) que "Por recorrência" tem. */
@@ -544,8 +557,10 @@ function _renderListaAgrupadaPorTotal(container, transacoes, tipoUI, msgVazia, {
         if (!mapa.has(k)) mapa.set(k, []);
         mapa.get(k).push(t);
     });
+    // Por categoria (despesas): o total é o líquido, já sem o que Racha/Reembolso/Estorno abateram ("Abate de")
+    const abatidos = modo === 'categoria' && ehDespesa ? _abatidoPorCategoriaMes() : new Map();
     const grupos = [...mapa.entries()]
-        .map(([nome, itens]) => [nome, _ordenarPorGrupo(itens, `${tipoUI}:${modo}:${nome}`), itens.reduce((s, t) => s + valorDe(t), 0)])
+        .map(([nome, itens]) => [nome, _ordenarPorGrupo(itens, `${tipoUI}:${modo}:${nome}`), itens.reduce((s, t) => s + valorDe(t), 0) - ((abatidos.get(nome) || {}).valor || 0)])
         .sort((a, b) => b[2] - a[2]);
 
     const totalGeral = grupos.reduce((s, g) => s + g[2], 0);
@@ -558,6 +573,8 @@ function _renderListaAgrupadaPorTotal(container, transacoes, tipoUI, msgVazia, {
         const corpoItens = _corpoGrupoComSubmodo(itens, tipoUI, modo, nome, ehDespesa, abertosSub, gerarOpts);
         const submenuHTML = _renderOrganizadorInline(tipoUI, modo, nome, ehDespesa, itens);
         const uso = modo === 'categoria' && ehDespesa && typeof usoLimiteDaCategoria === 'function' ? usoLimiteDaCategoria(nome) : null;
+        const ab = abatidos.get(nome);
+        const notaAbate = ab && ab.valor ? `<p class="grupo-abatido">Total já sem ${formatarMoeda(ab.valor)} de ${[...ab.cats].map(escaparHtml).join(', ')} (Abate de ${escaparHtml(nome)})</p>` : '';
         return `
         <details class="rec-grupo${uso ? ' rec-grupo--limite' : ''}" data-nome="${String(nome).replace(/"/g, '&quot;')}" style="--cor-rec:${c}" ${abertos[nome] ? 'open' : ''}>
           <summary>
@@ -569,6 +586,7 @@ function _renderListaAgrupadaPorTotal(container, transacoes, tipoUI, msgVazia, {
           </summary>
           <div class="rec-grupo-itens">
             ${_barraGrupo(submenuHTML)}
+            ${notaAbate}
             ${corpoItens}
           </div>
         </details>`;
