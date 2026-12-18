@@ -471,6 +471,13 @@ body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saida
 /* Faixa de limites (js/dashboard.js: atualizarFaixaLimites): pílulas dividem a largura por igual; "Ver +N" é pequeno */
 .faixa-limites { display: flex; gap: .4rem; margin: 0 0 var(--spacing-md); }
 .faixa-limites[hidden] { display: none; }
+/* carregando o gasto do mês: o lugar fica reservado (pílulas de antes apagadas, ou um esboço do mesmo tamanho) */
+.faixa-limites.faixa-carregando > * { opacity: .45; pointer-events: none; transition: opacity .15s; }
+.lim-pilula--esboco { cursor: default; background: var(--surface-2, var(--surface)); border-color: var(--border); animation: faixa-pulsa 1.2s ease-in-out infinite; }
+@keyframes faixa-pulsa { 50% { opacity: .25; } }
+/* mês sem limites: encolhe em vez de sumir de uma vez */
+.faixa-limites.faixa-saindo { overflow: hidden; height: 0 !important; margin-bottom: 0; opacity: 0; transition: height .2s ease, margin-bottom .2s ease, opacity .15s ease; }
+@media (prefers-reduced-motion: reduce) { .lim-pilula--esboco { animation: none; } .faixa-limites.faixa-saindo { transition: none; } }
 .lim-pilula {
     --pil-cor: #22C55E;
     flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .4rem;

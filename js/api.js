@@ -657,3 +657,16 @@ async function trazerParaFaturaAnteriorAPI(lancamentos) {
     }
     return { error: null };
 }
+
+/** "Quero que sobre" da página Limites, guardado por mês: [{ desde: 'AAAA-MM', valor }]. Como os limites, vale do mês em
+ *  que foi definido em diante (limiteNoMes dá o do mês); valor nulo = sem meta dali em diante. */
+async function carregarMetasSobraAPI() {
+    const { data, error } = await sb.from('metas_sobra').select('desde, valor');
+    if (error) { console.error('Erro ao carregar o "quero que sobre":', error); return []; }
+    return (data || []).map(r => ({ desde: r.desde, valor: r.valor == null ? null : Number(r.valor) }));
+}
+
+async function salvarMetaSobraAPI(desde, valor) {
+    const { error } = await sb.from('metas_sobra').upsert({ desde, valor: valor > 0 ? Math.round(valor * 100) / 100 : null, atualizado_em: new Date().toISOString() }, { onConflict: 'user_id,desde' });
+    if (error) throw error;
+}
