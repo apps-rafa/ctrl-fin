@@ -719,7 +719,6 @@ body .despesa-actions .btn-icon { min-width: 30px; width: 30px; font-size: 13px;
 body .despesa-actions .btn-icon.btn-success { border-color: rgba(40, 167, 69, .6); }
 body .despesa-actions .btn-icon.btn-danger { border-color: rgba(220, 53, 69, .6); }
 body .despesa-actions .pago-check, body .despesa-actions .quitar-check { justify-content: center; gap: .25rem; padding: 0; }
-body .despesa-actions .pago-check { width: 3.1rem; }   /* texto "OK" */
 body .despesa-actions .quitar-check { width: 4rem; }
 body .despesa-actions .pago-check:has(input:checked), body .despesa-actions .quitar-check:has(input:checked) { border-color: var(--primary); }
 @media (max-width: 480px), (pointer: coarse) {
@@ -734,29 +733,16 @@ body .despesa-actions .pago-check:has(input:checked), body .despesa-actions .qui
 body .despesa-actions button.btn-icon:has(> .ico-lixeira:only-child) {
     border: 1px solid rgba(220, 53, 69, .6) !important; background: var(--surface-2) !important; color: #dc3545;
 }
-body .despesa-actions .pago-check { text-transform: uppercase; }
 
-/* Pago/Recebido: palavra inteira quando há espaço; "OK" quando o layout aperta (celular) */
-body .despesa-actions .pago-check { width: 5.2rem; text-transform: lowercase; }
-body .despesa-actions .pago-check .pago-txt-ok { display: none; }
-@media (max-width: 480px) {
-    body .despesa-actions .pago-check { width: 3.1rem; text-transform: uppercase; }
-    body .despesa-actions .pago-check .pago-txt-full { display: none; }
-    body .despesa-actions .pago-check .pago-txt-ok { display: inline; }
-}
-/* Descrição mais estreita: quebra a linha antes, e a tag (categoria) fica colada ao fim do texto */
-body .despesa-linha2 > .despesa-desc { max-width: 65%; }
-
-/* Pago/Recebido: caixa do tamanho do próprio texto (sem sobra). No celular, no lugar do texto, só um ✓ verde
-   do tamanho dos outros botões (a caixinha some; o input continua dentro do label, invisível por cima).
-   Marcado, o botão enche de verde e o ✓ fica branco. */
-body .despesa-actions .pago-check { width: auto; padding: 0 .5rem 0 .4rem; }
-@media (max-width: 480px) {
-    body .despesa-actions .pago-check { position: relative; width: 34px; padding: 0; color: #16A34A; border-color: rgba(22, 163, 74, .6); }
-    body .despesa-actions .pago-check input[type="checkbox"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; border: 0; }
-    body .despesa-actions .pago-check .pago-txt-ok { display: inline-flex; align-items: center; justify-content: center; }
-    body .despesa-actions .pago-check:has(input:checked) { background: #16A34A; border-color: #16A34A; color: #fff; }
-}
+/* Pago/Recebido: só um ✓ verde, do tamanho dos outros botões (como o ✓ do "a confirmar"), em qualquer largura.
+   A caixinha some; o input continua dentro do label, invisível por cima. Marcado, o botão enche de verde e o ✓ fica branco.
+   O texto (Pago/Recebido) fica no aria-label e no title. */
+body .despesa-actions .pago-check { position: relative; width: 30px; padding: 0; color: #16A34A; border-color: rgba(22, 163, 74, .6); }
+body .despesa-actions .pago-check input[type="checkbox"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; border: 0; cursor: pointer; }
+body .despesa-actions .pago-check .pago-txt-full { display: none; }
+body .despesa-actions .pago-check .pago-txt-ok { display: inline-flex; align-items: center; justify-content: center; }
+body .despesa-actions .pago-check:has(input:checked) { background: #16A34A; border-color: #16A34A; color: #fff; }
+@media (max-width: 480px), (pointer: coarse) { body .despesa-actions .pago-check { width: 34px; } }
 /* ✓ do "a confirmar": o mesmo ✓ verde do Pago/Recebido no celular */
 body .despesa-actions .btn-icon.btn-confirmar-check { color: #16A34A; border-color: rgba(22, 163, 74, .6); display: inline-flex; align-items: center; justify-content: center; }
 
