@@ -179,7 +179,8 @@ async function _limSalvar() {
         mostrarNotificacao(mudancas.length === 1 ? 'Limite salvo' : `${mudancas.length} limites salvos`, 'sucesso');
         _limEstado.rascunho = {};
         if (typeof menusAtual !== 'undefined') menusAtual = null; // Configurações recarrega com os limites novos
-        await abrirLimites();
+        await carregarMenus();   // a faixa do dashboard e o resto do app passam a ver os limites novos
+        atualizarUI();           // redesenha a faixa e, com esta página aberta, a própria página (abrirLimites)
     } catch (error) {
         console.error('Erro ao salvar limites:', error);
         mostrarNotificacao('Erro ao salvar os limites', 'erro');

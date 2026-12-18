@@ -616,6 +616,8 @@ body.modo-docs .saldo-contas,
 body.modo-docs .saldo-contas-lista,
 body.modo-docs .mini-resumo,
 body.modo-docs .dashboard,
+body.modo-anual .faixa-limites,
+body.modo-docs .faixa-limites,
 body.modo-docs .tabs,
 body.modo-docs .busca-global,
 body.modo-docs #resultadoBusca { display: none !important; }

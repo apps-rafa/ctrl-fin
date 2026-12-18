@@ -167,6 +167,21 @@ function definirLimiteDesde(limites, mes, valor) {
     return lista.sort((a, b) => String(a.desde).localeCompare(String(b.desde)));
 }
 
+/** Pílulas do mês, já ordenadas: [{nome, limite, gasto, pct, nivel}]. Função pura (testada); usada pela faixa do dashboard. */
+function pilulasLimites(limitesPorCategoria, gasto, mes) {
+    return Object.entries(limitesPorCategoria || {})
+        .filter(([nome]) => nome !== (typeof CATEGORIA_ESTORNO !== 'undefined' ? CATEGORIA_ESTORNO : 'Estorno'))
+        .map(([nome, hist]) => {
+            const limite = limiteNoMes(hist, mes);
+            if (!(limite > 0)) return null;
+            const g = Math.max(0, (gasto && gasto.get(nome)) || 0);
+            const pct = Math.floor(g / limite * 100);
+            return { nome, limite, gasto: g, pct, nivel: g >= limite ? 'passou' : pct >= 80 ? 'alerta' : 'ok' };
+        })
+        .filter(Boolean)
+        .sort((a, b) => (b.nivel === 'passou') - (a.nivel === 'passou') || (b.gasto / b.limite) - (a.gasto / a.limite) || b.gasto - a.gasto);
+}
+
 /** O item já valia nessa data? Ativo (ou sem data de desativação) vale sempre; inativo vale até o dia em que foi desativado.
  *  Assim uma regra nova (fatura, sugestão...) nunca se aplica retroativamente a quem já estava desativado. */
 function itemAtivoEm(item, dataISO) {

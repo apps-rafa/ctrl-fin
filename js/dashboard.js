@@ -25,6 +25,7 @@ function atualizarUI() {
     atualizarEntradasLista();
     atualizarSaidasLista();
     renderFilaHome();
+    atualizarFaixaLimites();
     // Página Limites aberta: acompanha o mês da barra do topo e os lançamentos novos
     if (document.getElementById('limites')?.classList.contains('active') && typeof abrirLimites === 'function') abrirLimites();
     agendarPendencias();
@@ -456,4 +457,53 @@ function _ajustarDetalhe(el, variantes) {
 /** Preferência (neste aparelho) de mostrar o "Saldo em contas" no dashboard; ligado por padrão. */
 function saldoContasLigado() {
     try { return localStorage.getItem('ctrlfin_saldo_contas') !== '0'; } catch (_) { return true; }
+}
+
+/* ---------- Faixa de limites (entre os cards e o "+ Lançamento") ----------
+ * Uma pílula por categoria com limite no mês em exibição: as que passaram primeiro, depois a maior %, empate pelo
+ * gasto. Cabem 4 no PC e 2 no celular; as demais ficam no "Ver +N", que abre a página Limites (como as pílulas).
+ * Poucas pílulas esticam até ocupar a largura toda. O gasto conta pela data do lançamento (o mesmo do bot e da
+ * página Limites), por isso vem de uma consulta própria e não da lista do mês (que é por competência). */
+let _faixaLimitesVez = 0;
+const _faixaCelular = window.matchMedia ? window.matchMedia('(max-width: 600px)') : null;
+
+async function atualizarFaixaLimites() {
+    const box = document.getElementById('faixaLimites');
+    if (!box) return;
+    const limites = estadoApp.menus && estadoApp.menus.limites;
+    const data = estadoApp.mesAtual || new Date();
+    const mes = mesDoLimite(data);
+    const algum = Object.values(limites || {}).some(h => limiteNoMes(h, mes) > 0);
+    if (!algum) { box.hidden = true; box.innerHTML = ''; return; }
+    const vez = ++_faixaLimitesVez;
+    const gasto = await carregarGastoPorCategoriaAPI(data.getMonth() + 1, data.getFullYear());
+    if (vez !== _faixaLimitesVez) return; // outra atualização começou no meio do caminho
+    box._pilulas = pilulasLimites(limites, gasto, mes);
+    _desenharFaixaLimites();
+}
+
+function _desenharFaixaLimites() {
+    const box = document.getElementById('faixaLimites');
+    const lista = box && box._pilulas;
+    if (!lista || !lista.length) { if (box) { box.hidden = true; box.innerHTML = ''; } return; }
+    const cabem = _faixaCelular && _faixaCelular.matches ? 2 : 4;
+    const mostra = lista.length > cabem ? lista.slice(0, cabem) : lista;
+    const resto = lista.length - mostra.length;
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    box.innerHTML = mostra.map(p => {
+        const passou = p.gasto > p.limite;
+        const titulo = `${p.nome}: ${formatarMoeda(p.gasto)} de ${formatarMoeda(p.limite)} (${p.pct}%)${passou ? ` · passou ${formatarMoeda(p.gasto - p.limite)}` : ''}`;
+        return `<button type="button" class="lim-pilula lim-pilula--${p.nivel}" data-abrir-limites title="${esc(titulo)}" style="--pil-pct:${Math.min(100, p.pct)}%">
+            <span class="lim-pilula-nome">${esc(p.nome)}</span>
+            <span class="lim-pilula-val">${passou ? `<span class="lim-pilula-mais">+${formatarMoeda(p.gasto - p.limite)}</span><span class="lim-pilula-pct-oc">${p.pct}%</span>` : `${p.pct}%`}</span>
+        </button>`;
+    }).join('') + (resto ? `<button type="button" class="lim-pilula-mais-btn" data-abrir-limites title="Ver todos os limites">Ver +${resto}</button>` : '');
+    box.hidden = false;
+}
+
+document.addEventListener('click', e => { if (e.target.closest('[data-abrir-limites]')) mudarAba('limites'); });
+if (_faixaCelular) {
+    const redesenhar = () => _desenharFaixaLimites();
+    if (_faixaCelular.addEventListener) _faixaCelular.addEventListener('change', redesenhar);
+    else if (_faixaCelular.addListener) _faixaCelular.addListener(redesenhar);
 }
