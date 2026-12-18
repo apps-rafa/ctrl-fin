@@ -139,18 +139,17 @@ function _limHtmlResumo(r) {
     const livreNeg = r.livre < 0;
     const base = Math.max(r.receita, r.limites + r.excesso + r.semLimite, 1);
     const w = v => `${Math.max(0, v / base * 100).toFixed(2)}%`;
+    // sem legenda: a bolinha de cada trecho da barra fica no card (ou no título "Sem limite") do mesmo valor
+    const dot = (cls, titulo) => `<i class="lim-dot ${cls}" title="${titulo}" aria-hidden="true"></i>`;
     return `
         <div class="lim-cards">
             <div class="lim-card"><span class="lim-card-k">Receita prevista</span><b>${formatarMoeda(r.receita)}</b><span class="lim-card-s">${r.abatido ? `sem ${formatarMoeda(r.abatido)} de abatimentos` : 'recebida + a receber'}</span></div>
-            <div class="lim-card"><span class="lim-card-k">Limites</span><b>${formatarMoeda(r.limites)}</b><span class="lim-card-s">${r.receita > 0 ? `${pct(r.limites, r.receita)}% da receita` : 'sem receita no mês'}</span></div>
-            <div class="lim-card"><span class="lim-card-k">Gasto</span><b>${formatarMoeda(r.gastoLim)}</b><span class="lim-card-s">${r.limites > 0 ? `${pct(r.gastoLim, r.limites)}% dos limites` : 'nas categorias com limite'}</span></div>
-            <div class="lim-card lim-card--livre${livreNeg ? ' lim-card--neg' : ''}"><span class="lim-card-k">${livreNeg ? 'Faltam' : 'Livre'}</span><b>${formatarMoeda(Math.abs(r.livre))}</b><span class="lim-card-s">${livreNeg ? 'acima da receita' : 'sobra da receita'}</span></div>
+            <div class="lim-card" title="${r.receita > 0 ? `${pct(r.limites, r.receita)}% da receita` : 'sem receita no mês'}"><span class="lim-card-k">Limites</span><b>${formatarMoeda(r.limites)}</b><span class="lim-card-s">${r.limites > 0 ? `${dot('lim-seg--cabe', 'ainda cabe')}${formatarMoeda(r.cabe)} ainda cabe` : 'nenhum limite'}</span></div>
+            <div class="lim-card"><span class="lim-card-k">${dot('lim-seg--gasto', 'gasto nos limites')}${r.excesso ? dot('lim-seg--passou', `passou do limite: ${formatarMoeda(r.excesso)}`) : ''}Gasto</span><b>${formatarMoeda(r.gastoLim)}</b><span class="lim-card-s">${r.limites > 0 ? `${pct(r.gastoLim, r.limites)}% dos limites` : 'nas categorias com limite'}</span></div>
+            <div class="lim-card lim-card--livre${livreNeg ? ' lim-card--neg' : ''}"><span class="lim-card-k">${livreNeg ? '' : dot('lim-seg--livre', 'livre')}${livreNeg ? 'Faltam' : 'Livre'}</span><b>${formatarMoeda(Math.abs(r.livre))}</b><span class="lim-card-s">${livreNeg ? 'acima da receita' : 'sobra da receita'}</span></div>
         </div>
         <div class="lim-barra" role="img" aria-label="Divisão da receita do mês entre limites, gasto sem limite e o que sobra">
             <span class="lim-seg lim-seg--gasto" style="width:${w(r.dentro)}"></span><span class="lim-seg lim-seg--cabe" style="width:${w(r.cabe)}"></span><span class="lim-seg lim-seg--passou" style="width:${w(r.excesso)}"></span><span class="lim-seg lim-seg--sem" style="width:${w(r.semLimite)}"></span>
-        </div>
-        <div class="lim-legenda">
-            <span><i class="lim-seg--gasto"></i>gasto nos limites</span><span><i class="lim-seg--cabe"></i>ainda cabe</span>${r.excesso ? '<span><i class="lim-seg--passou"></i>passou do limite</span>' : ''}<span><i class="lim-seg--sem"></i>sem limite</span><span><i class="lim-seg--livre"></i>${livreNeg ? 'falta' : 'livre'}</span>
         </div>
         <p class="lim-base">O gasto conta pela data da compra; o Balanço conta o crédito pela fatura. Por isso o Livre pode não bater com o Balanço.</p>`;
 }
@@ -278,7 +277,7 @@ function _limDesenhar() {
             ${trancado ? `<p class="lim-aviso">🔒 ${_limEsc(mesNome.charAt(0).toUpperCase() + mesNome.slice(1))} já passou: os limites ficam como estavam. Para mudar, vá para este mês ou um próximo.</p>` : ''}
             <div class="lim-lista">
                 ${com.length ? com.map(l => _limHtmlLinha(l, trancado)).join('') : '<p class="menu-hint">Nenhuma categoria com limite neste mês. Digite um valor abaixo para começar.</p>'}
-                ${sem.length ? `<div class="lim-sem-cab"><p class="cat-subtitulo">Sem limite · <span id="limSemTotal">${formatarMoeda(r.semLimite)}</span> gasto</p>${trancado || !semSug ? '' : `<button type="button" class="lim-usar-sug" data-lim-usar-sug>Preencher ${semSug === 1 ? 'a categoria' : `as ${semSug}`} com a sugestão</button>`}</div>${sem.map(l => _limHtmlLinha(l, trancado)).join('')}` : ''}
+                ${sem.length ? `<div class="lim-sem-cab"><p class="cat-subtitulo"><i class="lim-dot lim-seg--sem" aria-hidden="true"></i>Sem limite · <span id="limSemTotal">${formatarMoeda(r.semLimite)}</span> gasto</p>${trancado || !semSug ? '' : `<button type="button" class="lim-usar-sug" data-lim-usar-sug>Preencher ${semSug === 1 ? 'a categoria' : `as ${semSug}`} com a sugestão</button>`}</div>${sem.map(l => _limHtmlLinha(l, trancado)).join('')}` : ''}
             </div>
             <p class="lim-nota">${trancado ? '' : `Mudar um limite vale de ${_limEsc(mesNome)} em diante; os meses anteriores não mudam. A sugestão é a mediana do gasto nos últimos ${LIM_MESES_SUGESTAO} meses: um mês fora do padrão (uma obra, a compra do ano) não puxa o valor.`}</p>
             ${trancado ? '' : '<button type="button" class="btn-submit lim-salvar" data-lim-salvar>Salvar limites</button>'}

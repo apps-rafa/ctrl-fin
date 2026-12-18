@@ -1437,8 +1437,9 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .lim-seg--passou { background: #DC2626; }
 .lim-seg--sem { background: #878787; }
 .lim-seg--livre { background: rgba(34, 197, 94, .45); }
-.lim-legenda { display: flex; flex-wrap: wrap; gap: .2rem .9rem; margin-top: .35rem; font-size: .68rem; color: var(--text-muted); }
-.lim-legenda i { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .3rem; vertical-align: -.05em; }
+/* bolinha da cor do trecho da barra, no card (ou no título "Sem limite") do mesmo valor */
+.lim-dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .3rem; vertical-align: -.02em; flex: none; }
+.lim-dot + .lim-dot { margin-left: -.15rem; }
 .lim-aviso { margin: 0; padding: .45rem .6rem; border-radius: var(--radius-sm); background: var(--surface); border: 1px dashed var(--border-strong, var(--border)); font-size: .76rem; color: var(--text-muted); }
 .lim-lista { display: flex; flex-direction: column; gap: .35rem; }
 /* PC: cor | nome | limite | gasto + barra | % */
