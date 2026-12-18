@@ -35,7 +35,7 @@ import { executarLembretes, tratarPagoVencimento } from "./lembretes.ts";
 import { executarAlertasLimite, responderLimites } from "./alertas-limite.ts";
 import { tratarRespostaFechamento } from "./fechamento.ts";
 import { responderPendencias, abrirDuplicata, aprovarDuplicata } from "./pendencias.ts";
-import { processarEmailConta, tratarDecisaoEmail, tratarDecisaoSms } from "./email.ts";
+import { processarEmailConta, tratarDecisaoEmail, tratarDecisaoSms, tratarPixOutroGasto } from "./email.ts";
 import { analisarParecidos, textoParecidos, tecladoParecidos, CATEGORIA_PADRAO_PLUGGY } from "../_shared/parecidos.ts";
 import { tratarDecisaoPluggy, tratarAvisoPluggy, idAvisoPluggyDaResposta, rascunhoDoAvisoPluggy } from "./pluggy-parecido.ts";
 import { manutencaoOcorrencias } from "../_shared/ocorrencias.ts";
@@ -659,6 +659,12 @@ Deno.serve(async (req: Request) => {
       if (acao === "recdepois" && chatId) {
         await tg(token, "answerCallbackQuery", { callback_query_id: cq.id, text: "Segue em a confirmar" });
         await tg(token, "editMessageText", { chat_id: chatId, message_id: cq.message.message_id, text: `${cq.message.text}\n\n⏭️ Segue em "a confirmar" no app` });
+        return json({ ok: true });
+      }
+
+      // "➕ É outro gasto" na pergunta do Pix (e-mail "Pix enviado" com o valor de uma conta do dia): lança como avulso
+      if (acao === "pixnovo" && chatId) {
+        await tratarPixOutroGasto(supabaseAdmin, token, cq, chatId, Number(idStr), (c, texto, opcoes) => processarTextoLivre(supabaseAdmin, token, c, texto, opcoes));
         return json({ ok: true });
       }
 

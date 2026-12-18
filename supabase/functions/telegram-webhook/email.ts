@@ -5,6 +5,7 @@
 
 import type { createClient } from "npm:@supabase/supabase-js@2";
 import { tg, formatarMoedaBR, rotuloMetodo } from "./util.ts";
+import { rotuloBotaoPago } from "./lembretes.ts";
 import { enviarRascunho, carregarListasUsuario } from "./lancamentos.ts";
 import { textoParecidos, tecladoParecidos } from "../_shared/parecidos.ts";
 import { enviarPush } from "../_shared/webpush.ts";
@@ -68,7 +69,8 @@ export function vinculoDoEmail(recs: RecorrenciaEmail[], vinculos: VinculoEmail[
   const completo = (v: VinculoEmail) => Number(!!(v.remetente && v.palavra));
   const casam = vinculos.filter((v) => {
     const rem = normalizarTexto(v.remetente || "").trim(), pal = normalizarTexto(v.palavra || "").trim();
-    return (rem || pal) && (!rem || de.includes(rem)) && (!pal || assunto.includes(pal));
+    // palavra: TODAS as palavras dela no assunto, em qualquer ordem ("pix enviado" casa com "Seu Pix foi enviado")
+    return (rem || pal) && (!rem || de.includes(rem)) && (!pal || pal.split(/\s+/).every((p) => assunto.includes(p)));
   }).sort((a, b) => completo(b) - completo(a));
   for (const v of casam) {
     if (v.recorrencia_id == null) return { avulso: true };
@@ -175,6 +177,39 @@ export async function buscarSimilares(admin: Admin, userId: string, _rec: Recorr
     String(t.data).slice(0, 10) === base && centavos(Number(t.valor)) === centavos(dados.valor as number));
 }
 
+/** Conta já lançada que esse Pix enviado paga: despesa ainda "a pagar" (agendado), fora de "A confirmar" e do cartão de
+ *  crédito, com o MESMO valor (centavo a centavo) e data até 1 dia antes ou depois do Pix. Mais próximas do dia primeiro. */
+export interface ContaPix { id: number; data: string; valor: number | string; descricao: string | null; categoria: string | null; metodo: string | null; a_confirmar?: boolean | null; agendado?: boolean | null }
+export function contasPagasPeloPix(linhas: ContaPix[], valor: number, dataPix: string, metodosCredito: Set<string>): ContaPix[] {
+  const centavos = (n: number) => Math.round(Math.abs(n) * 100);
+  const dias = (a: string) => Math.abs((Date.parse(`${a.slice(0, 10)}T00:00:00Z`) - Date.parse(`${dataPix}T00:00:00Z`)) / 86400000);
+  return linhas
+    .filter((t) => t.agendado === true && !t.a_confirmar && !metodosCredito.has(String(t.metodo ?? "")) &&
+      centavos(Number(t.valor)) === centavos(valor) && dias(String(t.data)) <= 1)
+    .sort((a, b) => dias(String(a.data)) - dias(String(b.data)) || a.id - b.id);
+}
+
+/** Pergunta do Pix que bate com conta(s) lançada(s): um botão "Marcar como pago: <conta>" por conta (o mesmo do aviso de
+ *  vencimentos, callback pgmarcar), e embaixo "➕ É outro gasto" (lança como avulso) e "❌ Cancelar". */
+export function mensagemPixConta(assunto: string, valor: number, pessoa: string | null, contas: ContaPix[], seq: number) {
+  const nome = (c: ContaPix) => c.descricao || c.categoria || "Despesa";
+  const dia = (c: ContaPix) => String(c.data).slice(0, 10).split("-").reverse().slice(0, 2).join("/");
+  const texto = [
+    `📧 ${assunto}`,
+    `Pix de ${formatarMoedaBR(valor)}${pessoa ? ` para ${pessoa}` : ""}.`,
+    contas.length === 1
+      ? `É o pagamento de ${nome(contas[0])} (${dia(contas[0])})?`
+      : "É o pagamento de uma destas contas?\n" + contas.map((c) => `• ${nome(c)} (${dia(c)})`).join("\n"),
+  ].join("\n");
+  const reply_markup = {
+    inline_keyboard: [
+      ...contas.slice(0, 5).map((c) => [{ text: rotuloBotaoPago(false, nome(c), true), callback_data: `pgmarcar:${c.id}` }]),
+      [{ text: "➕ É outro gasto", callback_data: `pixnovo:${seq}` }, { text: "❌ Cancelar", callback_data: "cancelar" }],
+    ],
+  };
+  return { text: texto, reply_markup };
+}
+
 /** Avisa o usuário: pelo Telegram quando vinculado (chatId), senão por notificação no aparelho (Web Push). */
 function avisador(admin: Admin, token: string, userId: string, chatId: number | null) {
   return (texto: string, extra: Record<string, unknown> = {}) => chatId
@@ -201,6 +236,28 @@ async function processarEmailAvulso(
     await marcar("avulso_sem_valor");
     await avisar(`📧 ${assunto}\nNão achei o valor nesse e-mail: lance pelo app ou mande aqui algo tipo "gastei 35,90 no mercado".`);
     return { ok: true, status: "avulso_sem_valor" };
+  }
+  // Pix enviado com o mesmo valor de uma conta do dia ainda "a pagar" (ex.: Terapia): pergunta se é ela, em vez de lançar de novo
+  if (chatId && d.tipo === "saidas") {
+    const dataPix = e.data ?? hojeBrasiliaISO();
+    const [{ data: linhas }, { data: metodos }] = await Promise.all([
+      admin.from("transacoes").select("id, data, valor, descricao, categoria, metodo, a_confirmar, agendado")
+        .eq("user_id", userId).eq("tipo", "saidas").eq("agendado", true)
+        .gte("data", somarDiasISO(dataPix, -1)).lte("data", somarDiasISO(dataPix, 1)),
+      admin.from("menu_itens").select("nome, metodo_kind, banco").eq("tipo", "Método").eq("user_id", userId).eq("metodo_kind", "Crédito"),
+    ]);
+    const creditos = new Set(((metodos ?? []) as Parameters<typeof rotuloMetodo>[0][]).map((m) => rotuloMetodo(m)));
+    const contas = contasPagasPeloPix((linhas ?? []) as ContaPix[], d.valor, dataPix, creditos);
+    if (contas.length) {
+      const { data: linhaEmail } = await admin.from("emails_processados")
+        .update({ status: "aguardando_pix", pendente: { pix: { texto: d.texto, valor: d.valor, tipo: d.tipo, descricao: d.descricao, data: dataPix, cabecalho: `📧 ${assunto}` } } })
+        .eq("user_id", userId).eq("message_id", e.messageId).select("seq").single();
+      const seq = (linhaEmail as { seq: number } | null)?.seq;
+      if (seq) {
+        await tg(token, "sendMessage", { chat_id: chatId, ...mensagemPixConta(assunto, d.valor, d.pessoa ? d.descricao : null, contas, seq) });
+        return { ok: true, status: "aguardando_pix" };
+      }
+    }
   }
   if (!chatId || !lancarAvulso) {
     await marcar("avulso");
@@ -471,4 +528,22 @@ export async function tratarDecisaoSms(
     },
     outro: async () => { await enviarRascunho(token, chatId, rascunhoId, { ...d!, similares: undefined }, admin, userId!); },
   });
+}
+
+/** "➕ É outro gasto" na pergunta do Pix: o Pix não pagou nenhuma das contas, vira o lançamento avulso de sempre. */
+export async function tratarPixOutroGasto(
+  admin: Admin, token: string, cq: { id: string; message: { message_id: number; text?: string } }, chatId: number, seq: number, lancarAvulso: LancarAvulso,
+): Promise<void> {
+  const responder = (text: string) => tg(token, "answerCallbackQuery", { callback_query_id: cq.id, text });
+  const { data: tgUser } = await admin.from("telegram_users").select("user_id").eq("chat_id", chatId).maybeSingle();
+  if (!tgUser) { await responder("Conta não vinculada"); return; }
+  const userId = (tgUser as { user_id: string }).user_id;
+  const { data } = await admin.from("emails_processados").select("status, pendente").eq("seq", seq).eq("user_id", userId).maybeSingle();
+  const linha = data as { status: string; pendente: { pix?: { texto: string; valor: number; tipo: "entradas" | "saidas"; descricao: string; data: string; cabecalho: string } } | null } | null;
+  const pix = linha?.pendente?.pix;
+  if (!linha || linha.status !== "aguardando_pix" || !pix) { await responder("Esse Pix já foi resolvido"); return; }
+  await admin.from("emails_processados").update({ status: "avulso" }).eq("seq", seq).eq("user_id", userId);
+  await responder("Lançando como outro gasto");
+  await tg(token, "editMessageText", { chat_id: chatId, message_id: cq.message.message_id, text: `${cq.message.text ?? ""}\n\n➕ Lançado como outro gasto` });
+  await lancarAvulso(chatId, pix.texto, { valor: pix.valor, tipo: pix.tipo, descricao: pix.descricao, data: pix.data, cabecalho: pix.cabecalho });
 }

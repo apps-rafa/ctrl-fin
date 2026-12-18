@@ -117,3 +117,34 @@ test("Pix para você mesmo (Seu nome completo) é reconhecido; outra pessoa ou s
   assert.equal(ehOTitular(null, "Rafael Braz"), false);
   assert.equal(dadosAvulsoDoEmail("Você recebeu um Pix", "Chegou R$ 50,00 de RAFAEL DA SILVA BRAZ.").pessoa, "RAFAEL DA SILVA BRAZ");
 });
+
+// Pix enviado que paga uma conta já lançada (ex.: Terapia de hoje, "a pagar")
+import { contasPagasPeloPix, mensagemPixConta } from "../supabase/functions/telegram-webhook/email.ts";
+
+test("palavra do assunto: todas as palavras, em qualquer ordem", () => {
+  const v = [{ remetente: "no-reply@mercadopago.com.br", palavra: "pix enviado", recorrencia_id: null }];
+  assert.deepEqual(vinculoDoEmail([], v, "Mercado Pago <no-reply@mercadopago.com.br>", "Seu Pix foi enviado"), { avulso: true });
+  assert.equal(vinculoDoEmail([], v, "Mercado Pago <no-reply@mercadopago.com.br>", "Seu Pix foi recebido"), null); // falta "enviado"
+});
+
+test("Pix casa com conta 'a pagar' do mesmo valor, até 1 dia de distância, fora do crédito e de 'A confirmar'", () => {
+  const linhas = [
+    { id: 1, data: "2026-12-18", valor: "190.00", descricao: "Terapia", categoria: "Saúde", metodo: "PIX", a_confirmar: false, agendado: true },
+    { id: 2, data: "2026-12-18", valor: "190.00", descricao: "Já paga", categoria: "Saúde", metodo: "PIX", a_confirmar: false, agendado: false },
+    { id: 3, data: "2026-12-18", valor: "190.00", descricao: "Rascunho", categoria: "Saúde", metodo: "PIX", a_confirmar: true, agendado: true },
+    { id: 4, data: "2026-12-18", valor: "190.00", descricao: "No cartão", categoria: "Casa", metodo: "Crédito Bradesco", a_confirmar: false, agendado: true },
+    { id: 5, data: "2026-12-21", valor: "190.00", descricao: "Longe", categoria: "Casa", metodo: "PIX", a_confirmar: false, agendado: true },
+    { id: 6, data: "2026-12-18", valor: "190.01", descricao: "Centavo", categoria: "Casa", metodo: "PIX", a_confirmar: false, agendado: true },
+    { id: 7, data: "2026-12-19", valor: 190, descricao: "Amanhã", categoria: "Casa", metodo: "Boleto", a_confirmar: false, agendado: true },
+  ];
+  assert.deepEqual(contasPagasPeloPix(linhas, 190, "2026-12-18", new Set(["Crédito Bradesco"])).map((c) => c.id), [1, 7]);
+});
+
+test("pergunta do Pix: um botão por conta e, embaixo, 'É outro gasto' e Cancelar", () => {
+  const m = mensagemPixConta("Seu Pix foi enviado", 190, "Fulana", [{ id: 1, data: "2026-12-18", valor: 190, descricao: "Terapia", categoria: "Saúde", metodo: "PIX" }], 77);
+  assert.match(m.text, /Pix de R\$\s?190,00 para Fulana/);
+  assert.match(m.text, /É o pagamento de Terapia \(18\/12\)\?/);
+  assert.equal(m.reply_markup.inline_keyboard[0][0].callback_data, "pgmarcar:1");
+  assert.match(m.reply_markup.inline_keyboard[0][0].text, /Marcar como pago: Terapia/);
+  assert.deepEqual(m.reply_markup.inline_keyboard[1].map((b) => b.callback_data), ["pixnovo:77", "cancelar"]);
+});
