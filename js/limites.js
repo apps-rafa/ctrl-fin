@@ -21,7 +21,7 @@ const _limEstado = {
     historico: null,  // Map nome -> gasto de cada um dos meses anteriores (para a sugestão); null = sem sugestões
     meta: '',         // "Quanto quer que sobre?" digitado
     proposta: null,   // {html, cortes: Map id -> fração cortada} da última proposta (some ao mexer num limite)
-    antesProposta: null // rascunho de antes de "Propor limites" (o "Desfazer" volta a ele); null = nada a desfazer
+    passos: []        // pilha do "Desfazer": {rascunho, proposta, rotulo} de antes de propor e de cada etapa da folga; [] = nada a desfazer
 };
 
 const ICONE_DESFAZER = '<svg viewBox="0 0 24 24" width="1.05em" height="1.05em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
@@ -47,7 +47,7 @@ function _limTrancado() {
 function limitesDescartarRascunho() {
     _limEstado.rascunho = {};
     _limEstado.proposta = null;
-    _limEstado.antesProposta = null;
+    _limEstado.passos = [];
     _limEstado.meta = '';
     _limEstado.aberta = null;
 }
@@ -58,7 +58,7 @@ async function abrirLimites() {
     if (!sec) return;
     const data = estadoApp.mesAtual || new Date();
     const mes = mesDoLimite(data);
-    if (_limEstado.mes !== mes) { _limEstado.rascunho = {}; _limEstado.itens = null; _limEstado.aberta = null; _limEstado.historico = null; _limEstado.meta = ''; _limEstado.proposta = null; _limEstado.antesProposta = null; }
+    if (_limEstado.mes !== mes) { _limEstado.rascunho = {}; _limEstado.itens = null; _limEstado.aberta = null; _limEstado.historico = null; _limEstado.meta = ''; _limEstado.proposta = null; _limEstado.passos = []; }
     _limEstado.mes = mes;
     if (!_limEstado.itens) sec.innerHTML = _limHtmlTopo() + '<p class="menu-hint">Calculando os limites do mês</p>';
     const [menus, lancs, historico] = await Promise.all([
@@ -178,8 +178,8 @@ function _limHtmlMeta() {
                 <div class="lim-campo"><span aria-hidden="true">R$</span><input type="text" id="limMeta" inputmode="numeric" autocomplete="off" data-lim-meta value="${_limEsc(_limEstado.meta)}" placeholder="0,00"></div>
                 <button type="button" class="lim-propor" data-lim-propor>Propor limites</button>
                 <div class="lim-meta-botoes">
-                    <button type="button" class="lim-folga" data-lim-folga title="Sobe os limites até sobrar exatamente o que você quer" ${_limFolga() >= 10 ? '' : 'disabled'}>Distribuir folga</button>
-                    <button type="button" class="lim-desfazer" data-lim-desfazer title="Desfazer a proposta: os limites voltam ao que estavam" aria-label="Desfazer" ${_limEstado.antesProposta ? '' : 'disabled'}>${ICONE_DESFAZER}<span class="lim-desfazer-txt">Desfazer</span></button>
+                    ${_limHtmlBotaoFolga()}
+                    <button type="button" class="lim-desfazer" data-lim-desfazer title="${_limEsc(_limEstado.passos.at(-1)?.rotulo || 'Desfazer')}" aria-label="Desfazer" ${_limEstado.passos.length ? '' : 'disabled'}>${ICONE_DESFAZER}<span class="lim-desfazer-txt">Desfazer</span></button>
                     ${_limTrancado() ? '' : `<button type="button" class="lim-salvar-topo" data-lim-salvar title="Salvar limites (o mesmo do botão lá embaixo)">${comDisquete()}</button>`}
                 </div>
             </div>
@@ -194,17 +194,45 @@ function _limFolga(r) {
     return Math.round(((r || _limResumo(_limLinhas())).livre - p.desejado) * 100) / 100;
 }
 
-/** "Distribuir folga": sobe os limites até sobrar o que você quer (peso = a sugestão de cada categoria, ou o limite). */
+const LIM_ETAPAS_FOLGA = 3;
+
+/** Botão "Distribuir folga N/3": N = a próxima etapa. Apagado sem folga (menos de R$ 10 além do pedido) ou depois da 3ª. */
+function _limHtmlBotaoFolga(r) {
+    const etapa = _limEstado.proposta?.etapa || 0;
+    const ativo = etapa < LIM_ETAPAS_FOLGA && _limFolga(r) >= 10;
+    const prox = Math.min(etapa + 1, LIM_ETAPAS_FOLGA);
+    const dica = ['Etapa 1: cada categoria sobe até o 2º maior gasto dos últimos meses (uma margem de segurança)',
+        'Etapa 2: cada categoria sobe até o maior gasto dos últimos meses',
+        'Etapa 3: o resto da folga se reparte pela sugestão, até sobrar exatamente o que você quer'][prox - 1];
+    return `<button type="button" class="lim-folga" data-lim-folga title="${dica}" ${ativo ? '' : 'disabled'}><span><span class="lim-folga-longo">Distribuir folga</span><span class="lim-folga-curto">Folga</span> ${prox}/${LIM_ETAPAS_FOLGA}</span></button>`;
+}
+
+/** "Distribuir folga", em etapas pelo histórico: 1 = até o 2º maior gasto dos últimos meses, 2 = até o maior,
+ *  3 = o resto, pela sugestão, até sobrar exatamente o pedido. Etapa sem nada a subir é pulada; cada uma vira um passo do Desfazer. */
 function _limDistribuirFolga() {
     const p = _limEstado.proposta;
+    if (!p || !p.desejado) return;
     const linhas = _limLinhas();
     const folga = _limFolga(_limResumo(linhas));
-    const novos = distribuirFolga(linhas.map(l => ({ id: l.item.linha, limite: l.limite, gasto: l.gasto, peso: l.sug ? l.sug.valor : l.limite })), folga);
-    if (!p || !novos.size) { mostrarNotificacao('Não há folga para distribuir', 'info'); return; }
+    let etapa = p.etapa || 0, novos = new Map();
+    while (!novos.size && etapa < LIM_ETAPAS_FOLGA) {
+        etapa++;
+        if (etapa < LIM_ETAPAS_FOLGA) {
+            novos = subirAteAlvos(linhas.map(l => {
+                const alvos = _limEstado.historico ? alvosDoHistorico(_limEstado.historico.get(l.item.nome) || []) : null;
+                return { id: l.item.linha, limite: l.limite, gasto: l.gasto, alvo: alvos ? (etapa === 1 ? alvos.seguranca : alvos.maximo) : 0 };
+            }), folga);
+        } else {
+            novos = distribuirFolga(linhas.map(l => ({ id: l.item.linha, limite: l.limite, gasto: l.gasto, peso: l.sug ? l.sug.valor : l.limite })), folga);
+        }
+    }
+    if (!novos.size) { mostrarNotificacao('Não há folga para distribuir', 'info'); return; }
+    _limEstado.passos.push({
+        rascunho: { ..._limEstado.rascunho }, proposta: { ...p, cortes: new Map(p.cortes), voltou: false },
+        rotulo: p.etapa ? `Voltar para a etapa ${p.etapa}` : 'Voltar para a proposta, sem a folga distribuída',
+    });
     novos.forEach((v, id) => { _limEstado.rascunho[id] = v; });
-    p.distribuida = true;
-    p.editada = false;
-    p.cortes = new Map();
+    Object.assign(p, { etapa, editada: false, voltou: false, cortes: new Map() });
     _limDesenhar();
 }
 
@@ -221,8 +249,17 @@ function _limHtmlMetaRes(r) {
             ? msg('ok', `Com os seus ajustes, sobram ${fmt(livre)} (você quer ${fmt(p.desejado)}). Confira e toque em Salvar limites.`)
             : msg('alerta', `Com os seus ajustes, sobram ${fmt(livre)}: faltam ${fmt(p.desejado - livre)} para os ${fmt(p.desejado)} que você quer.`);
     }
-    if (p.distribuida) return msg('ok', `Folga distribuída: os limites subiram e sobram ${fmt(livre)} (você quer ${fmt(p.desejado)}). Confira e toque em Salvar limites.`);
-    if (p.cabe) return msg('ok', `Cabe sem cortar: com as sugestões, sobram ${fmt(livre)}. Confira e toque em Salvar limites.`);
+    const voltou = p.voltou ? (p.etapa ? `Voltou para a etapa ${p.etapa}. ` : 'Voltou para a proposta. ') : '';
+    const sobra = livre - p.desejado >= 10
+        ? `sobram ${fmt(livre)}, ${fmt(livre - p.desejado)} além do que você quer`
+        : `sobram ${fmt(livre)} (você quer ${fmt(p.desejado)})`;
+    if (p.etapa) {
+        const oque = ['Margem de segurança: cada categoria subiu até o 2º maior gasto dos últimos meses',
+            'Até o máximo: cada categoria subiu até o maior gasto dos últimos meses',
+            'Folga distribuída: os limites passaram do seu histórico'][p.etapa - 1];
+        return msg('ok', `${voltou}${oque}; ${sobra}. Confira e toque em Salvar limites.`);
+    }
+    if (p.cabe) return msg('ok', `${voltou}Cabe sem cortar: com as sugestões, ${sobra}. Confira e toque em Salvar limites.`);
     return p.html;
 }
 
@@ -258,7 +295,8 @@ function _limPropor() {
     } else if (!res.ok) {
         html = msg('erro', `Não dá para sobrar ${fmt(desejado)}: só o que já foi gasto neste mês soma ${fmt(res.minimo + semBase)}. O máximo que pode sobrar é ${fmt(Math.max(0, receita - semBase - res.minimo))}.`);
     } else {
-        if (!_limEstado.antesProposta) _limEstado.antesProposta = { ..._limEstado.rascunho }; // propor de novo: o Desfazer volta ao de antes da 1ª
+        // propor de novo: o Desfazer volta ao de antes da 1ª proposta
+        _limEstado.passos = _limEstado.passos.length ? [_limEstado.passos[0]] : [{ rascunho: { ..._limEstado.rascunho }, proposta: null, rotulo: 'Desfazer a proposta: os limites voltam ao que estavam' }];
         res.limites.forEach((v, id) => { _limEstado.rascunho[id] = v; });
         res.avisos.forEach(a => cortes.set(a.id, a.corte));
         if (res.corte <= 0) {
@@ -276,14 +314,16 @@ function _limPropor() {
     _limDesenhar();
 }
 
-/** "Desfazer": os limites voltam ao que estavam antes de "Propor limites" (o que estava digitado e não salvo também volta). */
+/** "Desfazer", um passo de cada vez: da etapa 3 volta à 2, depois à 1, à proposta e, por fim, ao que estava antes de propor
+ *  (o que estava digitado e não salvo também volta). */
 function _limDesfazerProposta() {
-    if (!_limEstado.antesProposta) return;
-    _limEstado.rascunho = _limEstado.antesProposta;
-    _limEstado.antesProposta = null;
-    _limEstado.proposta = null;
+    const passo = _limEstado.passos.pop();
+    if (!passo) return;
+    _limEstado.rascunho = passo.rascunho;
+    _limEstado.proposta = passo.proposta;
+    if (passo.proposta) passo.proposta.voltou = true;
     _limDesenhar();
-    mostrarNotificacao('Proposta desfeita', 'info');
+    mostrarNotificacao(passo.proposta ? (passo.proposta.etapa ? `De volta à etapa ${passo.proposta.etapa}` : 'De volta à proposta') : 'Proposta desfeita', 'info');
 }
 
 /** "sugestão: R$ X" embaixo do nome (some quando o limite já é esse). O title mostra o gasto de cada mês usado. */
@@ -358,8 +398,8 @@ function _limDigitou(input) {
     mascaraValorMoeda(input);
     const id = Number(input.dataset.limId);
     _limEstado.rascunho[id] = valorCampoParaNumero(input) || null;
-    if (_limEstado.antesProposta) { // mexeu num limite à mão: o Desfazer não apaga o que você digitou
-        _limEstado.antesProposta = null;
+    if (_limEstado.passos.length) { // mexeu num limite à mão: o Desfazer não apaga o que você digitou
+        _limEstado.passos = [];
         const b = document.querySelector('#limitesPagina [data-lim-desfazer]'); if (b) b.disabled = true;
     }
     if (_limEstado.proposta) _limPropostaEditada();
@@ -372,7 +412,7 @@ function _limDigitou(input) {
     const res = document.getElementById('limResumo'); if (res) res.innerHTML = _limHtmlResumo(r);
     const semTot = document.getElementById('limSemTotal'); if (semTot) semTot.textContent = formatarMoeda(r.semLimite);
     const metaRes = document.getElementById('limMetaRes'); if (metaRes) metaRes.innerHTML = _limHtmlMetaRes(r);
-    const bFolga = document.querySelector('#limitesPagina [data-lim-folga]'); if (bFolga) bFolga.disabled = !(_limFolga(r) >= 10);
+    const bFolga = document.querySelector('#limitesPagina [data-lim-folga]'); if (bFolga) bFolga.outerHTML = _limHtmlBotaoFolga(r);
 }
 
 async function _limSalvar() {
@@ -391,7 +431,7 @@ async function _limSalvar() {
         mostrarNotificacao(mudancas.length === 1 ? 'Limite salvo' : `${mudancas.length} limites salvos`, 'sucesso');
         _limEstado.rascunho = {};
         _limEstado.proposta = null;
-        _limEstado.antesProposta = null;
+        _limEstado.passos = [];
         if (typeof menusAtual !== 'undefined') menusAtual = null; // Configurações recarrega com os limites novos
         await carregarMenus();   // a faixa do dashboard e o resto do app passam a ver os limites novos
         atualizarUI();           // redesenha a faixa e, com esta página aberta, a própria página (abrirLimites)
@@ -429,7 +469,7 @@ function iniciarLimites() {
             return;
         }
         if (e.target.closest('[data-lim-usar-sug]')) {
-            _limLinhas().filter(l => !(l.limite > 0) && l.sug).forEach(l => { _limEstado.rascunho[l.item.linha] = l.sug.valor; }); _limEstado.antesProposta = null; // mudança à mão: o Desfazer não a apaga
+            _limLinhas().filter(l => !(l.limite > 0) && l.sug).forEach(l => { _limEstado.rascunho[l.item.linha] = l.sug.valor; }); _limEstado.passos = []; // mudança à mão: o Desfazer não a apaga
             if (_limEstado.proposta) _limPropostaEditada();
             return _limDesenhar();
         }

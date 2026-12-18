@@ -1499,6 +1499,8 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-salvar-topo:disabled { opacity: .5; cursor: wait; }
 /* sem espaço numa linha só (celular): "Quero que sobre" [valor] [Propor limites] em cima; Distribuir folga, Desfazer e Salvar embaixo, dividindo a largura */
 @container (max-width: 680px) { .lim-meta-botoes { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lim-folga-curto { display: none; }
+@container (max-width: 400px) { .lim-folga-longo { display: none; } .lim-folga-curto { display: inline; } } /* "Distribuir folga 2/3" não cabe num terço da linha */
 @container (max-width: 330px) { .lim-desfazer-txt { display: none; } }
 .lim-meta-msg { margin: .1rem 0 0; font-size: .76rem; line-height: 1.35; }
 .lim-meta-msg--ok { color: #22C55E; }

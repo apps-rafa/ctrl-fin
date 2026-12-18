@@ -159,3 +159,20 @@ test("distribuir folga: sobe os limites de 10 em 10, proporcional ao peso, até 
   // folga menor que 10: nada muda
   assert.deepEqual(d([{ id: 1, limite: 1000, gasto: 0, peso: 1000 }], 9.99), {});
 });
+
+test('distribuir folga em etapas: alvos do histórico (2º maior e maior) e subida até eles sem passar da folga', () => {
+  const ctx = app();
+  const run = c => JSON.parse(vm.runInContext(c, ctx));
+  // meses antes do 1º gasto saem; 2º maior e maior, de 10 em 10 para cima
+  assert.deepEqual(run('JSON.stringify(alvosDoHistorico([0, 300, 512.3, 280, 401]))'), { seguranca: 410, maximo: 520 });
+  assert.equal(run('JSON.stringify(alvosDoHistorico([0, 0, 300]))'), null);
+  const sobe = (itens, folga) => run('JSON.stringify(Object.fromEntries(subirAteAlvos(' + JSON.stringify(itens) + ', ' + folga + ')))');
+  // folga sobra: todos chegam ao alvo; quem já está acima do alvo ou sem limite não muda
+  assert.deepEqual(sobe([{ id: 1, limite: 1000, gasto: 0, alvo: 1200 }, { id: 2, limite: 500, gasto: 0, alvo: 400 }, { id: 3, limite: 0, gasto: 0, alvo: 900 }], 1000), { 1: 1200 });
+  // folga curta: reparte proporcional ao que falta (200 e 100 → 100 de folga: +70 e +30)
+  assert.deepEqual(sobe([{ id: 1, limite: 1000, gasto: 0, alvo: 1200 }, { id: 2, limite: 500, gasto: 0, alvo: 600 }], 100), { 1: 1070, 2: 530 });
+  // parte do já gasto (de 10 em 10) e o arredondamento sai da folga
+  assert.deepEqual(sobe([{ id: 1, limite: 500, gasto: 712.4, alvo: 800 }], 1000), { 1: 800 });
+  // sem folga: nada
+  assert.deepEqual(sobe([{ id: 1, limite: 1000, gasto: 0, alvo: 1200 }], 5), {});
+});

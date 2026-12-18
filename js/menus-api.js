@@ -217,6 +217,42 @@ const CORTE_DIFICIL = 0.25;
  *          | {ok:false, motivo:'receita'|'gasto', minimo?:number}}
  *   corte = fração cortada da soma das bases; sobra = o que passa do pedido; avisos = categorias com corte > CORTE_DIFICIL
  */
+/** Alvos das etapas 1 e 2 do "Distribuir folga", pelo gasto dos meses anteriores (os mesmos da sugestão):
+ *  seguranca = o 2º maior mês (um mês "puxado" que já aconteceu), maximo = o maior. De 10 em 10, para cima.
+ *  @returns {{seguranca:number, maximo:number}|null} null = menos de 2 meses de histórico */
+function alvosDoHistorico(gastosMensais) {
+    const lista = (gastosMensais || []).map(v => Math.max(0, Number(v) || 0));
+    while (lista.length && !(lista[0] > 0)) lista.shift();
+    if (lista.length < 2) return null;
+    const ord = [...lista].sort((a, b) => b - a);
+    const dez = v => Math.ceil(Math.round(v * 100) / 1000) * 10;
+    return { seguranca: dez(ord[1]), maximo: dez(ord[0]) };
+}
+
+/**
+ * Etapas 1 e 2 do "Distribuir folga": sobe cada categoria até o alvo dela (o 2º maior ou o maior gasto do histórico),
+ * sem passar da folga. Se a folga não cobre todos os alvos, reparte de 10 em 10 proporcional ao que falta a cada uma.
+ * Cada limite parte do maior entre ele e o já gasto, arredondado para cima de 10 em 10.
+ * @param {{id:*, limite:number, gasto:number, alvo:number}[]} itens  sem alvo (ou alvo abaixo do limite) não muda
+ * @returns {Map} id -> limite novo (vazio = nada a subir nesta etapa ou sem folga)
+ */
+function subirAteAlvos(itens, folga) {
+    const dez = v => Math.ceil(Math.round(Math.max(0, v || 0) * 100) / 1000) * 10;
+    const novos = new Map();
+    const lista = (itens || []).filter(i => i.limite > 0 && i.alvo > Math.max(i.limite, i.gasto || 0))
+        .map(i => { const atual = Math.max(i.limite, i.gasto || 0); const partida = dez(atual); return { i, atual, partida, max: Math.max(0, Math.round((dez(i.alvo) - partida) / 10)) }; });
+    if (!lista.length) return novos;
+    const arredondar = lista.reduce((s, x) => s + x.partida - x.atual, 0);
+    const precisa = lista.reduce((s, x) => s + x.max, 0);
+    const passos = Math.min(precisa, Math.floor((folga - arredondar) / 10 + 1e-9));
+    if (passos <= 0) return novos;
+    const partes = lista.map(x => { const ideal = passos * x.max / precisa; return { ...x, ideal, n: Math.min(x.max, Math.floor(ideal + 1e-9)) }; });
+    let resto = passos - partes.reduce((s, p) => s + p.n, 0);
+    [...partes].sort((a, b) => (b.ideal - b.n) - (a.ideal - a.n)).forEach(p => { if (resto > 0 && p.n < p.max) { p.n++; resto--; } });
+    partes.forEach(p => { if (p.n > 0 || p.partida !== p.atual) novos.set(p.i.id, p.partida + p.n * 10); });
+    return novos;
+}
+
 /**
  * "Distribuir folga": quando sobra mais que o pedido, sobe os limites até sobrar (quase) exatamente o pedido.
  * A folga se reparte de 10 em 10, proporcional ao peso de cada categoria (a sugestão, ou o limite); cada limite parte do
