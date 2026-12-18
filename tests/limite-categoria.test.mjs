@@ -70,3 +70,19 @@ test("histórico: aumentar em janeiro não muda dezembro; tirar o limite também
     assert.equal(limiteNoMesBot(r.h3, mes), JSON.parse(vm.runInContext(`JSON.stringify(limiteNoMes(${JSON.stringify(r.h3)}, "${mes}"))`, ctx)), mes);
   }
 });
+
+test("faixa do dashboard: passou primeiro, depois maior %, empate pelo gasto; sem limite e Estorno ficam de fora", () => {
+  const ctx = app();
+  const r = JSON.parse(vm.runInContext(`JSON.stringify(pilulasLimites({
+    Mercado: [{ desde: "2026-12", valor: 1000 }],        // 50%
+    Casa: [{ desde: "2026-12", valor: 2500 }],           // 104% (passou)
+    Lazer: [{ desde: "2026-12", valor: 200 }],           // 50%, gastou menos que Mercado
+    Saude: [{ desde: "2026-12", valor: 500 }],           // 90%
+    Antigo: [{ desde: "2026-12", valor: null }],         // sem limite neste mês
+    Futuro: [{ desde: "2027-01", valor: 300 }],          // só vale a partir de janeiro
+    Estorno: [{ desde: "2026-12", valor: 100 }]
+  }, new Map([["Mercado", 500], ["Casa", 2600], ["Lazer", 100], ["Saude", 450], ["Antigo", 900], ["Estorno", 50]]), "2026-12"))`, ctx));
+  assert.deepEqual(r.map(p => p.nome), ["Casa", "Saude", "Mercado", "Lazer"]);
+  assert.deepEqual(r.map(p => p.nivel), ["passou", "alerta", "ok", "ok"]);
+  assert.equal(r[0].pct, 104);
+});

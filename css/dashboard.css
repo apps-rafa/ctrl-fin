@@ -467,3 +467,31 @@ body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saida
     overflow: hidden;
     vertical-align: bottom;
 }
+
+/* Faixa de limites (js/dashboard.js: atualizarFaixaLimites): pílulas dividem a largura por igual; "Ver +N" é pequeno */
+.faixa-limites { display: flex; gap: .4rem; margin: 0 0 var(--spacing-md); }
+.faixa-limites[hidden] { display: none; }
+.lim-pilula {
+    --pil-cor: #22C55E;
+    flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .4rem;
+    padding: .35rem .65rem; border-radius: 99px; cursor: pointer; font: inherit; font-size: .76rem; line-height: 1.2;
+    border: 1px solid color-mix(in srgb, var(--pil-cor) 55%, transparent);
+    color: var(--text);
+    /* o fundo enche até a % usada */
+    background: linear-gradient(90deg, color-mix(in srgb, var(--pil-cor) 22%, transparent) var(--pil-pct), color-mix(in srgb, var(--pil-cor) 6%, var(--surface)) var(--pil-pct));
+}
+.lim-pilula--alerta { --pil-cor: #F59E0B; }
+.lim-pilula--passou { --pil-cor: #DC2626; background: #B91C1C; border-color: #B91C1C; color: #FEF2F2; }
+.lim-pilula:hover { filter: brightness(1.08); }
+.lim-pilula-nome { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: clip; font-weight: 600; }
+.lim-pilula-val { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--pil-cor); }
+.lim-pilula--passou .lim-pilula-val { color: #FEF2F2; }
+.lim-pilula-pct-oc { display: none; }
+/* valores escondidos (olhinho): a pílula que passou mostra a % em vez do quanto passou */
+body.valores-ocultos .lim-pilula-mais { display: none; }
+body.valores-ocultos .lim-pilula-pct-oc { display: inline; }
+.lim-pilula-mais-btn {
+    flex: none; padding: .35rem .7rem; border-radius: 99px; cursor: pointer; font: inherit; font-size: .74rem; font-weight: 700;
+    border: 1px dashed var(--border); background: transparent; color: var(--text-muted); white-space: nowrap;
+}
+.lim-pilula-mais-btn:hover { color: var(--text); border-color: var(--text-muted); }

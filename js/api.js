@@ -222,6 +222,8 @@ async function carregarMenusAPI() {
                 saidas: Object.fromEntries(cats.filter(c => c.categoriaTipo !== 'entradas').map(i => [i.nome, i.palavrasChave])),
                 entradas: Object.fromEntries(cats.filter(c => c.categoriaTipo === 'entradas').map(i => [i.nome, i.palavrasChave]))
             },
+            // histórico do limite mensal de cada categoria de despesa (inclui inativas: o mês em que valia continua valendo)
+            limites: Object.fromEntries(todos.filter(i => i.tipo === 'Categoria' && i.categoriaTipo !== 'entradas' && i.limites.length).map(i => [i.nome, i.limites])),
             cores: {
                 categoria: mapaCor(todos.filter(i => i.tipo === 'Categoria')),
                 categoriaDespesa: mapaCor(todos.filter(i => i.tipo === 'Categoria' && i.categoriaTipo !== 'entradas')),
