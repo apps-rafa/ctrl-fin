@@ -258,6 +258,15 @@ function atualizarResumo() {
         const card = balancoEl.closest('.summary-card');
         if (card) card.style.cssText = '';
     }
+    // Subtítulo do Balanço: quanto ele representa da receita do mês (sobra) ou quanto as despesas passaram dela
+    const balSub = document.getElementById('balancoSub');
+    if (balSub) {
+        const rec = estadoApp.resumo.entradas || 0, bal = estadoApp.resumo.balanco || 0;
+        const pct = rec > 0 ? Math.round(Math.abs(bal) / rec * 100) : 0;
+        const n = oculto ? '••' : pct;
+        balSub.textContent = rec <= 0 ? (bal < 0 ? 'sem receita' : '')
+            : bal < 0 ? `${n}% acima da receita` : `${n}% da receita`;
+    }
 
     // Saldo real das contas bancárias conectadas (só aparece com conta conectada)
     const scEl = document.getElementById('saldoContas');
