@@ -1482,8 +1482,8 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-usar-sug:hover { border-color: var(--primary); }
 /* "Quanto quer que sobre?": campo e botão dividindo a linha por igual; abaixo, o resultado da proposta */
 .lim-meta { display: flex; flex-direction: column; gap: .35rem; padding: .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
-/* tudo numa linha: texto | campo (do tamanho do valor) | botão */
-.lim-meta-linha { display: grid; grid-template-columns: minmax(0, 1fr) max-content max-content; gap: .5rem; align-items: center; }
+/* tudo numa linha: texto, campo (do tamanho do valor) e botão, à esquerda */
+.lim-meta-linha { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .5rem; align-items: center; } /* lado a lado, à esquerda */
 .lim-meta-linha > label { font-size: .8rem; font-weight: 600; color: var(--text); }
 .lim-meta-linha > .lim-propor { align-self: stretch; white-space: nowrap; }
 .lim-propor { margin: 0; padding: .4rem .6rem; border: 1px solid var(--primary); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
