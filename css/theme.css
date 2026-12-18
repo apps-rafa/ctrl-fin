@@ -494,10 +494,12 @@ body #btnTema, body #btnLogout { height: 1.9rem; min-width: 1.9rem; box-sizing: 
     .dashboard.com-cartao .summary-card.gasto-diario h3,
     .dashboard.com-cartao .summary-card.cartao-virou h3 { min-height: 2.4em; }
 }
-/* Celular: Balanço + Gasto diário (2 cards) e Balanço + Gasto diário + Cartão virou (3 cards) têm a MESMA altura, para a página não
-   "sambar" ao trocar de mês. Com 3 cards o título fica numa linha só (sem o emoji e um pouco menor) e o subtítulo também. */
+/* Celular: Balanço / Gasto diário / Cartão virou com altura MÍNIMA (não fixa): baixos quando o conteúdo é pequeno (3 cards),
+   mas crescem quando o valor fica maior (2 cards numa tela mais larga) — altura fixa encolhia o título e cortava o subtítulo.
+   Com 3 cards o título fica numa linha só (sem o emoji e um pouco menor) e o subtítulo também. */
 @media (max-width: 480px) {
-    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card { box-sizing: border-box; height: 3.8rem; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; gap: .15rem; padding-top: .55rem; }
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card { box-sizing: border-box; height: auto; min-height: 3.8rem; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; gap: .15rem; padding-top: .55rem; }
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card > * { flex-shrink: 0; }
     .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 { min-height: 0; white-space: nowrap; overflow: hidden; font-size: .6rem; letter-spacing: 0; }
     .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 .card-emoji { display: none; }
     .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card .sub { white-space: nowrap; font-size: .56rem; }
