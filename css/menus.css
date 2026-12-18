@@ -1457,9 +1457,10 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .lim-uso-txt { flex: none; display: flex; align-items: center; gap: .35rem; white-space: nowrap; font-size: .82rem; color: var(--text); }
 .lim-campo { cursor: text; }
 .lim-passou { color: #F87171; }
-/* celular: nome (com a sugestão) em cima; gasto, % e barra | campo embaixo */
+/* celular: bolinha, nome, sugestão | campo (menor) em cima; gasto, % e barra embaixo, na largura toda */
 @media (max-width: 600px) {
-  .lim-linha { grid-template-columns: minmax(0, 1fr) 7.6rem; grid-template-areas: "nome nome" "uso campo"; row-gap: .4rem; }
+  .lim-linha { grid-template-columns: minmax(0, 1fr) 6.4rem; grid-template-areas: "nome campo" "uso uso"; row-gap: .4rem; column-gap: .5rem; }
+  .lim-campo { padding: 0 .4rem; gap: .2rem; }
 }
 .lim-nota { margin: 0; font-size: .7rem; color: var(--text-muted); }
 .lim-salvar { width: 100%; margin: 0; }
