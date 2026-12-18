@@ -102,9 +102,21 @@ function _limLinhas() {
     }).filter(l => l.item.status === 'Ativo' || l.salvo > 0 || l.gasto > 0);
 }
 
+/** Receitas do mês com "Abate de" (Racha, Reembolso...): já descontam o gasto da categoria, então não entram de novo
+ *  como receita no Livre. Estorno no cartão não está na receita (abate a fatura), então fica de fora. */
+function _limAbatidoDaReceita() {
+    const credito = new Set(((estadoApp.menus && (estadoApp.menus.metodosTodos || estadoApp.menus.metodos)) || [])
+        .filter(m => m.metodoKind === 'Crédito').map(m => rotuloMetodo(m)));
+    const v = ((estadoApp.transacoes && estadoApp.transacoes.entradas) || [])
+        .filter(t => t.categoriaAbatida && !credito.has(t.metodo))
+        .reduce((s, t) => s + ((t.valorMes != null ? t.valorMes : t.valor) || 0), 0);
+    return Math.round(v * 100) / 100;
+}
+
 /** Números do resumo. "Comprometido" de uma categoria com limite = o maior entre o limite e o que já gastou. */
 function _limResumo(linhas) {
-    const receita = Math.max(0, (estadoApp.resumo && estadoApp.resumo.entradas) || 0);
+    const abatido = _limAbatidoDaReceita();
+    const receita = Math.max(0, ((estadoApp.resumo && estadoApp.resumo.entradas) || 0) - abatido);
     const com = linhas.filter(l => l.limite > 0), sem = linhas.filter(l => !(l.limite > 0));
     const soma = f => Math.round(com.reduce((s, l) => s + f(l), 0) * 100) / 100;
     const limites = soma(l => l.limite);
@@ -114,7 +126,7 @@ function _limResumo(linhas) {
     const excesso = soma(l => Math.max(0, l.gasto - l.limite));    // o que passou
     const semLimite = Math.round(sem.reduce((s, l) => s + l.gasto, 0) * 100) / 100;
     const livre = Math.round((receita - limites - excesso - semLimite) * 100) / 100;
-    return { receita, limites, gastoLim, dentro, cabe, excesso, semLimite, livre };
+    return { receita, abatido, limites, gastoLim, dentro, cabe, excesso, semLimite, livre };
 }
 
 function _limHtmlTopo() {
@@ -129,7 +141,7 @@ function _limHtmlResumo(r) {
     const w = v => `${Math.max(0, v / base * 100).toFixed(2)}%`;
     return `
         <div class="lim-cards">
-            <div class="lim-card"><span class="lim-card-k">Receita prevista</span><b>${formatarMoeda(r.receita)}</b><span class="lim-card-s">recebida + a receber</span></div>
+            <div class="lim-card"><span class="lim-card-k">Receita prevista</span><b>${formatarMoeda(r.receita)}</b><span class="lim-card-s">${r.abatido ? `sem ${formatarMoeda(r.abatido)} de abatimentos` : 'recebida + a receber'}</span></div>
             <div class="lim-card"><span class="lim-card-k">Limites</span><b>${formatarMoeda(r.limites)}</b><span class="lim-card-s">${r.receita > 0 ? `${pct(r.limites, r.receita)}% da receita` : 'sem receita no mês'}</span></div>
             <div class="lim-card"><span class="lim-card-k">Gasto</span><b>${formatarMoeda(r.gastoLim)}</b><span class="lim-card-s">${r.limites > 0 ? `${pct(r.gastoLim, r.limites)}% dos limites` : 'nas categorias com limite'}</span></div>
             <div class="lim-card lim-card--livre${livreNeg ? ' lim-card--neg' : ''}"><span class="lim-card-k">${livreNeg ? 'Faltam' : 'Livre'}</span><b>${formatarMoeda(Math.abs(r.livre))}</b><span class="lim-card-s">${livreNeg ? 'acima da receita' : 'sobra da receita'}</span></div>
