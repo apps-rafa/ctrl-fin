@@ -1371,7 +1371,7 @@ function gerarHTMLTransacao(trans, tipo, opts = {}) {
         ? chip(corDaCategoria(trans.categoria, (tipo === 'entrada' && !_ehEstornoCartao(trans)) ? 'entradas' : 'saidas'), _htmlNomeCategoriaChip(trans.categoria)) : '';
     // Racha/Reembolso/Estorno com "Abate de": o chip da despesa abatida vem junto (é nela que o valor conta no limite)
     // (no extrato filtrado pela própria categoria abatida, ele some: é a mesma em todas as linhas)
-    const abateChip = trans.categoriaAbatida && !(opts.semCategoriaChip && trans.comChipCategoria)
+    const abateChip = trans.categoriaAbatida && !opts.semChipAbate && !(opts.semCategoriaChip && trans.comChipCategoria)
         ? `<span class="chip" style="background:${corDaCategoria(trans.categoriaAbatida, 'saidas')}" title="Abate de ${escaparHtml(trans.categoriaAbatida)}">${_htmlNomeCategoriaChip(trans.categoriaAbatida)}</span>` : '';
     // A linha da descrição existe sempre (a 2ª linha do lançamento), mesmo em branco: assim todos os lançamentos têm a mesma estrutura/altura
     const descTxt = `<span class="despesa-desc${trans.descricao ? '' : ' despesa-desc--vazia'}">${recNaDesc ? seloRec : ''}${trans.descricao ? escaparHtml(trans.descricao) : '&nbsp;'}</span>`;
@@ -1408,7 +1408,7 @@ function gerarHTMLTransacao(trans, tipo, opts = {}) {
                 <span class="despesa-valor">${sinal} ${valorFormatado}</span>
                 ${parcelaTag}
                 ${(metaChip || quandoTag || quitadoTag) ? `<span class="despesa-badges">${metaChip}${quandoTag}${quitadoTag}</span>` : ''}
-                <span class="despesa-linha2">${descTxt}${catChip}${abateChip}${seloDup}</span>
+                <span class="despesa-linha2">${descTxt}${catChip}${abateChip}${seloDup}${opts.seloExtra || ''}</span>
             </div>
             <div class="despesa-actions">${acoes}</div>
         </div>`;

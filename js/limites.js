@@ -358,13 +358,13 @@ function _limHtmlLinha(l, trancado) {
 async function _limAlternarFora(id, btn) {
     const t = _limEstado.lancamentos.find(x => x.id === id);
     if (!t) return;
-    const novo = !t.foraDoLimite;
+    const novo = btn ? !btn.checked : !t.foraDoLimite; // caixa marcada = conta no limite
     if (btn) btn.disabled = true;
     const { error } = await marcarForaDoLimiteAPI(id, novo);
     if (error) {
         console.error('Erro ao marcar fora do limite:', error);
         mostrarNotificacao('Erro ao mudar o lançamento', 'erro');
-        if (btn) btn.disabled = false;
+        if (btn) { btn.disabled = false; btn.checked = !t.foraDoLimite; }
         return;
     }
     t.foraDoLimite = novo;
@@ -388,10 +388,18 @@ function _limHtmlLancamentos(nome) {
     const resto = lista.length - _limEstado.mostrar;
     return `<div class="lim-lancs transacoes-lista">
         ${lista.slice(0, _limEstado.mostrar).map(t => {
-            const card = gerarHTMLTransacao(t, t.tipo === 'entradas' ? 'entrada' : 'saida');
-            if (t.tipo !== 'saidas' || _limTrancado()) return card;
-            // despesa: dá para tirar do limite (gasto pontual) ou voltar a contar
-            return `<div class="lim-lanc${t.foraDoLimite ? ' lim-lanc--fora' : ''}">${card}<div class="lim-lanc-acoes">${t.foraDoLimite ? '<span class="lim-fora-chip">fora do limite</span>' : ''}<button type="button" class="lim-fora-btn" data-lim-fora="${t.id}" title="${t.foraDoLimite ? 'Voltar a contar no limite da categoria' : 'Gasto pontual: continua no balanço e na despesa, mas sai do limite da categoria'}">${t.foraDoLimite ? 'Voltar ao limite' : 'Tirar do limite'}</button></div></div>`;
+            // a categoria já é a da linha aberta: o chip dela some (o do "Abate de" também, na receita)
+            const fora = t.tipo === 'saidas' && t.foraDoLimite;
+            const card = gerarHTMLTransacao(t, t.tipo === 'entradas' ? 'entrada' : 'saida', {
+                semCategoriaChip: t.tipo === 'saidas',
+                semChipAbate: true,
+                seloExtra: fora ? '<span class="lim-fora-chip">fora do limite</span>' : ''
+            });
+            // despesa: a caixa marcada conta no limite; desmarcada, é gasto pontual (segue no balanço e na despesa)
+            const caixa = t.tipo === 'saidas'
+                ? `<label class="pago-check lim-fora-check" title="${fora ? 'Fora do limite: marque para voltar a contar' : 'Conta no limite: desmarque se é gasto pontual (obra, conserto)'}"><input type="checkbox" data-lim-fora="${t.id}"${fora ? '' : ' checked'}${_limTrancado() ? ' disabled' : ''} aria-label="Conta no limite"></label>`
+                : '<span class="lim-fora-check" aria-hidden="true"></span>';
+            return `<div class="lim-lanc${fora ? ' lim-lanc--fora' : ''}">${caixa}${card}</div>`;
         }).join('')}
         ${resto > 0 ? `<button type="button" class="busca-ampla-btn" data-lim-mais>Carregar mais ${Math.min(5, resto)}</button>` : ''}
     </div>`;
@@ -515,8 +523,9 @@ function iniciarLimites() {
             return _limDesenhar();
         }
         if (e.target.closest('[data-lim-mais]')) { _limEstado.mostrar += 5; return _limDesenhar(); }
-        const fora = e.target.closest('[data-lim-fora]');
+        const fora = e.target.closest('input[data-lim-fora]');
         if (fora) return _limAlternarFora(Number(fora.dataset.limFora), fora);
+        if (e.target.closest('.lim-fora-check')) return; // o rótulo da caixa não abre nada
         if (e.target.closest('.lim-lancs')) onListaTransacaoClick(e);
     });
 }
