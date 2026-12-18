@@ -802,7 +802,7 @@ Deno.serve(async (req: Request) => {
       // Resposta padrão de lançamento (dados + ✅ Lançado + gasto diário) com o ✏️ Corrigir
       await tg(token, "editMessageText", {
         chat_id: chatId, message_id: cq.message.message_id,
-        text: await textoLancado(supabaseAdmin, tgUser.user_id, textoLancamento(dadosPluggy, "🏦 Lançamento do banco (Pluggy)")),
+        text: await textoLancado(supabaseAdmin, tgUser.user_id, textoLancamento(dadosPluggy, "🏦 Lançamento do banco (Pluggy)"), undefined, nova.id),
         reply_markup: tecladoCorrigir(nova.id),
       });
       return json({ ok: true });

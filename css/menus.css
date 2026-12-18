@@ -1396,3 +1396,22 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 /* campo obrigatório: asterisco vermelho; vazio ao salvar fica marcado */
 .obrig { color: #EF4444; font-weight: 700; }
 .campo-invalido { border-color: #EF4444 !important; box-shadow: 0 0 0 2px rgba(239, 68, 68, .25); }
+/* Limite mensal: campo em R$ e, ao lado (embaixo no celular), quanto já foi gasto no mês com a barra */
+.cat-limite-linha { display: flex; align-items: center; gap: .5rem .8rem; flex-wrap: wrap; }
+.cat-limite-campo { flex: 0 0 10rem; display: flex; align-items: center; gap: .35rem; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 .55rem; background: var(--input-bg, var(--surface-2, var(--surface))); }
+.cat-limite-campo > span { font-size: .8rem; font-weight: 600; color: var(--text-muted); }
+.cat-pagina .cat-limite-campo input[type="text"] { border: 0; background: transparent; box-shadow: none; padding-left: 0; padding-right: 0; min-width: 0; }
+.cat-limite-campo:focus-within { border-color: var(--primary); }
+.cat-limite-uso { flex: 1 1 14rem; min-width: 0; }
+.cat-limite-dica { font-size: .74rem; color: var(--text-muted); }
+.cat-uso-txt { font-size: .78rem; color: var(--text); margin-bottom: .25rem; }
+.cat-uso-barra { height: 6px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.cat-uso-barra > span { display: block; height: 100%; border-radius: inherit; background: var(--uso-cor); }
+/* verde até 79%, âmbar de 80% a 99%, vermelho forte a partir do limite */
+.cat-uso--ok { --uso-cor: #22C55E; }
+.cat-uso--alerta { --uso-cor: #F59E0B; }
+.cat-uso--passou { --uso-cor: #DC2626; }
+.cat-uso--passou .cat-uso-txt { color: #F87171; }
+.cat-uso-mini { flex: none; font-size: .68rem; font-weight: 700; padding: .1rem .4rem; border-radius: 99px; color: var(--uso-cor); border: 1px solid var(--uso-cor); }
+.cat-uso-mini.cat-uso--passou { background: #DC2626; color: #fff; }
+@media (max-width: 480px) { .cat-limite-campo { flex: 1 1 100%; } }

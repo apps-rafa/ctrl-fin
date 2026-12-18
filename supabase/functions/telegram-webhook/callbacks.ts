@@ -168,7 +168,7 @@ export async function tratarRascunhoConfirmarOuCancelar(c: ContextoCallback): Pr
     await tg(token, "answerCallbackQuery", { callback_query_id: cq.id, text: "Lançado ✅" });
     await tg(token, "editMessageText", {
       chat_id: chatId, message_id: cq.message.message_id,
-      text: await textoLancado(supabaseAdmin, tgUser.user_id, String(cq.message.text ?? "")),
+      text: await textoLancado(supabaseAdmin, tgUser.user_id, String(cq.message.text ?? ""), undefined, lancId),
       ...(lancId ? { reply_markup: tecladoCorrigir(lancId) } : {}),
     });
     return;

@@ -535,6 +535,7 @@ function obterDadosFormulario() {
         valor: valorCampoParaNumero(document.querySelector(SELECTORS.valor)),
         metodo: document.querySelector(SELECTORS.metodo).value,
         categoria: document.querySelector(SELECTORS.categoria).value,
+        categoriaAbatida: _formPodeAbater() ? (document.getElementById('categoriaAbatida')?.value || null) : null,
         formaPagamento: tipoRecorrencia === 'Parcelada' ? 'Parcelada' : 'À vista',
         tipoRecorrencia,
         diaRecorrencia,

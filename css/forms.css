@@ -556,3 +556,10 @@ button:has(> .ico-lapis:only-child):hover { color: var(--primary); }
     #linhaPrincipal > #dataValorBloco, #linhaPrincipal > #metodoBloco { flex: none; min-width: 0; }
     #linhaCampos > .form-group { flex: 1 1 0; }
 }
+
+/* Categoria + "Abate de" (Racha/Reembolso/Estorno): a Categoria encolhe para metade e o "Abate de" ocupa a outra, no PC e no celular */
+.categoria-par { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+.categoria-par.com-abate { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.categoria-par-item { min-width: 0; }
+.categoria-par-item[hidden] { display: none; }
+.categoria-par-item > select { width: 100%; }
