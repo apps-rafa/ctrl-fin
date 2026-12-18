@@ -325,7 +325,7 @@
 .mini-lancamento .tab-mais { color: #FFD54A; font-weight: 800; margin-right: .15rem; }
 /* Recorrências, Recentes, Próximos e lixeira dividem a coluna do "Gasto diário" — só ícones */
 .mini-dir { grid-column: 4; display: flex; gap: .15rem; min-width: 0; }
-.mini-dir .mini-proximos { flex: 1 1 0; min-width: 0; padding: .4rem 0; border-color: transparent; background: transparent; } /* só o emoji: sem borda/contorno */
+.mini-dir .mini-proximos { flex: 1 1 0; min-width: 0; padding: .4rem 0; } /* Recorrências, Recentes e Próximos com contorno, como os botões grandes */
 .mini-dir .mini-proximos.active { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); border-color: var(--primary); outline: 2px solid var(--primary); outline-offset: -1px; } /* igual ao .tab-btn.active */
 .mini-proximos {
   grid-column: span 1;
