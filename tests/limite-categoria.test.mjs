@@ -108,3 +108,36 @@ test("sugestão de limite: mediana dos meses (o mês fora do padrão não puxa),
   // abatimento maior que o gasto (negativo) conta como 0
   assert.equal(s([100, -50, 120]).valor, 100);
 });
+
+test("propor limites para sobrar um valor: corte proporcional, nunca abaixo do já gasto, aviso de corte difícil", () => {
+  const ctx = app();
+  const p = (itens, disp) => JSON.parse(vm.runInContext(
+    `(() => { const r = proporLimites(${JSON.stringify(itens)}, ${disp}); if (r.limites) r.limites = Object.fromEntries(r.limites); return JSON.stringify(r); })()`, ctx));
+  // cabe sem cortar: os limites são as sugestões, e sobra o resto
+  let r = p([{ id: 1, base: 1000, gasto: 0 }, { id: 2, base: 500, gasto: 0 }], 2000);
+  assert.deepEqual(r.limites, { 1: 1000, 2: 500 }); assert.equal(r.corte, 0); assert.equal(r.sobra, 500);
+  // corte de 10%, proporcional
+  r = p([{ id: 1, base: 1000, gasto: 0 }, { id: 2, base: 500, gasto: 0 }], 1350);
+  assert.deepEqual(r.limites, { 1: 900, 2: 450 }); assert.deepEqual(r.avisos, []);
+  // categoria que já gastou acima da parte dela fica no que gastou (de 10 em 10); o corte vai para as outras
+  r = p([{ id: 1, base: 1000, gasto: 0 }, { id: 2, base: 500, gasto: 495 }], 1300);
+  assert.deepEqual(r.limites, { 1: 800, 2: 500 });
+  assert.equal(r.avisos.length, 0);
+  // corte de 40%: avisa
+  r = p([{ id: 1, base: 1000, gasto: 0 }, { id: 2, base: 1000, gasto: 0 }], 1200);
+  assert.deepEqual(r.limites, { 1: 600, 2: 600 });
+  assert.deepEqual(r.avisos.map(a => [a.id, Math.round(a.corte * 100)]), [[1, 40], [2, 40]]);
+  // nem o já gasto cabe; receita não cobre o pedido
+  assert.deepEqual(p([{ id: 1, base: 1000, gasto: 900 }], 800), { ok: false, motivo: 'gasto', minimo: 900 });
+  assert.deepEqual(p([{ id: 1, base: 1000, gasto: 0 }], 0), { ok: false, motivo: 'receita' });
+  // soma nunca passa do disponível
+  r = p([{ id: 1, base: 333, gasto: 0 }, { id: 2, base: 667, gasto: 0 }, { id: 3, base: 129, gasto: 0 }], 777);
+  assert.ok(Object.values(r.limites).reduce((s, v) => s + v, 0) <= 777);
+});
+
+test("propor limites: a sobra do arredondamento volta para as categorias pequenas", () => {
+  const ctx = app();
+  const r = JSON.parse(vm.runInContext(`(() => { const r = proporLimites([{id:1,base:1000,gasto:0},{id:2,base:30,gasto:0},{id:3,base:60,gasto:0}], 670); r.limites = Object.fromEntries(r.limites); return JSON.stringify(r); })()`, ctx));
+  // 670/1090 = 0,615: 615 · 18 · 37 → 610 · 20 · 40 (soma 670, sem passar)
+  assert.deepEqual(r.limites, { 1: 610, 2: 20, 3: 40 });
+});
