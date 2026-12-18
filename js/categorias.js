@@ -109,7 +109,7 @@ function _catHtmlLista() {
         <div class="cat-acoes">
             <button type="button" class="btn-tracejado" data-cat-nova><span class="tab-mais">+</span> Nova categoria</button>
             <button type="button" class="btn-tracejado btn-tracejado--leve" data-cat-az title="Ordenar as categorias de ${rotulo} de A a Z">A→Z</button>
-            ${_catEstado.tipo === 'saidas' ? '<button type="button" class="btn-tracejado btn-tracejado--leve" data-cat-limites title="Todos os limites mensais, comparados com a receita do mês">🎯 Limites</button>' : ''}
+            ${_catEstado.tipo === 'saidas' ? '<button type="button" class="btn-tracejado btn-tracejado--leve" data-cat-limites title="Todos os limites mensais, comparados com a receita do mês">' + ICONE_LIMITE + ' Limites</button>' : ''}
         </div>
         <div class="cat-lista">
             ${linhas || `<p class="empty-text">Nenhuma categoria de ${rotulo}.</p>`}

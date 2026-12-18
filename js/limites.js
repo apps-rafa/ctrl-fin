@@ -76,7 +76,7 @@ function _limResumo(linhas) {
 
 function _limHtmlTopo() {
     const mes = _limEstado.mes ? _limNomeMes(_limEstado.mes) : '';
-    return `<div class="pagina-topo busca-ampla-resumo"><b>🎯 Limites de ${_limEsc(mes)}</b><span>${_limTrancado() ? '🔒 mês encerrado' : ''}</span><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button></div>`;
+    return `<div class="pagina-topo busca-ampla-resumo"><b>${ICONE_LIMITE} Limites de ${_limEsc(mes)}</b><span>${_limTrancado() ? '🔒 mês encerrado' : ''}</span><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button></div>`;
 }
 
 function _limHtmlResumo(r) {

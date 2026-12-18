@@ -1463,3 +1463,4 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 }
 .lim-nota { margin: 0; font-size: .7rem; color: var(--text-muted); }
 .lim-salvar { width: 100%; margin: 0; }
+.ico-limite { width: 1.2em; height: 1.2em; vertical-align: -.25em; flex: none; }
