@@ -175,7 +175,30 @@ function ajustarFontesDashboard() {
     const corpo = document.body;
     const oculto = corpo.classList.contains('valores-ocultos');
     if (oculto) corpo.classList.remove('valores-ocultos');
-    try { _ajustarFontesDashboard(); } finally { if (oculto) corpo.classList.add('valores-ocultos'); }
+    try { _ajustarFontesDashboard(); _igualarAlturaDashboard(); } finally { if (oculto) corpo.classList.add('valores-ocultos'); }
+}
+/**
+ * O card "Cartão virou" só aparece em alguns meses, e com ele o bloco de cards muda um pouco de altura (no PC os 3
+ * empilhados x os 2; no celular 3 lado a lado x 2). Mede as duas versões — troca a classe, mede e desfaz, tudo
+ * síncrono, então nada chega a ser pintado — e trava o bloco na maior: trocar de mês não faz a página "sambar".
+ */
+function _igualarAlturaDashboard() {
+    const dash = document.querySelector('.dashboard');
+    const cv = document.getElementById('cartaoVirou');
+    if (!dash || !cv || !dash.offsetWidth) return;
+    dash.style.minHeight = '';
+    const com = dash.classList.contains('com-cartao');
+    const altura = () => dash.getBoundingClientRect().height;
+    const atual = altura();
+    // Na outra versão os valores usam o tamanho do CSS (o encolhimento por JS vale só para a versão atual)
+    const vals = ['balanco', 'gastoDiario', 'cvFatura'].map(id => document.getElementById(id)).filter(Boolean);
+    const fontes = vals.map(el => el.style.fontSize);
+    vals.forEach(el => { el.style.fontSize = ''; });
+    dash.classList.toggle('com-cartao', !com); cv.hidden = com;
+    const outra = altura();
+    dash.classList.toggle('com-cartao', com); cv.hidden = !com;
+    vals.forEach((el, i) => { el.style.fontSize = fontes[i]; });
+    if (outra > atual + .5) dash.style.minHeight = outra + 'px';
 }
 function _ajustarFontesDashboard() {
     ['totalEntradas', 'totalSaidas'].forEach(id => {

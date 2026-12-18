@@ -505,7 +505,7 @@ body #btnTema, body #btnLogout { height: 1.9rem; min-width: 1.9rem; box-sizing: 
     .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card .sub { white-space: nowrap; font-size: .56rem; }
     /* Mesma altura com 2 ou 3 cards na linha de baixo (o "Cartão virou" aparece só em alguns meses): a mínima sobe um pouco
        e o valor/subtítulo dos 2 cards largos ficam com entrelinha mais justa — trocar de mês não faz a página "sambar". */
-    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card { min-height: 4rem; }
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card { min-height: 4.15rem; }
     .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card .amount { line-height: 1.05; }
     .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card .sub { line-height: 1; }
 }
@@ -513,12 +513,19 @@ body #btnTema, body #btnLogout { height: 1.9rem; min-width: 1.9rem; box-sizing: 
    (Balanço + Gasto diário) — valor um pouco menor, entrelinhas justas e vão menor entre eles; assim o bloco quase não
    muda de altura entre um mês com e outro sem o card. */
 @media (min-width: 481px) {
-    .dashboard.com-cartao { row-gap: .6rem; }
-    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card { padding-top: .2rem; padding-bottom: .2rem; gap: .1rem; }
+    .dashboard.com-cartao { row-gap: .4rem; }
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card { padding-top: .15rem; padding-bottom: .15rem; gap: 0; }
     .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 { line-height: 1.1; }
     .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card .amount { line-height: 1.05; }
     .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card .sub { line-height: 1.05; }
     .dashboard.com-cartao :is(#balanco, #gastoDiario, #cvFatura) { font-size: clamp(.8rem, 9.5cqw, 1.6rem); }
+    /* Empilhados não precisam alinhar títulos entre si: card estreito (tablet pequeno) fica com o título numa linha só,
+       sem o emoji — com 2 linhas cada, os 3 cards somavam bem mais que os 2 de um mês sem o Cartão virou */
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 { min-height: 0; }
+    @container (max-width: 150px) {
+        .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 { white-space: nowrap; overflow: hidden; }
+        .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 .card-emoji { display: none; }
+    }
 }
 
 /* Revisão Pluggy: espaçamento uniforme entre os grupos */
