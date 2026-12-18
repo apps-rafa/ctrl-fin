@@ -217,13 +217,13 @@
 
 /* Card Balanço */
 .summary-card.balanco {
-    background-color: var(--balanco-bg);
-    border-color: var(--balanco-border);
-    color: var(--balanco-text);
+    background-color: var(--surface);   /* neutro como o Gasto diário: o amarelo fica para os limites em alerta */
+    border-color: var(--border);
+    color: var(--text);
 }
 
 .summary-card.balanco:hover {
-    box-shadow: 0 8px 16px rgba(245, 158, 11, 0.2);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
 }
 
 /* Breakpoints: tamanho de fonte de .amount já escala sozinho por cqw (ver
@@ -368,7 +368,7 @@
 /* Selecionada (aba aberta): mesmo destaque dos ícones 🔁/🕓/⏰, na cor da própria caixa */
 .mini-box.entradas.active { border-color: var(--receita-text); outline: 2px solid var(--receita-text); outline-offset: -1px; }
 .mini-box.saidas.active   { border-color: var(--despesa-text); outline: 2px solid var(--despesa-text); outline-offset: -1px; }
-.mini-box.balanco  { background: var(--balanco-bg); color: var(--balanco-text); border-color: var(--balanco-border); }
+.mini-box.balanco  { background: var(--surface); color: var(--text); border-color: var(--border); }
 .mini-box.gasto-diario { background: var(--surface); color: var(--text); border-color: var(--border); }
 
 /* Swipe horizontal troca de mês (ver events.js); vertical continua rolando */

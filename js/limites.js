@@ -40,6 +40,14 @@ function _limTrancado() {
     return _limEstado.mes < mesDoLimite(new Date());
 }
 
+/** Abrindo a página de novo (não recarregando a que está aberta): o que foi digitado e não salvo é descartado. */
+function limitesDescartarRascunho() {
+    _limEstado.rascunho = {};
+    _limEstado.proposta = null;
+    _limEstado.meta = '';
+    _limEstado.aberta = null;
+}
+
 /** Abre (ou recarrega) a página: busca as categorias e o gasto do mês da barra do topo. */
 async function abrirLimites() {
     const sec = document.getElementById('limitesPagina');
@@ -138,7 +146,7 @@ function _limHtmlResumo(r) {
 function _limHtmlUso(l) {
     if (!(l.limite > 0)) return `<div class="lim-uso-txt">${formatarMoeda(l.gasto)}</div>`;
     const passou = l.gasto > l.limite ? ` <span class="lim-passou">· passou ${formatarMoeda(l.gasto - l.limite)}</span>` : '';
-    return `<div class="lim-uso-txt">${formatarMoeda(l.gasto)}${passou}</div><div class="cat-uso-barra cat-uso--${l.nivel}"><span style="width:${Math.min(100, l.pct)}%"></span></div>`;
+    return `<div class="lim-uso-txt">${formatarMoeda(l.gasto)} ${_limHtmlPct(l)}${passou}</div><div class="cat-uso-barra cat-uso--${l.nivel}"><span style="width:${Math.min(100, l.pct)}%"></span></div>`;
 }
 
 function _limHtmlPct(l) {
@@ -212,9 +220,7 @@ function _limHtmlLinha(l, trancado) {
     const valor = l.limite > 0 ? formatarValorParaCampo(l.limite) : '';
     return `
         <div class="lim-linha${l.item.status !== 'Ativo' ? ' lim-linha--inativa' : ''}" data-lim-linha="${id}">
-            <span class="cat-linha-cor" style="background:${corDoItemMenu(l.item)}" aria-hidden="true"></span>
-            <div class="lim-nome-col"><button type="button" class="lim-nome" data-lim-abrir="${id}" aria-expanded="${_limEstado.aberta === id}" title="Ver os lançamentos de ${_limEsc(l.item.nome)} no mês"><span class="lim-seta" aria-hidden="true">${_limEstado.aberta === id ? '▾' : '▸'}</span> ${_limEsc(l.item.nome)}${l.item.status !== 'Ativo' ? ' <small>(inativa)</small>' : ''}</button>${trancado ? '' : _limHtmlSugestao(l)}</div>
-            <span class="lim-pct" id="limPct-${id}">${_limHtmlPct(l)}</span>
+            <div class="lim-nome-col"><span class="cat-linha-cor" style="background:${corDoItemMenu(l.item)}" aria-hidden="true"></span><button type="button" class="lim-nome" data-lim-abrir="${id}" aria-expanded="${_limEstado.aberta === id}" title="Ver os lançamentos de ${_limEsc(l.item.nome)} no mês"><span class="lim-seta" aria-hidden="true">${_limEstado.aberta === id ? '▾' : '▸'}</span> ${_limEsc(l.item.nome)}${l.item.status !== 'Ativo' ? ' <small>(inativa)</small>' : ''}</button>${trancado ? '' : _limHtmlSugestao(l)}</div>
             <div class="lim-campo"><span aria-hidden="true">R$</span><input type="text" inputmode="numeric" autocomplete="off" data-lim-id="${id}" value="${valor}" placeholder="sem limite" aria-label="Limite de ${_limEsc(l.item.nome)}" ${trancado ? 'disabled' : ''}></div>
             <div class="lim-uso" id="limUso-${id}">${_limHtmlUso(l)}</div>
         </div>${_limEstado.aberta === id ? _limHtmlLancamentos(l.item.nome) : ''}`;
@@ -280,7 +286,6 @@ function _limDigitou(input) {
     const l = linhas.find(x => x.item.linha === id);
     if (l) {
         const uso = document.getElementById(`limUso-${id}`); if (uso) uso.innerHTML = _limHtmlUso(l);
-        const pct = document.getElementById(`limPct-${id}`); if (pct) pct.innerHTML = _limHtmlPct(l);
     }
     const r = _limResumo(linhas);
     const res = document.getElementById('limResumo'); if (res) res.innerHTML = _limHtmlResumo(r);
@@ -341,9 +346,11 @@ function iniciarLimites() {
             _limLinhas().filter(l => !(l.limite > 0) && l.sug).forEach(l => { _limEstado.rascunho[l.item.linha] = l.sug.valor; });
             return _limDesenhar();
         }
-        const abrir = e.target.closest('[data-lim-abrir]');
+        // a linha toda abre/fecha os lançamentos (menos o campo do limite e a sugestão)
+        const linhaEl = e.target.closest('[data-lim-linha]');
+        const abrir = e.target.closest('[data-lim-abrir]') || (linhaEl && !e.target.closest('.lim-campo') ? linhaEl : null);
         if (abrir) {
-            const id = Number(abrir.dataset.limAbrir);
+            const id = Number(abrir.dataset.limAbrir ?? abrir.dataset.limLinha);
             _limEstado.aberta = _limEstado.aberta === id ? null : id;
             _limEstado.mostrar = 5;
             _transacoesExtra = _limEstado.lancamentos; // editar/excluir (js/ui.js) acham o lançamento mesmo de outra fatura

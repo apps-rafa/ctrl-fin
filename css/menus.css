@@ -1442,24 +1442,24 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .lim-aviso { margin: 0; padding: .45rem .6rem; border-radius: var(--radius-sm); background: var(--surface); border: 1px dashed var(--border-strong, var(--border)); font-size: .76rem; color: var(--text-muted); }
 .lim-lista { display: flex; flex-direction: column; gap: .35rem; }
 /* PC: cor | nome | limite | gasto + barra | % */
-.lim-linha { display: grid; grid-template-columns: auto minmax(0, 1.2fr) 9rem minmax(0, 1.6fr) 3.2rem; grid-template-areas: "cor nome campo uso pct"; align-items: center; gap: .6rem; padding: .45rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
-.lim-linha > .cat-linha-cor { grid-area: cor; }
+.lim-linha { display: grid; grid-template-columns: minmax(0, 1fr) 7.6rem minmax(0, 1.1fr); grid-template-areas: "nome campo uso"; cursor: pointer; align-items: center; gap: .6rem; padding: .45rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
 .lim-nome { grid-area: nome; min-width: 0; font-size: .85rem; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .lim-nome small { font-weight: 400; color: var(--text-muted); }
 .lim-linha--inativa { opacity: .75; }
-.lim-pct { grid-area: pct; text-align: right; }
 .lim-campo { grid-area: campo; display: flex; align-items: baseline; /* "R$" na mesma linha de base do valor */ gap: .3rem; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 .45rem; background: var(--input-bg, var(--surface-2, var(--surface))); }
 .lim-campo > span { font-size: .82rem; font-weight: 600; color: var(--text-muted); }
 .lim-campo input { flex: 1 1 auto; min-width: 0; width: 100%; border: 0; background: transparent; box-shadow: none; padding: .35rem 0; color: var(--text); font: inherit; font-size: .82rem; }
 .lim-campo:focus-within { border-color: var(--primary); }
 .lim-campo input:disabled { cursor: not-allowed; opacity: .7; }
-.lim-uso { grid-area: uso; min-width: 0; position: relative; } /* o texto fica na altura do valor do campo; a barra, logo abaixo */
-.lim-uso > .cat-uso-barra { position: absolute; left: 0; right: 0; top: calc(100% + .1rem); }
-.lim-uso-txt { font-size: .82rem; color: var(--text); }
+/* gasto e % lado a lado; a barra ao lado deles, na mesma altura do campo */
+.lim-uso { grid-area: uso; min-width: 0; display: flex; align-items: center; gap: .6rem; }
+.lim-uso > .cat-uso-barra { flex: 1 1 auto; min-width: 3rem; margin: 0; }
+.lim-uso-txt { flex: none; display: flex; align-items: center; gap: .35rem; white-space: nowrap; font-size: .82rem; color: var(--text); }
+.lim-campo { cursor: text; }
 .lim-passou { color: #F87171; }
-/* celular: "cor nome %" em cima, "campo gasto" embaixo */
+/* celular: nome (com a sugestão) em cima; gasto, % e barra | campo embaixo */
 @media (max-width: 600px) {
-  .lim-linha { grid-template-columns: auto minmax(0, 1fr) 8.5rem; grid-template-areas: "cor nome pct" "uso uso campo"; row-gap: .4rem; }
+  .lim-linha { grid-template-columns: minmax(0, 1fr) 7.6rem; grid-template-areas: "nome nome" "uso campo"; row-gap: .4rem; }
 }
 .lim-nota { margin: 0; font-size: .7rem; color: var(--text-muted); }
 .lim-salvar { width: 100%; margin: 0; }
@@ -1472,7 +1472,9 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-lancs .busca-ampla-btn { align-self: stretch; }
 .lim-base { margin: .35rem 0 0; font-size: .68rem; color: var(--text-muted); }
 /* Sugestão de limite (mediana dos meses anteriores): embaixo do nome; tocar preenche o campo */
-.lim-nome-col { grid-area: nome; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; }
+/* bolinha, nome e sugestão na mesma linha (quebra se não couber); a bolinha fica na altura do nome */
+.lim-nome-col { grid-area: nome; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; row-gap: .1rem; }
+.lim-nome-col > .cat-linha-cor { align-self: center; }
 .lim-sug { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; font: inherit; font-size: .7rem; color: var(--primary); text-decoration: underline dotted; text-underline-offset: 2px; }
 .lim-sug:hover { text-decoration-style: solid; }
 .lim-usar-sug { width: 100%; padding: .5rem; border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
@@ -1489,3 +1491,4 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-meta-msg--erro { color: #F87171; }
 .lim-corte { font-size: .68rem; color: #F59E0B; }
 .lim-meta-linha > .lim-campo { grid-area: auto; } /* o .lim-campo das linhas tem lugar fixo na grade delas */
+.lim-uso-txt { min-width: 7.4rem; } /* as barras das linhas começam na mesma altura */
