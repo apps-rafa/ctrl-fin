@@ -189,16 +189,16 @@ function _igualarAlturaDashboard() {
     dash.style.minHeight = '';
     const com = dash.classList.contains('com-cartao');
     const altura = () => dash.getBoundingClientRect().height;
-    const atual = altura();
-    // Na outra versão os valores usam o tamanho do CSS (o encolhimento por JS vale só para a versão atual)
+    // As duas versões medidas do mesmo jeito: com os valores no tamanho do CSS (o encolhimento por JS só deixa menor)
     const vals = ['balanco', 'gastoDiario', 'cvFatura'].map(id => document.getElementById(id)).filter(Boolean);
     const fontes = vals.map(el => el.style.fontSize);
     vals.forEach(el => { el.style.fontSize = ''; });
+    const atual = altura();
     dash.classList.toggle('com-cartao', !com); cv.hidden = com;
     const outra = altura();
     dash.classList.toggle('com-cartao', com); cv.hidden = !com;
     vals.forEach((el, i) => { el.style.fontSize = fontes[i]; });
-    if (outra > atual + .5) dash.style.minHeight = outra + 'px';
+    dash.style.minHeight = Math.max(atual, outra) + 'px';
 }
 function _ajustarFontesDashboard() {
     ['totalEntradas', 'totalSaidas'].forEach(id => {
@@ -521,7 +521,7 @@ function _desenharFaixaLimites() {
             <span class="lim-pilula-nome">${esc(p.nome)}</span>
             <span class="lim-pilula-val">${passou ? `<span class="lim-pilula-mais">+${formatarMoeda(p.gasto - p.limite)}</span><span class="lim-pilula-pct-oc">${p.pct}%</span>` : `${p.pct}%`}</span>
         </button>`;
-    }).join('') + (resto ? `<button type="button" class="lim-pilula-mais-btn" data-abrir-limites title="Ver todos os limites">Ver +${resto}</button>` : '');
+    }).join('') + (resto ? `<button type="button" class="lim-pilula-mais-btn" data-abrir-limites title="Ver todos os limites">${_faixaCelular && _faixaCelular.matches ? "" : "Ver "}+${resto}</button>` : '');
     box.hidden = false;
 }
 
