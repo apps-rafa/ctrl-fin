@@ -196,7 +196,7 @@ function _limFolga(r) {
 
 const LIM_ETAPAS_FOLGA = 3;
 
-/** Botão "Distribuir folga N/3": N = a próxima etapa. Apagado sem folga (menos de R$ 10 além do pedido) ou depois da 3ª. */
+/** Botão "Distribuir folga"; depois do 1º toque, "Distribuir folga N/3" (no celular "Folga N/3"), N = a etapa feita. Apagado sem folga (menos de R$ 10 além do pedido) ou depois da 3ª. */
 function _limHtmlBotaoFolga(r) {
     const etapa = _limEstado.proposta?.etapa || 0;
     const ativo = etapa < LIM_ETAPAS_FOLGA && _limFolga(r) >= 10;
@@ -204,7 +204,7 @@ function _limHtmlBotaoFolga(r) {
     const dica = ['Etapa 1: cada categoria sobe até o 2º maior gasto dos últimos meses (uma margem de segurança)',
         'Etapa 2: cada categoria sobe até o maior gasto dos últimos meses',
         'Etapa 3: o resto da folga se reparte pela sugestão, até sobrar exatamente o que você quer'][prox - 1];
-    return `<button type="button" class="lim-folga" data-lim-folga title="${dica}" ${ativo ? '' : 'disabled'}><span><span class="lim-folga-longo">Distribuir folga</span><span class="lim-folga-curto">Folga</span> ${prox}/${LIM_ETAPAS_FOLGA}</span></button>`;
+    return `<button type="button" class="lim-folga" data-lim-folga title="${dica}" ${ativo ? '' : 'disabled'}>${etapa ? `<span><span class="lim-folga-longo">Distribuir folga</span><span class="lim-folga-curto">Folga</span> ${etapa}/${LIM_ETAPAS_FOLGA}</span>` : 'Distribuir folga'}</button>`;
 }
 
 /** "Distribuir folga", em etapas pelo histórico: 1 = até o 2º maior gasto dos últimos meses, 2 = até o maior,
