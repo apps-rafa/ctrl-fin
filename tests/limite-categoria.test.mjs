@@ -86,3 +86,25 @@ test("faixa do dashboard: passou primeiro, depois maior %, empate pelo gasto; se
   assert.deepEqual(r.map(p => p.nivel), ["passou", "alerta", "ok", "ok"]);
   assert.equal(r[0].pct, 104);
 });
+
+test("sugestão de limite: mediana dos meses (o mês fora do padrão não puxa), arredonda para cima de 10 em 10", () => {
+  const ctx = app();
+  const s = (l) => JSON.parse(vm.runInContext(`JSON.stringify(sugestaoLimite(${JSON.stringify(l)}))`, ctx));
+  // remédio comprado 1x por ano (2400) não muda a sugestão
+  assert.deepEqual(s([180, 210, 2400, 195, 205, 190]), { valor: 200, base: 200, meses: 6 });
+  // par: média dos dois do meio, para cima de 10 em 10
+  assert.deepEqual(s([500, 520]), { valor: 510, base: 510, meses: 2 });
+  assert.equal(s([300, 301]).valor, 310);
+  // meses sem gasto contam como 0; mediana 0 = sem sugestão
+  assert.equal(s([0, 0, 0, 500]), null);
+  // meses antes do primeiro gasto ficam de fora (categoria nova); zeros depois dele contam
+  assert.deepEqual(s([0, 0, 0, 50, 365, 300]), { valor: 300, base: 300, meses: 3 });
+  assert.equal(s([0, 400, 420]).valor, 410);
+  assert.equal(s([400, 0, 0, 420, 0]), null);
+  assert.equal(s([0, 0, 0, 0, 0, 900]), null);
+  // pouco histórico: sem sugestão
+  assert.equal(s([800]), null);
+  assert.equal(s([]), null);
+  // abatimento maior que o gasto (negativo) conta como 0
+  assert.equal(s([100, -50, 120]).valor, 100);
+});

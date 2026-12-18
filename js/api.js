@@ -126,6 +126,36 @@ async function carregarLancamentosPorDataAPI(mes, ano) {
     }
 }
 
+/**
+ * Gasto por categoria (pela data, como o limite) em cada um dos `n` meses antes de `mes`/`ano`, numa consulta só.
+ * Mês sem nenhum lançamento fica de fora (o app ainda não era usado). Categoria sem gasto num mês usado vale 0.
+ * @returns {Promise<Map<string, number[]>|null>} categoria → gasto de cada mês usado (do mais antigo ao mais recente); null = falhou
+ */
+async function carregarGastoMesesAnterioresAPI(mes, ano, n = 6) {
+    try {
+        let mi = mes - n, ai = ano;
+        while (mi < 1) { mi += 12; ai--; }
+        const [ini] = intervaloDoMes(mi, ai);
+        const [fim] = intervaloDoMes(mes, ano);
+        const { data, error } = await sb.from('transacoes').select('*').gte('data', ini).lt('data', fim);
+        if (error) throw error;
+        const porMes = new Map();
+        (data || []).forEach(row => {
+            const chave = String(row.data).slice(0, 7);
+            if (!porMes.has(chave)) porMes.set(chave, []);
+            porMes.get(chave).push({ ...mapearTransacao(row), tipo: row.tipo });
+        });
+        const meses = [...porMes.keys()].sort().map(k => somarGastoPorCategoria(porMes.get(k)));
+        const res = new Map();
+        meses.forEach(g => g.forEach((_, cat) => res.set(cat, [])));
+        res.forEach((lista, cat) => meses.forEach(g => lista.push(g.get(cat) || 0)));
+        return res;
+    } catch (error) {
+        console.error('Erro ao carregar o gasto dos meses anteriores:', error);
+        return null;
+    }
+}
+
 /** Busca os lançamentos com data no mês e soma o gasto por categoria (ver somarGastoPorCategoria). */
 async function carregarGastoPorCategoriaAPI(mes, ano) {
     return somarGastoPorCategoria((await carregarLancamentosPorDataAPI(mes, ano)) || []);

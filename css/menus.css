@@ -1471,3 +1471,9 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-lancs { margin: -.1rem 0 .4rem; padding-left: .6rem; border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: .35rem; }
 .lim-lancs .busca-ampla-btn { align-self: stretch; }
 .lim-base { margin: .35rem 0 0; font-size: .68rem; color: var(--text-muted); }
+/* Sugestão de limite (mediana dos meses anteriores): embaixo do nome; tocar preenche o campo */
+.lim-nome-col { grid-area: nome; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; }
+.lim-sug { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; font: inherit; font-size: .7rem; color: var(--primary); text-decoration: underline dotted; text-underline-offset: 2px; }
+.lim-sug:hover { text-decoration-style: solid; }
+.lim-usar-sug { width: 100%; padding: .5rem; border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.lim-usar-sug:hover { border-color: var(--primary); }
