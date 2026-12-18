@@ -116,6 +116,9 @@ test("propor limites para sobrar um valor: corte proporcional, nunca abaixo do j
   // cabe sem cortar: os limites são as sugestões, e sobra o resto
   let r = p([{ id: 1, base: 1000, gasto: 0 }, { id: 2, base: 500, gasto: 0 }], 2000);
   assert.deepEqual(r.limites, { 1: 1000, 2: 500 }); assert.equal(r.corte, 0); assert.equal(r.sobra, 500);
+  // cabe sem cortar, mas uma categoria já gastou mais que a sugestão: o limite fica no gasto (de 10 em 10) e a sobra desconta isso
+  r = p([{ id: 1, base: 1000, gasto: 0 }, { id: 2, base: 500, gasto: 712.4 }], 2000);
+  assert.deepEqual(r.limites, { 1: 1000, 2: 720 }); assert.equal(r.corte, 0); assert.equal(r.sobra, 280);
   // corte de 10%, proporcional
   r = p([{ id: 1, base: 1000, gasto: 0 }, { id: 2, base: 500, gasto: 0 }], 1350);
   assert.deepEqual(r.limites, { 1: 900, 2: 450 }); assert.deepEqual(r.avisos, []);

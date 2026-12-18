@@ -223,9 +223,12 @@ function proporLimites(itens, disponivel) {
     if (!(disponivel > 0)) return { ok: false, motivo: 'receita' };
     const somaBase = lista.reduce((s, i) => s + i.base, 0);
     const limites = new Map();
-    if (somaBase <= disponivel) {
-        lista.forEach(i => limites.set(i.id, i.base));
-        return { ok: true, limites, corte: 0, sobra: Math.round((disponivel - somaBase) * 100) / 100, avisos: [] };
+    // sem corte, o limite é a base, mas nunca abaixo do que a categoria já gastou no mês (senão a sobra prometida não fecha com o Livre)
+    const semCorte = i => (i.gasto > i.base ? dez(i.gasto) : i.base);
+    const somaSemCorte = lista.reduce((s, i) => s + semCorte(i), 0);
+    if (somaSemCorte <= disponivel) {
+        lista.forEach(i => limites.set(i.id, semCorte(i)));
+        return { ok: true, limites, corte: 0, sobra: Math.round((disponivel - somaSemCorte) * 100) / 100, avisos: [] };
     }
     const minimo = lista.reduce((s, i) => s + dez(i.gasto), 0);
     if (minimo > disponivel) return { ok: false, motivo: 'gasto', minimo };
@@ -251,7 +254,7 @@ function proporLimites(itens, disponivel) {
     const somaLim = [...limites.values()].reduce((s, v) => s + v, 0);
     const avisos = lista.map(i => ({ id: i.id, corte: 1 - limites.get(i.id) / i.base }))
         .filter(a => a.corte > CORTE_DIFICIL).sort((a, b) => b.corte - a.corte);
-    return { ok: true, limites, corte: 1 - somaLim / somaBase, sobra: Math.round((disponivel - somaLim) * 100) / 100, avisos };
+    return { ok: true, limites, corte: Math.max(0, 1 - somaLim / somaBase), sobra: Math.round((disponivel - somaLim) * 100) / 100, avisos };
 }
 
 /** O item já valia nessa data? Ativo (ou sem data de desativação) vale sempre; inativo vale até o dia em que foi desativado.
