@@ -88,6 +88,7 @@ function htmlSecaoNotificacoes() {
           <dt>/diario</dt><dd>Quanto você ainda pode gastar por dia até o fim do mês.</dd>
           <dt>/credito</dt><dd>Gasto do mês em cada cartão de crédito e o total.</dd>
           <dt>/pix</dt><dd>Total gasto no PIX no mês: quanto já foi pago e quanto ainda resta.</dd>
+          <dt>/limites</dt><dd>Quanto já foi usado de cada limite mensal no mês, com 🟢/🟡/🔴.</dd>
           <dt>/ultimos</dt><dd>Os 5 últimos lançamentos feitos no app.</dd>
           <dt>/lancamento</dt><dd>Explica como lançar por mensagem.</dd>
           <dt>/pgtopadrao</dt><dd>Escolhe a forma de pagamento usada quando a mensagem não diz qual (ex.: "gastei 50 no mercado no pix" usa PIX).</dd>

@@ -85,3 +85,44 @@ export async function executarAlertasLimite(admin: ReturnType<typeof createClien
   }
   return enviados;
 }
+
+// ---------- /limites: todos os limites do mês de hoje ----------
+
+export interface UsoLimite { nome: string; limite: number; gasto: number }
+
+/** Texto do /limites: as que passaram primeiro, depois a maior %, empate pelo gasto (mesma ordem da faixa do app). */
+export function textoComandoLimites(usos: UsoLimite[], mesISO: string): string {
+  const mes = MESES[Number(mesISO.slice(5, 7)) - 1];
+  if (!usos.length) return `Nenhuma categoria tem limite em ${mes}. Cadastre no app, em Configurações → Categorias → Limites.`;
+  const ord = [...usos].sort((a, b) => (Number(b.gasto >= b.limite) - Number(a.gasto >= a.limite)) || (b.gasto / b.limite - a.gasto / a.limite) || (b.gasto - a.gasto));
+  const linhas = ord.map((u) => {
+    const g = Math.max(0, u.gasto);
+    const pct = Math.floor(g / u.limite * 100);
+    const icone = g >= u.limite ? "🔴" : pct >= 80 ? "🟡" : "🟢";
+    const passou = g > u.limite ? ` — passou ${formatarMoedaBR(g - u.limite)}` : "";
+    return `${icone} ${u.nome}: ${formatarMoedaBR(g)} de ${formatarMoedaBR(u.limite)} (${pct}%)${passou}`;
+  });
+  const totLim = ord.reduce((s, u) => s + u.limite, 0);
+  const totGasto = ord.reduce((s, u) => s + Math.max(0, u.gasto), 0);
+  return [`🚦 Limites de ${mes}`, "", ...linhas, "", `Total: ${formatarMoedaBR(totGasto)} de ${formatarMoedaBR(totLim)} (${Math.floor(totGasto / totLim * 100)}%)`].join("\n");
+}
+
+/** "/limites": consulta o mês de hoje (gasto pela data) e responde. */
+export async function responderLimites(admin: ReturnType<typeof createClient>, token: string, chatId: number, agora: Date = new Date()): Promise<void> {
+  const { data: u } = await admin.from("telegram_users").select("user_id").eq("chat_id", chatId).maybeSingle();
+  if (!u) { await tg(token, "sendMessage", { chat_id: chatId, text: "Conta não vinculada — mande /start com o código do app primeiro." }); return; }
+  const mes = hojeBrasiliaISO(agora).slice(0, 7);
+  const ini = `${mes}-01`, fim = addMeses(ini, 1);
+  const [{ data: cats }, { data: linhas, error }] = await Promise.all([
+    admin.from("menu_itens").select("nome, limites").eq("user_id", u.user_id).eq("tipo", "Categoria").eq("categoria_tipo", "saidas"),
+    admin.from("transacoes").select("tipo, valor, categoria, categoria_abatida, a_confirmar, tipo_recorrencia, semanas, valor_sessao")
+      .eq("user_id", u.user_id).gte("data", ini).lt("data", fim).limit(10000),
+  ]);
+  if (error) { console.error(error); await tg(token, "sendMessage", { chat_id: chatId, text: "Deu erro ao consultar seus limites — tenta de novo." }); return; }
+  const usos: UsoLimite[] = [];
+  for (const c of (cats ?? []) as { nome: string; limites: LimiteMes[] }[]) {
+    const limite = limiteNoMes(c.limites, mes);
+    if (limite && limite > 0) usos.push({ nome: c.nome, limite, gasto: somarGastoCategoria((linhas ?? []) as Linha[], c.nome) });
+  }
+  await tg(token, "sendMessage", { chat_id: chatId, text: textoComandoLimites(usos, ini) });
+}
