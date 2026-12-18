@@ -728,6 +728,13 @@ body .despesa-actions .pago-check:has(input:checked), body .despesa-actions .qui
     body .despesa-actions .btn-icon, body .despesa-actions .pago-check, body .despesa-actions .quitar-check { height: 30px; }
     body .despesa-actions .btn-icon { min-width: 34px; width: 34px; font-size: 15px; }
 }
+/* Tela de toque: o desenho dos botões do lançamento (lápis, lixeira, ✓) não muda, mas o toque vale numa área
+   invisível de 44×44 em volta de cada um (o mínimo recomendado para o dedo); o espaço entre eles impede que as áreas se cruzem */
+@media (pointer: coarse) {
+    body .despesa-actions { gap: 10px; position: relative; z-index: 1; }
+    body .despesa-actions .btn-icon, body .despesa-actions .pago-check, body .despesa-actions .quitar-check { position: relative; }
+    body .despesa-actions .btn-icon::after, body .despesa-actions .pago-check::after, body .despesa-actions .quitar-check::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+}
 
 /* A regra global de botões só com lixeira (borda 0 !important) não vale nos botões do lançamento: a 🗑️ também tem contorno */
 body .despesa-actions button.btn-icon:has(> .ico-lixeira:only-child) {
