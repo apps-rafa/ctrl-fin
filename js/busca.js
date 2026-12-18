@@ -180,6 +180,19 @@ function _idsDuplicatasLista(lista, chaveMes) {
     return ids;
 }
 
+// Voltando de uma edição: os grupos que estavam abertos e a rolagem da busca ({termo, abertos, rolagem}; ver _aplicarTelaBusca).
+// Vale para a próxima busca com o mesmo termo e some depois que ela desenha.
+let _buscaRestaurar = null;
+function _abertosRestaurar(termo) {
+    return _buscaRestaurar && _buscaRestaurar.termo === termo ? _buscaRestaurar.abertos : null;
+}
+function _concluirRestauracaoBusca(termo) {
+    if (!_buscaRestaurar || _buscaRestaurar.termo !== termo) return;
+    const y = _buscaRestaurar.rolagem;
+    _buscaRestaurar = null;
+    if (y != null) requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'auto' }));
+}
+
 let _amplaCache = null; // { ano, linhas } — digitar/"Carregar mais" não refaz a consulta (o filtro de texto é local)
 // A busca procura em TODOS os meses por padrão; "📅 Só <mês>" filtra para o mês em tela até a busca ser limpa.
 let _buscaSoMes = false;
@@ -190,7 +203,7 @@ async function buscarAmpla(termo) {
     const box = document.getElementById('resultadoBusca');
     if (!box) return;
     // grupos nascem fechados; ao re-renderizar a mesma busca ("Carregar mais"), mantém o que você abriu
-    const abertos = box.dataset.modo === 'ampla' && box.dataset.termoAmpla === termo ? _lerAbertosRecGrupo(box) : {};
+    const abertos = _abertosRestaurar(termo) || (box.dataset.modo === 'ampla' && box.dataset.termoAmpla === termo ? _lerAbertosRecGrupo(box) : {});
     box.dataset.modo = 'ampla'; // impede que a busca da lixeira (assíncrona) sobrescreva o resultado
     const q = _parseConsulta(termo);
     const t = _normalizarBusca(q.texto).trim();
@@ -242,6 +255,7 @@ async function buscarAmpla(termo) {
         ${(grupos || acs.length) ? grupos : `<div class="rec-grupo rec-grupo--vazio"><span class="rec-grupo-nome">🔎 Nada encontrado pra "${escaparHtml(termo)}"</span></div>`}`;
     _transacoesExtra = [...acs, ...itens]; // editar/excluir precisam achar lançamentos de qualquer mês
     box.dataset.termoAmpla = termo;
+    _concluirRestauracaoBusca(termo);
     box.onclick = e => {
         if (e.target.closest('[data-busca-mes]')) { _buscaSoMes = true; atualizarBuscaGlobal(); return; }
         const mais = e.target.closest('[data-mais-grupo]');
@@ -268,7 +282,7 @@ function atualizarBuscaGlobal() {
     // Padrão: todos os meses. Mês ou ano na busca ("uber agosto", "2025") também vai pra todos os meses.
     const consulta = _parseConsulta(termo);
     if (!_buscaSoMes || consulta.mes != null || consulta.ano != null) { buscarAmpla(termo); return; }
-    _renderBuscaDoMes(termo, box, _lerAbertosRecGrupo(box));
+    _renderBuscaDoMes(termo, box, _abertosRestaurar(termo) || _lerAbertosRecGrupo(box));
 }
 
 // Lançamentos do mês em exibição buscados PELA DATA (não pela competência): compras de cartão
@@ -330,6 +344,7 @@ async function _renderBuscaDoMes(termo, box, abertos) {
         grupo('__busca_despesas__', '⬆️ Despesas', 'var(--despesa-text)', despesas, 'saida');
 
     box.innerHTML = linkAmpla + html;
+    _concluirRestauracaoBusca(termo);
     box.onclick = e => {
         if (e.target.closest('[data-busca-ampla]')) { _buscaSoMes = false; return buscarAmpla(termo); }
         const mais = e.target.closest('[data-mais-grupo]');
