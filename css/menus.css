@@ -1482,7 +1482,7 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-usar-sug { width: 100%; padding: .5rem; border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
 .lim-usar-sug:hover { border-color: var(--primary); }
 /* "Quanto quer que sobre?": campo e botão dividindo a linha por igual; abaixo, o resultado da proposta */
-.lim-meta { display: flex; flex-direction: column; gap: .35rem; } /* sem caixa: só a linha "Quero que sobre" [valor] [Propor limites] */
+.lim-meta { display: flex; flex-direction: column; gap: .35rem; container-type: inline-size; } /* sem caixa: só a linha "Quero que sobre" [valor] [Propor limites] */
 /* tudo numa linha: texto, campo (do tamanho do valor) e botão, à esquerda */
 .lim-meta-linha { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .5rem; align-items: center; } /* lado a lado, à esquerda */
 .lim-meta-linha > label { font-size: .8rem; font-weight: 600; color: var(--text); }
@@ -1493,7 +1493,9 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-desfazer { margin: 0; align-self: stretch; display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .lim-desfazer:hover:not(:disabled) { border-color: var(--text-muted); }
 .lim-desfazer:disabled { opacity: .4; cursor: not-allowed; }
-@media (max-width: 600px) { .lim-desfazer-txt { display: none; } } /* celular: só o ícone do Desfazer */
+/* pela largura da própria linha: sem espaço, o Desfazer fica só com o ícone; ainda sem, "Propor limites" vira "Propor" */
+@container (max-width: 440px) { .lim-desfazer-txt { display: none; } }
+@container (max-width: 365px) { .lim-propor-txt { display: none; } }
 .lim-meta-msg { margin: .1rem 0 0; font-size: .76rem; line-height: 1.35; }
 .lim-meta-msg--ok { color: #22C55E; }
 .lim-meta-msg--alerta { color: #F59E0B; }
