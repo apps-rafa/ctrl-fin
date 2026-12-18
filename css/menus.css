@@ -1442,7 +1442,7 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .lim-aviso { margin: 0; padding: .45rem .6rem; border-radius: var(--radius-sm); background: var(--surface); border: 1px dashed var(--border-strong, var(--border)); font-size: .76rem; color: var(--text-muted); }
 .lim-lista { display: flex; flex-direction: column; gap: .35rem; }
 /* PC: cor | nome | limite | gasto + barra | % */
-.lim-linha { display: grid; grid-template-columns: minmax(0, 1fr) 7.6rem minmax(0, 1.1fr); grid-template-areas: "nome campo uso"; cursor: pointer; align-items: center; gap: .6rem; padding: .45rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.lim-linha { display: grid; grid-template-columns: minmax(0, 1fr) 6.6rem minmax(0, 1.25fr); grid-template-areas: "nome campo uso"; cursor: pointer; align-items: center; gap: .6rem; padding: .45rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
 .lim-nome { grid-area: nome; min-width: 0; font-size: .85rem; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .lim-nome small { font-weight: 400; color: var(--text-muted); }
 .lim-linha--inativa { opacity: .75; }
@@ -1453,14 +1453,11 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .lim-campo input:disabled { cursor: not-allowed; opacity: .7; }
 /* gasto e % lado a lado; a barra ao lado deles, na mesma altura do campo */
 .lim-uso { grid-area: uso; min-width: 0; display: flex; align-items: center; gap: .6rem; }
-.lim-uso > .cat-uso-barra { flex: 1 1 auto; min-width: 3rem; margin: 0; }
-.lim-uso-txt { flex: none; display: flex; align-items: center; gap: .35rem; white-space: nowrap; font-size: .82rem; color: var(--text); }
-.lim-campo { cursor: text; }
+.lim-campo { cursor: text; padding: 0 .4rem; gap: .2rem; } /* estreito: cabe até 99.999,99 */
 .lim-passou { color: #F87171; }
 /* celular: bolinha, nome, sugestão | campo (menor) em cima; gasto, % e barra embaixo, na largura toda */
 @media (max-width: 600px) {
-  .lim-linha { grid-template-columns: minmax(0, 1fr) 6.4rem; grid-template-areas: "nome campo" "uso uso"; row-gap: .4rem; column-gap: .5rem; }
-  .lim-campo { padding: 0 .4rem; gap: .2rem; }
+  .lim-linha { grid-template-columns: minmax(0, 1fr) 6.6rem; grid-template-areas: "nome campo" "uso uso"; row-gap: .4rem; column-gap: .5rem; }
 }
 .lim-nota { margin: 0; font-size: .7rem; color: var(--text-muted); }
 .lim-salvar { width: 100%; margin: 0; }
@@ -1492,4 +1489,16 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-meta-msg--erro { color: #F87171; }
 .lim-corte { font-size: .68rem; color: #F59E0B; }
 .lim-meta-linha > .lim-campo { grid-area: auto; } /* o .lim-campo das linhas tem lugar fixo na grade delas */
-.lim-uso-txt { min-width: 7.4rem; } /* as barras das linhas começam na mesma altura */
+/* gasto | chip de % | barra | +quanto passou: larguras fixas, para os chips de todas as linhas ficarem alinhados */
+.lim-gasto { flex: none; width: 5.6rem; white-space: nowrap; font-size: .82rem; color: var(--text); }
+.lim-uso > .cat-uso-mini { width: 3.3rem; box-sizing: border-box; text-align: center; }
+.lim-uso > .cat-uso-barra { flex: 1 1 auto; min-width: 2rem; margin: 0; }
+.lim-uso > .lim-passou { flex: none; white-space: nowrap; font-size: .78rem; font-weight: 600; }
+/* "Sem limite · R$ X gasto" com o botão de preencher ao lado (no celular, embaixo, na largura toda) */
+.lim-sem-cab { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.lim-sem-cab > .cat-subtitulo { margin: 0; }
+.lim-sem-cab > .lim-usar-sug { width: auto; flex: none; padding: .35rem .8rem; }
+@media (max-width: 600px) {
+  .lim-sem-cab { flex-direction: column; align-items: stretch; gap: .35rem; }
+  .lim-sem-cab > .lim-usar-sug { width: 100%; }
+}
