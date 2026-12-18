@@ -518,7 +518,7 @@ body #btnTema, body #btnLogout { height: 1.9rem; min-width: 1.9rem; box-sizing: 
     .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 { font-size: .62rem; line-height: 1.2; }
     .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card .amount { line-height: 1.1; }
     .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card .sub { font-size: .64rem; line-height: 1.2; }
-    .dashboard.com-cartao :is(#balanco, #gastoDiario, #cvFatura) { font-size: clamp(.8rem, 7.5cqw, 1.15rem); }
+    .dashboard.com-cartao :is(#balanco, #gastoDiario, #cvFatura) { font-size: clamp(.8rem, 8.5cqw, 1.3rem); }
     /* O bloco fica um pouco mais alto que o natural nos meses sem o card: Receita/Despesa espalham as linhas e o total
        desce para o pé (como já fazem ao lado dos 3 empilhados), em vez de sobrar um vão vazio embaixo */
     .dashboard :is(.entradas, .saidas).summary-card { display: flex; flex-direction: column; }
@@ -531,6 +531,17 @@ body #btnTema, body #btnLogout { height: 1.9rem; min-width: 1.9rem; box-sizing: 
         .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 { white-space: nowrap; overflow: hidden; }
         .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 .card-emoji { display: none; }
     }
+}
+/* PC: o subtítulo ("14 dias restantes", "23% da receita", "na próxima fatura") vai para o lado do título, alinhado à
+   direita — some o vão em branco ao lado do título e cada card ganha uma linha de respiro. Título + subtítulo e o
+   valor ficam centralizados na altura do card. Em tela mais estreita a 3ª coluna não comporta os dois lado a lado. */
+@media (min-width: 720px) {
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card {
+        display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; column-gap: .5rem;
+    }
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 { grid-column: 1; grid-row: 1; white-space: nowrap; align-self: center; }
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card .sub { grid-column: 2; grid-row: 1; align-self: center; justify-self: end; text-align: right; white-space: nowrap; }
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card .amount { grid-column: 1 / -1; grid-row: 2; }
 }
 
 /* Revisão Pluggy: espaçamento uniforme entre os grupos */
