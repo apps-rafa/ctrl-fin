@@ -614,6 +614,7 @@ function _fotoFormulario() {
         valor: v(SELECTORS.valor)?.value || '',
         categoria: v(SELECTORS.categoria)?.value || '',
         categoriaAbatida: document.getElementById('categoriaAbatida')?.value || '',
+        foraDoLimite: !!document.getElementById('foraDoLimite')?.checked,
         descricao: v(SELECTORS.descricao)?.value || '',
         metodo: v(SELECTORS.metodo)?.value || '',
         parcelas: document.getElementById('parcelas')?.value || '',
@@ -643,6 +644,7 @@ function _restaurarFormulario(f) {
     v(SELECTORS.descricao).value = f.descricao;
     atualizarCampoMetodoReceita();
     atualizarCampoAbate(f.categoriaAbatida);
+    const fora = document.getElementById('foraDoLimite'); if (fora) fora.checked = !!f.foraDoLimite;
     preencherDropdownMetodos();
     v(SELECTORS.metodo).value = f.metodo;
     const parc = document.getElementById('parcelas');

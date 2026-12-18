@@ -306,14 +306,14 @@ async function calcularGastoDiario(admin: ReturnType<typeof createClient>, userI
 📅 Gasto diário: ${formatarMoedaBR(balanco / dias)} (${dias} dia${dias === 1 ? "" : "s"} restante${dias === 1 ? "" : "s"})`;
 }
 
-type LinhaGasto = { tipo: string; valor: number | string; categoria: string | null; categoria_abatida: string | null; a_confirmar?: boolean | null; tipo_recorrencia?: string | null; semanas?: string[] | null; valor_sessao?: number | string | null };
+type LinhaGasto = { tipo: string; valor: number | string; categoria: string | null; categoria_abatida: string | null; a_confirmar?: boolean | null; fora_do_limite?: boolean | null; tipo_recorrencia?: string | null; semanas?: string[] | null; valor_sessao?: number | string | null };
 
 /** Gasto de UMA categoria no mês, com as mesmas regras do app (js/api.js: somarGastoPorCategoria): despesas da categoria
  *  somam, receitas com "Abate de" nela descontam, "a confirmar" não conta; o Semanal vale o mês todo (sessões × valor). */
 export function somarGastoCategoria(linhas: LinhaGasto[], categoria: string): number {
   let total = 0;
   for (const t of linhas) {
-    if (t.a_confirmar) continue;
+    if (t.a_confirmar || t.fora_do_limite) continue; // fora do limite: gasto pontual marcado no app
     const semanal = t.tipo_recorrencia === "Semanal" && Array.isArray(t.semanas) && t.valor_sessao != null;
     const v = semanal ? t.semanas!.length * Number(t.valor_sessao) : Number(t.valor) || 0;
     if (t.tipo === "saidas" && t.categoria === categoria) total += v;
@@ -374,7 +374,7 @@ export async function textoLimiteCategoria(admin: ReturnType<typeof createClient
     const ini = `${String(t.data).slice(0, 7)}-01`;
     const fim = addMeses(ini, 1);
     const { data: linhas, error } = await admin.from("transacoes")
-      .select("tipo, valor, categoria, categoria_abatida, a_confirmar, tipo_recorrencia, semanas, valor_sessao")
+      .select("tipo, valor, categoria, categoria_abatida, a_confirmar, fora_do_limite, tipo_recorrencia, semanas, valor_sessao")
       .eq("user_id", userId).gte("data", ini).lt("data", fim)
       .or(`categoria.eq."${categoria.replace(/"/g, '\\"')}",categoria_abatida.eq."${categoria.replace(/"/g, '\\"')}"`).limit(5000);
     if (error) { console.error(error); return ""; }

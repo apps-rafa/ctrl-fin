@@ -563,3 +563,9 @@ button:has(> .ico-lapis:only-child):hover { color: var(--primary); }
 .categoria-par-item { min-width: 0; }
 .categoria-par-item[hidden] { display: none; }
 .categoria-par-item > select { width: 100%; }
+/* "Não conta no limite" (só despesa): gasto pontual fora do limite da categoria */
+.fora-limite-grupo { margin: .1rem 0 .6rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem; }
+.fora-limite-grupo[hidden] { display: none; }
+.fora-limite-check { display: flex; align-items: center; gap: .45rem; margin: 0; font-size: .85rem; font-weight: 600; cursor: pointer; }
+.fora-limite-check input { width: auto; margin: 0; }
+.fora-limite-dica { font-size: .75rem; color: var(--text-muted); }
