@@ -322,6 +322,18 @@ export function somarGastoCategoria(linhas: LinhaGasto[], categoria: string): nu
   return Math.round(total * 100) / 100;
 }
 
+export type LimiteMes = { desde: string; valor: number | null };
+
+/** Limite que valia no mês ('YYYY-MM'), pelo histórico menu_itens.limites: a última mudança feita até ele (null = sem limite).
+ *  Mesma regra do app (js/menus-api.js: limiteNoMes). */
+export function limiteNoMes(limites: LimiteMes[] | null | undefined, mes: string): number | null {
+  let vigente: number | null = null;
+  for (const l of [...(limites ?? [])].sort((a, b) => String(a.desde).localeCompare(String(b.desde)))) {
+    if (String(l.desde) <= mes) vigente = Number(l.valor) > 0 ? Number(l.valor) : null;
+  }
+  return vigente;
+}
+
 /** Linha do limite mensal para a resposta depois de lançar: "🎯 Alimentação em dez: R$ 820,00 de R$ 1.000,00 (82%)".
  *  Vale para a categoria do lançamento (despesa) ou a do "Abate de" (Racha/Reembolso/Estorno), no mês da DATA dele.
  *  Sem limite cadastrado (ou sem categoria), volta vazio. */
@@ -342,9 +354,9 @@ export async function textoLimiteCategoria(admin: ReturnType<typeof createClient
     if (!t) return "";
     const categoria = t.tipo === "saidas" ? t.categoria : t.categoria_abatida;
     if (!categoria || !t.data) return "";
-    const { data: cat } = await admin.from("menu_itens").select("limite_mensal")
+    const { data: cat } = await admin.from("menu_itens").select("limites")
       .eq("user_id", userId).eq("tipo", "Categoria").eq("categoria_tipo", "saidas").eq("nome", categoria).limit(1).maybeSingle();
-    const limite = Number(cat?.limite_mensal) || 0;
+    const limite = limiteNoMes(cat?.limites as LimiteMes[] | null, String(t.data).slice(0, 7)) || 0; // o limite que valia no mês da data
     if (!(limite > 0)) return "";
     const ini = `${String(t.data).slice(0, 7)}-01`;
     const fim = addMeses(ini, 1);

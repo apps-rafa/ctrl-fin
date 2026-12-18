@@ -56,7 +56,7 @@ create table if not exists public.menu_itens (
   categoria_tipo    text check (categoria_tipo in ('entradas', 'saidas')),  -- só Categoria: receita x despesa
   cor               text,   -- cor do "chip" (categoria / método / recorrência)
   palavras_chave    text[], -- só Categoria: palavras que sugerem a categoria (bot e importação do banco); editável em Configurações
-  limite_mensal     numeric(12,2) check (limite_mensal is null or limite_mensal > 0), -- só Categoria de despesa: teto do mês (pela data do lançamento)
+  limites           jsonb not null default '[]'::jsonb check (jsonb_typeof(limites) = 'array'), -- só Categoria de despesa: histórico do limite mensal [{desde: "YYYY-MM", valor|null}]
   descricao         text default '',
   status            text not null default 'Ativo' check (status in ('Ativo', 'Inativo')),
   metodo_kind       text,

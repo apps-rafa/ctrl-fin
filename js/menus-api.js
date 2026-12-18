@@ -125,8 +125,8 @@ function mapearItemMenu(row) {
         descricao: row.descricao || '',
         status: row.status || 'Ativo',
         cor: row.cor || null,
-        palavrasChave: Array.isArray(row.palavras_chave) ? row.palavras_chave : [],
-        limiteMensal: row.limite_mensal != null ? Number(row.limite_mensal) : null,   // só Categoria de despesa: teto do mês (null = sem limite)   // só Categoria: palavras que sugerem esta categoria
+        palavrasChave: Array.isArray(row.palavras_chave) ? row.palavras_chave : [],   // só Categoria: palavras que sugerem esta categoria
+        limites: Array.isArray(row.limites) ? row.limites : [],   // só Categoria de despesa: histórico do limite mensal (ver limiteNoMes)
         categoriaTipo: row.categoria_tipo || null,   // 'saidas' | 'entradas' (só Categoria)
         metodoKind: row.metodo_kind || null,
         banco: row.banco || '',
@@ -136,6 +136,35 @@ function mapearItemMenu(row) {
         ordem: row.ordem ?? null,   // posição manual na lista (menor = mais acima)
         desativadoEm: row.desativado_em || null   // quando ficou inativo (regras de inativo não valem pro passado)
     };
+}
+
+/* ---------- Limite mensal por categoria (histórico) ----------
+ * menu_itens.limites = [{ desde: 'YYYY-MM', valor: número | null }]: cada mudança vale do mês "desde" em diante, até a
+ * próxima (null = sem limite dali em diante). Mudar o limite num mês não mexe nos anteriores — o passado fica como rodou.
+ * A mesma leitura existe no bot (supabase/functions/telegram-webhook/lancamentos.ts: limiteNoMes). */
+
+/** 'YYYY-MM' de uma data (Date ou 'YYYY-MM-DD'). */
+function mesDoLimite(d) {
+    if (d instanceof Date) return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    return String(d || '').slice(0, 7);
+}
+
+/** Limite que vale no mês ('YYYY-MM'): o da última mudança feita até ele; null = sem limite. */
+function limiteNoMes(limites, mes) {
+    let vigente = null;
+    [...(limites || [])].sort((a, b) => String(a.desde).localeCompare(String(b.desde))).forEach(l => {
+        if (String(l.desde) <= mes) vigente = Number(l.valor) > 0 ? Number(l.valor) : null;
+    });
+    return vigente;
+}
+
+/** Histórico novo ao pôr `valor` (0/null = sem limite) a partir de `mes`. Mudanças já marcadas para meses seguintes
+ *  continuam valendo a partir delas; se o valor for o mesmo que já valia, não cria entrada. */
+function definirLimiteDesde(limites, mes, valor) {
+    const lista = (limites || []).filter(l => String(l.desde) !== mes);
+    const v = Number(valor) > 0 ? Math.round(Number(valor) * 100) / 100 : null;
+    if (limiteNoMes(lista, mes) !== v) lista.push({ desde: mes, valor: v });
+    return lista.sort((a, b) => String(a.desde).localeCompare(String(b.desde)));
 }
 
 /** O item já valia nessa data? Ativo (ou sem data de desativação) vale sempre; inativo vale até o dia em que foi desativado.
