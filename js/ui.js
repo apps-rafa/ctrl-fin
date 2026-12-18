@@ -1157,7 +1157,8 @@ function _subgrupoUnico(nome, its, cor, totalRef, conteudo) {
  *  primeiro) em vez de cronológico — cartõezinhos colapsáveis, fechados por
  *  padrão, com contagem e % (igual ao grupo de fora). */
 function _renderItensSubagrupados(itens, tipoUI, dimCfg, abertos, chavePrefixo, totalRef, baseOpts = {}, extraIrmaos = 0) {
-    const valorDe = t => (t.valorMes != null ? t.valorMes : t.valor) || 0;
+    // receita dentro de uma lista de despesas (extrato anual: "Abate de") desconta
+    const valorDe = t => (tipoUI === 'saida' && t.tipoUI === 'entrada' ? -1 : 1) * ((t.valorMes != null ? t.valorMes : t.valor) || 0);
     const mapa = new Map();
     itens.forEach(t => {
         const k = dimCfg.chaveDe(t) || dimCfg.semChave;
@@ -1268,6 +1269,7 @@ let _proximasCtx = [];
  * opts.semRelogio: não mostra o ⏰ de "ainda não aconteceu" (a aba Próximos só tem esses).
  */
 function gerarHTMLTransacao(trans, tipo, opts = {}) {
+    if (trans.tipoUI) tipo = trans.tipoUI; // extrato anual mistura receitas ("Abate de") numa lista de despesa
     const ehParcela = !!trans.parcelasTotal;
     const ehOriginal = ehParcela && trans.parcelaNum === 1;
     // Parcelada: valor da parcela / valor total da compra (ex.: "R$ 15 / 45").
@@ -1364,7 +1366,7 @@ function gerarHTMLTransacao(trans, tipo, opts = {}) {
     }
     // Nome longo de categoria: no celular mostra a versão abreviada (o nome
     // completo continua no title) pra o chip não empurrar a linha pra baixo.
-    const catChip = (!opts.semCategoriaChip && trans.categoria)
+    const catChip = ((!opts.semCategoriaChip || trans.comChipCategoria) && trans.categoria)
         ? chip(corDaCategoria(trans.categoria, (tipo === 'entrada' && !_ehEstornoCartao(trans)) ? 'entradas' : 'saidas'), _htmlNomeCategoriaChip(trans.categoria)) : '';
     // Racha/Reembolso/Estorno com "Abate de": o chip da despesa abatida vem junto (é nela que o valor conta no limite)
     const abateChip = trans.categoriaAbatida

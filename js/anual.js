@@ -127,7 +127,7 @@ function _transacoesDoFiltro(ano) {
         // por categoria: o que tem "Abate de" aparece no extrato da despesa abatida (com +), não no da receita
         if (agrupar === 'categoria' && t.tipo === 'entradas' && t.categoria_abatida) {
             if (estadoAnual.filtroTipo === 'saidas' && t.categoria_abatida === estadoAnual.filtro)
-                itens.push({ ...t, categoriaAbatida: t.categoria_abatida, tipoUI: 'entrada' });
+                itens.push({ ...t, categoriaAbatida: t.categoria_abatida, tipoUI: 'entrada', comChipCategoria: true }); // chips "Reembolso" + "Saúde"
             continue;
         }
         if (nomeLinha !== estadoAnual.filtro) continue;
@@ -154,7 +154,9 @@ function _renderExtratoFiltro(ano) {
     const tipoUI = estadoAnual.filtroTipo === 'entradas' ? 'entrada' : 'saida';
     const { foco, agrupar } = estadoAnual;
     const periodo = foco !== null && foco !== undefined ? MESES_ANUAL_LONGO[foco] : String(ano);
-    const totalAbs = itens.reduce((a, t) => a + Math.abs(Number(t.valor) || 0), 0);
+    // Somas com sinal: no extrato de uma despesa, o que tem "Abate de" (receita) desconta — bate com a tabela
+    const valorSinal = t => (estadoAnual.filtroTipo === 'saidas' && t.tipo === 'entradas' ? -1 : 1) * Math.abs(Number(t.valor) || 0);
+    const totalAbs = itens.reduce((a, t) => a + valorSinal(t), 0);
     const cor = _corDoNomeAnual(estadoAnual.filtro, estadoAnual.filtroTipo);
     const opts = agrupar === 'categoria' ? { semCategoriaChip: true } : { semMetodoChip: true };
     _transacoesExtra = itens; // editar/excluir (js/ui.js) procuram o lançamento aqui, pois ele pode ser de qualquer mês
@@ -173,7 +175,7 @@ function _renderExtratoFiltro(ano) {
     const mesesOrdem = [...porMes.keys()].sort((a, b) => b - a);
     const corpo = mesesOrdem.map(m => {
         const lista = porMes.get(m);
-        const tot = lista.reduce((a, t) => a + Math.abs(Number(t.valor) || 0), 0);
+        const tot = lista.reduce((a, t) => a + valorSinal(t), 0);
         const chave = `${ano}|${estadoAnual.filtro}|${m}`;
         const aberto = !!abertos[m]; // nenhum grupo nasce aberto
         return `
