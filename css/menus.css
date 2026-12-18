@@ -143,7 +143,7 @@
 .menu-secao-topo .menu-acoes-linha { margin: 0; flex: none; }
 
 /* "A→Z" tem texto, não cabe no círculo do "+" — vira uma pílula discreta.
-   Precisa de 2 classes (mesmo peso de ".cat-coluna-topo .h3-add") pra não
+   Precisa de 2 classes (mais peso que o ".h3-add" genérico) pra não
    perder a caixa/fonte de volta pro tamanho do "+" dentro dessa seção. */
 .h3-add.h3-az {
   width: auto;
@@ -183,59 +183,6 @@
 .btn-mini-seta:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
 .btn-mini-seta:disabled { opacity: .3; cursor: default; }
 
-/* Categorias: Despesa | Receita lado a lado */
-.menu-section--cols {
-  display: flex;
-  gap: .6rem;
-  align-items: flex-start;
-}
-.cat-coluna {
-  flex: 1 1 0;
-  min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
-.cat-coluna > summary.cat-coluna-topo {
-  list-style: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: .4rem .5rem;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-}
-.cat-coluna[open] > summary.cat-coluna-topo { border-bottom: 1px solid var(--border); }
-.cat-coluna > summary::-webkit-details-marker { display: none; }
-.cat-coluna > summary::before {
-  content: "▸";
-  font-size: 1.2rem;
-  line-height: 1;
-  color: var(--text-muted);
-}
-.cat-coluna[open] > summary::before { content: "▾"; }
-.cat-coluna-topo .cat-subgrupo-titulo { flex: 1; min-width: 0; }
-.cat-coluna-topo .h3-add {
-  margin-left: 0;
-  width: 1.25rem;
-  height: 1.25rem;
-  font-size: .85rem;
-  flex: none;
-}
-/* A pílula "A→Z" não segue o círculo do "+" nem aqui dentro do summary */
-.cat-coluna-topo .h3-add.h3-az {
-  width: auto;
-  height: auto;
-  padding: .1rem .35rem;
-  font-size: .58rem;
-}
-.cat-coluna .menu-list {
-  margin: 0;
-  padding: .35rem;
-  max-height: 320px;
-}
 /* Ações de cada item (cor / editar / ativar-desativar / remover): mesmo
    tamanho pros 4, em qualquer lista (Categorias em 2 colunas, Métodos,
    Recorrências, mobile...) — antes cada contexto tinha o seu próprio
@@ -251,27 +198,6 @@
   font-size: .8rem;
 }
 
-/* Ícones/ações menores e mais juntos quando em 2 colunas */
-.menu-section--cols .menu-item {
-  padding: .25rem .35rem;
-  gap: .25rem;
-}
-.menu-section--cols .item-nome { font-size: .76rem; }
-.menu-section--cols .item-descricao { font-size: 10.5px; }
-.menu-section--cols .item-actions { gap: 1px; }
-.menu-section--cols .item-status { display: none; }
-
-/* Mesmo ponto em que as sub-abas viram 3 colunas (700px, ver acima) —
-   Receita/Despesa lado a lado já ficam espremidas demais nessa largura,
-   então empilham (1 por linha, 100% da largura) junto. */
-@media (max-width: 700px) {
-  /* align-items:flex-start (regra de cima, pro layout lado a lado — não
-     estica a ALTURA das colunas) passa a valer pra LARGURA quando a
-     direção vira column (eixo cruzado gira de vertical pra horizontal) —
-     sem "stretch" aqui, "Receita"/"Despesa" encolhiam pro tamanho do
-     conteúdo em vez de ocupar 100% da largura. */
-  .menu-section--cols { flex-direction: column; align-items: stretch; }
-}
 
 .menu-list {
   display: flex;
@@ -1151,7 +1077,6 @@ summary [role="button"] { font-family: Arial; text-align: center; }
    caractere "+" da fonte nunca ficava centralizado na vertical. O texto do
    botão fica escondido (font-size:0), só continua lá pra leitores de tela. */
 .h3-add:not(.h3-az),
-.cat-coluna-topo .h3-add:not(.h3-az),
 .btn-mini-add {
   font-size: 0 !important;
   line-height: 0;
@@ -1164,7 +1089,6 @@ summary [role="button"] { font-family: Arial; text-align: center; }
   background-position: center !important;
   background-size: 46% 2px, 2px 46% !important;
 }
-.cat-coluna-topo .h3-add:not(.h3-az) { background-size: 50% 1.5px, 1.5px 50% !important; }
 
 /* Contas Pluggy: layout mobile — ícones de ação alinhados ao topo do card;
    campo "Forma de pagamento" empilha (select em cima, botão + embaixo, 100%
@@ -1353,45 +1277,6 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .eml-rec { color: var(--text-muted); font-size: .8rem; }
 .eml-passos { margin: .2rem 0 .8rem 1.2rem; display: flex; flex-direction: column; gap: .3rem; color: var(--text-muted); font-size: .88rem; }
 
-/* Categorias > "Como o app sugere a categoria": grupos Despesas/Receitas, chips coloridos e editor de palavras-chave */
-.regras-cat {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
-.regras-cat > summary {
-  list-style: none;
-  cursor: pointer;
-  padding: .45rem .55rem;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-}
-.regras-cat > summary::-webkit-details-marker { display: none; }
-.regras-cat > summary::before { content: "▸"; margin-right: .35rem; color: var(--text-muted); }
-.regras-cat[open] > summary::before { content: "▾"; }
-.regras-cat[open] > summary { border-bottom: 1px solid var(--border); }
-.regras-cat-corpo { padding: .5rem .55rem .6rem; display: flex; flex-direction: column; gap: .45rem; }
-.regra-intro { margin: 0; }
-.regra-lermais > summary { display: inline; cursor: pointer; list-style: none; font-size: .72rem; color: var(--primary); text-decoration: underline; }
-.regra-lermais > summary::-webkit-details-marker { display: none; }
-.regra-lermais[open] > summary { margin-bottom: .3rem; }
-.regra-lermais p { margin: 0 0 .35rem; }
-.regra-grupo { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2, var(--surface)); }
-.regra-grupo > summary { list-style: none; cursor: pointer; padding: .4rem .55rem; font-size: 12.5px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: .35rem; }
-.regra-grupo > summary::-webkit-details-marker { display: none; }
-.regra-grupo > summary::before { content: "▸"; color: var(--text-muted); }
-.regra-grupo[open] > summary::before { content: "▾"; }
-.regra-grupo[open] > summary { border-bottom: 1px solid var(--border); }
-.regra-grupo-n { font-size: .65rem; font-weight: 600; color: var(--text-muted); }
-.regra-chips { display: flex; flex-wrap: wrap; gap: .3rem; padding: .5rem .55rem 0; }
-.regra-chip { border: 0; cursor: pointer; font-family: inherit; opacity: .85; }
-.regra-chip:hover { opacity: 1; }
-.regra-chip--sel { opacity: 1; outline: 2px solid var(--text); outline-offset: 1px; }
-.regra-editor-box { padding: .5rem .55rem .6rem; }
-.regra-editor-box > .menu-hint { margin: 0; }
-.regra-editor-tit { font-size: .74rem; color: var(--text-muted); margin-bottom: .35rem; }
-.regra-editor-tit b { color: var(--text); }
 .regra-palavras { display: flex; flex-wrap: wrap; gap: .25rem; margin-bottom: .45rem; }
 .regra-palavra { display: inline-flex; align-items: center; gap: .15rem; padding: .08rem .2rem .08rem .5rem; border-radius: 999px; background: var(--surface-3); color: var(--text); font-size: .72rem; }
 .regra-x { border: 0; background: transparent; color: var(--text-muted); cursor: pointer; font-size: .9rem; line-height: 1; padding: 0 .25rem; border-radius: 999px; }
@@ -1399,3 +1284,73 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .regra-nada { font-size: .72rem; color: var(--text-muted); }
 .regra-add { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
 .regra-input { flex: 1 1 11rem; min-width: 0; padding: .3rem .5rem; font-size: .78rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+
+/* ---------- Configurações > Categorias (js/categorias.js) ---------- */
+.cat-secao { display: flex; flex-direction: column; gap: .55rem; }
+.cat-secao > .cat-tipo-sel { flex: none; }
+/* "+ Nova categoria" e "A→Z": botões de ação sob o seletor, dividindo 100% da largura por igual */
+.cat-acoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+/* Botão de adicionar (tracejado, fundo transparente, negrito): não fica vermelho em cima do seletor colorido */
+.btn-tracejado {
+  display: inline-flex; align-items: center; justify-content: center; gap: .3rem;
+  width: 100%; box-sizing: border-box; padding: .5rem .7rem;
+  border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--radius-sm);
+  background: transparent; color: var(--text); font-size: .8rem; font-weight: 700; cursor: pointer;
+}
+.btn-tracejado:hover { border-color: var(--primary); color: var(--primary); }
+.btn-tracejado--leve { font-weight: 600; color: var(--text-muted); }
+.cat-lista { display: flex; flex-direction: column; gap: .4rem; }
+.cat-ver-mais { margin: 0; text-align: center; }
+.cat-linha { padding: .3rem .45rem; gap: .45rem; }
+/* setas de reordenar empilhadas: ▲ em cima, ▼ embaixo */
+.cat-linha .item-ordem { flex-direction: column; }
+.cat-linha-abrir {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: .55rem;
+  background: transparent; border: 0; padding: .15rem 0; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.cat-linha-abrir .item-info { display: flex; flex-direction: column; }
+.cat-linha-abrir .item-nome { color: var(--text); }
+.cat-linha-abrir .item-descricao { color: var(--text-muted); }
+.cat-linha-cor { flex: none; width: .95rem; height: .95rem; border-radius: 50%; box-shadow: 0 0 0 1px var(--border-strong, var(--border)); }
+.cat-linha-ir { flex: none; color: var(--text-muted); font-size: 1.2rem; line-height: 1; }
+.cat-linha-abrir:hover .cat-linha-ir { color: var(--primary); }
+.cat-inativas { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.cat-inativas > summary { list-style: none; cursor: pointer; padding: .4rem .55rem; font-size: 12.5px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: .35rem; }
+.cat-inativas > summary::-webkit-details-marker { display: none; }
+.cat-inativas > summary::before { content: "▸"; color: var(--text-muted); }
+.cat-inativas[open] > summary::before { content: "▾"; }
+.cat-inativas[open] > summary { border-bottom: 1px solid var(--border); }
+.cat-inativas > .cat-lista { padding: .4rem; }
+.cat-inativas-n { font-size: .65rem; font-weight: 600; color: var(--text-muted); }
+
+/* Página da categoria (como o formulário de lançamento) */
+.cat-pagina { display: flex; flex-direction: column; gap: .7rem; padding: .6rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.cat-pagina .form-header { display: flex; align-items: center; gap: .5rem; }
+.cat-pagina-titulo { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.cat-pagina-titulo .chip { font-size: .85rem; font-weight: 700; color: #fff; border-radius: 999px; }
+.cat-pagina-tipo { font-size: .75rem; color: var(--text-muted); }
+.cat-pagina label { display: block; font-size: .78rem; font-weight: 600; color: var(--text); margin-bottom: .25rem; }
+.cat-pagina input[type="text"] { width: 100%; box-sizing: border-box; }
+.cat-pagina input:disabled { opacity: .7; cursor: not-allowed; }
+.cat-campos-linha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+@media (max-width: 480px) { .cat-campos-linha { grid-template-columns: minmax(0, 1fr); } }
+/* 18 cores: uma linha no PC, duas de 9 no celular (bolinhas de tamanho contido, não esticam até a largura toda) */
+.cat-cores { grid-template-columns: repeat(18, minmax(0, 1fr)); max-width: 36rem; gap: .35rem; margin-bottom: .45rem; }
+@media (max-width: 600px) { .cat-cores { grid-template-columns: repeat(9, minmax(0, 1fr)); max-width: 20rem; } }
+.cat-cor-livre { max-width: 36rem; }
+.cat-cor-livre { display: flex; gap: .4rem; align-items: center; }
+.cat-cor-livre input[type="color"] { flex: none; width: 2.6rem; height: 2.2rem; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; cursor: pointer; }
+.cat-cor-livre .cor-aleatoria { margin-top: 0; flex: 1 1 auto; }
+.cat-palavras .menu-hint { margin: 0 0 .4rem; }
+/* Salvar · Desativar · Remover: 100% da largura, divididos por igual */
+.cat-pagina-acoes { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .5rem; margin-top: .2rem; }
+.cat-pagina-acoes > button { width: 100%; min-width: 0; margin: 0; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; padding: .55rem .4rem; font-size: .85rem; white-space: nowrap; }
+.cat-pagina-acoes > .btn-cancelar { border: 1px solid var(--border-strong, var(--border)); border-radius: var(--radius); color: var(--text); background: transparent; }
+/* palavra nova: o campo ocupa a linha; "+ Adicionar" e "↺ Padrão" dividem a linha de baixo por igual */
+.cat-palavra-add { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: minmax(0, 3fr); }
+.cat-palavra-add > .mini-btn { white-space: nowrap; }
+@media (max-width: 480px) { .cat-palavra-add { grid-auto-flow: row; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); } .cat-palavra-add > .regra-input { grid-column: 1 / -1; } }
+.cat-btn-remover:hover { color: var(--despesa-text, #ef4444); border-color: var(--despesa-text, #ef4444); }
+/* campo obrigatório: asterisco vermelho; vazio ao salvar fica marcado */
+.obrig { color: #EF4444; font-weight: 700; }
+.campo-invalido { border-color: #EF4444 !important; box-shadow: 0 0 0 2px rgba(239, 68, 68, .25); }

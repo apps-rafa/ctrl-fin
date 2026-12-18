@@ -13,39 +13,10 @@ async function recarregarMenus() {
   atualizarUI();           // reaplica cores nas listas
 }
 
-/** Aba Categorias (duas colunas: Receita e Despesa). */
-function htmlSecaoCategorias(estadoAberto) {
+/** Aba Categorias: o conteúdo (lista ou a página de uma categoria) é desenhado por js/categorias.js. */
+function htmlSecaoCategorias() {
   return `
-      <div class="menu-section menu-section--cols" data-sub="cat" hidden>
-        <details class="cat-coluna" data-cat-tipo="entradas" ${estadoAberto.entradas ? 'open' : ''}>
-          <summary class="cat-coluna-topo">
-            <span class="cat-subgrupo-titulo"><svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--receita-text)" d="M12 20l-8-8h5V4h6v8h5z"/></svg> Receita</span>
-            <span role="button" tabindex="0" class="h3-add h3-az" onclick="event.preventDefault();event.stopPropagation();ordenarAlfabetico('categoriasReceita')" title="Ordenar de A a Z">A→Z</span>
-            <span role="button" tabindex="0" class="h3-add" onclick="event.preventDefault();event.stopPropagation();abrirNovaCategoria('entradas')" title="Nova categoria de receita">+</span>
-          </summary>
-          <div class="menu-list" id="categoriasReceitaList"></div>
-        </details>
-        <details class="cat-coluna" data-cat-tipo="saidas" ${estadoAberto.saidas ? 'open' : ''}>
-          <summary class="cat-coluna-topo">
-            <span class="cat-subgrupo-titulo"><svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--despesa-text)" d="M12 4l8 8h-5v8h-6v-8H4z"/></svg> Despesa</span>
-            <span role="button" tabindex="0" class="h3-add h3-az" onclick="event.preventDefault();event.stopPropagation();ordenarAlfabetico('categoriasDespesa')" title="Ordenar de A a Z">A→Z</span>
-            <span role="button" tabindex="0" class="h3-add" onclick="event.preventDefault();event.stopPropagation();abrirNovaCategoria('saidas')" title="Nova categoria de despesa">+</span>
-          </summary>
-          <div class="menu-list" id="categoriasDespesaList"></div>
-        </details>
-      </div>
-  `;
-}
-
-/** Aba Categorias, parte de baixo: tabela (só leitura) das palavras que fazem o app e o bot sugerirem cada categoria. */
-function htmlSecaoRegrasCategoria(estadoAberto) {
-  return `
-      <div class="menu-section" data-sub="cat" hidden>
-        <details class="regras-cat" id="regrasCatDetalhes" ${estadoAberto.regras ? 'open' : ''}>
-          <summary>🪄 Como o app sugere a categoria</summary>
-          <div id="regrasCatCorpo" class="regras-cat-corpo"></div>
-        </details>
-      </div>
+      <div class="menu-section cat-secao" data-sub="cat" hidden id="secCategorias"></div>
   `;
 }
 
@@ -255,13 +226,11 @@ async function carregarAbaMenus() {
   }
 
   // innerHTML é recriado do zero a cada chamada (adicionar/reordenar item
-  // chama recarregarMenus()) — sem isso, os <details> das colunas de
-  // categoria e dos grupos de feriado voltavam sempre pro estado fechado
-  // (padrão de um <details> novo), mesmo que o usuário tivesse aberto.
+  // chama recarregarMenus()) — sem isso, os <details> dos grupos de feriado
+  // voltavam sempre pro estado fechado (padrão de um <details> novo).
   const estadoAberto = {};
-  document.querySelectorAll(`${SELECTORS.menusContainer} details[data-cat-tipo], ${SELECTORS.menusContainer} details[data-fer-cat]`)
-    .forEach(d => { estadoAberto[d.dataset.catTipo || `fer-${d.dataset.ferCat}`] = d.open; });
-  estadoAberto.regras = !!document.querySelector(`${SELECTORS.menusContainer} #regrasCatDetalhes[open]`);
+  document.querySelectorAll(`${SELECTORS.menusContainer} details[data-fer-cat]`)
+    .forEach(d => { estadoAberto[`fer-${d.dataset.ferCat}`] = d.open; });
 
   document.querySelector(SELECTORS.menusContainer).innerHTML = `
     <div class="menus-gerenciamento">
@@ -281,9 +250,7 @@ async function carregarAbaMenus() {
         </div>
       </div>
 
-      ${htmlSecaoCategorias(estadoAberto)}
-
-      ${htmlSecaoRegrasCategoria(estadoAberto)}
+      ${htmlSecaoCategorias()}
 
       ${htmlSecaoFormasDePagamento()}
 
@@ -303,10 +270,6 @@ async function carregarAbaMenus() {
   configurarSubtabsConfig();
   _aplicarSubConfig(subConfigAtiva);
 
-  // "Estorno" só aparece a partir do primeiro cartão de crédito ativo
-  const temCartao = (menus.metodos || []).some(m => m.metodoKind === 'Crédito' && m.status === 'Ativo');
-  renderizarItemsMenu('Categoria', 'categoriasDespesaList', (menus.categoriasDespesa || []).filter(c => c.nome !== CATEGORIA_ESTORNO || temCartao), 'categoriasDespesa');
-  renderizarItemsMenu('Categoria', 'categoriasReceitaList', menus.categoriasReceita, 'categoriasReceita');
   renderizarItemsMenu('Método', 'metodosList', menus.metodos, 'metodos');
 
   feriadosAnoView = (typeof estadoApp !== 'undefined' && estadoApp.mesAtual)
@@ -325,7 +288,7 @@ async function carregarAbaMenus() {
   }
 
   iniciarPluggy();
-  carregarModulo('regras-categoria').then(() => iniciarRegrasCategoria()).catch(err => mostrarNotificacao(err.message, 'erro'));
+  carregarModulo('categorias').then(() => iniciarCategorias()).catch(err => mostrarNotificacao(err.message, 'erro'));
   carregarModulo('dados').then(() => iniciarDados()).catch(err => mostrarNotificacao(err.message, 'erro'));
   carregarModulo('push').then(() => iniciarPush()).catch(err => mostrarNotificacao(err.message, 'erro'));
   carregarModulo('emails-contas').then(() => iniciarEmailsContas()).catch(err => mostrarNotificacao(err.message, 'erro'));
