@@ -1350,7 +1350,8 @@ function gerarHTMLTransacao(trans, tipo, opts = {}) {
     // Chip de método (visão "Por método" não mostra — já é a dimensão que agrupa)
     let metaChip = '';
     // Receita não tem forma de pagamento: o chip (ex.: PIX) fica escondido; só estorno de cartão mostra o cartão
-    if (!opts.semMetodoChip && !(tipo === 'entrada' && !_ehEstornoCartao(trans))) {
+    // (no extrato anual de uma despesa, o Racha/Reembolso com "Abate de" mostra a forma, como as despesas ao lado)
+    if (!opts.semMetodoChip && !(tipo === 'entrada' && !_ehEstornoCartao(trans) && !trans.comChipCategoria)) {
         if (trans.metodo) {
             // Encolhe em telas estreitas (CSS troca qual span aparece) —
             // "Crédito Bradesco" -> "CC Bradesco" -> "CC Brad.".
@@ -1369,7 +1370,8 @@ function gerarHTMLTransacao(trans, tipo, opts = {}) {
     const catChip = ((!opts.semCategoriaChip || trans.comChipCategoria) && trans.categoria)
         ? chip(corDaCategoria(trans.categoria, (tipo === 'entrada' && !_ehEstornoCartao(trans)) ? 'entradas' : 'saidas'), _htmlNomeCategoriaChip(trans.categoria)) : '';
     // Racha/Reembolso/Estorno com "Abate de": o chip da despesa abatida vem junto (é nela que o valor conta no limite)
-    const abateChip = trans.categoriaAbatida
+    // (no extrato filtrado pela própria categoria abatida, ele some: é a mesma em todas as linhas)
+    const abateChip = trans.categoriaAbatida && !(opts.semCategoriaChip && trans.comChipCategoria)
         ? `<span class="chip" style="background:${corDaCategoria(trans.categoriaAbatida, 'saidas')}" title="Abate de ${escaparHtml(trans.categoriaAbatida)}">${_htmlNomeCategoriaChip(trans.categoriaAbatida)}</span>` : '';
     // A linha da descrição existe sempre (a 2ª linha do lançamento), mesmo em branco: assim todos os lançamentos têm a mesma estrutura/altura
     const descTxt = `<span class="despesa-desc${trans.descricao ? '' : ' despesa-desc--vazia'}">${recNaDesc ? seloRec : ''}${trans.descricao ? escaparHtml(trans.descricao) : '&nbsp;'}</span>`;
