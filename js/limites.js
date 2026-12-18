@@ -50,8 +50,28 @@ function limitesDescartarRascunho() {
     _limEstado.ordem = null; // entrou na página: ordena de novo
     _limEstado.proposta = null;
     _limEstado.passos = [];
-    _limEstado.meta = '';
+    _limEstado.meta = null; // volta ao "quero que sobre" guardado
     _limEstado.aberta = null;
+}
+
+/** O "quero que sobre" guardado que vale no mês em exibição (0 sem meta). */
+function _limMetaSalva() {
+    return limiteNoMes(_limEstado.metas || [], _limEstado.mes) || 0;
+}
+
+/** O valor do campo "quero que sobre", em reais. */
+function _limMetaNum() {
+    const c = String(_limEstado.meta ?? '').replace(/\D/g, '');
+    return c ? parseInt(c, 10) / 100 : 0;
+}
+
+/** Guarda o "quero que sobre" do mês em exibição (e dos seguintes), se mudou. Mês que já passou não muda. */
+async function _limGuardarMeta(valor) {
+    const mes = _limEstado.mes;
+    if (_limTrancado() || Math.round((valor || 0) * 100) === Math.round(_limMetaSalva() * 100)) return false;
+    await salvarMetaSobraAPI(mes, valor);
+    _limEstado.metas = (_limEstado.metas || []).filter(m => m.desde !== mes).concat({ desde: mes, valor: valor > 0 ? valor : null });
+    return true;
 }
 
 /** Abre (ou recarrega) a página: busca as categorias e o gasto do mês da barra do topo. */
@@ -60,14 +80,15 @@ async function abrirLimites() {
     if (!sec) return;
     const data = estadoApp.mesAtual || new Date();
     const mes = mesDoLimite(data);
-    if (_limEstado.mes !== mes) { _limEstado.rascunho = {}; _limEstado.itens = null; _limEstado.aberta = null; _limEstado.historico = null; _limEstado.meta = ''; _limEstado.proposta = null; _limEstado.passos = []; _limEstado.ordem = null; }
+    if (_limEstado.mes !== mes) { _limEstado.rascunho = {}; _limEstado.itens = null; _limEstado.aberta = null; _limEstado.historico = null; _limEstado.meta = null; _limEstado.proposta = null; _limEstado.passos = []; _limEstado.ordem = null; }
     _limEstado.mes = mes;
     if (!_limEstado.itens) sec.innerHTML = _limHtmlTopo() + '<p class="menu-hint">Calculando os limites do mês</p>';
-    const [menus, lancs, historico] = await Promise.all([
+    const [menus, lancs, historico, metas] = await Promise.all([
         carregarMenusCompleto(),
         carregarLancamentosPorDataAPI(data.getMonth() + 1, data.getFullYear()),
         // mês que já passou não muda: sem sugestão
-        _limTrancado() ? null : carregarGastoMesesAnterioresAPI(data.getMonth() + 1, data.getFullYear(), LIM_MESES_SUGESTAO)
+        _limTrancado() ? null : carregarGastoMesesAnterioresAPI(data.getMonth() + 1, data.getFullYear(), LIM_MESES_SUGESTAO),
+        carregarMetasSobraAPI()
     ]);
     _limEstado.historico = historico;
     const gasto = somarGastoPorCategoria(lancs || []);
@@ -75,6 +96,8 @@ async function abrirLimites() {
     if (_limEstado.mes !== mes || !menus) return; // trocou de mês no meio do caminho
     _limEstado.itens = menus.categoriasDespesa.filter(c => c.nome !== CATEGORIA_ESTORNO);
     _limEstado.gasto = gasto;
+    _limEstado.metas = metas || [];
+    if (_limEstado.meta == null) { const s = _limMetaSalva(); _limEstado.meta = s > 0 ? formatarValorParaCampo(s) : ''; }
     // veio de uma pílula do dashboard: abre os lançamentos dessa categoria e rola até ela
     const alvo = typeof limitesAbrirCategoria !== 'undefined' ? limitesAbrirCategoria : null;
     const itemAlvo = alvo && _limEstado.itens.find(i => i.nome === alvo);
@@ -269,7 +292,7 @@ function _limDistribuirFolga() {
 /** O texto embaixo de "Propor limites". A sobra vem do resumo de agora (é o Livre do card), então acompanha os ajustes feitos à mão. */
 function _limHtmlMetaRes(r) {
     const p = _limEstado.proposta;
-    if (!p) return '';
+    if (!p) return _limHtmlMetaPrevisao(r);
     if (!p.desejado) return p.html; // erro: não houve proposta
     const livre = (r || _limResumo(_limLinhas())).livre;
     const fmt = v => formatarMoeda(v);
@@ -291,6 +314,17 @@ function _limHtmlMetaRes(r) {
     }
     if (p.cabe) return msg('ok', `${voltou}Cabe sem cortar: com as sugestões, ${sobra}. Confira e toque em Salvar limites.`);
     return p.html;
+}
+
+/** Sem proposta em andamento (inclusive depois de salvar): a meta e quanto sobra com os limites de agora, sempre à vista. */
+function _limHtmlMetaPrevisao(r) {
+    const desejado = _limMetaNum();
+    if (!(desejado > 0)) return '';
+    const livre = (r || _limResumo(_limLinhas())).livre;
+    const fmt = v => formatarMoeda(v);
+    const dif = Math.round((livre - desejado) * 100) / 100;
+    const comoFica = Math.abs(dif) < 1 ? 'bem na meta' : dif > 0 ? `${fmt(dif)} acima da meta` : `faltam ${fmt(-dif)}`;
+    return `<p class="lim-meta-msg lim-meta-msg--${dif > -1 ? 'ok' : 'alerta'}">Meta: sobrar ${fmt(desejado)} · com os limites de agora sobram ${fmt(livre)} (${comoFica}).</p>`;
 }
 
 /** Mexeu num limite depois de propor: os avisos de corte saem e o texto passa a mostrar quanto sobra com os ajustes. */
@@ -341,6 +375,8 @@ function _limPropor() {
     }
     _limEstado.meta = input.value;
     _limEstado.proposta = { html, cortes, cabe, desejado: res.ok ? desejado : 0 };
+    // propôs: o "quero que sobre" fica guardado (volta preenchido na próxima visita, no celular e no PC)
+    if (res.ok) _limGuardarMeta(desejado).catch(e => { console.error('Erro ao guardar o "quero que sobre":', e); mostrarNotificacao('Não deu para guardar o "quero que sobre"', 'erro'); });
     _limDesenhar();
 }
 
@@ -500,10 +536,25 @@ async function _limSalvar() {
     const mes = _limEstado.mes;
     const mudancas = (_limEstado.itens || []).filter(item => item.linha in _limEstado.rascunho
         && (_limEstado.rascunho[item.linha] || null) !== limiteNoMes(item.limites, mes));
-    if (!mudancas.length) { mostrarNotificacao('Nenhum limite mudou', 'info'); return; }
+    const metaMudou = !_limTrancado() && Math.round(_limMetaNum() * 100) !== Math.round(_limMetaSalva() * 100);
+    if (!mudancas.length && !metaMudou) { mostrarNotificacao('Nenhum limite mudou', 'info'); return; }
     const btns = document.querySelectorAll('#limitesPagina [data-lim-salvar]'); // o da barra fixa do topo
     btns.forEach(b => { b.disabled = true; });
+    if (!mudancas.length) { // só o "quero que sobre" mudou
+        try {
+            await _limGuardarMeta(_limMetaNum());
+            mostrarNotificacao(_limMetaNum() > 0 ? '"Quero que sobre" guardado' : '"Quero que sobre" apagado', 'sucesso');
+            _limEstado.proposta = null;
+            _limDesenhar();
+        } catch (error) {
+            console.error('Erro ao guardar o "quero que sobre":', error);
+            mostrarNotificacao('Erro ao guardar o "quero que sobre"', 'erro');
+        }
+        btns.forEach(b => { b.disabled = false; });
+        return;
+    }
     try {
+        if (metaMudou) await _limGuardarMeta(_limMetaNum());
         for (const item of mudancas) {
             const limites = definirLimiteDesde(item.limites, mes, _limEstado.rascunho[item.linha]);
             const { error } = await sb.from('menu_itens').update({ limites }).eq('id', item.linha);
@@ -534,6 +585,7 @@ function iniciarLimites() {
         else if ('limMeta' in e.target.dataset) {
             mascaraValorMoeda(e.target); _limEstado.meta = e.target.value;
             sec.querySelectorAll('[data-lim-meta]').forEach(i => { if (i !== e.target) i.value = e.target.value; }); // o da barra fixa e o de baixo
+            if (!_limEstado.proposta) { const res = document.getElementById('limMetaRes'); if (res) res.innerHTML = _limHtmlMetaRes(); } // a previsão acompanha o que se digita
         }
     });
     // ao rolar o topo do app encolhe (com transição) e a barra fixa desce junto: confere de novo no fim

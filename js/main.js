@@ -112,8 +112,19 @@ function configurarGutterScroll() {
 function configurarAlturaTopo() {
     const topo = document.querySelector('.topo');
     if (!topo) return;
-    const sincronizar = () =>
-        document.documentElement.style.setProperty('--altura-topo', topo.offsetHeight + 'px');
+    // O topo é sticky (ocupa lugar na página): quando ele cresce ou encolhe (o resumo compacto que aparece ao rolar, o
+    // aviso de pendências), tudo o que está embaixo anda junto. O Chrome compensa sozinho (overflow-anchor); o Safari do
+    // iPhone não, e a lista pulava 84px ao abrir/fechar o olhinho ou trocar de página. Aqui a rolagem acompanha a
+    // diferença, antes de a tela ser desenhada, e o que você está vendo fica parado.
+    const nativo = window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto');
+    let altura = topo.offsetHeight;
+    const sincronizar = () => {
+        const nova = topo.offsetHeight;
+        document.documentElement.style.setProperty('--altura-topo', nova + 'px');
+        const d = nova - altura;
+        altura = nova;
+        if (d && !nativo && window.scrollY > 0) window.scrollTo({ top: window.scrollY + d, behavior: 'instant' });
+    };
     sincronizar();
     new ResizeObserver(sincronizar).observe(topo);
 }

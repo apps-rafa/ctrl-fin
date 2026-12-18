@@ -175,7 +175,10 @@ function ajustarFontesDashboard() {
     const corpo = document.body;
     const oculto = corpo.classList.contains('valores-ocultos');
     if (oculto) corpo.classList.remove('valores-ocultos');
+    // a medição tira a altura mínima do dashboard por um instante: perto do fim da página, o navegador podia puxar a rolagem
+    const y = window.scrollY;
     try { _ajustarFontesDashboard(); _igualarAlturaDashboard(); } finally { if (oculto) corpo.classList.add('valores-ocultos'); }
+    if (window.scrollY !== y) window.scrollTo({ top: y, behavior: "instant" });
 }
 /**
  * O card "Cartão virou" só aparece em alguns meses, e com ele o bloco de cards muda um pouco de altura (no PC os 3
@@ -449,6 +452,11 @@ function _ajustarDetalhe(el, variantes) {
     const aplicar = () => {
         const v = el._variantes;
         if (!v) { el.innerHTML = '\u00a0'; el.style.fontSize = ''; el._f = null; _unificarDetalhes(); return; }
+        const corpo = document.body, oculto = corpo.classList.contains('valores-ocultos');
+        if (oculto) corpo.classList.remove('valores-ocultos');
+        try { medir(v); } finally { if (oculto) corpo.classList.add('valores-ocultos'); }
+    };
+    const medir = v => {
         el.style.whiteSpace = 'nowrap';
         el.style.fontSize = '';
         const caixa = (el.closest('.linha') || el.parentElement).clientWidth;
@@ -496,9 +504,12 @@ async function atualizarFaixaLimites() {
     const limites = estadoApp.menus && estadoApp.menus.limites;
     const data = estadoApp.mesAtual || new Date();
     const mes = mesDoLimite(data);
-    const algum = Object.values(limites || {}).some(h => limiteNoMes(h, mes) > 0);
-    if (!algum) { box.hidden = true; box.innerHTML = ''; return; }
+    const comLimite = Object.values(limites || {}).filter(h => limiteNoMes(h, mes) > 0).length;
     const vez = ++_faixaLimitesVez;
+    if (!comLimite) { _esconderFaixa(box); return; }
+    // Enquanto o gasto do mês carrega, a faixa já ocupa o lugar (as pílulas de antes, apagadas, ou um esboço do
+    // mesmo tamanho): o "+ Lançamento" e as listas não pulam para baixo quando ela chega.
+    _reservarFaixa(box, comLimite);
     const gasto = await carregarGastoPorCategoriaAPI(data.getMonth() + 1, data.getFullYear());
     if (vez !== _faixaLimitesVez) return; // outra atualização começou no meio do caminho
     box._pilulas = pilulasLimites(limites, gasto, mes);
@@ -506,10 +517,63 @@ async function atualizarFaixaLimites() {
 }
 
 
+/** Mantém no lugar o que está na tela quando `el` muda de altura acima dele (a faixa que aparece ou some com a página
+ *  rolada). O Chrome já faz isso sozinho (overflow-anchor); o Safari do iPhone não, e o conteúdo pulava. */
+function manterRolagem(el, mudar) {
+    const nativo = window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto');
+    // a referência é o 1º elemento seguinte que rola com a página (a barra do "+ Lançamento" fica fixa no topo e não serve)
+    let ref = el && el.nextElementSibling;
+    while (ref && (ref.hidden || /sticky|fixed/.test(getComputedStyle(ref).position))) ref = ref.nextElementSibling;
+    if (nativo || !ref || window.scrollY <= 0 || el.getBoundingClientRect().top > window.innerHeight / 3) return mudar();
+    const antes = ref.getBoundingClientRect().top;
+    mudar();
+    const d = ref.getBoundingClientRect().top - antes;
+    if (d) window.scrollTo({ top: window.scrollY + d, behavior: "instant" }); // sem a rolagem suave do app: o ajuste não pode aparecer
+}
+
+/** Cancela a saída animada da faixa (o mês voltou a ter limites no meio dela). */
+function _pararSaidaFaixa(box) {
+    clearTimeout(box._saida); box._saida = 0;
+    box.classList.remove('faixa-saindo'); box.style.height = '';
+}
+
+/** Lugar reservado enquanto o gasto carrega: as pílulas de antes ficam, apagadas; sem elas, um esboço do mesmo tamanho. */
+function _reservarFaixa(box, n) {
+    _pararSaidaFaixa(box);
+    box.classList.add('faixa-carregando');
+    if (!box.hidden && box.children.length) return;
+    const cabem = _faixaCelular && _faixaCelular.matches ? 2 : 4;
+    manterRolagem(box, () => {
+        box.innerHTML = `<span class="lim-faixa-icone" aria-hidden="true">${ICONE_LIMITE}</span>`
+            + '<span class="lim-pilula lim-pilula--esboco" aria-hidden="true"><span class="lim-pilula-nome">&nbsp;</span></span>'.repeat(Math.max(1, Math.min(n, cabem)));
+        box.hidden = false;
+    });
+}
+
+/** Mês sem limites: a faixa encolhe numa transição curta em vez de sumir de uma vez (rolada para cima da tela, sai
+ *  na hora, com a rolagem compensada). */
+function _esconderFaixa(box) {
+    box.classList.remove('faixa-carregando');
+    box._pilulas = null;
+    if (box.hidden || box._saida) return;
+    const apagar = () => { _pararSaidaFaixa(box); box.hidden = true; box.innerHTML = ''; };
+    if (window.scrollY > 0 && box.getBoundingClientRect().top < window.innerHeight / 3) return manterRolagem(box, apagar);
+    box.style.height = box.getBoundingClientRect().height + 'px';
+    void box.offsetHeight; // o navegador registra a altura de partida antes de encolher
+    box.classList.add('faixa-saindo');
+    box._saida = setTimeout(apagar, 220);
+}
+
 function _desenharFaixaLimites() {
     const box = document.getElementById('faixaLimites');
     const lista = box && box._pilulas;
-    if (!lista || !lista.length) { if (box) { box.hidden = true; box.innerHTML = ''; } return; }
+    if (!lista || !lista.length) { if (box) _esconderFaixa(box); return; }
+    _pararSaidaFaixa(box);
+    box.classList.remove('faixa-carregando');
+    manterRolagem(box, () => _preencherFaixa(box, lista));
+}
+
+function _preencherFaixa(box, lista) {
     const cabem = _faixaCelular && _faixaCelular.matches ? 2 : 4;
     const mostra = lista.length > cabem ? lista.slice(0, cabem) : lista;
     const resto = lista.length - mostra.length;
