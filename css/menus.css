@@ -1478,17 +1478,13 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-sug-col { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .lim-usar-sug { width: 100%; padding: .5rem; border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
 .lim-usar-sug:hover { border-color: var(--primary); }
-/* Barra fixa do topo da página Limites: título e, embaixo, a linha "Quero que sobre" [valor] Propor · Distribuir folga ·
-   Desfazer · Salvar — sempre à mão ao rolar a lista. Embaixo do resumo fica só o resultado da proposta (.lim-meta). */
-.pagina-topo.lim-topo { flex-direction: column; align-items: stretch; gap: .45rem; container-type: inline-size; }
+/* Linha "Quero que sobre" [valor] Propor limites · Distribuir folga · Desfazer · Salvar: fica depois do gráfico do
+   resumo (.lim-meta). Ao rolar, quando ela some sob a barra fixa do topo, uma cópia compacta aparece embaixo do título
+   da barra (.lim-meta-linha--barra, com .lim-topo--meta, ver _limChecarMetaFixa em js/limites.js). */
+.pagina-topo.lim-topo { flex-direction: column; align-items: stretch; container-type: inline-size; }
 .lim-topo-titulo { margin: 0; flex-wrap: nowrap; }
 .lim-topo-titulo > span { flex: 1 1 auto; min-width: 0; }
 .lim-meta { display: flex; flex-direction: column; gap: .35rem; container-type: inline-size; }
-.lim-meta:not(:has(.lim-meta-linha)):has(#limMetaRes:empty) { display: none; } /* celular sem proposta: nada aqui */
-/* PC (a linha fica depois do gráfico): os botões crescem por igual até ocupar a largura toda */
-.lim-meta .lim-meta-botoes { display: contents; }
-.lim-meta .lim-meta-linha > button, .lim-meta .lim-meta-botoes > button { flex: 1 1 auto; }
-/* tudo numa linha: texto, campo e botões, à esquerda */
 .lim-meta-linha { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: .5rem; align-items: stretch; }
 .lim-meta-linha > label { align-self: center; flex: none; font-size: .8rem; font-weight: 600; color: var(--text); white-space: nowrap; }
 .lim-meta-linha > .lim-campo { flex: 0 1 8rem; min-width: 4.5rem; }
@@ -1506,17 +1502,43 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-salvar-topo .ico-disquete { margin-right: 0; }
 .lim-salvar-topo:hover:not(:disabled) { filter: brightness(1.1); }
 .lim-salvar-topo:disabled { opacity: .5; cursor: wait; }
-.lim-txt-curto { display: none; }
-/* sem espaço para os textos (celular, tablet estreito): botões só com o ícone, todos da mesma largura, e o campo
-   pega o que sobra — continua tudo numa linha, para a barra fixa não crescer */
-@container (max-width: 719px) {
-    .lim-meta-linha .lim-btn-txt { display: none; }
-    .lim-meta-linha > .lim-campo { flex: 1 1 auto; }
-    .lim-meta-linha > .lim-propor, .lim-meta-botoes > button { flex: none; min-width: 2.5rem; padding: .4rem .5rem; gap: .2rem; }
-    .lim-meta-linha svg { width: 1.2em; height: 1.2em; }
+.lim-txt-curto, .lim-folga-curto { display: none; }
+
+/* --- a linha de verdade, depois do gráfico (como sempre foi) --- */
+.lim-meta .lim-propor > svg, .lim-meta .lim-folga > svg { display: none; } /* só texto; Desfazer e Salvar com o ícone */
+/* cabe numa linha: os botões crescem por igual até ocupar a largura toda */
+@container (min-width: 681px) {
+    .lim-meta .lim-meta-botoes { display: contents; }
+    .lim-meta .lim-meta-linha > button, .lim-meta .lim-meta-botoes > button { flex: 1 1 auto; }
 }
-@container (max-width: 480px) { .lim-txt-longo { display: none; } .lim-txt-curto { display: inline; } .lim-meta-linha { gap: .4rem; } .lim-meta-botoes { gap: .4rem; } }
-@container (max-width: 330px) { .lim-meta-linha, .lim-meta-botoes { gap: .3rem; } .lim-meta-linha > .lim-propor, .lim-meta-botoes > button { min-width: 2.2rem; padding: .4rem .35rem; } .lim-meta-linha > .lim-campo { min-width: 4rem; } } /* celular bem estreito: cabe até com "2/3" na folga */
+/* não cabe (celular): "Quero que sobre" [valor] [Propor limites] em cima; Distribuir folga, Desfazer e Salvar embaixo, dividindo a largura */
+@container (max-width: 680px) {
+    .lim-meta .lim-meta-linha { flex-wrap: wrap; }
+    .lim-meta .lim-meta-linha > .lim-campo { flex: 1 1 6rem; }
+    .lim-meta .lim-meta-botoes { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (max-width: 400px) { .lim-meta .lim-folga-longo { display: none; } .lim-meta .lim-folga-curto { display: inline; } } /* "Distribuir folga 2/3" não cabe num terço */
+@container (max-width: 330px) { .lim-meta .lim-desfazer .lim-btn-txt { display: none; } }
+
+/* --- a cópia na barra fixa: por cima do conteúdo, logo embaixo do título (não empurra a página ao aparecer) --- */
+.lim-meta-linha--barra { display: none; }
+.lim-topo--meta > .lim-meta-linha--barra {
+    display: flex; position: absolute; top: 100%; left: 0; right: 0; padding: 0 0 .45rem;
+    background: var(--bg-gradient) fixed; border-bottom: 1px solid var(--border);
+}
+@container (min-width: 720px) {
+    .lim-meta-linha--barra .lim-meta-botoes { display: contents; }
+    .lim-meta-linha--barra > button, .lim-meta-linha--barra .lim-meta-botoes > button { flex: 1 1 auto; }
+}
+/* celular, tablet estreito: botões só com o ícone, todos da mesma largura, e o campo pega o que sobra — numa linha só */
+@container (max-width: 719px) {
+    .lim-meta-linha--barra .lim-btn-txt { display: none; }
+    .lim-meta-linha--barra > .lim-campo { flex: 1 1 auto; }
+    .lim-meta-linha--barra > .lim-propor, .lim-meta-linha--barra .lim-meta-botoes > button { flex: none; min-width: 2.5rem; padding: .4rem .5rem; gap: .2rem; }
+    .lim-meta-linha--barra svg { width: 1.2em; height: 1.2em; }
+}
+@container (max-width: 480px) { .lim-meta-linha--barra .lim-txt-longo { display: none; } .lim-meta-linha--barra .lim-txt-curto { display: inline; } .lim-meta-linha--barra, .lim-meta-linha--barra .lim-meta-botoes { gap: .4rem; } }
+@container (max-width: 330px) { .lim-meta-linha--barra, .lim-meta-linha--barra .lim-meta-botoes { gap: .3rem; } .lim-meta-linha--barra > .lim-propor, .lim-meta-linha--barra .lim-meta-botoes > button { min-width: 2.2rem; padding: .4rem .35rem; } .lim-meta-linha--barra > .lim-campo { min-width: 4rem; } } /* celular bem estreito: cabe até com "2/3" na folga */
 .lim-meta-msg { margin: .1rem 0 0; font-size: .76rem; line-height: 1.35; }
 .lim-meta-msg--ok { color: #22C55E; }
 .lim-meta-msg--alerta { color: #F59E0B; }

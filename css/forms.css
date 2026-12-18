@@ -564,8 +564,25 @@ button:has(> .ico-lapis:only-child):hover { color: var(--primary); }
 .categoria-par-item[hidden] { display: none; }
 .categoria-par-item > select { width: 100%; }
 /* "Não conta no limite" (só despesa): gasto pontual fora do limite da categoria */
-.fora-limite-grupo { margin: .1rem 0 .6rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem; }
+/* caixa, rótulo e dica centralizados na mesma linha (quebra embaixo do rótulo se não couber) */
+.fora-limite-grupo { margin: .1rem 0 .6rem; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; }
 .fora-limite-grupo[hidden] { display: none; }
-.fora-limite-check { display: flex; align-items: center; gap: .45rem; margin: 0; font-size: .85rem; font-weight: 600; cursor: pointer; }
-.fora-limite-check input { width: auto; margin: 0; }
-.fora-limite-dica { font-size: .75rem; color: var(--text-muted); }
+.fora-limite-check { display: inline-flex; align-items: center; gap: .5rem; margin: 0; font-size: .85rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
+.fora-limite-dica { font-size: .75rem; line-height: 1.2; color: var(--text-muted); }
+/* a caixa com o visual das outras do app (Pago/Recebido): cantos arredondados, ✓ desenhado, roxo quando marcada */
+.fora-limite-check input[type="checkbox"] {
+    -webkit-appearance: none; appearance: none; flex: none; display: inline-grid; place-content: center;
+    width: 1.1rem; height: 1.1rem; min-width: 0; margin: 0; padding: 0;
+    border: 1.5px solid var(--border-strong, #D1D5DB); border-radius: 6px; background: var(--surface); cursor: pointer;
+}
+.fora-limite-check input[type="checkbox"]::after {
+    content: ''; width: 1.1rem; height: 1.1rem; opacity: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.6l2.9 2.9 6-7' fill='none' stroke='%234F46E5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.fora-limite-check:hover input[type="checkbox"]::after { opacity: .45; }
+.fora-limite-check input[type="checkbox"]:checked { background: var(--primary); border-color: var(--primary); box-shadow: 0 0 0 2px rgba(129, 140, 248, .35); }
+.fora-limite-check input[type="checkbox"]:checked::after {
+    opacity: 1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.6l2.9 2.9 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.fora-limite-check input[type="checkbox"]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
