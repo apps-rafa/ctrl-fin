@@ -1483,8 +1483,11 @@ button.lim-nome:hover { color: var(--primary); }
 .pagina-topo.lim-topo { flex-direction: column; align-items: stretch; gap: .45rem; container-type: inline-size; }
 .lim-topo-titulo { margin: 0; flex-wrap: nowrap; }
 .lim-topo-titulo > span { flex: 1 1 auto; min-width: 0; }
-.lim-meta { display: flex; flex-direction: column; gap: .35rem; }
-.lim-meta:has(#limMetaRes:empty) { display: none; }
+.lim-meta { display: flex; flex-direction: column; gap: .35rem; container-type: inline-size; }
+.lim-meta:not(:has(.lim-meta-linha)):has(#limMetaRes:empty) { display: none; } /* celular sem proposta: nada aqui */
+/* PC (a linha fica depois do gráfico): os botões crescem por igual até ocupar a largura toda */
+.lim-meta .lim-meta-botoes { display: contents; }
+.lim-meta .lim-meta-linha > button, .lim-meta .lim-meta-botoes > button { flex: 1 1 auto; }
 /* tudo numa linha: texto, campo e botões, à esquerda */
 .lim-meta-linha { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: .5rem; align-items: stretch; }
 .lim-meta-linha > label { align-self: center; flex: none; font-size: .8rem; font-weight: 600; color: var(--text); white-space: nowrap; }

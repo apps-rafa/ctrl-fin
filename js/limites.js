@@ -140,12 +140,17 @@ function _limResumo(linhas) {
     return { receita, abatido, limites, gastoLim, dentro, cabe, excesso, semLimite, livre };
 }
 
-/** Barra fixa do topo: título e, com os limites carregados num mês aberto, a linha "Quero que sobre" … Salvar
- *  (fica sempre à mão ao rolar a lista; por isso não há mais o botão de salvar no fim da página). */
+/** Celular: a linha "Quero que sobre" … Salvar vai, só com ícones, para a barra fixa do topo. PC: fica depois do
+ *  gráfico do resumo, com os botões esticados até a largura toda. */
+const _limCelular = window.matchMedia ? window.matchMedia('(max-width: 760px)') : { matches: false };
+const _limMetaNoTopo = () => _limCelular.matches;
+
+/** Barra fixa do topo: título e, no celular, com os limites carregados num mês aberto, a linha "Quero que sobre" …
+ *  Salvar (sempre à mão ao rolar a lista; por isso não há mais o botão de salvar no fim da página). */
 function _limHtmlTopo(comMeta = false) {
     const mes = _limEstado.mes ? _limNomeMes(_limEstado.mes) : '';
     const titulo = `<div class="busca-ampla-resumo lim-topo-titulo"><b>${ICONE_LIMITE} Limites de ${_limEsc(mes)}</b><span>${_limTrancado() ? '🔒 mês encerrado' : ''}</span><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button></div>`;
-    return `<div class="pagina-topo lim-topo">${titulo}${comMeta && !_limTrancado() ? _limHtmlMetaLinha() : ''}</div>`;
+    return `<div class="pagina-topo lim-topo">${titulo}${comMeta && !_limTrancado() && _limMetaNoTopo() ? _limHtmlMetaLinha() : ''}</div>`;
 }
 
 const ICONE_PROPOR = '<svg viewBox="0 0 24 24" width="1.05em" height="1.05em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/></svg>';
@@ -183,8 +188,8 @@ function _limHtmlPct(l) {
     return l.limite > 0 ? `<span class="cat-uso-mini cat-uso--${l.nivel}">${l.pct}%</span>` : '';
 }
 
-/** Quanto quer que sobre: campo, Propor, Distribuir folga, Desfazer e Salvar — na barra fixa do topo. No celular
- *  o rótulo vira "Sobra" e os botões ficam só com o ícone, tudo numa linha. */
+/** Quanto quer que sobre: campo, Propor, Distribuir folga, Desfazer e Salvar. No celular (na barra fixa do topo) o
+ *  rótulo vira "Sobra" e os botões ficam só com o ícone, tudo numa linha. */
 function _limHtmlMetaLinha() {
     return `
         <div class="lim-meta-linha">
@@ -199,9 +204,9 @@ function _limHtmlMetaLinha() {
         </div>`;
 }
 
-/** O resultado da última proposta, embaixo do resumo (a linha do pedido fica na barra fixa do topo). */
+/** Depois do gráfico do resumo: a linha do pedido (no PC; no celular ela está na barra fixa) e o resultado da proposta. */
 function _limHtmlMeta() {
-    return `<div class="lim-meta"><div id="limMetaRes">${_limHtmlMetaRes()}</div></div>`;
+    return `<div class="lim-meta">${_limMetaNoTopo() ? '' : _limHtmlMetaLinha()}<div id="limMetaRes">${_limHtmlMetaRes()}</div></div>`;
 }
 
 /** Quanto sobra além do que você quer, depois de propor (0 sem proposta). */
@@ -510,6 +515,9 @@ async function _limSalvar() {
         btns.forEach(b => { b.disabled = false; });
     }
 }
+
+// passou da largura de celular para a de PC (ou o contrário): a linha do pedido muda de lugar
+if (_limCelular.addEventListener) _limCelular.addEventListener('change', () => { if (_limEstado.itens && document.getElementById('limitesPagina')?.offsetParent) _limDesenhar(); });
 
 let _limLigado = false;
 function iniciarLimites() {
