@@ -235,8 +235,12 @@ function ligarNavegacao() {
         const x = e.target.closest('[data-fechar-pagina]');
         if (!x) return;
         e.preventDefault(); e.stopPropagation();
-        if (x.closest('#resultadoBusca')) atualizarBuscaGlobal();
-        else fecharAbas();
+        if (x.closest('#resultadoBusca')) { atualizarBuscaGlobal(); return; }
+        // Volta para a página de onde veio (ex.: Limites aberta de Configurações → Categorias), como o toque de novo no botão da aba
+        const atual = x.closest('.tab-content')?.id;
+        const volta = _abaAnterior;
+        fecharAbas();
+        if (volta && volta !== atual) mudarAba(volta);
     }, true);
 
     // "✕" do formulário de lançamento: cancela a edição (voltando pra tela de
