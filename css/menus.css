@@ -1326,9 +1326,15 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .btn-tracejado--leve { font-weight: 600; color: var(--text-muted); }
 .cat-lista { display: flex; flex-direction: column; gap: .4rem; }
 .cat-ver-mais { margin: 0; text-align: center; }
-.cat-linha { padding: .3rem .45rem; gap: .45rem; }
-/* setas de reordenar empilhadas: ▲ em cima, ▼ embaixo */
-.cat-linha .item-ordem { flex-direction: column; }
+/* subtítulo discreto antes das inativas (que ficam sempre no fim) */
+.cat-subtitulo { margin: .35rem 0 0; font-size: .68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
+.cat-linha { padding: .3rem .45rem; gap: .45rem; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* ▲ em cima, alça de arrastar no meio, ▼ embaixo */
+.cat-linha .item-ordem { flex-direction: column; align-items: center; gap: 1px; }
+.cat-alca { display: flex; align-items: center; justify-content: center; width: 14px; height: 15px; color: var(--text-muted); cursor: grab; touch-action: none; }
+.cat-alca:hover { color: var(--text); }
+.cat-linha.cat-arrastando { position: relative; z-index: 5; border-color: var(--primary); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); transform: scale(1.015); background: var(--surface-2, var(--surface)); }
+.cat-arrastando-body, .cat-arrastando-body * { cursor: grabbing !important; }
 .cat-linha-abrir {
   flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: .55rem;
   background: transparent; border: 0; padding: .15rem 0; color: inherit; font: inherit; text-align: left; cursor: pointer;
@@ -1339,42 +1345,46 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .cat-linha-cor { flex: none; width: .95rem; height: .95rem; border-radius: 50%; box-shadow: 0 0 0 1px var(--border-strong, var(--border)); }
 .cat-linha-ir { flex: none; color: var(--text-muted); font-size: 1.2rem; line-height: 1; }
 .cat-linha-abrir:hover .cat-linha-ir { color: var(--primary); }
-.cat-inativas { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
-.cat-inativas > summary { list-style: none; cursor: pointer; padding: .4rem .55rem; font-size: 12.5px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: .35rem; }
-.cat-inativas > summary::-webkit-details-marker { display: none; }
-.cat-inativas > summary::before { content: "▸"; color: var(--text-muted); }
-.cat-inativas[open] > summary::before { content: "▾"; }
-.cat-inativas[open] > summary { border-bottom: 1px solid var(--border); }
-.cat-inativas > .cat-lista { padding: .4rem; }
-.cat-inativas-n { font-size: .65rem; font-weight: 600; color: var(--text-muted); }
 
 /* Página da categoria (como o formulário de lançamento) */
 .cat-pagina { display: flex; flex-direction: column; gap: .7rem; padding: .6rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
 .cat-pagina .form-header { display: flex; align-items: center; gap: .5rem; }
-.cat-pagina-titulo { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+/* nome + aviso de cor repetida: lado a lado no PC, o aviso desce para a linha de baixo no celular */
+.cat-pagina-titulo { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: .35rem .8rem; flex-wrap: wrap; }
+.cat-pagina-nome { display: inline-flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .cat-pagina-titulo .chip { font-size: .85rem; font-weight: 700; color: #fff; border-radius: 999px; }
 .cat-pagina-tipo { font-size: .75rem; color: var(--text-muted); }
+.cat-aviso-cor { font-size: .74rem; color: #F59E0B; line-height: 1.3; }
+.cat-aviso-cor b { color: var(--text); }
+.cat-aviso-cor[hidden] { display: none; }
+@media (max-width: 600px) { .cat-pagina-titulo .cat-aviso-cor { flex-basis: 100%; } }
 .cat-pagina label { display: block; font-size: .78rem; font-weight: 600; color: var(--text); margin-bottom: .25rem; }
 .cat-pagina input[type="text"] { width: 100%; box-sizing: border-box; }
 .cat-pagina input:disabled { opacity: .7; cursor: not-allowed; }
 .cat-campos-linha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
 @media (max-width: 480px) { .cat-campos-linha { grid-template-columns: minmax(0, 1fr); } }
-/* 18 cores: uma linha no PC, duas de 9 no celular (bolinhas de tamanho contido, não esticam até a largura toda) */
-.cat-cores { grid-template-columns: repeat(18, minmax(0, 1fr)); max-width: 36rem; gap: .35rem; margin-bottom: .45rem; }
-@media (max-width: 600px) { .cat-cores { grid-template-columns: repeat(9, minmax(0, 1fr)); max-width: 20rem; } }
-.cat-cor-livre { max-width: 36rem; }
-.cat-cor-livre { display: flex; gap: .4rem; align-items: center; }
-.cat-cor-livre input[type="color"] { flex: none; width: 2.6rem; height: 2.2rem; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; cursor: pointer; }
-.cat-cor-livre .cor-aleatoria { margin-top: 0; flex: 1 1 auto; }
+/* Cores: a fileira das bolinhas e a de baixo (cor livre + aleatória) têm sempre a mesma largura.
+   18 bolinhas numa linha no PC; no celular, menores e em duas linhas de 9. */
+.cat-cor-bloco { --bolinha: 1.3rem; display: inline-flex; flex-direction: column; gap: .45rem; max-width: 100%; }
+.cat-cores { display: grid; grid-template-columns: repeat(18, var(--bolinha)); gap: .4rem; margin: 0; }
+.cat-cores .cor-opcao { width: var(--bolinha); height: var(--bolinha); border-width: 1.5px; }
+.cat-cores .cor-opcao.sel { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--text); }
+@media (max-width: 600px) { .cat-cor-bloco { --bolinha: 1.15rem; } .cat-cores { grid-template-columns: repeat(9, var(--bolinha)); gap: .5rem; } }
+.cat-cor-livre { display: flex; gap: .4rem; align-items: stretch; min-width: 0; }
+.cat-cor-livre input[type="color"] { flex: none; width: 2.4rem; height: 1.9rem; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; cursor: pointer; }
+.cat-cor-livre .cor-aleatoria { margin-top: 0; flex: 1 1 0; min-width: 0; height: 1.9rem; font-size: .76rem; white-space: nowrap; overflow: hidden; }
 .cat-palavras .menu-hint { margin: 0 0 .4rem; }
-/* Salvar · Desativar · Remover: 100% da largura, divididos por igual */
-.cat-pagina-acoes { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .5rem; margin-top: .2rem; }
-.cat-pagina-acoes > button { width: 100%; min-width: 0; margin: 0; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; padding: .55rem .4rem; font-size: .85rem; white-space: nowrap; }
+/* palavra nova: "Adicionar" sempre ao lado do campo; sem espaço, vira só "+" */
+.cat-palavra-add { display: flex; gap: .35rem; align-items: stretch; container-type: inline-size; }
+.cat-palavra-add > .regra-input { flex: 1 1 auto; min-width: 0; }
+.cat-palavra-add > .mini-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; white-space: nowrap; font-weight: 700; min-width: 2.1rem; }
+@container (max-width: 300px) { .cat-add-txt { display: none; } }
+/* Salvar · Desativar · Remover: 100% da largura, divididos por igual; sem largura, ficam só os ícones */
+.cat-pagina-acoes { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .5rem; margin-top: .2rem; container-type: inline-size; }
+.cat-pagina-acoes > button { width: 100%; min-width: 0; margin: 0; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; padding: .55rem .4rem; font-size: .85rem; white-space: nowrap; }
+.cat-pagina-acoes > button svg { flex: none; }
 .cat-pagina-acoes > .btn-cancelar { border: 1px solid var(--border-strong, var(--border)); border-radius: var(--radius); color: var(--text); background: transparent; }
-/* palavra nova: o campo ocupa a linha; "+ Adicionar" e "↺ Padrão" dividem a linha de baixo por igual */
-.cat-palavra-add { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: minmax(0, 3fr); }
-.cat-palavra-add > .mini-btn { white-space: nowrap; }
-@media (max-width: 480px) { .cat-palavra-add { grid-auto-flow: row; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); } .cat-palavra-add > .regra-input { grid-column: 1 / -1; } }
+@container (max-width: 340px) { .cat-acao-txt { display: none; } .cat-pagina-acoes > button svg { width: 1.3em; height: 1.3em; } }
 .cat-btn-remover:hover { color: var(--despesa-text, #ef4444); border-color: var(--despesa-text, #ef4444); }
 /* campo obrigatório: asterisco vermelho; vazio ao salvar fica marcado */
 .obrig { color: #EF4444; font-weight: 700; }

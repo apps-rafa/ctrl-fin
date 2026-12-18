@@ -236,7 +236,7 @@ function abrirNovaCategoria(catTipo) {
                 const ok = await _inserirCategoriaAlfabetica(listaAtual, nome, {
                     descricao: ov.querySelector('#dlgCatDesc').value.trim(),
                     categoria_tipo: tipo,
-                    cor: corPadraoChip(nome)
+                    cor: sortearCorNova() // sempre uma cor que nenhuma outra categoria/forma usa
                 });
                 if (!ok) return true;
                 await carregarMenus();

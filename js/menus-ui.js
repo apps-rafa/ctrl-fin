@@ -662,8 +662,12 @@ function abrirSeletorCor(btn) {
 
 /** Sorteia uma cor (#rrggbb) bem diferente de todas as que categorias e formas de pagamento já usam. */
 function sortearCorNova() {
-  const emUso = ['categoriasReceita', 'categoriasDespesa', 'metodos']
-    .flatMap(g => _itensDoGrupo(g)).map(i => paraHex(corDoItemMenu(i)));
+  // menusAtual só existe depois de abrir Configurações; antes disso (ex.: "+" do lançamento) valem as cores já carregadas no app
+  const coresApp = (typeof estadoApp !== 'undefined' && estadoApp.menus && estadoApp.menus.cores) || {};
+  const emUso = (menusAtual
+    ? ['categoriasReceita', 'categoriasDespesa', 'metodos'].flatMap(g => _itensDoGrupo(g)).map(i => corDoItemMenu(i))
+    : [coresApp.categoriaDespesa, coresApp.categoriaReceita, coresApp.metodo].flatMap(m => Object.values(m || {}))
+  ).map(paraHex);
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const dist = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
   const hsl = (h, s, l) => {
@@ -681,11 +685,11 @@ function sortearCorNova() {
   return melhor; // paleta cheia: a mais diferente que apareceu
 }
 
-/** rgb()/hex -> "#rrggbb" (input type=color exige hex) */
+/** rgb()/hex -> "#rrggbb" em minúsculas (input type=color exige hex e devolve minúsculas; assim dá para comparar cores) */
 function paraHex(c) {
   if (!c) return '#888888';
-  if (c[0] === '#') return c.length === 4
-    ? '#' + [...c.slice(1)].map(x => x + x).join('') : c.slice(0, 7);
+  if (c[0] === '#') return (c.length === 4
+    ? '#' + [...c.slice(1)].map(x => x + x).join('') : c.slice(0, 7)).toLowerCase();
   const m = c.match(/\d+/g);
   if (!m || m.length < 3) return '#888888';
   return '#' + m.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('');
