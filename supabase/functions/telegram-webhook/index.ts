@@ -32,7 +32,7 @@ import {
 } from "./lancamentos.ts";
 import { executarBackup } from "./backup.ts";
 import { executarLembretes, tratarPagoVencimento } from "./lembretes.ts";
-import { executarAlertasLimite } from "./alertas-limite.ts";
+import { executarAlertasLimite, responderLimites } from "./alertas-limite.ts";
 import { tratarRespostaFechamento } from "./fechamento.ts";
 import { responderPendencias, abrirDuplicata, aprovarDuplicata } from "./pendencias.ts";
 import { processarEmailConta, tratarDecisaoEmail, tratarDecisaoSms } from "./email.ts";
@@ -543,6 +543,12 @@ Deno.serve(async (req: Request) => {
       // /pendencias: duplicatas e recorrências a confirmar, com um botão numerado por item
       if (/^\/pendencias(?:@\w+)?(?:\s|$)/i.test(texto)) {
         await responderPendencias(supabaseAdmin, token, chatId);
+        return json({ ok: true });
+      }
+
+      // /limites: uso de cada limite mensal no mês de hoje (gasto pela data)
+      if (/^\/limites(?:@\w+)?(?:\s|$)/i.test(texto)) {
+        await responderLimites(supabaseAdmin, token, chatId);
         return json({ ok: true });
       }
 

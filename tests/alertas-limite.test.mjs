@@ -1,7 +1,7 @@
 // Alertas de limite mensal (tarefa "limites"): avisa uma vez ao chegar a 80% e uma vez ao chegar a 100%, por categoria e mês.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { executarAlertasLimite, textoAlertaLimite } from "../supabase/functions/telegram-webhook/alertas-limite.ts";
+import { executarAlertasLimite, textoAlertaLimite, textoComandoLimites, responderLimites } from "../supabase/functions/telegram-webhook/alertas-limite.ts";
 import { nivelAlertaLimite, chavesAlertaLimite } from "../supabase/functions/telegram-webhook/lancamentos.ts";
 import { bancoFalso, capturaTelegram } from "./helpers/banco-falso.mjs";
 
@@ -60,4 +60,32 @@ test("tarefa: quem não tem Telegram nem notificação no aparelho não gera ale
   assert.equal(await executarAlertasLimite(b, "tok", AGORA), 0);
   assert.equal(tg.length, 0);
   assert.equal(b.tabelas.alertas_bot.length, 0);
+});
+
+test("/limites: ordem da faixa do app, ícones, quanto passou e o total", () => {
+  const t = sp(textoComandoLimites([
+    { nome: "Mercado", limite: 1000, gasto: 430 },
+    { nome: "Casa", limite: 2500, gasto: 2600 },
+    { nome: "Transporte", limite: 400, gasto: 380 },
+  ], "2026-12-01"));
+  assert.equal(t, [
+    "🚦 Limites de dezembro",
+    "",
+    "🔴 Casa: R$ 2.600,00 de R$ 2.500,00 (104%) — passou R$ 100,00",
+    "🟡 Transporte: R$ 380,00 de R$ 400,00 (95%)",
+    "🟢 Mercado: R$ 430,00 de R$ 1.000,00 (43%)",
+    "",
+    "Total: R$ 3.410,00 de R$ 3.900,00 (87%)",
+  ].join("\n"));
+  assert.match(textoComandoLimites([], "2026-12-01"), /^Nenhuma categoria tem limite em dezembro/);
+});
+
+test("/limites: consulta o mês de hoje pela data e responde no chat", async () => {
+  const tg = capturaTelegram();
+  const b = banco([gasto("Mercado", 850), gasto("Mercado", 500, "2026-11-30"), { ...gasto("Casa", 0), tipo: "entradas", valor: 100, categoria: "Reembolso", categoria_abatida: "Casa" }]);
+  await responderLimites(b, "tok", 77, AGORA);
+  const msg = tg.find((c) => c.metodo === "sendMessage").corpo;
+  assert.equal(msg.chat_id, 77);
+  assert.match(sp(msg.text), /🟡 Mercado: R\$ 850,00 de R\$ 1\.000,00 \(85%\)/);
+  assert.match(sp(msg.text), /🟢 Casa: R\$ 0,00 de R\$ 2\.500,00 \(0%\)/);
 });
