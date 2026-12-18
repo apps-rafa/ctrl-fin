@@ -1526,10 +1526,11 @@ button.lim-nome:hover { color: var(--primary); }
 button .ico-disquete { flex: none; vertical-align: -.2em; margin-right: .35rem; }
 /* "Não conta no limite": nota embaixo da barra e o botão em cada despesa da categoria aberta */
 .lim-fora-nota { grid-column: 1 / -1; justify-self: end; font-size: .72rem; color: var(--text-muted); }
-.lim-lanc { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; }
-.lim-lanc > :first-child { flex: 1 1 260px; min-width: 0; }
-.lim-lanc-acoes { display: flex; align-items: center; gap: .4rem; margin-left: auto; }
-.lim-lanc--fora > :first-child { opacity: .55; }
-.lim-fora-chip { font-size: .68rem; padding: .05rem .45rem; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }
-.lim-fora-btn { margin: 0; padding: .25rem .55rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .75rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
-.lim-fora-btn:hover:not(:disabled) { border-color: var(--text-muted); }
+.lim-lanc { display: flex; align-items: center; gap: .5rem; }
+.lim-lanc > .despesa-item { flex: 1 1 auto; min-width: 0; }
+.lim-fora-check { flex: none; width: 1rem; }
+.lim-fora-check.pago-check { padding: 0; border: 0; background: none; }
+.lim-fora-check input[type="checkbox"]::after { width: 1rem; height: 1rem; }
+.lim-lanc--fora > .despesa-item { opacity: .5; }
+.lim-lanc--fora .despesa-valor, .lim-lanc--fora .despesa-linha2 > :not(.lim-fora-chip) { text-decoration: line-through; }
+.lim-fora-chip { display: inline-block; font-size: .66rem; font-style: italic; padding: 0 .4rem; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }
