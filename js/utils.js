@@ -484,7 +484,7 @@ function limparFormulario() {
         if (dataEl) { delete dataEl.dataset.userVal; delete dataEl.dataset.ref; }
         // A forma desativada só aparecia no menu durante a edição daquele lançamento
         if (typeof estadoApp !== 'undefined' && estadoApp.metodoInativoEdicao) { estadoApp.metodoInativoEdicao = null; preencherDropdownMetodos(); }
-        const btnSub = document.querySelector('.btn-submit');
+        const btnSub = document.querySelector('#formTransacao .btn-submit');
         if (btnSub && !estadoApp.editandoId) btnSub.textContent = 'Adicionar';
         atualizarCampoParcelas();
         atualizarLabelsPorTipo();

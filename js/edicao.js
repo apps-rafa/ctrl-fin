@@ -125,7 +125,7 @@ function iniciarEdicaoTransacao(trans, tipoTransacao) {
     atualizarCampoParcelas();
     atualizarCampoCredito();
 
-    const btn = document.querySelector('.btn-submit');
+    const btn = document.querySelector('#formTransacao .btn-submit');
     if (btn) btn.textContent = 'Salvar alterações';
 
     const excluir = document.getElementById('excluirEdicao');
@@ -191,7 +191,7 @@ function cancelarEdicaoTransacao(voltarParaOrigem = true) {
     sincronizarModoEdicao();
     estadoApp.abaOrigemEdicao = null;
     limparFormulario();
-    const btn = document.querySelector('.btn-submit');
+    const btn = document.querySelector('#formTransacao .btn-submit');
     if (btn) btn.textContent = 'Adicionar';
     const excluir = document.getElementById('excluirEdicao');
     if (excluir) excluir.hidden = true;
@@ -232,7 +232,7 @@ async function excluirEdicaoTransacao() {
     estadoApp.abaOrigemEdicao = null;
     sincronizarModoEdicao();
     limparFormulario();
-    const submitBtn = document.querySelector('.btn-submit');
+    const submitBtn = document.querySelector('#formTransacao .btn-submit');
     if (submitBtn) submitBtn.textContent = 'Adicionar';
     btn.hidden = true;
     const editarRec = document.getElementById('editarRecorrenciaEdicao');
