@@ -217,6 +217,32 @@ const CORTE_DIFICIL = 0.25;
  *          | {ok:false, motivo:'receita'|'gasto', minimo?:number}}
  *   corte = fração cortada da soma das bases; sobra = o que passa do pedido; avisos = categorias com corte > CORTE_DIFICIL
  */
+/**
+ * "Distribuir folga": quando sobra mais que o pedido, sobe os limites até sobrar (quase) exatamente o pedido.
+ * A folga se reparte de 10 em 10, proporcional ao peso de cada categoria (a sugestão, ou o limite); cada limite parte do
+ * maior entre ele e o já gasto, arredondado para cima de 10 em 10 (o que passou do limite já sai do Livre). Sobra < R$ 10 fica.
+ * @param {{id:*, limite:number, gasto:number, peso:number}[]} itens  só as categorias com limite entram
+ * @param {number} folga  o que sobra além do pedido
+ * @returns {Map} id -> limite novo (vazio = não há folga para repartir)
+ */
+function distribuirFolga(itens, folga) {
+    const dez = v => Math.ceil(Math.round(Math.max(0, v || 0) * 100) / 1000) * 10;
+    const lista = (itens || []).filter(i => i.limite > 0);
+    const novos = new Map();
+    if (!lista.length) return novos;
+    const partida = i => dez(Math.max(i.limite, i.gasto || 0));
+    const arredondar = lista.reduce((s, i) => s + partida(i) - Math.max(i.limite, i.gasto || 0), 0);
+    const passos = Math.floor((folga - arredondar) / 10 + 1e-9);
+    if (passos <= 0) return novos;
+    const peso = i => (i.peso > 0 ? i.peso : partida(i));
+    const somaPeso = lista.reduce((s, i) => s + peso(i), 0);
+    const partes = lista.map(i => { const ideal = passos * peso(i) / somaPeso; return { i, ideal, n: Math.floor(ideal + 1e-9) }; });
+    let resto = passos - partes.reduce((s, p) => s + p.n, 0);
+    [...partes].sort((a, b) => (b.ideal - b.n) - (a.ideal - a.n)).forEach(p => { if (resto > 0) { p.n++; resto--; } });
+    partes.forEach(p => novos.set(p.i.id, partida(p.i) + p.n * 10));
+    return novos;
+}
+
 function proporLimites(itens, disponivel) {
     const lista = (itens || []).filter(i => i.base > 0);
     const dez = v => Math.ceil(Math.max(0, v || 0) / 10) * 10;
