@@ -222,10 +222,11 @@ function _limPropor() {
 function _limHtmlSugestao(l) {
     const corte = _limEstado.proposta?.cortes.get(l.item.linha);
     const aviso = corte ? `<span class="lim-corte" title="Corte sobre o que a categoria costuma gastar">corte de ${Math.round(corte * 100)}%: pode estourar</span>` : '';
-    if (!l.sug || l.sug.valor === l.limite) return aviso;
+    if (!l.sug || l.sug.valor === l.limite) return aviso ? `<span class="lim-sug-col">${aviso}</span>` : '';
     const meses = (_limEstado.historico.get(l.item.nome) || []).map(v => formatarMoeda(Math.max(0, v))).join(' · ');
     const titulo = `Mediana do gasto nos últimos ${l.sug.meses} meses (${meses}). Um mês fora do padrão não puxa o valor. Toque para usar.`;
-    return `<button type="button" class="lim-sug" data-lim-sug="${l.item.linha}" title="${_limEsc(titulo)}">sugestão: ${formatarMoeda(l.sug.valor)}</button>${aviso}`;
+    // à direita da coluna do nome, colada ao campo do limite
+    return `<span class="lim-sug-col"><button type="button" class="lim-sug" data-lim-sug="${l.item.linha}" title="${_limEsc(titulo)}">sugestão: ${formatarMoeda(l.sug.valor)}</button>${aviso}</span>`;
 }
 
 function _limHtmlLinha(l, trancado) {

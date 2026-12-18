@@ -394,7 +394,7 @@
 
 /* Vários saldos: a faixa vira toggle (▸/▾) e a lista descortina embaixo */
 .saldo-contas--toggle { cursor: pointer; user-select: none; }
-.saldo-contas--toggle .sc-rot::after { content: ' ▸'; opacity: .6; }
+.saldo-contas--toggle .sc-rot::after { content: ' ▸'; opacity: .6; font-size: 1.2rem; line-height: 0; vertical-align: -.1em; }
 .saldo-contas--toggle[aria-expanded="true"] .sc-rot::after { content: ' ▾'; }
 .saldo-contas-lista {
     padding: .15rem var(--pad-main) .35rem;
