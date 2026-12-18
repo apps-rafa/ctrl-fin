@@ -9,7 +9,6 @@
 const _catEstado = {
     tipo: 'saidas',
     qtd: { saidas: 5, entradas: 5 },       // quantas ativas aparecem (5 por vez)
-    inativasAbertas: false,
     pagina: null                             // { id|null (nova), tipo, nome, descricao, cor, palavras[], status }
 };
 
@@ -58,15 +57,19 @@ function _catHtmlSeletorTipo(tipo, attr) {
         </div>`;
 }
 
+const _CAT_ALCA = '<svg viewBox="0 0 10 16" width="8" height="13" aria-hidden="true"><g fill="currentColor"><circle cx="2.5" cy="2.5" r="1.4"/><circle cx="7.5" cy="2.5" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13.5" r="1.4"/><circle cx="7.5" cy="13.5" r="1.4"/></g></svg>';
+
 function _catHtmlLinha(item, i, n, reordenavel) {
     const inativa = item.status !== 'Ativo';
     const desde = inativa && item.desativadoEm ? ` desde ${String(item.desativadoEm).slice(0, 10).split('-').reverse().join('/')}` : '';
     const qtdPalavras = (item.palavrasChave || []).length;
     const sub = [item.descricao, qtdPalavras ? `${qtdPalavras} palavra${qtdPalavras === 1 ? '' : 's'}-chave` : 'sem palavras-chave']
         .filter(Boolean).map(_catEsc).join(' · ');
+    // ▲ em cima, alça de arrastar no meio, ▼ embaixo
     const setas = reordenavel ? `
         <div class="item-ordem">
             <button type="button" class="btn-icon btn-mini-seta" data-cat-mover="-1" data-id="${item.linha}" title="Mover para cima" aria-label="Mover ${_catEsc(item.nome)} para cima" ${i === 0 ? 'disabled' : ''}>▲</button>
+            <span class="cat-alca" data-cat-alca title="Segure e arraste para mudar a ordem" aria-hidden="true">${_CAT_ALCA}</span>
             <button type="button" class="btn-icon btn-mini-seta" data-cat-mover="1" data-id="${item.linha}" title="Mover para baixo" aria-label="Mover ${_catEsc(item.nome)} para baixo" ${i === n - 1 ? 'disabled' : ''}>▼</button>
         </div>` : '';
     return `
@@ -84,15 +87,21 @@ function _catHtmlLinha(item, i, n, reordenavel) {
         </div>`;
 }
 
+/** Uma lista só, de 5 em 5: as ativas (na ordem escolhida) e, sempre no fim, as inativas, sob o subtítulo "Inativas". */
 function _catHtmlLista() {
     const tipo = _catEstado.tipo;
     const todas = _catDoTipo(tipo);
     const ativas = todas.filter(c => c.status === 'Ativo');
     const inativas = todas.filter(c => c.status !== 'Ativo');
+    const lista = [...ativas, ...inativas];
     const qtd = Math.max(5, _catEstado.qtd[tipo]);
-    const vistas = ativas.slice(0, qtd);
-    const faltam = ativas.length - vistas.length;
+    const vistas = lista.slice(0, qtd);
+    const faltam = lista.length - vistas.length;
     const rotulo = tipo === 'entradas' ? 'receita' : 'despesa';
+    const linhas = vistas.map((c, i) => {
+        const titulo = i === ativas.length ? '<p class="cat-subtitulo">Inativas</p>' : '';
+        return titulo + (c.status === 'Ativo' ? _catHtmlLinha(c, i, ativas.length, true) : _catHtmlLinha(c, 0, 0, false));
+    }).join('');
     return `
         ${_catHtmlSeletorTipo(tipo, 'data-cat-tipo')}
         <div class="cat-acoes">
@@ -100,14 +109,9 @@ function _catHtmlLista() {
             <button type="button" class="btn-tracejado btn-tracejado--leve" data-cat-az title="Ordenar as categorias de ${rotulo} de A a Z">A→Z</button>
         </div>
         <div class="cat-lista">
-            ${vistas.length ? vistas.map((c, i) => _catHtmlLinha(c, i, ativas.length, true)).join('') : `<p class="empty-text">Nenhuma categoria de ${rotulo} ativa.</p>`}
+            ${linhas || `<p class="empty-text">Nenhuma categoria de ${rotulo}.</p>`}
         </div>
-        ${faltam > 0 ? `<button type="button" class="busca-ampla-btn cat-ver-mais" data-cat-mais>Ver mais ${Math.min(5, faltam)}</button>` : ''}
-        ${inativas.length ? `
-        <details class="cat-inativas" ${_catEstado.inativasAbertas ? 'open' : ''}>
-            <summary>Inativas <span class="cat-inativas-n">${inativas.length}</span></summary>
-            <div class="cat-lista">${inativas.map(c => _catHtmlLinha(c, 0, 0, false)).join('')}</div>
-        </details>` : ''}`;
+        ${faltam > 0 ? `<button type="button" class="busca-ampla-btn cat-ver-mais" data-cat-mais>Ver mais ${Math.min(5, faltam)}</button>` : ''}`;
 }
 
 /* ---------- Página da categoria ---------- */
@@ -119,25 +123,59 @@ function _catHtmlPalavras(p) {
     return `<div class="regra-palavras">${tags}</div>`;
 }
 
+const _CAT_ICO_SALVAR = '<svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3"/><rect x="7" y="13" width="10" height="8" rx="1"/></svg>';
+const _CAT_ICO_PROIBIDO = '<svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>';
+const _CAT_ICO_ATIVAR = '<svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg>';
+
+/** Outras categorias (Despesa e Receita) que já usam essa cor. */
+function _catMesmaCor(cor, idProprio) {
+    const m = (typeof menusAtual !== 'undefined' && menusAtual) || {};
+    const hex = paraHex(cor);
+    return [...(m.categoriasDespesa || []), ...(m.categoriasReceita || [])]
+        .filter(c => c.linha !== idProprio && paraHex(corDoItemMenu(c)) === hex);
+}
+
+function _catHtmlAvisoCor(p) {
+    const iguais = _catMesmaCor(p.cor, p.id);
+    if (!iguais.length) return '';
+    const nomes = iguais.slice(0, 3).map(c => `<b>${_catEsc(c.nome)}</b>${c.categoriaTipo === p.tipo ? '' : ` (${c.categoriaTipo === 'entradas' ? 'receita' : 'despesa'})`}`);
+    const resto = iguais.length > 3 ? ` e mais ${iguais.length - 3}` : '';
+    return `⚠️ Mesma cor de ${nomes.join(', ')}${resto}`;
+}
+
+function _catAtualizarAvisoCor() {
+    const el = document.getElementById('catAvisoCor');
+    if (!el) return;
+    const html = _catHtmlAvisoCor(_catEstado.pagina);
+    el.innerHTML = html;
+    el.hidden = !html;
+}
+
 function _catHtmlPagina() {
     const p = _catEstado.pagina;
     const item = p.id ? _catPorId(p.id) : null;
     const fixas = _catRegrasFixas(item, p.tipo);
     const rotulo = p.tipo === 'entradas' ? 'receita' : 'despesa';
     const cores = PALETA_CHIPS.map(c => `<button type="button" class="cor-opcao${paraHex(c) === paraHex(p.cor) ? ' sel' : ''}" data-cat-cor="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('');
-    const temPadrao = typeof PALAVRAS_CHAVE_PADRAO !== 'undefined' && PALAVRAS_CHAVE_PADRAO[p.nome];
-    const acoes = [];
-    acoes.push(`<button type="button" class="btn-submit" data-cat-salvar>${p.id ? 'Salvar' : 'Adicionar'}</button>`);
-    if (p.id && !fixas.semDesativar) acoes.push(`<button type="button" class="btn-cancelar" data-cat-status>${p.status === 'Ativo' ? 'Desativar' : 'Ativar'}</button>`);
-    if (p.id && !fixas.semRemover) acoes.push(`<button type="button" class="btn-cancelar cat-btn-remover" data-cat-remover>${ICONE_LIXEIRA}<span>Remover</span></button>`);
+    const aviso = _catHtmlAvisoCor(p);
+    const botao = (attrs, ico, txt, cls) => `<button type="button" class="${cls}" ${attrs} title="${txt}" aria-label="${txt}">${ico}<span class="cat-acao-txt">${txt}</span></button>`;
+    const acoes = [botao('data-cat-salvar', _CAT_ICO_SALVAR, p.id ? 'Salvar' : 'Adicionar', 'btn-submit')];
+    if (p.id && !fixas.semDesativar) acoes.push(p.status === 'Ativo'
+        ? botao('data-cat-status', _CAT_ICO_PROIBIDO, 'Desativar', 'btn-cancelar')
+        : botao('data-cat-status', _CAT_ICO_ATIVAR, 'Ativar', 'btn-cancelar'));
+    if (p.id && !fixas.semRemover) acoes.push(botao('data-cat-remover', ICONE_LIXEIRA, 'Remover', 'btn-cancelar cat-btn-remover'));
     return `
         <div class="cat-pagina">
             <div class="form-header">
                 ${p.id
-                    ? `<div class="cat-pagina-titulo"><span class="chip" style="background:${_catEsc(p.cor)}">${_catEsc(p.nome || item?.nome || '')}</span><span class="cat-pagina-tipo">categoria de ${rotulo}</span></div>`
+                    ? `<div class="cat-pagina-titulo">
+                           <span class="cat-pagina-nome"><span class="chip" style="background:${_catEsc(p.cor)}">${_catEsc(p.nome || item?.nome || '')}</span><span class="cat-pagina-tipo">categoria de ${rotulo}</span></span>
+                           <span class="cat-aviso-cor" id="catAvisoCor" ${aviso ? '' : 'hidden'}>${aviso}</span>
+                       </div>`
                     : _catHtmlSeletorTipo(p.tipo, 'data-cat-pagina-tipo')}
                 <button type="button" class="form-fechar" data-cat-fechar aria-label="Fechar" title="Fechar">✕</button>
             </div>
+            ${p.id ? '' : `<span class="cat-aviso-cor" id="catAvisoCor" ${aviso ? '' : 'hidden'}>${aviso}</span>`}
 
             <div class="cat-campos-linha">
                 <div class="form-group">
@@ -152,10 +190,12 @@ function _catHtmlPagina() {
 
             <div class="form-group">
                 <label>Cor</label>
-                <div class="cor-grade cat-cores">${cores}</div>
-                <div class="cat-cor-livre">
-                    <input type="color" id="catCorLivre" value="${paraHex(p.cor)}" aria-label="Cor personalizada">
-                    <button type="button" class="cor-aleatoria" data-cat-cor-aleatoria>🎲 Cor aleatória (que ainda não existe)</button>
+                <div class="cat-cor-bloco">
+                    <div class="cor-grade cat-cores">${cores}</div>
+                    <div class="cat-cor-livre">
+                        <input type="color" id="catCorLivre" value="${paraHex(p.cor)}" aria-label="Cor personalizada">
+                        <button type="button" class="cor-aleatoria" data-cat-cor-aleatoria>🎲 Cor aleatória</button>
+                    </div>
                 </div>
             </div>
 
@@ -164,10 +204,9 @@ function _catHtmlPagina() {
                 <p class="menu-hint">Quando o bot do Telegram ou a importação do banco encontram uma destas palavras, sugerem esta categoria.
                     <a href="#" class="doc-link" data-cat-docs>Como funciona</a></p>
                 <div id="catPalavras">${_catHtmlPalavras(p)}</div>
-                <div class="regra-add cat-palavra-add" style="--n:${temPadrao ? 2 : 1}">
+                <div class="cat-palavra-add">
                     <input type="text" id="catPalavraNova" class="regra-input" maxlength="60" placeholder="nova palavra (ou várias, separadas por vírgula)" autocomplete="off">
-                    <button type="button" class="mini-btn" data-cat-palavra-add>+ Adicionar</button>
-                    ${temPadrao ? '<button type="button" class="mini-btn" data-cat-palavra-padrao title="Volta para a lista que vem com o app">↺ Padrão</button>' : ''}
+                    <button type="button" class="mini-btn" data-cat-palavra-add title="Adicionar" aria-label="Adicionar palavra"><span aria-hidden="true">+</span><span class="cat-add-txt">Adicionar</span></button>
                 </div>
             </div>
 
@@ -224,6 +263,7 @@ function _catEscolherCor(cor) {
     if (livre) livre.value = paraHex(cor);
     const chip = document.querySelector('.cat-pagina-titulo .chip');
     if (chip) chip.style.background = cor;
+    _catAtualizarAvisoCor();
 }
 
 /** Campos obrigatórios que faltam (com aviso dizendo quais). */
@@ -298,6 +338,81 @@ function _catOrdenarAZ() {
     ordenarAlfabetico(_catEstado.tipo === 'entradas' ? 'categoriasReceita' : 'categoriasDespesa');
 }
 
+/* ---------- Arrastar para mudar a ordem ---------- */
+// Pela alça (⠿, entre ▲ e ▼) o arraste começa na hora; segurando a linha, começa depois de um instante parado
+// (no celular, mexer o dedo antes disso continua sendo rolagem normal). Só as ativas se reordenam.
+let _catArraste = null;      // { linha, lista, x, y, pointerId, ativo, timer }
+let _catFimArraste = 0;      // quando o último arraste terminou (o clique que vem logo depois não abre a página)
+
+function _catIdsVisiveis(lista) {
+    return [...lista.querySelectorAll('.cat-linha.ativo')].map(l => Number(l.dataset.id));
+}
+
+function _catPointerDown(e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    const linha = e.target.closest('.cat-linha.ativo');
+    if (!linha || _catEstado.pagina || e.target.closest('.btn-mini-seta')) return;
+    _catArraste = { linha, lista: linha.parentElement, x: e.clientX, y: e.clientY, pointerId: e.pointerId, ativo: false, timer: null };
+    if (e.target.closest('[data-cat-alca]')) { e.preventDefault(); _catComecarArraste(); }
+    else _catArraste.timer = setTimeout(_catComecarArraste, 350);
+}
+
+function _catComecarArraste() {
+    const st = _catArraste;
+    if (!st) return;
+    st.ativo = true;
+    st.antes = _catIdsVisiveis(st.lista).join();
+    st.linha.classList.add('cat-arrastando');
+    document.body.classList.add('cat-arrastando-body');
+    try { st.linha.setPointerCapture(st.pointerId); } catch (_) { /* sem captura, os eventos vêm pela janela */ }
+    if (navigator.vibrate) navigator.vibrate(12);
+}
+
+function _catPointerMove(e) {
+    const st = _catArraste;
+    if (!st || e.pointerId !== st.pointerId) return;
+    if (!st.ativo) {
+        if (Math.hypot(e.clientX - st.x, e.clientY - st.y) > 8) { clearTimeout(st.timer); _catArraste = null; } // virou rolagem
+        return;
+    }
+    e.preventDefault();
+    const irmas = [...st.lista.querySelectorAll('.cat-linha.ativo')].filter(l => l !== st.linha);
+    const seguinte = irmas.find(l => { const r = l.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
+    if (seguinte) { if (st.linha.nextElementSibling !== seguinte) st.lista.insertBefore(st.linha, seguinte); }
+    else if (irmas.length) { const ultima = irmas[irmas.length - 1]; if (ultima.nextElementSibling !== st.linha) ultima.after(st.linha); }
+    if (e.clientY < 110) window.scrollBy(0, -10); else if (e.clientY > window.innerHeight - 70) window.scrollBy(0, 10);
+}
+
+async function _catPointerUp(e) {
+    const st = _catArraste;
+    if (!st || (e.pointerId !== undefined && e.pointerId !== st.pointerId)) return;
+    clearTimeout(st.timer);
+    _catArraste = null;
+    if (!st.ativo) return;
+    st.linha.classList.remove('cat-arrastando');
+    document.body.classList.remove('cat-arrastando-body');
+    _catFimArraste = Date.now();
+    const vistos = _catIdsVisiveis(st.lista);
+    if (vistos.join() === st.antes) return;
+    // ordem nova: as ativas visíveis como ficaram, as ativas ainda escondidas ("Ver mais") e, no fim, as inativas
+    const todas = _catDoTipo(_catEstado.tipo);
+    const resto = todas.filter(c => c.status === 'Ativo' && !vistos.includes(c.linha)).map(c => c.linha);
+    const nova = [...vistos, ...resto, ...todas.filter(c => c.status !== 'Ativo').map(c => c.linha)];
+    if (await salvarOrdemMenuAPI(nova.map((id, k) => ({ id, ordem: k + 1 })))) await recarregarMenus();
+}
+
+let _catArrasteLigado = false;
+function _catLigarArraste(sec) {
+    sec.addEventListener('pointerdown', _catPointerDown);
+    sec.addEventListener('contextmenu', e => { if (_catArraste && e.target.closest('.cat-linha')) e.preventDefault(); }); // segurar no celular não abre o menu
+    if (_catArrasteLigado) return;
+    _catArrasteLigado = true;
+    window.addEventListener('pointermove', _catPointerMove, { passive: false });
+    window.addEventListener('pointerup', _catPointerUp);
+    window.addEventListener('pointercancel', _catPointerUp);
+    window.addEventListener('touchmove', e => { if (_catArraste && _catArraste.ativo) e.preventDefault(); }, { passive: false }); // arrastando: a página não rola junto
+}
+
 /* ---------- Desenho e eventos ---------- */
 
 function _catDesenhar() {
@@ -314,6 +429,7 @@ function _catAbrirDocs() {
 function _catClique(e) {
     const alvo = e.target.closest('button, a, summary');
     if (!alvo) return;
+    if (Date.now() - _catFimArraste < 400) return; // soltou um arraste agora: não é clique
     const d = alvo.dataset;
     if (d.catTipo) { _catEstado.tipo = d.catTipo; return _catDesenhar(); }
     if (d.catPaginaTipo) { _catLerCampos(); _catEstado.pagina.tipo = d.catPaginaTipo; return _catDesenhar(); }
@@ -330,7 +446,6 @@ function _catClique(e) {
     if ('catCorAleatoria' in d) return _catEscolherCor(sortearCorNova());
     if (d.catPalavraDel != null) { _catEstado.pagina.palavras.splice(Number(d.catPalavraDel), 1); return _catRedesenharPalavras(); }
     if ('catPalavraAdd' in d) { const v = document.getElementById('catPalavraNova')?.value || ''; if (v.trim()) _catAdicionarPalavras(v); return; }
-    if ('catPalavraPadrao' in d) { _catEstado.pagina.palavras = [...(PALAVRAS_CHAVE_PADRAO[_catEstado.pagina.nome] || [])]; return _catRedesenharPalavras(); }
     if ('catDocs' in d) { e.preventDefault(); return _catAbrirDocs(); }
 }
 
@@ -341,6 +456,7 @@ function iniciarCategorias() {
     if (_catEstado.pagina && _catEstado.pagina.id && !_catPorId(_catEstado.pagina.id)) _catEstado.pagina = null; // sumiu
     _catDesenhar();
     sec.addEventListener('click', _catClique);
+    _catLigarArraste(sec);
     sec.addEventListener('keydown', e => {
         if (e.key !== 'Enter') return;
         if (e.target.id === 'catPalavraNova') { e.preventDefault(); if (e.target.value.trim()) _catAdicionarPalavras(e.target.value); }
@@ -350,7 +466,4 @@ function iniciarCategorias() {
         if (e.target.id === 'catNome') { e.target.classList.remove('campo-invalido'); _catLerCampos(); }
         if (e.target.id === 'catCorLivre') _catEscolherCor(e.target.value);
     });
-    sec.addEventListener('toggle', e => {
-        if (e.target.classList && e.target.classList.contains('cat-inativas')) _catEstado.inativasAbertas = e.target.open;
-    }, true);
 }
