@@ -140,17 +140,22 @@ function _limResumo(linhas) {
     return { receita, abatido, limites, gastoLim, dentro, cabe, excesso, semLimite, livre };
 }
 
-/** Celular: a linha "Quero que sobre" … Salvar vai, só com ícones, para a barra fixa do topo. PC: fica depois do
- *  gráfico do resumo, com os botões esticados até a largura toda. */
-const _limCelular = window.matchMedia ? window.matchMedia('(max-width: 760px)') : { matches: false };
-const _limMetaNoTopo = () => _limCelular.matches;
-
-/** Barra fixa do topo: título e, no celular, com os limites carregados num mês aberto, a linha "Quero que sobre" …
- *  Salvar (sempre à mão ao rolar a lista; por isso não há mais o botão de salvar no fim da página). */
+/** Barra fixa do topo: título e, com os limites carregados num mês aberto, uma cópia compacta da linha "Quero que
+ *  sobre" … Salvar, que só aparece quando a linha de verdade (depois do gráfico) some sob a barra ao rolar
+ *  (_limChecarMetaFixa). Assim Salvar fica sempre à mão e não há botão de salvar no fim da página. */
 function _limHtmlTopo(comMeta = false) {
     const mes = _limEstado.mes ? _limNomeMes(_limEstado.mes) : '';
     const titulo = `<div class="busca-ampla-resumo lim-topo-titulo"><b>${ICONE_LIMITE} Limites de ${_limEsc(mes)}</b><span>${_limTrancado() ? '🔒 mês encerrado' : ''}</span><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button></div>`;
-    return `<div class="pagina-topo lim-topo">${titulo}${comMeta && !_limTrancado() && _limMetaNoTopo() ? _limHtmlMetaLinha() : ''}</div>`;
+    return `<div class="pagina-topo lim-topo">${titulo}${comMeta && !_limTrancado() ? _limHtmlMetaLinha(true) : ''}</div>`;
+}
+
+/** Mostra a cópia da linha do pedido na barra fixa quando a de verdade passou para baixo da barra. */
+function _limChecarMetaFixa() {
+    const topo = document.querySelector('#limitesPagina .lim-topo');
+    const linha = document.querySelector('#limitesPagina .lim-meta .lim-meta-linha');
+    if (!topo || !linha || !topo.offsetParent) return;
+    const titulo = topo.querySelector('.lim-topo-titulo');
+    topo.classList.toggle('lim-topo--meta', linha.getBoundingClientRect().bottom < (titulo || topo).getBoundingClientRect().bottom);
 }
 
 const ICONE_PROPOR = '<svg viewBox="0 0 24 24" width="1.05em" height="1.05em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/></svg>';
@@ -188,13 +193,15 @@ function _limHtmlPct(l) {
     return l.limite > 0 ? `<span class="cat-uso-mini cat-uso--${l.nivel}">${l.pct}%</span>` : '';
 }
 
-/** Quanto quer que sobre: campo, Propor, Distribuir folga, Desfazer e Salvar. No celular (na barra fixa do topo) o
- *  rótulo vira "Sobra" e os botões ficam só com o ícone, tudo numa linha. */
-function _limHtmlMetaLinha() {
+/** Quanto quer que sobre: campo, Propor, Distribuir folga, Desfazer e Salvar. A de verdade fica depois do gráfico; a
+ *  cópia (naBarra) fica na barra fixa do topo, compacta: no celular o rótulo vira "Sobra" e os botões ficam só com o
+ *  ícone, tudo numa linha. Os dois campos andam juntos (_limEstado.meta). */
+function _limHtmlMetaLinha(naBarra = false) {
+    const id = naBarra ? 'limMetaTopo' : 'limMeta';
     return `
-        <div class="lim-meta-linha">
-            <label for="limMeta" title="Quanto você quer que sobre da receita no mês"><span class="lim-txt-longo">Quero que sobre</span><span class="lim-txt-curto">Sobra</span></label>
-            <div class="lim-campo"><span aria-hidden="true">R$</span><input type="text" id="limMeta" inputmode="numeric" autocomplete="off" data-lim-meta value="${_limEsc(_limEstado.meta)}" placeholder="0,00"></div>
+        <div class="lim-meta-linha${naBarra ? ' lim-meta-linha--barra' : ''}">
+            <label for="${id}" title="Quanto você quer que sobre da receita no mês"><span class="lim-txt-longo">Quero que sobre</span><span class="lim-txt-curto">Sobra</span></label>
+            <div class="lim-campo"><span aria-hidden="true">R$</span><input type="text" id="${id}" inputmode="numeric" autocomplete="off" data-lim-meta value="${_limEsc(_limEstado.meta)}" placeholder="0,00"></div>
             <button type="button" class="lim-propor" data-lim-propor title="Propor limites" aria-label="Propor limites">${ICONE_PROPOR}<span class="lim-btn-txt">Propor limites</span></button>
             <div class="lim-meta-botoes">
                 ${_limHtmlBotaoFolga()}
@@ -204,9 +211,9 @@ function _limHtmlMetaLinha() {
         </div>`;
 }
 
-/** Depois do gráfico do resumo: a linha do pedido (no PC; no celular ela está na barra fixa) e o resultado da proposta. */
+/** Depois do gráfico do resumo: a linha do pedido e o resultado da proposta. */
 function _limHtmlMeta() {
-    return `<div class="lim-meta">${_limMetaNoTopo() ? '' : _limHtmlMetaLinha()}<div id="limMetaRes">${_limHtmlMetaRes()}</div></div>`;
+    return `<div class="lim-meta">${_limHtmlMetaLinha()}<div id="limMetaRes">${_limHtmlMetaRes()}</div></div>`;
 }
 
 /** Quanto sobra além do que você quer, depois de propor (0 sem proposta). */
@@ -226,8 +233,8 @@ function _limHtmlBotaoFolga(r) {
     const dica = ['Etapa 1: cada categoria sobe até o 2º maior gasto dos últimos meses (uma margem de segurança)',
         'Etapa 2: cada categoria sobe até o maior gasto dos últimos meses',
         'Etapa 3: o resto da folga se reparte pela sugestão, até sobrar exatamente o que você quer'][prox - 1];
-    // no celular só o ícone (e a etapa "2/3", depois do 1º toque)
-    return `<button type="button" class="lim-folga" data-lim-folga title="${dica}" aria-label="Distribuir folga" ${ativo ? '' : 'disabled'}>${ICONE_FOLGA}<span class="lim-btn-txt">Distribuir folga</span>${etapa ? `<span class="lim-folga-etapa">${etapa}/${LIM_ETAPAS_FOLGA}</span>` : ''}</button>`;
+    // na barra fixa do celular só o ícone (e a etapa "2/3", depois do 1º toque); na linha de baixo do celular, "Folga 2/3"
+    return `<button type="button" class="lim-folga" data-lim-folga title="${dica}" aria-label="Distribuir folga" ${ativo ? '' : 'disabled'}>${ICONE_FOLGA}<span class="lim-btn-txt"><span class="lim-folga-longo">Distribuir folga</span><span class="lim-folga-curto">Folga</span></span>${etapa ? `<span class="lim-folga-etapa">${etapa}/${LIM_ETAPAS_FOLGA}</span>` : ''}</button>`;
 }
 
 /** "Distribuir folga", em etapas pelo histórico: 1 = até o 2º maior gasto dos últimos meses, 2 = até o maior,
@@ -464,6 +471,7 @@ function _limDesenhar() {
             </div>
             <p class="lim-nota">${trancado ? '' : `Mudar um limite vale de ${_limEsc(mesNome)} em diante; os meses anteriores não mudam. A sugestão é a mediana do gasto nos últimos ${LIM_MESES_SUGESTAO} meses: um mês fora do padrão (uma obra, a compra do ano) não puxa o valor.`}</p>
         </div>`;
+    _limChecarMetaFixa(); // redesenhou já rolada: a cópia da barra fixa aparece (ou não) na hora
 }
 
 /** Digitando num limite: atualiza a linha e o resumo, sem redesenhar a lista (o foco fica no campo). */
@@ -473,7 +481,7 @@ function _limDigitou(input) {
     _limEstado.rascunho[id] = valorCampoParaNumero(input) || null;
     if (_limEstado.passos.length) { // mexeu num limite à mão: o Desfazer não apaga o que você digitou
         _limEstado.passos = [];
-        const b = document.querySelector('#limitesPagina [data-lim-desfazer]'); if (b) b.disabled = true;
+        document.querySelectorAll('#limitesPagina [data-lim-desfazer]').forEach(b => { b.disabled = true; }); // o de baixo e o da barra fixa
     }
     if (_limEstado.proposta) _limPropostaEditada();
     const linhas = _limLinhas();
@@ -485,7 +493,7 @@ function _limDigitou(input) {
     const res = document.getElementById('limResumo'); if (res) res.innerHTML = _limHtmlResumo(r);
     const semTot = document.getElementById('limSemTotal'); if (semTot) semTot.textContent = formatarMoeda(r.semLimite);
     const metaRes = document.getElementById('limMetaRes'); if (metaRes) metaRes.innerHTML = _limHtmlMetaRes(r);
-    const bFolga = document.querySelector('#limitesPagina [data-lim-folga]'); if (bFolga) bFolga.outerHTML = _limHtmlBotaoFolga(r);
+    document.querySelectorAll('#limitesPagina [data-lim-folga]').forEach(b => { b.outerHTML = _limHtmlBotaoFolga(r); });
 }
 
 async function _limSalvar() {
@@ -516,9 +524,6 @@ async function _limSalvar() {
     }
 }
 
-// passou da largura de celular para a de PC (ou o contrário): a linha do pedido muda de lugar
-if (_limCelular.addEventListener) _limCelular.addEventListener('change', () => { if (_limEstado.itens && document.getElementById('limitesPagina')?.offsetParent) _limDesenhar(); });
-
 let _limLigado = false;
 function iniciarLimites() {
     if (_limLigado) return;
@@ -526,8 +531,16 @@ function iniciarLimites() {
     const sec = document.getElementById('limitesPagina');
     sec.addEventListener('input', e => {
         if (e.target.dataset.limId) _limDigitou(e.target);
-        else if ('limMeta' in e.target.dataset) { mascaraValorMoeda(e.target); _limEstado.meta = e.target.value; }
+        else if ('limMeta' in e.target.dataset) {
+            mascaraValorMoeda(e.target); _limEstado.meta = e.target.value;
+            sec.querySelectorAll('[data-lim-meta]').forEach(i => { if (i !== e.target) i.value = e.target.value; }); // o da barra fixa e o de baixo
+        }
     });
+    // ao rolar o topo do app encolhe (com transição) e a barra fixa desce junto: confere de novo no fim
+    let tm = 0;
+    const checar = () => { requestAnimationFrame(_limChecarMetaFixa); clearTimeout(tm); tm = setTimeout(_limChecarMetaFixa, 350); };
+    window.addEventListener('scroll', checar, { passive: true });
+    window.addEventListener('resize', checar, { passive: true });
     sec.addEventListener('keydown', e => {
         if (e.key !== 'Enter') return;
         if (e.target.dataset.limId) { e.preventDefault(); _limSalvar(); }
