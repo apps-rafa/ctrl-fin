@@ -547,6 +547,9 @@ body #btnTema, body #btnLogout { height: 1.9rem; min-width: 1.9rem; box-sizing: 
     }
     .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 { grid-column: 1; grid-row: 1; white-space: nowrap; align-self: baseline; font-size: .7rem; }
     .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card .sub { grid-column: 2; grid-row: 1; align-self: baseline; justify-self: start; white-space: nowrap; font-size: .72rem; }
+    /* "BALANÇO  •  23% da receita": um respiro e um ponto separando título e subtítulo (sem subtítulo, sem ponto) */
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card .sub::before { content: '•'; margin: 0 .5rem 0 .15rem; opacity: .8; }
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card .sub:empty::before { content: none; }
     .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card { padding-top: .3rem; padding-bottom: .3rem; row-gap: .1rem; }
     .dashboard.com-cartao :is(#balanco, #gastoDiario, #cvFatura) { font-size: clamp(.9rem, 10cqw, 1.5rem); line-height: 1.1; }
     .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card .amount { grid-column: 1 / -1; grid-row: 2; }
