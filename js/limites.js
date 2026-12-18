@@ -170,8 +170,8 @@ function _limHtmlPct(l) {
 function _limHtmlMeta() {
     return `
         <div class="lim-meta">
-            <label for="limMeta">Quanto quer que sobre no mês?</label>
             <div class="lim-meta-linha">
+                <label for="limMeta" title="Quanto você quer que sobre da receita no mês">Quero que sobre</label>
                 <div class="lim-campo"><span aria-hidden="true">R$</span><input type="text" id="limMeta" inputmode="numeric" autocomplete="off" data-lim-meta value="${_limEsc(_limEstado.meta)}" placeholder="0,00"></div>
                 <button type="button" class="lim-propor" data-lim-propor>Propor limites</button>
             </div>
