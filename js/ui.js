@@ -557,13 +557,15 @@ function _renderListaAgrupadaPorTotal(container, transacoes, tipoUI, msgVazia, {
         const pct = totalGeral ? (total / totalGeral) * 100 : 0;
         const corpoItens = _corpoGrupoComSubmodo(itens, tipoUI, modo, nome, ehDespesa, abertosSub, gerarOpts);
         const submenuHTML = _renderOrganizadorInline(tipoUI, modo, nome, ehDespesa, itens);
+        const uso = modo === 'categoria' && ehDespesa && typeof usoLimiteDaCategoria === 'function' ? usoLimiteDaCategoria(nome) : null;
         return `
-        <details class="rec-grupo" data-nome="${String(nome).replace(/"/g, '&quot;')}" style="--cor-rec:${c}" ${abertos[nome] ? 'open' : ''}>
+        <details class="rec-grupo${uso ? ' rec-grupo--limite' : ''}" data-nome="${String(nome).replace(/"/g, '&quot;')}" style="--cor-rec:${c}" ${abertos[nome] ? 'open' : ''}>
           <summary>
             <span class="rec-grupo-nome">${nome}</span>
             <span class="rec-grupo-espaco"></span>
             <span class="rec-grupo-contagem">${_contarVisuais(itens)}</span>
             <span class="rec-grupo-total"><span class="tot-valor">${formatarMoeda(total)}</span>${totalGeral ? `<span class="tot-pct"><i class="tot-sep"> · </i>${formatarPct(pct)}%</span>` : ''}</span>
+            ${uso ? _htmlLimiteDoGrupo(uso) : ''}
           </summary>
           <div class="rec-grupo-itens">
             ${_barraGrupo(submenuHTML)}
@@ -574,6 +576,16 @@ function _renderListaAgrupadaPorTotal(container, transacoes, tipoUI, msgVazia, {
 
     container.querySelectorAll('.subgrupo-organizador').forEach(_ajustarLabelsFiltro);
     container.onclick = onListaTransacaoClick;
+}
+
+/** Linha do limite mensal no grupo da categoria (aba Despesas, modo Categoria). O gasto do limite conta pela DATA,
+ *  por isso pode diferir do total do grupo (que é pela fatura/competência, como o resto da aba). */
+function _htmlLimiteDoGrupo(u) {
+    const passou = u.gasto > u.limite ? ` · passou ${formatarMoeda(u.gasto - u.limite)}` : '';
+    return `<span class="rec-grupo-limite cat-uso--${u.nivel}" title="O limite conta o gasto pela data da compra">
+        <span class="rgl-txt">${ICONE_LIMITE} Limite: ${formatarMoeda(u.gasto)} de ${formatarMoeda(u.limite)} (${u.pct}%)${passou}</span>
+        <span class="cat-uso-barra"><span style="width:${Math.min(100, u.pct)}%"></span></span>
+    </span>`;
 }
 
 /** Transações agrupadas por método de pagamento, ordenadas por total (maior primeiro) */
