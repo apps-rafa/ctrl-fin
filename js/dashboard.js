@@ -25,6 +25,8 @@ function atualizarUI() {
     atualizarEntradasLista();
     atualizarSaidasLista();
     renderFilaHome();
+    // Página Limites aberta: acompanha o mês da barra do topo e os lançamentos novos
+    if (document.getElementById('limites')?.classList.contains('active') && typeof abrirLimites === 'function') abrirLimites();
     agendarPendencias();
     ajustarNomesFatura();
     // Busca em todos os meses aberta: não refaz (voltar pra janela recarrega os dados e apagaria o resultado)

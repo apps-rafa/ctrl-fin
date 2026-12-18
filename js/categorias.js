@@ -82,7 +82,7 @@ function _catHtmlLinha(item, i, n, reordenavel) {
                     <span class="item-nome">${_catEsc(item.nome)}</span>
                     <span class="item-descricao">${sub}</span>
                 </span>
-                ${!inativa && item.limiteMensal ? _catHtmlUsoMini(item) : ''}
+                ${!inativa && _catLimiteHoje(item) ? _catHtmlUsoMini(item) : ''}
                 ${inativa ? `<span class="item-status" title="Inativa${desde}">✗ Inativa</span>` : ''}
                 <span class="cat-linha-ir" aria-hidden="true">›</span>
             </button>
@@ -109,6 +109,7 @@ function _catHtmlLista() {
         <div class="cat-acoes">
             <button type="button" class="btn-tracejado" data-cat-nova><span class="tab-mais">+</span> Nova categoria</button>
             <button type="button" class="btn-tracejado btn-tracejado--leve" data-cat-az title="Ordenar as categorias de ${rotulo} de A a Z">A→Z</button>
+            ${_catEstado.tipo === 'saidas' ? '<button type="button" class="btn-tracejado btn-tracejado--leve" data-cat-limites title="Todos os limites mensais, comparados com a receita do mês">🎯 Limites</button>' : ''}
         </div>
         <div class="cat-lista">
             ${linhas || `<p class="empty-text">Nenhuma categoria de ${rotulo}.</p>`}
@@ -191,7 +192,7 @@ function _catHtmlPagina() {
             </div>
 
             ${_catTemLimite(p) ? `<div class="form-group cat-limite">
-                <label for="catLimite">Limite mensal</label>
+                <label for="catLimite">Limite mensal <span class="cat-limite-desde">de ${_catNomeMes().toLowerCase()} em diante</span></label>
                 <div class="cat-limite-linha">
                     <div class="cat-limite-campo"><span aria-hidden="true">R$</span><input type="text" id="catLimite" inputmode="numeric" autocomplete="off" placeholder="sem limite" value="${p.limite ? formatarValorParaCampo(p.limite) : ''}"></div>
                     <div class="cat-limite-uso" id="catLimiteUso">${_catHtmlUso(p)}</div>
@@ -229,7 +230,7 @@ function _catHtmlPagina() {
 
 function _catAbrirPagina(item, tipo) {
     _catEstado.pagina = item
-        ? { id: item.linha, tipo, nome: item.nome, descricao: item.descricao || '', cor: corDoItemMenu(item), palavras: [...(item.palavrasChave || [])], status: item.status, limite: item.limiteMensal || null }
+        ? { id: item.linha, tipo, nome: item.nome, descricao: item.descricao || '', cor: corDoItemMenu(item), palavras: [...(item.palavrasChave || [])], status: item.status, limite: _catLimiteHoje(item) }
         : { id: null, tipo, nome: '', descricao: '', cor: sortearCorNova(), palavras: [], status: 'Ativo', limite: null };
     _catDesenhar();
     document.querySelector('.cat-secao')?.scrollIntoView({ block: 'nearest' });
@@ -310,7 +311,8 @@ async function _catSalvar(extra = {}) {
     const nome = _catValidar();
     if (!nome) return;
     const campos = { nome, descricao: String(p.descricao || '').trim(), cor: p.cor, palavras_chave: p.palavras };
-    if (p.tipo === 'saidas') campos.limite_mensal = _catTemLimite(p) && p.limite > 0 ? p.limite : null; // receita não tem limite
+    // limite: muda daqui (mês de hoje) em diante; os meses que já passaram continuam com o que valia (ver definirLimiteDesde)
+    if (p.tipo === 'saidas' && _catTemLimite(p)) campos.limites = definirLimiteDesde(p.id ? _catPorId(p.id)?.limites : [], mesDoLimite(new Date()), p.limite);
     let ok;
     if (p.id) {
         ok = await editarItemMenuAPI(p.id, { ...campos, ...extra });
@@ -485,6 +487,7 @@ function _catClique(e) {
     if (d.catPaginaTipo) { _catLerCampos(); _catEstado.pagina.tipo = d.catPaginaTipo; return _catDesenhar(); }
     if ('catNova' in d) return _catAbrirPagina(null, _catEstado.tipo);
     if ('catAz' in d) return _catOrdenarAZ();
+    if ('catLimites' in d) return mudarAba('limites');
     if ('catMais' in d) { _catEstado.qtd[_catEstado.tipo] += 5; return _catDesenhar(); }
     if (d.catMover) return _catMover(Number(d.id), Number(d.catMover));
     if (d.catAbrir) { const item = _catPorId(Number(d.catAbrir)); if (item) _catAbrirPagina(item, item.categoriaTipo === 'entradas' ? 'entradas' : 'saidas'); return; }
@@ -524,6 +527,11 @@ function iniciarCategorias() {
 /* ---------- Limite mensal ---------- */
 // O gasto é somado pela data do lançamento no mês de hoje (js/api.js: somarGastoPorCategoria); o bot mostra a mesma conta.
 
+/** Limite da categoria no mês de hoje (histórico em menu_itens.limites). */
+function _catLimiteHoje(item) {
+    return item ? limiteNoMes(item.limites, mesDoLimite(new Date())) : null;
+}
+
 /** Categoria que aceita limite: só despesa, e nunca o Estorno (ele abate a fatura, não é gasto). */
 function _catTemLimite(p) {
     return p.tipo === 'saidas' && p.nome !== CATEGORIA_ESTORNO;
@@ -562,7 +570,7 @@ function _catHtmlUso(p) {
 /** Na lista: só o percentual, com a cor do nível. */
 function _catHtmlUsoMini(item) {
     if (!_catEstado.gasto) return '';
-    const u = _catUso(item.nome, item.limiteMensal);
+    const u = _catUso(item.nome, _catLimiteHoje(item));
     return `<span class="cat-uso-mini cat-uso--${u.nivel}" title="${_catNomeMes()}: ${formatarMoeda(u.gasto)} de ${formatarMoeda(u.limite)}">${u.pct}%</span>`;
 }
 

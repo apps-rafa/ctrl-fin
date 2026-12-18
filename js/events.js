@@ -585,6 +585,9 @@ function mudarAba(novaAba) {
             if (!window._anualIniciado) { window._anualIniciado = true; iniciarVisaoAnual(); }
             carregarVisaoAnual(true);
         }).catch(err => mostrarNotificacao(err.message, 'erro'));
+    } else if (novaAba === 'limites') {
+        // Limites: módulo baixado na 1ª vez; recarrega categorias e gasto do mês da barra do topo a cada abertura
+        carregarModulo('limites').then(() => { iniciarLimites(); abrirLimites(); }).catch(err => mostrarNotificacao(err.message, 'erro'));
     } else if (novaAba === 'lixeira') {
         carregarLixeira();
     } else if (novaAba === 'menus') {

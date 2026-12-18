@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
-import { somarGastoCategoria, textoUsoLimite } from "../supabase/functions/telegram-webhook/lancamentos.ts";
+import { somarGastoCategoria, textoUsoLimite, limiteNoMes as limiteNoMesBot } from "../supabase/functions/telegram-webhook/lancamentos.ts";
 
 function app() {
   const ctx = vm.createContext({ console, document: { getElementById: () => null, querySelector: () => null }, window: { supabase: { createClient: () => ({ from: () => ({}) }) } } });
@@ -47,4 +47,26 @@ test("bot: linha do limite com nível e o quanto passou", () => {
   assert.match(textoUsoLimite("Mercado", 1000, 1000, "2026-12-01"), /^🔴 .*\(100%\)$/);
   assert.match(textoUsoLimite("Mercado", 1250, 1000, "2026-12-01"), /^🔴 .*\(125%\) — passou R\$\s?250,00$/);
   assert.match(textoUsoLimite("Mercado", -40, 1000, "2026-12-01"), /R\$\s?0,00 de .*\(0%\)$/, "abatimento maior que o gasto não fica negativo");
+});
+
+test("histórico: aumentar em janeiro não muda dezembro; tirar o limite também fica no histórico", () => {
+  const ctx = app();
+  const r = JSON.parse(vm.runInContext(`(() => {
+    let h = definirLimiteDesde([], "2026-12", 1000);
+    h = definirLimiteDesde(h, "2027-01", 1500);
+    const dez = limiteNoMes(h, "2026-12"), jan = limiteNoMes(h, "2027-01"), mar = limiteNoMes(h, "2027-03"), nov = limiteNoMes(h, "2026-11");
+    const semMudanca = definirLimiteDesde(h, "2027-02", 1500).length;      // mesmo valor que já valia: não cria entrada
+    const h2 = definirLimiteDesde(h, "2027-04", null);                     // sem limite de abril em diante
+    const h3 = definirLimiteDesde(h2, "2027-01", 1200);                    // mexer em janeiro mantém a mudança de abril
+    return JSON.stringify({ dez, jan, mar, nov, semMudanca, n: h.length, abr: limiteNoMes(h2, "2027-04"), mar2: limiteNoMes(h2, "2027-03"),
+      jan3: limiteNoMes(h3, "2027-01"), abr3: limiteNoMes(h3, "2027-04"), dez3: limiteNoMes(h3, "2026-12"), h3 });
+  })()`, ctx));
+  assert.deepEqual([r.dez, r.jan, r.mar, r.nov], [1000, 1500, 1500, null]);
+  assert.equal(r.semMudanca, r.n);
+  assert.deepEqual([r.abr, r.mar2], [null, 1500]);
+  assert.deepEqual([r.jan3, r.abr3, r.dez3], [1200, null, 1000]);
+  // o bot lê o mesmo histórico do mesmo jeito
+  for (const mes of ["2026-11", "2026-12", "2027-01", "2027-03", "2027-04", "2027-06"]) {
+    assert.equal(limiteNoMesBot(r.h3, mes), JSON.parse(vm.runInContext(`JSON.stringify(limiteNoMes(${JSON.stringify(r.h3)}, "${mes}"))`, ctx)), mes);
+  }
 });
