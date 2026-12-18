@@ -108,7 +108,7 @@
 .anual-tabela tr.sec th.sec-tit { text-transform: uppercase; letter-spacing: .04em; font-size: .68rem; color: var(--text-muted); }
 .anual-tabela .sec-toggle { display: inline-flex; align-items: center; gap: .3rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 .anual-tabela .sec-toggle:hover { color: var(--text); }
-.anual-tabela .sec-seta { display: inline-block; width: .8em; }
+.anual-tabela .sec-seta { display: inline-block; width: .9rem; font-size: 1.2rem; line-height: 1; } /* mesmo tamanho das setas dos grupos */
 .anual-tabela tr.sec.desp th.sec-tit { box-shadow: inset 3px 0 0 var(--despesa-text); }
 .anual-tabela tr.sec.rec th.sec-tit { box-shadow: inset 3px 0 0 var(--receita-text); }
 .anual-tabela tbody tr.tot th, .anual-tabela tbody tr.tot td { font-weight: 700; border-top: 2px solid var(--border-strong, var(--border)); }

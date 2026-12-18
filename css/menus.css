@@ -534,7 +534,7 @@
   content: '▸';
   display: inline-block;
   margin-right: .3rem;
-  font-size: 1rem;
+  font-size: 1.2rem;
   line-height: 1;
 }
 .pluggy-contas-grupo[open] > .pluggy-contas-grupo-titulo::before { content: '▾'; }
@@ -1442,7 +1442,7 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .lim-aviso { margin: 0; padding: .45rem .6rem; border-radius: var(--radius-sm); background: var(--surface); border: 1px dashed var(--border-strong, var(--border)); font-size: .76rem; color: var(--text-muted); }
 .lim-lista { display: flex; flex-direction: column; gap: .35rem; }
 /* PC: cor | nome | limite | gasto + barra | % */
-.lim-linha { display: grid; grid-template-columns: minmax(0, 1fr) 6.6rem minmax(0, 1.25fr); grid-template-areas: "nome campo uso"; cursor: pointer; align-items: center; gap: .6rem; padding: .45rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.lim-linha { display: grid; grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1.6fr); grid-template-areas: "nome campo uso"; cursor: pointer; align-items: center; gap: .6rem; padding: .45rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
 .lim-nome { grid-area: nome; min-width: 0; font-size: .85rem; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .lim-nome small { font-weight: 400; color: var(--text-muted); }
 .lim-linha--inativa { opacity: .75; }
@@ -1453,11 +1453,12 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .lim-campo input:disabled { cursor: not-allowed; opacity: .7; }
 /* gasto e % lado a lado; a barra ao lado deles, na mesma altura do campo */
 .lim-uso { grid-area: uso; min-width: 0; display: flex; align-items: center; gap: .6rem; }
-.lim-campo { cursor: text; padding: 0 .4rem; gap: .2rem; } /* estreito: cabe até 99.999,99 */
+.lim-campo { cursor: text; padding: 0 .4rem; gap: .2rem; width: max-content; } /* do tamanho exato de 99.999,99 (o máximo) */
+.lim-campo input { flex: none; width: 8.5ch; font-variant-numeric: tabular-nums; }
 .lim-passou { color: #F87171; }
 /* celular: bolinha, nome, sugestão | campo (menor) em cima; gasto, % e barra embaixo, na largura toda */
 @media (max-width: 600px) {
-  .lim-linha { grid-template-columns: minmax(0, 1fr) 6.6rem; grid-template-areas: "nome campo" "uso uso"; row-gap: .4rem; column-gap: .5rem; }
+  .lim-linha { grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: "nome campo" "uso uso"; row-gap: .4rem; column-gap: .5rem; }
 }
 .lim-nota { margin: 0; font-size: .7rem; color: var(--text-muted); }
 .lim-salvar { width: 100%; margin: 0; }
@@ -1465,7 +1466,7 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 /* nome da categoria na página Limites: toca e abre os lançamentos dela no mês, pela data */
 button.lim-nome { background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 600; color: var(--text); }
 button.lim-nome:hover { color: var(--primary); }
-.lim-seta { display: inline-block; width: .8em; color: var(--text-muted); font-size: .8em; }
+.lim-seta { display: inline-block; width: .9rem; color: var(--text-muted); font-size: 1.2rem; line-height: 1; vertical-align: -.1em; } /* mesmo tamanho das setas dos grupos */
 .lim-lancs { margin: -.1rem 0 .4rem; padding-left: .6rem; border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: .35rem; }
 .lim-lancs .busca-ampla-btn { align-self: stretch; }
 .lim-base { margin: .35rem 0 0; font-size: .68rem; color: var(--text-muted); }
@@ -1475,6 +1476,8 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-nome-col > .cat-linha-cor { align-self: center; }
 .lim-sug { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; font: inherit; font-size: .7rem; color: var(--primary); text-decoration: underline dotted; text-underline-offset: 2px; }
 .lim-sug:hover { text-decoration-style: solid; }
+/* sugestão (e aviso de corte) à direita da coluna do nome, colada ao campo */
+.lim-sug-col { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .lim-usar-sug { width: 100%; padding: .5rem; border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
 .lim-usar-sug:hover { border-color: var(--primary); }
 /* "Quanto quer que sobre?": campo e botão dividindo a linha por igual; abaixo, o resultado da proposta */
@@ -1490,12 +1493,12 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-corte { font-size: .68rem; color: #F59E0B; }
 .lim-meta-linha > .lim-campo { grid-area: auto; } /* o .lim-campo das linhas tem lugar fixo na grade delas */
 /* gasto | chip de % | barra | +quanto passou: larguras fixas, para os chips de todas as linhas ficarem alinhados */
-.lim-gasto { flex: none; width: 5.6rem; white-space: nowrap; font-size: .82rem; color: var(--text); }
+.lim-gasto { flex: none; width: 10.6ch; white-space: nowrap; font-size: .82rem; font-variant-numeric: tabular-nums; color: var(--text); } /* cabe R$ 99.999,99 */
 .lim-uso > .cat-uso-mini { width: 3.3rem; box-sizing: border-box; text-align: center; }
 .lim-uso > .cat-uso-barra { flex: 1 1 auto; min-width: 2rem; margin: 0; }
 .lim-uso > .lim-passou { flex: none; white-space: nowrap; font-size: .78rem; font-weight: 600; }
 /* "Sem limite · R$ X gasto" com o botão de preencher ao lado (no celular, embaixo, na largura toda) */
-.lim-sem-cab { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.lim-sem-cab { display: flex; align-items: center; justify-content: flex-start; gap: .8rem; }
 .lim-sem-cab > .cat-subtitulo { margin: 0; }
 .lim-sem-cab > .lim-usar-sug { width: auto; flex: none; padding: .35rem .8rem; }
 @media (max-width: 600px) {
