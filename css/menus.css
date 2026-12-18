@@ -1464,3 +1464,9 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .lim-nota { margin: 0; font-size: .7rem; color: var(--text-muted); }
 .lim-salvar { width: 100%; margin: 0; }
 .ico-limite { width: 1.2em; height: 1.2em; vertical-align: -.25em; flex: none; }
+/* nome da categoria na página Limites: toca e abre os lançamentos dela no mês, pela data */
+button.lim-nome { background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 600; color: var(--text); }
+button.lim-nome:hover { color: var(--primary); }
+.lim-seta { display: inline-block; width: .8em; color: var(--text-muted); font-size: .8em; }
+.lim-lancs { margin: -.1rem 0 .4rem; padding-left: .6rem; border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: .35rem; }
+.lim-lancs .busca-ampla-btn { align-self: stretch; }

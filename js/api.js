@@ -113,17 +113,22 @@ function somarGastoPorCategoria(lista) {
     return gasto;
 }
 
-/** Busca os lançamentos com data no mês e soma o gasto por categoria (ver somarGastoPorCategoria). */
-async function carregarGastoPorCategoriaAPI(mes, ano) {
+/** Lançamentos com DATA no mês (não pela competência), já no formato do app e com o tipo. null = falhou. */
+async function carregarLancamentosPorDataAPI(mes, ano) {
     try {
         const [ini, fim] = intervaloDoMes(mes, ano);
         const { data, error } = await sb.from('transacoes').select('*').gte('data', ini).lt('data', fim);
         if (error) throw error;
-        return somarGastoPorCategoria((data || []).map(row => ({ ...mapearTransacao(row), tipo: row.tipo })));
+        return (data || []).map(row => ({ ...mapearTransacao(row), tipo: row.tipo }));
     } catch (error) {
-        console.error('Erro ao somar o gasto por categoria:', error);
-        return new Map();
+        console.error('Erro ao carregar os lançamentos do mês pela data:', error);
+        return null;
     }
+}
+
+/** Busca os lançamentos com data no mês e soma o gasto por categoria (ver somarGastoPorCategoria). */
+async function carregarGastoPorCategoriaAPI(mes, ano) {
+    return somarGastoPorCategoria((await carregarLancamentosPorDataAPI(mes, ano)) || []);
 }
 
 /**

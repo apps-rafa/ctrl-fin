@@ -10,7 +10,10 @@ const _limEstado = {
     mes: null,        // 'YYYY-MM' em exibição
     itens: null,      // categorias de despesa (sem o Estorno), com o histórico de limites
     gasto: null,      // Map nome -> gasto do mês
-    rascunho: {}      // id -> valor digitado (null = sem limite), ainda não salvo
+    rascunho: {},     // id -> valor digitado (null = sem limite), ainda não salvo
+    lancamentos: [],  // lançamentos com data no mês (o gasto vem deles; tocar no nome lista os da categoria)
+    aberta: null,     // id da categoria com os lançamentos abertos
+    mostrar: 5        // quantos lançamentos dela aparecem ("Ver mais 5")
 };
 
 function _limEsc(s) {
@@ -34,13 +37,15 @@ async function abrirLimites() {
     if (!sec) return;
     const data = estadoApp.mesAtual || new Date();
     const mes = mesDoLimite(data);
-    if (_limEstado.mes !== mes) { _limEstado.rascunho = {}; _limEstado.itens = null; }
+    if (_limEstado.mes !== mes) { _limEstado.rascunho = {}; _limEstado.itens = null; _limEstado.aberta = null; }
     _limEstado.mes = mes;
     if (!_limEstado.itens) sec.innerHTML = _limHtmlTopo() + '<p class="menu-hint">Calculando os limites do mês</p>';
-    const [menus, gasto] = await Promise.all([
+    const [menus, lancs] = await Promise.all([
         carregarMenusCompleto(),
-        carregarGastoPorCategoriaAPI(data.getMonth() + 1, data.getFullYear())
+        carregarLancamentosPorDataAPI(data.getMonth() + 1, data.getFullYear())
     ]);
+    const gasto = somarGastoPorCategoria(lancs || []);
+    _limEstado.lancamentos = lancs || [];
     if (_limEstado.mes !== mes || !menus) return; // trocou de mês no meio do caminho
     _limEstado.itens = menus.categoriasDespesa.filter(c => c.nome !== CATEGORIA_ESTORNO);
     _limEstado.gasto = gasto;
@@ -115,11 +120,29 @@ function _limHtmlLinha(l, trancado) {
     return `
         <div class="lim-linha${l.item.status !== 'Ativo' ? ' lim-linha--inativa' : ''}" data-lim-linha="${id}">
             <span class="cat-linha-cor" style="background:${corDoItemMenu(l.item)}" aria-hidden="true"></span>
-            <span class="lim-nome">${_limEsc(l.item.nome)}${l.item.status !== 'Ativo' ? ' <small>(inativa)</small>' : ''}</span>
+            <button type="button" class="lim-nome" data-lim-abrir="${id}" aria-expanded="${_limEstado.aberta === id}" title="Ver os lançamentos de ${_limEsc(l.item.nome)} no mês"><span class="lim-seta" aria-hidden="true">${_limEstado.aberta === id ? '▾' : '▸'}</span> ${_limEsc(l.item.nome)}${l.item.status !== 'Ativo' ? ' <small>(inativa)</small>' : ''}</button>
             <span class="lim-pct" id="limPct-${id}">${_limHtmlPct(l)}</span>
             <div class="lim-campo"><span aria-hidden="true">R$</span><input type="text" inputmode="numeric" autocomplete="off" data-lim-id="${id}" value="${valor}" placeholder="sem limite" aria-label="Limite de ${_limEsc(l.item.nome)}" ${trancado ? 'disabled' : ''}></div>
             <div class="lim-uso" id="limUso-${id}">${_limHtmlUso(l)}</div>
-        </div>`;
+        </div>${_limEstado.aberta === id ? _limHtmlLancamentos(l.item.nome) : ''}`;
+}
+
+/** Lançamentos da categoria no mês, pela data (mais recentes primeiro), 5 de cada vez: as despesas dela e as receitas
+ *  com "Abate de" nela (Racha, Reembolso, Estorno). "A confirmar" ainda não conta no limite, então não entra. */
+function _limLancamentosDe(nome) {
+    return _limEstado.lancamentos
+        .filter(t => !t.aConfirmar && ((t.tipo === 'saidas' && t.categoria === nome) || (t.tipo === 'entradas' && t.categoriaAbatida === nome)))
+        .sort((a, b) => String(b.data).localeCompare(String(a.data)) || b.id - a.id);
+}
+
+function _limHtmlLancamentos(nome) {
+    const lista = _limLancamentosDe(nome);
+    if (!lista.length) return '<div class="lim-lancs"><p class="menu-hint">Nenhum lançamento nesta categoria no mês.</p></div>';
+    const resto = lista.length - _limEstado.mostrar;
+    return `<div class="lim-lancs transacoes-lista">
+        ${lista.slice(0, _limEstado.mostrar).map(t => gerarHTMLTransacao(t, t.tipo === 'entradas' ? 'entrada' : 'saida')).join('')}
+        ${resto > 0 ? `<button type="button" class="busca-ampla-btn" data-lim-mais>Carregar mais ${Math.min(5, resto)}</button>` : ''}
+    </div>`;
 }
 
 function _limDesenhar() {
@@ -195,5 +218,17 @@ function iniciarLimites() {
     const sec = document.getElementById('limitesPagina');
     sec.addEventListener('input', e => { if (e.target.dataset.limId) _limDigitou(e.target); });
     sec.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.limId) { e.preventDefault(); _limSalvar(); } });
-    sec.addEventListener('click', e => { if (e.target.closest('[data-lim-salvar]')) _limSalvar(); });
+    sec.addEventListener('click', e => {
+        if (e.target.closest('[data-lim-salvar]')) return _limSalvar();
+        const abrir = e.target.closest('[data-lim-abrir]');
+        if (abrir) {
+            const id = Number(abrir.dataset.limAbrir);
+            _limEstado.aberta = _limEstado.aberta === id ? null : id;
+            _limEstado.mostrar = 5;
+            _transacoesExtra = _limEstado.lancamentos; // editar/excluir (js/ui.js) acham o lançamento mesmo de outra fatura
+            return _limDesenhar();
+        }
+        if (e.target.closest('[data-lim-mais]')) { _limEstado.mostrar += 5; return _limDesenhar(); }
+        if (e.target.closest('.lim-lancs')) onListaTransacaoClick(e);
+    });
 }
