@@ -101,7 +101,8 @@ function _limHtmlResumo(r) {
         </div>
         <div class="lim-legenda">
             <span><i class="lim-seg--gasto"></i>gasto nos limites</span><span><i class="lim-seg--cabe"></i>ainda cabe</span>${r.excesso ? '<span><i class="lim-seg--passou"></i>passou do limite</span>' : ''}<span><i class="lim-seg--sem"></i>sem limite</span><span><i class="lim-seg--livre"></i>${livreNeg ? 'falta' : 'livre'}</span>
-        </div>`;
+        </div>
+        <p class="lim-base">O gasto conta pela data da compra; o Balanço conta o crédito pela fatura. Por isso o Livre pode não bater com o Balanço.</p>`;
 }
 
 function _limHtmlUso(l) {
@@ -165,7 +166,7 @@ function _limDesenhar() {
                 ${com.length ? com.map(l => _limHtmlLinha(l, trancado)).join('') : '<p class="menu-hint">Nenhuma categoria com limite neste mês. Digite um valor abaixo para começar.</p>'}
                 ${sem.length ? `<p class="cat-subtitulo">Sem limite · <span id="limSemTotal">${formatarMoeda(r.semLimite)}</span> gasto</p>${sem.map(l => _limHtmlLinha(l, trancado)).join('')}` : ''}
             </div>
-            <p class="lim-nota">O gasto conta pela data da compra; a receita, pelo mês dela. ${trancado ? '' : `Mudar um limite vale de ${_limEsc(mesNome)} em diante; os meses anteriores não mudam.`}</p>
+            <p class="lim-nota">${trancado ? '' : `Mudar um limite vale de ${_limEsc(mesNome)} em diante; os meses anteriores não mudam.`}</p>
             ${trancado ? '' : '<button type="button" class="btn-submit lim-salvar" data-lim-salvar>Salvar limites</button>'}
         </div>`;
 }
