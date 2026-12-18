@@ -1363,16 +1363,23 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .cat-pagina input:disabled { opacity: .7; cursor: not-allowed; }
 .cat-campos-linha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
 @media (max-width: 480px) { .cat-campos-linha { grid-template-columns: minmax(0, 1fr); } }
-/* Cores: a fileira das bolinhas e a de baixo (cor livre + aleatória) têm sempre a mesma largura.
-   18 bolinhas numa linha no PC; no celular, menores e em duas linhas de 9. */
-.cat-cor-bloco { --bolinha: 1.3rem; display: inline-flex; flex-direction: column; gap: .45rem; max-width: 100%; }
-.cat-cores { display: grid; grid-template-columns: repeat(18, var(--bolinha)); gap: .4rem; margin: 0; }
-.cat-cores .cor-opcao { width: var(--bolinha); height: var(--bolinha); border-width: 1.5px; }
+/* Cor: as bolinhas ficam ao lado do rótulo e preenchem a largura (só as que cabem, ver _catAjustarBolinhas);
+   embaixo, um box só com a cor personalizada (amostra + código) e o sorteio de cor */
+.cat-cor-linha { display: flex; align-items: center; gap: .7rem; margin-bottom: .45rem; }
+.cat-cor-linha > label { flex: none; margin: 0; }
+.cat-cores { --bolinha: 1.3rem; flex: 1 1 auto; min-width: 0; display: flex; justify-content: space-between; align-items: center; padding: 4px; }
+.cat-cores .cor-opcao { flex: none; width: var(--bolinha); height: var(--bolinha); border-width: 1.5px; }
+.cat-cores .cor-opcao[hidden] { display: none; }
 .cat-cores .cor-opcao.sel { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--text); }
-@media (max-width: 600px) { .cat-cor-bloco { --bolinha: 1.15rem; } .cat-cores { grid-template-columns: repeat(9, var(--bolinha)); gap: .5rem; } }
-.cat-cor-livre { display: flex; gap: .4rem; align-items: stretch; min-width: 0; }
-.cat-cor-livre input[type="color"] { flex: none; width: 2.4rem; height: 1.9rem; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; cursor: pointer; }
-.cat-cor-livre .cor-aleatoria { margin-top: 0; flex: 1 1 0; min-width: 0; height: 1.9rem; font-size: .76rem; white-space: nowrap; overflow: hidden; }
+@media (max-width: 600px) { .cat-cores { --bolinha: 1.25rem; } }
+.cat-cor-box { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--border-strong, var(--border)); border-radius: var(--radius-sm); background: var(--surface-2, var(--surface)); overflow: hidden; }
+.cat-cor-amostra { display: flex !important; align-items: center; justify-content: center; gap: .5rem; margin: 0 !important; padding: .35rem .5rem; cursor: pointer; font-size: .78rem; font-weight: 600; color: var(--text); }
+.cat-cor-amostra input[type="color"] { flex: none; width: 1.9rem; height: 1.3rem; padding: 0; border: 0; border-radius: 4px; background: transparent; cursor: pointer; }
+.cat-cor-amostra input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.cat-cor-amostra input[type="color"]::-webkit-color-swatch { border: 1px solid var(--border-strong, var(--border)); border-radius: 4px; }
+.cat-cor-hex { font-family: var(--font-mono, monospace); font-weight: 500; color: var(--text-muted); }
+.cat-cor-sorteio { border: 0; border-left: 1px solid var(--border-strong, var(--border)); background: transparent; color: var(--text); font-size: .78rem; font-weight: 600; padding: .35rem .5rem; cursor: pointer; white-space: nowrap; }
+.cat-cor-amostra:hover, .cat-cor-sorteio:hover { background: var(--surface-3, var(--surface)); color: var(--primary); }
 .cat-palavras .menu-hint { margin: 0 0 .4rem; }
 /* palavra nova: "Adicionar" sempre ao lado do campo; sem espaço, vira só "+" */
 .cat-palavra-add { display: flex; gap: .35rem; align-items: stretch; container-type: inline-size; }

@@ -188,14 +188,17 @@ function _catHtmlPagina() {
                 </div>
             </div>
 
-            <div class="form-group">
-                <label>Cor</label>
-                <div class="cat-cor-bloco">
-                    <div class="cor-grade cat-cores">${cores}</div>
-                    <div class="cat-cor-livre">
+            <div class="form-group cat-cor">
+                <div class="cat-cor-linha">
+                    <label>Cor</label>
+                    <div class="cat-cores">${cores}</div>
+                </div>
+                <div class="cat-cor-box">
+                    <label class="cat-cor-amostra" title="Escolher qualquer cor">
                         <input type="color" id="catCorLivre" value="${paraHex(p.cor)}" aria-label="Cor personalizada">
-                        <button type="button" class="cor-aleatoria" data-cat-cor-aleatoria>🎲 Cor aleatória</button>
-                    </div>
+                        <span class="cat-cor-hex" id="catCorHex">${paraHex(p.cor)}</span>
+                    </label>
+                    <button type="button" class="cat-cor-sorteio" data-cat-cor-aleatoria>🎲 Cor aleatória</button>
                 </div>
             </div>
 
@@ -261,6 +264,9 @@ function _catEscolherCor(cor) {
     document.querySelectorAll('.cat-cores .cor-opcao').forEach(b => b.classList.toggle('sel', paraHex(b.dataset.catCor) === paraHex(cor)));
     const livre = document.getElementById('catCorLivre');
     if (livre) livre.value = paraHex(cor);
+    const hex = document.getElementById('catCorHex');
+    if (hex) hex.textContent = paraHex(cor);
+    _catAjustarBolinhas();
     const chip = document.querySelector('.cat-pagina-titulo .chip');
     if (chip) chip.style.background = cor;
     _catAtualizarAvisoCor();
@@ -331,11 +337,24 @@ async function _catMover(id, direcao) {
     if (i < 0 || j < 0 || j >= ativas.length) return;
     [ativas[i], ativas[j]] = [ativas[j], ativas[i]];
     const nova = [...ativas, ...todas.filter(c => c.status !== 'Ativo')];
-    if (await salvarOrdemMenuAPI(nova.map((c, k) => ({ id: c.linha, ordem: k + 1 })))) await recarregarMenus();
+    await _catAplicarOrdem(nova.map(c => c.linha));
 }
 
-function _catOrdenarAZ() {
-    ordenarAlfabetico(_catEstado.tipo === 'entradas' ? 'categoriasReceita' : 'categoriasDespesa');
+async function _catOrdenarAZ() {
+    const todas = _catDoTipo(_catEstado.tipo).sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+    if (await _catAplicarOrdem(todas.map(c => c.linha))) mostrarNotificacao('Ordenado de A a Z', 'sucesso');
+}
+
+/** Grava a ordem nova sem redesenhar a aba Configurações inteira (isso jogava a página para o topo):
+ *  muda a lista na hora, salva e só então atualiza o dropdown do lançamento. Se falhar, recarrega tudo. */
+async function _catAplicarOrdem(ids) {
+    ids.forEach((id, k) => { const c = _catPorId(id); if (c) c.ordem = k + 1; });
+    _catDesenhar();
+    const ok = await salvarOrdemMenuAPI(ids.map((id, k) => ({ id, ordem: k + 1 })));
+    if (!ok) { await recarregarMenus(); return false; }
+    await carregarMenus();
+    if (typeof atualizarUI === 'function') atualizarUI();
+    return true;
 }
 
 /* ---------- Arrastar para mudar a ordem ---------- */
@@ -398,7 +417,7 @@ async function _catPointerUp(e) {
     const todas = _catDoTipo(_catEstado.tipo);
     const resto = todas.filter(c => c.status === 'Ativo' && !vistos.includes(c.linha)).map(c => c.linha);
     const nova = [...vistos, ...resto, ...todas.filter(c => c.status !== 'Ativo').map(c => c.linha)];
-    if (await salvarOrdemMenuAPI(nova.map((id, k) => ({ id, ordem: k + 1 })))) await recarregarMenus();
+    await _catAplicarOrdem(nova);
 }
 
 let _catArrasteLigado = false;
@@ -419,6 +438,24 @@ function _catDesenhar() {
     const sec = document.getElementById('secCategorias');
     if (!sec) return;
     sec.innerHTML = _catEstado.pagina ? _catHtmlPagina() : _catHtmlLista();
+    _catAjustarBolinhas();
+}
+
+/** Bolinhas ao lado de "Cor": só as que cabem na largura (até as 18 da paleta), espalhadas por igual.
+ *  Se a cor escolhida for uma das que não couberam, ela entra no lugar da última. */
+function _catAjustarBolinhas() {
+    const grade = document.querySelector('.cat-cores');
+    if (!grade || !grade.children.length) return;
+    const bolinhas = [...grade.children];
+    bolinhas.forEach(b => { b.hidden = false; });
+    const tam = bolinhas[0].getBoundingClientRect().width;
+    if (!tam) return; // aba escondida: ajusta quando aparecer (ResizeObserver)
+    const folga = 6;
+    const cabem = Math.max(1, Math.min(bolinhas.length, Math.floor((grade.clientWidth + folga) / (tam + folga))));
+    const visiveis = new Set(bolinhas.slice(0, cabem));
+    const sel = bolinhas.find(b => b.classList.contains('sel'));
+    if (sel && !visiveis.has(sel)) { visiveis.delete(bolinhas[cabem - 1]); visiveis.add(sel); }
+    bolinhas.forEach(b => { b.hidden = !visiveis.has(b); });
 }
 
 function _catAbrirDocs() {
@@ -457,6 +494,7 @@ function iniciarCategorias() {
     _catDesenhar();
     sec.addEventListener('click', _catClique);
     _catLigarArraste(sec);
+    if (window.ResizeObserver) new ResizeObserver(() => _catAjustarBolinhas()).observe(sec);
     sec.addEventListener('keydown', e => {
         if (e.key !== 'Enter') return;
         if (e.target.id === 'catPalavraNova') { e.preventDefault(); if (e.target.value.trim()) _catAdicionarPalavras(e.target.value); }
