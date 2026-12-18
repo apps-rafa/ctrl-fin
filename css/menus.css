@@ -1460,7 +1460,6 @@ summary [role="button"] { font-family: Arial; text-align: center; }
   .lim-linha { grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: "nome campo" "uso uso"; row-gap: .4rem; column-gap: .5rem; }
 }
 .lim-nota { margin: 0; font-size: .7rem; color: var(--text-muted); }
-.lim-salvar { width: 100%; margin: 0; }
 .ico-limite { width: 1.2em; height: 1.2em; vertical-align: -.25em; flex: none; }
 /* nome da categoria na página Limites: toca e abre os lançamentos dela no mês, pela data */
 button.lim-nome { background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 600; color: var(--text); }
@@ -1479,28 +1478,42 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-sug-col { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .lim-usar-sug { width: 100%; padding: .5rem; border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
 .lim-usar-sug:hover { border-color: var(--primary); }
-/* "Quanto quer que sobre?": campo e botão dividindo a linha por igual; abaixo, o resultado da proposta */
-.lim-meta { display: flex; flex-direction: column; gap: .35rem; container-type: inline-size; } /* sem caixa: só a linha "Quero que sobre" [valor] [Propor limites] */
-/* tudo numa linha: texto, campo (do tamanho do valor) e botão, à esquerda */
-.lim-meta-linha { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .5rem; align-items: center; } /* lado a lado, à esquerda */
-.lim-meta-linha > label { font-size: .8rem; font-weight: 600; color: var(--text); }
-.lim-meta-botoes { display: flex; gap: .5rem; align-self: stretch; }
-.lim-meta-botoes > button { align-self: stretch; white-space: nowrap; justify-content: center; }
-.lim-propor { margin: 0; padding: .4rem .6rem; border: 1px solid var(--primary); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+/* Barra fixa do topo da página Limites: título e, embaixo, a linha "Quero que sobre" [valor] Propor · Distribuir folga ·
+   Desfazer · Salvar — sempre à mão ao rolar a lista. Embaixo do resumo fica só o resultado da proposta (.lim-meta). */
+.pagina-topo.lim-topo { flex-direction: column; align-items: stretch; gap: .45rem; container-type: inline-size; }
+.lim-topo-titulo { margin: 0; flex-wrap: nowrap; }
+.lim-topo-titulo > span { flex: 1 1 auto; min-width: 0; }
+.lim-meta { display: flex; flex-direction: column; gap: .35rem; }
+.lim-meta:has(#limMetaRes:empty) { display: none; }
+/* tudo numa linha: texto, campo e botões, à esquerda */
+.lim-meta-linha { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: .5rem; align-items: stretch; }
+.lim-meta-linha > label { align-self: center; flex: none; font-size: .8rem; font-weight: 600; color: var(--text); white-space: nowrap; }
+.lim-meta-linha > .lim-campo { flex: 0 1 8rem; min-width: 4.5rem; }
+.lim-meta-botoes { display: flex; gap: .5rem; }
+.lim-meta-linha button { white-space: nowrap; justify-content: center; }
+.lim-meta-linha button > svg { flex: none; }
+.lim-propor { margin: 0; display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .6rem; border: 1px solid var(--primary); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
 .lim-propor:hover { background: color-mix(in srgb, var(--primary) 24%, transparent); }
-/* Desfazer: desativado até "Propor limites"; no celular só o ícone */
-.lim-desfazer, .lim-folga { margin: 0; align-self: stretch; display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+/* Desfazer: desativado até "Propor limites" */
+.lim-desfazer, .lim-folga { margin: 0; display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .lim-desfazer:hover:not(:disabled), .lim-folga:hover:not(:disabled) { border-color: var(--text-muted); }
 .lim-desfazer:disabled, .lim-folga:disabled { opacity: .4; cursor: not-allowed; }
-/* sem espaço numa linha só (celular): os 3 botões vão para a linha de baixo, dividindo a largura por igual */
-.lim-salvar-topo { margin: 0; display: inline-flex; align-items: center; padding: .4rem .6rem; border: 1px solid var(--primary); border-radius: var(--radius-sm); background: var(--primary); color: #fff; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.lim-folga-etapa { font-variant-numeric: tabular-nums; }
+.lim-salvar-topo { margin: 0; display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .6rem; border: 1px solid var(--primary); border-radius: var(--radius-sm); background: var(--primary); color: #fff; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.lim-salvar-topo .ico-disquete { margin-right: 0; }
 .lim-salvar-topo:hover:not(:disabled) { filter: brightness(1.1); }
 .lim-salvar-topo:disabled { opacity: .5; cursor: wait; }
-/* sem espaço numa linha só (celular): "Quero que sobre" [valor] [Propor limites] em cima; Distribuir folga, Desfazer e Salvar embaixo, dividindo a largura */
-@container (max-width: 680px) { .lim-meta-botoes { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.lim-folga-curto { display: none; }
-@container (max-width: 400px) { .lim-folga-longo { display: none; } .lim-folga-curto { display: inline; } } /* "Distribuir folga 2/3" não cabe num terço da linha */
-@container (max-width: 330px) { .lim-desfazer-txt { display: none; } }
+.lim-txt-curto { display: none; }
+/* sem espaço para os textos (celular, tablet estreito): botões só com o ícone, todos da mesma largura, e o campo
+   pega o que sobra — continua tudo numa linha, para a barra fixa não crescer */
+@container (max-width: 719px) {
+    .lim-meta-linha .lim-btn-txt { display: none; }
+    .lim-meta-linha > .lim-campo { flex: 1 1 auto; }
+    .lim-meta-linha > .lim-propor, .lim-meta-botoes > button { flex: none; min-width: 2.5rem; padding: .4rem .5rem; gap: .2rem; }
+    .lim-meta-linha svg { width: 1.2em; height: 1.2em; }
+}
+@container (max-width: 480px) { .lim-txt-longo { display: none; } .lim-txt-curto { display: inline; } .lim-meta-linha { gap: .4rem; } .lim-meta-botoes { gap: .4rem; } }
+@container (max-width: 330px) { .lim-meta-linha, .lim-meta-botoes { gap: .3rem; } .lim-meta-linha > .lim-propor, .lim-meta-botoes > button { min-width: 2.2rem; padding: .4rem .35rem; } .lim-meta-linha > .lim-campo { min-width: 4rem; } } /* celular bem estreito: cabe até com "2/3" na folga */
 .lim-meta-msg { margin: .1rem 0 0; font-size: .76rem; line-height: 1.35; }
 .lim-meta-msg--ok { color: #22C55E; }
 .lim-meta-msg--alerta { color: #F59E0B; }
