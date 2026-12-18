@@ -157,6 +157,8 @@ function _capturarTelaBusca() {
         recentes: box?.dataset.recentes === '1' ? (Number(box.dataset.recentesQtd) || 5) : 0,
         ampla: box?.dataset.modo === 'ampla' && box?.dataset.recentes !== '1',
         porCima: document.body.classList.contains('aba-por-cima'),
+        abertos: box ? _lerAbertosRecGrupo(box) : {}, // grupos abertos e rolagem: a busca volta como estava
+        rolagem: window.scrollY,
     };
 }
 
@@ -166,6 +168,7 @@ function _aplicarTelaBusca(snap, restaurarPorCima) {
     if (buscaEl) buscaEl.value = snap.termo;
     const limpar = document.getElementById('buscaLimpar');
     if (limpar) limpar.hidden = !snap.termo;
+    if (!snap.recentes && snap.termo) _buscaRestaurar = { termo: snap.termo.trim(), abertos: snap.abertos || {}, rolagem: snap.rolagem };
     if (snap.recentes) mostrarRecemLancados(snap.recentes);
     else if (snap.ampla && snap.termo) { atualizarBuscaGlobal(); buscarAmpla(snap.termo); }
     else { if (snap.termo) _buscaSoMes = true; atualizarBuscaGlobal(); } // estava filtrada só no mês
