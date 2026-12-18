@@ -1534,3 +1534,9 @@ button .ico-disquete { flex: none; vertical-align: -.2em; margin-right: .35rem; 
 .lim-lanc--fora > .despesa-item { opacity: .5; }
 .lim-lanc--fora .despesa-valor, .lim-lanc--fora .despesa-linha2 > :not(.lim-fora-chip) { text-decoration: line-through; }
 .lim-fora-chip { display: inline-block; font-size: .66rem; font-style: italic; padding: 0 .4rem; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }
+/* Lançamentos da categoria aberta: zebrado e hover na linha toda (a caixa "conta no limite" junto), como nas outras listas */
+body .lim-lancs { gap: 0; }
+.lim-lanc { padding-left: .45rem; }
+body .lim-lanc > .despesa-item, body .lim-lanc > .despesa-item:hover { background: transparent; box-shadow: none; }
+body .lim-lanc:nth-of-type(even):not(:nth-of-type(2):last-of-type) { background: color-mix(in srgb, var(--surface-3) 55%, transparent); }
+body .lim-lanc:hover { background-color: var(--surface-3); }
