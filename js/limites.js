@@ -7,6 +7,8 @@
  * O gasto é o mesmo do limite em toda parte: pela data do lançamento (carregarGastoPorCategoriaAPI, js/api.js).
  * Sugestão: a mediana do gasto de cada categoria nos 6 meses anteriores (sugestaoLimite, js/menus-api.js); tocar nela
  * preenche o campo, e "Preencher" usa a sugestão em todas as categorias ainda sem limite.
+ * "Quanto quer que sobre?": reparte a receita menos esse valor entre as categorias, proporcional à sugestão de cada uma
+ * (proporLimites, js/menus-api.js), e avisa quando o corte é grande demais para ser cumprido.
  */
 const _limEstado = {
     mes: null,        // 'YYYY-MM' em exibição
@@ -16,7 +18,9 @@ const _limEstado = {
     lancamentos: [],  // lançamentos com data no mês (o gasto vem deles; tocar no nome lista os da categoria)
     aberta: null,     // id da categoria com os lançamentos abertos
     mostrar: 5,       // quantos lançamentos dela aparecem ("Ver mais 5")
-    historico: null   // Map nome -> gasto de cada um dos meses anteriores (para a sugestão); null = sem sugestões
+    historico: null,  // Map nome -> gasto de cada um dos meses anteriores (para a sugestão); null = sem sugestões
+    meta: '',         // "Quanto quer que sobre?" digitado
+    proposta: null    // {html, cortes: Map id -> fração cortada} da última proposta (some ao mexer num limite)
 };
 
 const LIM_MESES_SUGESTAO = 6;
@@ -42,7 +46,7 @@ async function abrirLimites() {
     if (!sec) return;
     const data = estadoApp.mesAtual || new Date();
     const mes = mesDoLimite(data);
-    if (_limEstado.mes !== mes) { _limEstado.rascunho = {}; _limEstado.itens = null; _limEstado.aberta = null; _limEstado.historico = null; }
+    if (_limEstado.mes !== mes) { _limEstado.rascunho = {}; _limEstado.itens = null; _limEstado.aberta = null; _limEstado.historico = null; _limEstado.meta = ''; _limEstado.proposta = null; }
     _limEstado.mes = mes;
     if (!_limEstado.itens) sec.innerHTML = _limHtmlTopo() + '<p class="menu-hint">Calculando os limites do mês</p>';
     const [menus, lancs, historico] = await Promise.all([
@@ -124,12 +128,66 @@ function _limHtmlPct(l) {
     return l.limite > 0 ? `<span class="cat-uso-mini cat-uso--${l.nivel}">${l.pct}%</span>` : '';
 }
 
+/** Quanto quer que sobre: campo + botão, e o resultado da última proposta. */
+function _limHtmlMeta() {
+    return `
+        <div class="lim-meta">
+            <label for="limMeta">Quanto quer que sobre no mês?</label>
+            <div class="lim-meta-linha">
+                <div class="lim-campo"><span aria-hidden="true">R$</span><input type="text" id="limMeta" inputmode="numeric" autocomplete="off" data-lim-meta value="${_limEsc(_limEstado.meta)}" placeholder="0,00"></div>
+                <button type="button" class="lim-propor" data-lim-propor>Propor limites</button>
+            </div>
+            <div id="limMetaRes">${_limEstado.proposta ? _limEstado.proposta.html : ''}</div>
+        </div>`;
+}
+
+/** Propõe os limites para sobrar o valor digitado: base = a sugestão (ou o limite atual, se não há sugestão). */
+function _limPropor() {
+    const input = document.getElementById('limMeta');
+    const desejado = input ? valorCampoParaNumero(input) : 0;
+    if (!(desejado > 0)) { mostrarNotificacao('Digite quanto quer que sobre no mês', 'info'); input?.focus(); return; }
+    const linhas = _limLinhas();
+    const receita = _limResumo(linhas).receita;
+    const itens = linhas.map(l => ({ id: l.item.linha, nome: l.item.nome, base: l.sug ? l.sug.valor : (l.limite > 0 ? l.limite : 0), gasto: l.gasto }));
+    const semBase = Math.round(itens.filter(i => !(i.base > 0)).reduce((s, i) => s + i.gasto, 0) * 100) / 100;
+    const res = proporLimites(itens, receita - desejado - semBase);
+    const nome = id => itens.find(i => i.id === id)?.nome || '';
+    const pct = f => `${Math.round(f * 100)}%`;
+    const msg = (classe, txt) => `<p class="lim-meta-msg lim-meta-msg--${classe}">${txt}</p>`;
+    const fmt = v => formatarMoeda(v);
+    const semHist = semBase > 0 ? ` As categorias sem histórico já gastaram ${fmt(semBase)} neste mês.` : '';
+    let html, cortes = new Map();
+    if (!res.ok && !(receita > 0)) {
+        html = msg('erro', `Não há receita prevista em ${_limEsc(_limNomeMes(_limEstado.mes))}. Lance as receitas do mês para propor os limites.`);
+    } else if (!res.ok && res.motivo === 'receita') {
+        html = msg('erro', `A receita prevista (${fmt(receita)}) não deixa sobrar ${fmt(desejado)}.${semHist}`);
+    } else if (!res.ok) {
+        html = msg('erro', `Não dá para sobrar ${fmt(desejado)}: só o que já foi gasto neste mês soma ${fmt(res.minimo + semBase)}. O máximo que pode sobrar é ${fmt(Math.max(0, receita - semBase - res.minimo))}.`);
+    } else {
+        res.limites.forEach((v, id) => { _limEstado.rascunho[id] = v; });
+        res.avisos.forEach(a => cortes.set(a.id, a.corte));
+        if (res.corte <= 0) {
+            html = msg('ok', `Cabe sem cortar: com as sugestões, sobram ${fmt(desejado + res.sobra)}. Confira e toque em Salvar limites.`);
+        } else if (!res.avisos.length) {
+            html = msg('ok', `Limites propostos com corte de ${pct(res.corte)} sobre o que você costuma gastar. Confira e toque em Salvar limites.`);
+        } else {
+            const lista = res.avisos.map(a => `${_limEsc(nome(a.id))} −${pct(a.corte)}`).join(', ');
+            html = msg('alerta', `⚠️ Corte de ${pct(res.corte)} sobre o que você costuma gastar. Em ${res.avisos.length === 1 ? 'uma categoria' : `${res.avisos.length} categorias`} o corte passa de ${pct(CORTE_DIFICIL)} (${lista}): esses limites correm o risco de estourar.`);
+        }
+    }
+    _limEstado.meta = input.value;
+    _limEstado.proposta = { html, cortes };
+    _limDesenhar();
+}
+
 /** "sugestão: R$ X" embaixo do nome (some quando o limite já é esse). O title mostra o gasto de cada mês usado. */
 function _limHtmlSugestao(l) {
-    if (!l.sug || l.sug.valor === l.limite) return '';
+    const corte = _limEstado.proposta?.cortes.get(l.item.linha);
+    const aviso = corte ? `<span class="lim-corte" title="Corte sobre o que a categoria costuma gastar">corte de ${Math.round(corte * 100)}%: pode estourar</span>` : '';
+    if (!l.sug || l.sug.valor === l.limite) return aviso;
     const meses = (_limEstado.historico.get(l.item.nome) || []).map(v => formatarMoeda(Math.max(0, v))).join(' · ');
     const titulo = `Mediana do gasto nos últimos ${l.sug.meses} meses (${meses}). Um mês fora do padrão não puxa o valor. Toque para usar.`;
-    return `<button type="button" class="lim-sug" data-lim-sug="${l.item.linha}" title="${_limEsc(titulo)}">sugestão: ${formatarMoeda(l.sug.valor)}</button>`;
+    return `<button type="button" class="lim-sug" data-lim-sug="${l.item.linha}" title="${_limEsc(titulo)}">sugestão: ${formatarMoeda(l.sug.valor)}</button>${aviso}`;
 }
 
 function _limHtmlLinha(l, trancado) {
@@ -179,6 +237,7 @@ function _limDesenhar() {
         ${_limHtmlTopo()}
         <div class="lim-pagina">
             <div id="limResumo">${_limHtmlResumo(r)}</div>
+            ${trancado ? '' : _limHtmlMeta()}
             ${trancado || !semSug ? '' : `<button type="button" class="lim-usar-sug" data-lim-usar-sug>Preencher ${semSug === 1 ? '1 categoria sem limite' : `${semSug} categorias sem limite`} com a sugestão</button>`}
             ${trancado ? `<p class="lim-aviso">🔒 ${_limEsc(mesNome.charAt(0).toUpperCase() + mesNome.slice(1))} já passou: os limites ficam como estavam. Para mudar, vá para este mês ou um próximo.</p>` : ''}
             <div class="lim-lista">
@@ -195,6 +254,11 @@ function _limDigitou(input) {
     mascaraValorMoeda(input);
     const id = Number(input.dataset.limId);
     _limEstado.rascunho[id] = valorCampoParaNumero(input) || null;
+    if (_limEstado.proposta) { // mexeu num limite: a proposta deixa de valer
+        _limEstado.proposta = null;
+        const res = document.getElementById('limMetaRes'); if (res) res.innerHTML = '';
+        document.querySelectorAll('#limitesPagina .lim-corte').forEach(el => el.remove());
+    }
     const linhas = _limLinhas();
     const l = linhas.find(x => x.item.linha === id);
     if (l) {
@@ -221,6 +285,7 @@ async function _limSalvar() {
         }
         mostrarNotificacao(mudancas.length === 1 ? 'Limite salvo' : `${mudancas.length} limites salvos`, 'sucesso');
         _limEstado.rascunho = {};
+        _limEstado.proposta = null;
         if (typeof menusAtual !== 'undefined') menusAtual = null; // Configurações recarrega com os limites novos
         await carregarMenus();   // a faixa do dashboard e o resto do app passam a ver os limites novos
         atualizarUI();           // redesenha a faixa e, com esta página aberta, a própria página (abrirLimites)
@@ -236,10 +301,18 @@ function iniciarLimites() {
     if (_limLigado) return;
     _limLigado = true;
     const sec = document.getElementById('limitesPagina');
-    sec.addEventListener('input', e => { if (e.target.dataset.limId) _limDigitou(e.target); });
-    sec.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.limId) { e.preventDefault(); _limSalvar(); } });
+    sec.addEventListener('input', e => {
+        if (e.target.dataset.limId) _limDigitou(e.target);
+        else if ('limMeta' in e.target.dataset) { mascaraValorMoeda(e.target); _limEstado.meta = e.target.value; }
+    });
+    sec.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        if (e.target.dataset.limId) { e.preventDefault(); _limSalvar(); }
+        else if ('limMeta' in e.target.dataset) { e.preventDefault(); _limPropor(); }
+    });
     sec.addEventListener('click', e => {
         if (e.target.closest('[data-lim-salvar]')) return _limSalvar();
+        if (e.target.closest('[data-lim-propor]')) return _limPropor();
         const sug = e.target.closest('[data-lim-sug]');
         if (sug) {
             const l = _limLinhas().find(x => x.item.linha === Number(sug.dataset.limSug));

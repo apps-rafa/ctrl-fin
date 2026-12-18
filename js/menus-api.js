@@ -204,6 +204,56 @@ function sugestaoLimite(gastosMensais) {
     return { valor: Math.ceil(base / 10) * 10, base: Math.round(base * 100) / 100, meses: lista.length };
 }
 
+/** Corte acima disso (sobre o que a categoria costuma gastar) é difícil de cumprir: o limite tende a estourar. */
+const CORTE_DIFICIL = 0.25;
+
+/**
+ * Propõe limites para sobrar um valor: reparte `disponivel` (receita − o que quer que sobre − o gasto das categorias que
+ * ficam sem limite) entre as categorias, proporcional à base de cada uma (a sugestão, ou o limite atual).
+ * Nenhum limite fica abaixo do que a categoria já gastou no mês (arredondado para cima de 10 em 10); os demais são
+ * arredondados de 10 em 10 sem a soma passar (a sobra do arredondamento volta para quem perdeu mais nele). Se a base já cabe, os limites são a própria base.
+ * @param {{id:*, base:number, gasto:number}[]} itens
+ * @returns {{ok:true, limites:Map, corte:number, sobra:number, avisos:{id:*, corte:number}[]}
+ *          | {ok:false, motivo:'receita'|'gasto', minimo?:number}}
+ *   corte = fração cortada da soma das bases; sobra = o que passa do pedido; avisos = categorias com corte > CORTE_DIFICIL
+ */
+function proporLimites(itens, disponivel) {
+    const lista = (itens || []).filter(i => i.base > 0);
+    const dez = v => Math.ceil(Math.max(0, v || 0) / 10) * 10;
+    if (!(disponivel > 0)) return { ok: false, motivo: 'receita' };
+    const somaBase = lista.reduce((s, i) => s + i.base, 0);
+    const limites = new Map();
+    if (somaBase <= disponivel) {
+        lista.forEach(i => limites.set(i.id, i.base));
+        return { ok: true, limites, corte: 0, sobra: Math.round((disponivel - somaBase) * 100) / 100, avisos: [] };
+    }
+    const minimo = lista.reduce((s, i) => s + dez(i.gasto), 0);
+    if (minimo > disponivel) return { ok: false, motivo: 'gasto', minimo };
+    // corte proporcional; quem cairia abaixo do que já gastou fica no piso, e o resto se reparte de novo entre os outros
+    const piso = new Map();
+    for (;;) {
+        const livres = lista.filter(i => !piso.has(i.id));
+        const resto = disponivel - [...piso.values()].reduce((s, v) => s + v, 0);
+        const baseLivre = livres.reduce((s, i) => s + i.base, 0);
+        const fator = baseLivre > 0 ? resto / baseLivre : 0;
+        const novos = livres.filter(i => i.base * fator < dez(i.gasto));
+        if (!novos.length) {
+            livres.forEach(i => limites.set(i.id, Math.floor(i.base * fator / 10) * 10));
+            // a sobra do arredondamento volta, de 10 em 10, para quem perdeu mais nele
+            let sobra = Math.floor((resto - livres.reduce((s, i) => s + limites.get(i.id), 0)) / 10 + 1e-9);
+            [...livres].sort((x, y) => (y.base * fator - limites.get(y.id)) - (x.base * fator - limites.get(x.id)))
+                .forEach(i => { if (sobra > 0) { limites.set(i.id, limites.get(i.id) + 10); sobra--; } });
+            break;
+        }
+        novos.forEach(i => piso.set(i.id, dez(i.gasto)));
+    }
+    piso.forEach((v, id) => limites.set(id, v));
+    const somaLim = [...limites.values()].reduce((s, v) => s + v, 0);
+    const avisos = lista.map(i => ({ id: i.id, corte: 1 - limites.get(i.id) / i.base }))
+        .filter(a => a.corte > CORTE_DIFICIL).sort((a, b) => b.corte - a.corte);
+    return { ok: true, limites, corte: 1 - somaLim / somaBase, sobra: Math.round((disponivel - somaLim) * 100) / 100, avisos };
+}
+
 /** O item já valia nessa data? Ativo (ou sem data de desativação) vale sempre; inativo vale até o dia em que foi desativado.
  *  Assim uma regra nova (fatura, sugestão...) nunca se aplica retroativamente a quem já estava desativado. */
 function itemAtivoEm(item, dataISO) {
