@@ -474,29 +474,14 @@ async function atualizarFaixaLimites() {
     const data = estadoApp.mesAtual || new Date();
     const mes = mesDoLimite(data);
     const algum = Object.values(limites || {}).some(h => limiteNoMes(h, mes) > 0);
-    if (!algum) { box.hidden = true; box.innerHTML = ''; _definirUsoLimites(mes, []); return; }
+    if (!algum) { box.hidden = true; box.innerHTML = ''; return; }
     const vez = ++_faixaLimitesVez;
     const gasto = await carregarGastoPorCategoriaAPI(data.getMonth() + 1, data.getFullYear());
     if (vez !== _faixaLimitesVez) return; // outra atualização começou no meio do caminho
     box._pilulas = pilulasLimites(limites, gasto, mes);
     _desenharFaixaLimites();
-    _definirUsoLimites(mes, box._pilulas);
 }
 
-/** Uso de cada limite no mês em exibição, para a aba Despesas no modo Categoria mostrar no grupo (ver usoLimiteDaCategoria). */
-function _definirUsoLimites(mes, pilulas) {
-    const antes = estadoApp.usoLimites;
-    estadoApp.usoLimites = { mes, mapa: new Map(pilulas.map(p => [p.nome, p])) };
-    const mudou = !antes || antes.mes !== mes || JSON.stringify([...antes.mapa]) !== JSON.stringify([...estadoApp.usoLimites.mapa]);
-    if (mudou && typeof modoListaSaidas !== 'undefined' && modoListaSaidas === 'categoria') atualizarSaidasLista();
-}
-
-/** {limite, gasto, pct, nivel} da categoria no mês em exibição, ou null (sem limite ou ainda calculando). */
-function usoLimiteDaCategoria(nome) {
-    const u = estadoApp.usoLimites;
-    if (!u || u.mes !== mesDoLimite(estadoApp.mesAtual || new Date())) return null;
-    return u.mapa.get(nome) || null;
-}
 
 function _desenharFaixaLimites() {
     const box = document.getElementById('faixaLimites');

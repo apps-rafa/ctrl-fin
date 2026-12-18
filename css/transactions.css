@@ -896,13 +896,6 @@ details.grupo-fixo > summary::before, details.grupo-fixo > .subgrupo-cab::before
 .sugestao-rec-txt { flex: 1 0 100%; font-size: 0.85rem; color: var(--text-secondary, inherit); }
 .sugestao-rec .mini-btn { flex: 1 1 0; justify-content: center; }
 
-/* Aba Despesas, modo Categoria: linha do limite mensal no grupo (js/ui.js: _htmlLimiteDoGrupo), numa linha própria */
-.rec-grupo--limite > summary { flex-wrap: wrap; row-gap: .3rem; }
-.rec-grupo-limite { order: 9; flex: 1 1 100%; display: flex; align-items: center; gap: .6rem; font-size: .7rem; font-weight: 500; color: var(--text-muted); }
-.rec-grupo-limite .rgl-txt { flex: none; white-space: nowrap; }
-.rec-grupo-limite .cat-uso-barra { flex: 1 1 auto; min-width: 3rem; height: 5px; }
-.rec-grupo-limite.cat-uso--passou .rgl-txt { color: #F87171; }
-@media (max-width: 480px) { .rec-grupo-limite { flex-wrap: wrap; row-gap: .2rem; } .rec-grupo-limite .cat-uso-barra { flex-basis: 100%; } }
 
 /* Despesas por categoria: aviso de que o total já desconta Racha/Reembolso/Estorno com "Abate de" */
 .grupo-abatido { margin: .3rem .5rem .4rem; font-size: .78rem; color: var(--text-muted); }
