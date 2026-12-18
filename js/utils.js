@@ -12,7 +12,7 @@ function escaparHtml(s) {
  * Formata um valor numérico como moeda brasileira
  */
 /** Ícone dos limites mensais (velocímetro), usado no botão de Categorias e na página Limites. */
-const ICONE_LIMITE = '<svg class="ico-limite" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17a9 9 0 1 1 17 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.6" fill="currentColor" stroke="none"/><path d="M6.6 9.6l1 .8M12 6v1.2M17.4 9.6l-1 .8"/></svg>';
+const ICONE_LIMITE = '<svg class="ico-limite" viewBox="0 1.8 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M3.5 18a8.5 8.5 0 0 1 17 0" opacity=".35"/><path d="M3.5 18a8.5 8.5 0 0 1 11.4-8"/><path d="M12 18l3-4"/></svg>';
 
 function formatarMoeda(valor) {
     const n = Number(valor) || 0;
