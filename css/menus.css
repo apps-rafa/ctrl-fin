@@ -1246,7 +1246,32 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .eml-linha .form-group { flex: 1 1 auto; min-width: 0; }
 /* Mesma altura e corpo de texto do campo ao lado (.form-group input: 0.5rem + 1px de borda, 0.82rem) */
 .eml-linha .eml-btn { flex: 0 0 auto; width: auto; padding: calc(0.5rem + 1px) 1.1rem; font-size: 0.82rem; line-height: 1.2; }
-.eml-cadastro { display: flex; align-items: center; gap: .4rem; margin: -.4rem 0 .5rem; font-size: .85rem; color: var(--text); cursor: pointer; }
+/* Título "Seu Gmail" com o "Usar o mesmo e-mail do cadastro" na mesma linha */
+.eml-titulo-linha { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; margin-bottom: .4rem; }
+.eml-titulo-linha .dados-selecao-titulo { margin: 0; }
+.eml-cadastro { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .85rem; font-weight: 400; color: var(--text); cursor: pointer; }
+.eml-linha:has(+ .eml-hint), .eml-backup:has(+ .eml-hint) { margin-bottom: .3rem; }
+.eml-hint { margin: 0 0 .9rem; }
+.eml-linha .eml-salvo { flex: 0 0 auto; align-self: center; font-size: .8rem; color: var(--text-muted); white-space: nowrap; }
+.eml-linha .eml-salvo:empty { display: none; }
+/* Salvar: texto; sem espaço (celular), só o disquete */
+.eml-btn-salvar .ico-disquete { display: none; }
+@media (max-width: 480px) {
+    .eml-btn-salvar { padding-left: .75rem !important; padding-right: .75rem !important; }
+    .eml-btn-salvar .eml-btn-txt { display: none; }
+    .eml-btn-salvar .ico-disquete { display: block; }
+}
+/* Grupos recolhíveis (vínculos e passo a passo de instalação), fechados por padrão */
+.eml-grupo { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); margin-bottom: .8rem; }
+.eml-grupo > summary { list-style: none; cursor: pointer; padding: .45rem .6rem; font-size: .88rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: .35rem; }
+.eml-grupo > summary::-webkit-details-marker { display: none; }
+.eml-grupo > summary::before { content: "▸"; color: var(--text-muted); }
+.eml-grupo[open] > summary::before { content: "▾"; }
+.eml-grupo[open] > summary { border-bottom: 1px solid var(--border); }
+.eml-grupo > .eml-lista { padding: .4rem; margin: 0; }
+.eml-grupo > .eml-passos { margin: .5rem .6rem .6rem 1.8rem; }
+.eml-grupo-n { font-size: .7rem; font-weight: 600; color: var(--text-muted); }
+.eml-ver-mais { margin: 0; text-align: center; }
 .eml-backup { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
 .eml-backup label { margin: 0; }
 .eml-backup select { width: auto; flex: 0 0 auto; }
