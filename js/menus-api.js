@@ -125,7 +125,8 @@ function mapearItemMenu(row) {
         descricao: row.descricao || '',
         status: row.status || 'Ativo',
         cor: row.cor || null,
-        palavrasChave: Array.isArray(row.palavras_chave) ? row.palavras_chave : [],   // só Categoria: palavras que sugerem esta categoria
+        palavrasChave: Array.isArray(row.palavras_chave) ? row.palavras_chave : [],
+        limiteMensal: row.limite_mensal != null ? Number(row.limite_mensal) : null,   // só Categoria de despesa: teto do mês (null = sem limite)   // só Categoria: palavras que sugerem esta categoria
         categoriaTipo: row.categoria_tipo || null,   // 'saidas' | 'entradas' (só Categoria)
         metodoKind: row.metodo_kind || null,
         banco: row.banco || '',

@@ -32,6 +32,7 @@ function mapearTransacao(row) {
         semanas,
         metodo: row.metodo || '',
         categoria: row.categoria || '',
+        categoriaAbatida: row.categoria_abatida || null, // Racha/Reembolso/Estorno: a despesa que este valor abate (limite mensal)
         descricao: row.descricao || '',
         formaPagamento: row.forma_pagamento || 'À vista',
         tipoRecorrencia: row.tipo_recorrencia || 'Pontual',
@@ -91,6 +92,37 @@ async function carregarTransacoes(tipo, mes, ano) {
     } catch (error) {
         console.error('Erro ao carregar transações:', error);
         return [];
+    }
+}
+
+/**
+ * Gasto de cada categoria de despesa no mês, pela DATA do lançamento (não pela fatura): é o que o limite mensal compara.
+ * Cada parcela conta no próprio dia (todo mês o mesmo dia); lançamento sem data definida já fica no último dia do mês dele.
+ * Ocorrência "a confirmar" ainda não conta. Receita com "Abate de" (Racha, Reembolso, Estorno) desconta da categoria indicada.
+ * @returns {Map<string, number>} nome da categoria -> gasto (pode ficar negativo se o abatimento passar do gasto)
+ */
+function somarGastoPorCategoria(lista) {
+    const gasto = new Map();
+    const soma = (cat, v) => gasto.set(cat, Math.round(((gasto.get(cat) || 0) + v) * 100) / 100);
+    (lista || []).forEach(t => {
+        if (t.aConfirmar) return;
+        const v = (t.valorMes != null ? t.valorMes : t.valor) || 0;
+        if (t.tipo === 'saidas' && t.categoria) soma(t.categoria, v);
+        else if (t.tipo === 'entradas' && t.categoriaAbatida) soma(t.categoriaAbatida, -v);
+    });
+    return gasto;
+}
+
+/** Busca os lançamentos com data no mês e soma o gasto por categoria (ver somarGastoPorCategoria). */
+async function carregarGastoPorCategoriaAPI(mes, ano) {
+    try {
+        const [ini, fim] = intervaloDoMes(mes, ano);
+        const { data, error } = await sb.from('transacoes').select('*').gte('data', ini).lt('data', fim);
+        if (error) throw error;
+        return somarGastoPorCategoria((data || []).map(row => ({ ...mapearTransacao(row), tipo: row.tipo })));
+    } catch (error) {
+        console.error('Erro ao somar o gasto por categoria:', error);
+        return new Map();
     }
 }
 
@@ -216,6 +248,7 @@ function montarRegistro(dados) {
         valor: parseFloat(dados.valor) || 0,
         metodo: dados.metodo || null,
         categoria: dados.categoria,
+        categoria_abatida: dados.categoriaAbatida || null,
         descricao: dados.descricao || '',
         forma_pagamento: dados.formaPagamento || 'À vista',
         tipo_recorrencia: tipoRecorrencia,

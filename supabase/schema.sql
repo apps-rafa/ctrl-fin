@@ -15,6 +15,7 @@ create table if not exists public.transacoes (
   valor             numeric(12,2) not null check (valor >= 0),
   metodo            text,
   categoria         text not null,
+  categoria_abatida text,   -- Racha/Reembolso/Estorno: categoria de despesa que este valor abate no limite mensal
   descricao         text default '',
   forma_pagamento   text default 'À vista',
   tipo_recorrencia  text default 'Pontual',
@@ -41,6 +42,7 @@ create index if not exists transacoes_tipo_data_idx   on public.transacoes (tipo
 create index if not exists transacoes_grupo_idx       on public.transacoes (grupo_id, competencia);
 create index if not exists transacoes_competencia_idx  on public.transacoes (tipo, competencia);
 create index if not exists transacoes_proxima_data_idx on public.transacoes (proxima_data);
+create index if not exists transacoes_user_data_idx    on public.transacoes (user_id, data);
 
 -- ---------- Menus: categorias / métodos / recorrências ----------
 -- Métodos guardam os detalhes do meio de pagamento:
@@ -54,6 +56,7 @@ create table if not exists public.menu_itens (
   categoria_tipo    text check (categoria_tipo in ('entradas', 'saidas')),  -- só Categoria: receita x despesa
   cor               text,   -- cor do "chip" (categoria / método / recorrência)
   palavras_chave    text[], -- só Categoria: palavras que sugerem a categoria (bot e importação do banco); editável em Configurações
+  limite_mensal     numeric(12,2) check (limite_mensal is null or limite_mensal > 0), -- só Categoria de despesa: teto do mês (pela data do lançamento)
   descricao         text default '',
   status            text not null default 'Ativo' check (status in ('Ativo', 'Inativo')),
   metodo_kind       text,

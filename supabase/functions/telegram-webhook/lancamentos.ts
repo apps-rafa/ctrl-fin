@@ -306,6 +306,57 @@ async function calcularGastoDiario(admin: ReturnType<typeof createClient>, userI
 📅 Gasto diário: ${formatarMoedaBR(balanco / dias)} (${dias} dia${dias === 1 ? "" : "s"} restante${dias === 1 ? "" : "s"})`;
 }
 
+type LinhaGasto = { tipo: string; valor: number | string; categoria: string | null; categoria_abatida: string | null; a_confirmar?: boolean | null; tipo_recorrencia?: string | null; semanas?: string[] | null; valor_sessao?: number | string | null };
+
+/** Gasto de UMA categoria no mês, com as mesmas regras do app (js/api.js: somarGastoPorCategoria): despesas da categoria
+ *  somam, receitas com "Abate de" nela descontam, "a confirmar" não conta; o Semanal vale o mês todo (sessões × valor). */
+export function somarGastoCategoria(linhas: LinhaGasto[], categoria: string): number {
+  let total = 0;
+  for (const t of linhas) {
+    if (t.a_confirmar) continue;
+    const semanal = t.tipo_recorrencia === "Semanal" && Array.isArray(t.semanas) && t.valor_sessao != null;
+    const v = semanal ? t.semanas!.length * Number(t.valor_sessao) : Number(t.valor) || 0;
+    if (t.tipo === "saidas" && t.categoria === categoria) total += v;
+    else if (t.tipo === "entradas" && t.categoria_abatida === categoria) total -= v;
+  }
+  return Math.round(total * 100) / 100;
+}
+
+/** Linha do limite mensal para a resposta depois de lançar: "🎯 Alimentação em dez: R$ 820,00 de R$ 1.000,00 (82%)".
+ *  Vale para a categoria do lançamento (despesa) ou a do "Abate de" (Racha/Reembolso/Estorno), no mês da DATA dele.
+ *  Sem limite cadastrado (ou sem categoria), volta vazio. */
+export function textoUsoLimite(categoria: string, gasto: number, limite: number, mesISO: string): string {
+  const g = Math.max(0, gasto);
+  const pct = Math.floor(g / limite * 100);
+  const mes = MESES_ABREV[Number(mesISO.slice(5, 7)) - 1].toLowerCase();
+  const icone = g >= limite ? "🔴" : pct >= 80 ? "🟡" : "🟢";
+  const passou = g > limite ? ` — passou ${formatarMoedaBR(g - limite)}` : "";
+  return `${icone} ${categoria} em ${mes}: ${formatarMoedaBR(g)} de ${formatarMoedaBR(limite)} (${pct}%)${passou}`;
+}
+
+export async function textoLimiteCategoria(admin: ReturnType<typeof createClient>, userId: string, transacaoId?: number | null): Promise<string> {
+  if (!transacaoId) return "";
+  try {
+    const { data: t } = await admin.from("transacoes").select("tipo, categoria, categoria_abatida, data")
+      .eq("id", transacaoId).eq("user_id", userId).maybeSingle();
+    if (!t) return "";
+    const categoria = t.tipo === "saidas" ? t.categoria : t.categoria_abatida;
+    if (!categoria || !t.data) return "";
+    const { data: cat } = await admin.from("menu_itens").select("limite_mensal")
+      .eq("user_id", userId).eq("tipo", "Categoria").eq("categoria_tipo", "saidas").eq("nome", categoria).limit(1).maybeSingle();
+    const limite = Number(cat?.limite_mensal) || 0;
+    if (!(limite > 0)) return "";
+    const ini = `${String(t.data).slice(0, 7)}-01`;
+    const fim = addMeses(ini, 1);
+    const { data: linhas, error } = await admin.from("transacoes")
+      .select("tipo, valor, categoria, categoria_abatida, a_confirmar, tipo_recorrencia, semanas, valor_sessao")
+      .eq("user_id", userId).gte("data", ini).lt("data", fim)
+      .or(`categoria.eq."${categoria.replace(/"/g, '\\"')}",categoria_abatida.eq."${categoria.replace(/"/g, '\\"')}"`).limit(5000);
+    if (error) { console.error(error); return ""; }
+    return `\n${textoUsoLimite(categoria, somarGastoCategoria((linhas ?? []) as LinhaGasto[], categoria), limite, ini)}`;
+  } catch (e) { console.error("limite da categoria:", e); return ""; } // nunca atrapalha a confirmação
+}
+
 /** Dados de um lançamento, no formato do rascunho (sem a pergunta "Confirma?"). Usado no rascunho e na resposta
  *  depois de lançar ("… ✅ Lançado + gasto diário"), para as duas terem sempre o mesmo formato. */
 export function textoLancamento(r: RascunhoLancamento, cabecalho?: string | null): string {
@@ -330,9 +381,11 @@ export function textoLancamento(r: RascunhoLancamento, cabecalho?: string | null
 /** Botão que fica em todo lançamento feito pelo bot: abre o menu ✏️ Editar · 🗑️ Apagar · ❌ Cancelar (ver callbacks.ts). */
 export const tecladoCorrigir = (transacaoId: number) => ({ inline_keyboard: [[{ text: "✏️ Corrigir", callback_data: `corrigir:${transacaoId}` }]] });
 
-/** Resposta padrão depois de lançar (ou atualizar): os dados + "✅ Lançado" + gasto diário do mês (sem o "Confirma?"). */
-export async function textoLancado(admin: ReturnType<typeof createClient>, userId: string, dados: string, rotulo = "✅ Lançado"): Promise<string> {
-  return `${dados.replace(/\n+Confirma\?\s*$/, "")}\n\n${rotulo}${await textoGastoDiario(admin, userId)}`;
+/** Resposta padrão depois de lançar (ou atualizar): os dados + "✅ Lançado" + gasto diário do mês (sem o "Confirma?")
+ *  + o limite mensal da categoria, quando ela tem um (passe o id do lançamento). */
+export async function textoLancado(admin: ReturnType<typeof createClient>, userId: string, dados: string, rotulo = "✅ Lançado", transacaoId?: number | null): Promise<string> {
+  const [diario, limite] = await Promise.all([textoGastoDiario(admin, userId), textoLimiteCategoria(admin, userId, transacaoId)]);
+  return `${dados.replace(/\n+Confirma\?\s*$/, "")}\n\n${rotulo}${diario}${limite}`;
 }
 
 export async function enviarRascunho(

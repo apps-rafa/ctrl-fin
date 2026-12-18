@@ -154,6 +154,7 @@ function atualizarValorTotal() {
  */
 function atualizarLabelsPorTipo() {
     const ehReceita = document.querySelector(SELECTORS.tipoTransacao)?.value === 'entradas';
+    atualizarCampoAbate();
 
     const metodoSel = document.querySelector(SELECTORS.metodo);
     if (ehReceita) {
@@ -349,7 +350,39 @@ function atualizarCampoCredito() {
  * só aceita Método PIX/Débito): mostram o campo (opcional), já restrito ao
  * tipo de método que faz sentido pra cada uma.
  */
+/** Categorias que devolvem um gasto e podem abatê-lo do limite mensal de uma despesa:
+ *  Racha e Reembolso (receita) e Estorno (despesa, gravado como crédito no cartão). */
+function _formPodeAbater() {
+    const tipo = document.querySelector(SELECTORS.tipoTransacao)?.value;
+    const cat = document.querySelector(SELECTORS.categoria)?.value || '';
+    if (tipo === 'saidas') return cat === CATEGORIA_ESTORNO;
+    const n = cat.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    return n === 'racha' || n === 'reembolso';
+}
+
+/**
+ * Campo "Abate de": aparece ao lado da Categoria (cada um com metade da largura) quando ela é Racha,
+ * Reembolso ou Estorno; lista as categorias de despesa. Não é obrigatório.
+ * @param {string} [valor] categoria a marcar (edição); sem ele, mantém a escolha atual
+ */
+function atualizarCampoAbate(valor) {
+    const grp = document.getElementById('abateGroup');
+    const sel = document.getElementById('categoriaAbatida');
+    if (!grp || !sel) return;
+    const mostra = _formPodeAbater();
+    grp.hidden = !mostra;
+    document.getElementById('categoriaPar')?.classList.toggle('com-abate', mostra);
+    const atual = valor !== undefined ? (valor || '') : sel.value;
+    const nomes = ((estadoApp.menus && estadoApp.menus.categoriasDespesa) || []).filter(c => c !== CATEGORIA_ESTORNO);
+    if (atual && !nomes.includes(atual)) nomes.push(atual); // categoria desativada: aparece só nesta edição
+    sel.innerHTML = '';
+    sel.add(new Option('Nenhuma', ''));
+    nomes.forEach(n => sel.add(new Option(n, n)));
+    sel.value = mostra ? atual : '';
+}
+
 function atualizarCampoMetodoReceita() {
+    atualizarCampoAbate();
     const ehReceita = document.querySelector(SELECTORS.tipoTransacao)?.value === 'entradas';
     const blocoMetodo = document.getElementById('metodoBloco');
     const metodoSel = document.querySelector(SELECTORS.metodo);

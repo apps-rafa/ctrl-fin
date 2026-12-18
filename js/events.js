@@ -606,6 +606,7 @@ function _fotoFormulario() {
         data: data?.value || '', dataVazio: data?.dataset.vazio || '', dataUserVal: data?.dataset.userVal || '', dataRef: data?.dataset.ref || '',
         valor: v(SELECTORS.valor)?.value || '',
         categoria: v(SELECTORS.categoria)?.value || '',
+        categoriaAbatida: document.getElementById('categoriaAbatida')?.value || '',
         descricao: v(SELECTORS.descricao)?.value || '',
         metodo: v(SELECTORS.metodo)?.value || '',
         parcelas: document.getElementById('parcelas')?.value || '',
@@ -634,6 +635,7 @@ function _restaurarFormulario(f) {
     v(SELECTORS.categoria).value = f.categoria;
     v(SELECTORS.descricao).value = f.descricao;
     atualizarCampoMetodoReceita();
+    atualizarCampoAbate(f.categoriaAbatida);
     preencherDropdownMetodos();
     v(SELECTORS.metodo).value = f.metodo;
     const parc = document.getElementById('parcelas');

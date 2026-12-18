@@ -129,7 +129,7 @@ export async function tratarFormularioMiniApp(c: ContextoFormulario): Promise<vo
  *  com o botão ✏️ Corrigir. Se o rascunho tinha mensagem, ela vira a resposta (some o "Confirma?" com os botões antigos);
  *  senão sai uma mensagem nova. Por fim tira o teclado do ✏️ Editar. */
 async function responderLancado(o: { supabaseAdmin: Admin; token: string; chatId: number; userId: string; dados: RascunhoLancamento; id?: number; rotulo?: string; mensagemId?: number | null }): Promise<void> {
-  const text = await textoLancado(o.supabaseAdmin, o.userId, textoLancamento(o.dados), o.rotulo);
+  const text = await textoLancado(o.supabaseAdmin, o.userId, textoLancamento(o.dados), o.rotulo, o.id);
   const reply_markup = o.id ? tecladoCorrigir(o.id) : undefined;
   const editado = o.mensagemId ? await tg(o.token, "editMessageText", { chat_id: o.chatId, message_id: o.mensagemId, text, ...(reply_markup ? { reply_markup } : {}) }) : null;
   if (!editado?.ok) await tg(o.token, "sendMessage", { chat_id: o.chatId, text, ...(reply_markup ? { reply_markup } : {}) });
@@ -357,7 +357,7 @@ export async function tratarRespostaLancado(
   const cab = /^(💸 Despesa|💰 Receita)$/.test(primeira) ? null : primeira || null;
   await tg(token, "editMessageText", {
     chat_id: chatId, message_id: mensagemRespondida.message_id,
-    text: await textoLancado(supabaseAdmin, tgUser.user_id, textoLancamento(final, cab), "✅ Corrigido"),
+    text: await textoLancado(supabaseAdmin, tgUser.user_id, textoLancamento(final, cab), "✅ Corrigido", transacaoId),
     reply_markup: tecladoCorrigir(transacaoId),
   });
   await tg(token, "sendMessage", { chat_id: chatId, text: "✅ Lançamento corrigido (mensagem acima atualizada)." });
