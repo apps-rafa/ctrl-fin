@@ -269,6 +269,11 @@
     /* Empilhados: cada um dos 3 cards um pouco mais baixo (menos respiro e valor menor) */
     .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card { padding-top: .25rem; padding-bottom: .25rem; gap: .1rem; }
     .dashboard.com-cartao :is(#balanco, #gastoDiario, #cvFatura) { font-size: clamp(.8rem, 11cqw, 1.8rem); }
+    /* Receita/Despesa ficam altos ao lado dos 3 cards empilhados: as linhas de cima se espalham pela altura
+       (entrelinha maior) e o total desce para o pé do card, em vez de sobrar um vão vazio embaixo. */
+    .dashboard.com-cartao :is(.entradas, .saidas).summary-card { display: flex; flex-direction: column; }
+    .dashboard.com-cartao :is(.entradas, .saidas) .card-linhas { flex: 1 1 auto; display: flex; flex-direction: column; }
+    .dashboard.com-cartao :is(.entradas, .saidas) .card-linhas-topo { flex: 1 1 auto; justify-content: space-around; }
 }
 @media (max-width: 480px) {
     /* O bloco mobile acima deixa .dashboard com 2 colunas; aqui os cards
