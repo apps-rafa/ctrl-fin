@@ -495,3 +495,9 @@ body.valores-ocultos .lim-pilula-pct-oc { display: inline; }
     border: 1px dashed var(--border); background: transparent; color: var(--text-muted); white-space: nowrap;
 }
 .lim-pilula-mais-btn:hover { color: var(--text); border-color: var(--text-muted); }
+/* botão de Limites à esquerda das pílulas (abre a página Limites, como o "Ver +N") */
+.lim-faixa-icone {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 .6rem; border-radius: 99px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-size: 1rem;
+}
+.lim-faixa-icone:hover { color: var(--text); border-color: var(--text-muted); }

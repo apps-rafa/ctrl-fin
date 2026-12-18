@@ -506,10 +506,10 @@ function _desenharFaixaLimites() {
     const mostra = lista.length > cabem ? lista.slice(0, cabem) : lista;
     const resto = lista.length - mostra.length;
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    box.innerHTML = mostra.map(p => {
+    box.innerHTML = `<button type="button" class="lim-faixa-icone" data-abrir-limites title="Limites do mês" aria-label="Limites do mês">${ICONE_LIMITE}</button>` + mostra.map(p => {
         const passou = p.gasto > p.limite;
         const titulo = `${p.nome}: ${formatarMoeda(p.gasto)} de ${formatarMoeda(p.limite)} (${p.pct}%)${passou ? ` · passou ${formatarMoeda(p.gasto - p.limite)}` : ''}`;
-        return `<button type="button" class="lim-pilula lim-pilula--${p.nivel}" data-abrir-limites title="${esc(titulo)}" style="--pil-pct:${Math.min(100, p.pct)}%">
+        return `<button type="button" class="lim-pilula lim-pilula--${p.nivel}" data-abrir-categoria="${esc(p.nome)}" title="${esc(titulo)} · ver as despesas" style="--pil-pct:${Math.min(100, p.pct)}%">
             <span class="lim-pilula-nome">${esc(p.nome)}</span>
             <span class="lim-pilula-val">${passou ? `<span class="lim-pilula-mais">+${formatarMoeda(p.gasto - p.limite)}</span><span class="lim-pilula-pct-oc">${p.pct}%</span>` : `${p.pct}%`}</span>
         </button>`;
@@ -517,7 +517,26 @@ function _desenharFaixaLimites() {
     box.hidden = false;
 }
 
-document.addEventListener('click', e => { if (e.target.closest('[data-abrir-limites]')) mudarAba('limites'); });
+document.addEventListener('click', e => {
+    if (e.target.closest('[data-abrir-limites]')) return mudarAba('limites');
+    const pil = e.target.closest('[data-abrir-categoria]');
+    if (pil) abrirDespesasDaCategoria(pil.dataset.abrirCategoria);
+});
+
+/** Pílula da faixa: abre a aba Despesas no filtro Categoria, com o grupo dessa categoria aberto e à vista. */
+function abrirDespesasDaCategoria(nome) {
+    mudarAba('saidas'); // volta sempre para a Cronológica
+    definirModoListaSaidas('categoria');
+    const grupo = [...document.querySelectorAll('#saidas details.rec-grupo')].find(d => d.dataset.nome === nome);
+    if (!grupo) { mostrarNotificacao(`Nenhuma despesa de ${nome} na fatura deste mês`, 'info'); return; }
+    grupo.open = true;
+    // rola até o grupo, descontando as barras que ficam presas no topo (mês e filtros da aba)
+    setTimeout(() => {
+        const presa = document.querySelector('#saidas .modo-lista-linha');
+        const fundo = presa ? presa.getBoundingClientRect().height + (parseFloat(getComputedStyle(presa).top) || 0) : 0;
+        window.scrollTo({ top: window.scrollY + grupo.getBoundingClientRect().top - fundo - 8, behavior: 'smooth' });
+    }, 50);
+}
 if (_faixaCelular) {
     const redesenhar = () => _desenharFaixaLimites();
     if (_faixaCelular.addEventListener) _faixaCelular.addEventListener('change', redesenhar);
