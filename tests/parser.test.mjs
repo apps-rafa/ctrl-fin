@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { comPalavras } from "./helpers/palavras-padrao.mjs";
 import {
+  categoriaPeloHistorico,
   extrairData, interpretarValorETipo, interpretarSmsCartao, competenciaDe, addMeses,
   limparLinks, sugerirCategoriaTexto, detectarMetodoNoTexto,
 } from "../supabase/functions/telegram-webhook/parser.ts";
@@ -90,4 +91,22 @@ test("detectarMetodoNoTexto: tipo e banco", () => {
   assert.equal(detectarMetodoNoTexto("uber 10 no pix", lista).metodo_kind, "PIX");
   assert.equal(detectarMetodoNoTexto("uber 10 no nubank", lista).banco, "Nubank");
   assert.equal(detectarMetodoNoTexto("uber 10", lista), null);
+});
+
+test("categoriaPeloHistorico: aprende a categoria do último lançamento com a mesma descrição", () => {
+  const cats = [
+    { nome: "Outros", categoria_tipo: "saidas" },
+    { nome: "Bebida alcoólica", categoria_tipo: "saidas" },
+    { nome: "Salário", categoria_tipo: "entradas" },
+  ];
+  const hist = [
+    { descricao: "MP*SEVERYNA ", categoria: "Bebida alcoólica" }, // o mais recente (corrigido)
+    { descricao: "Mp*severyna", categoria: "Outros" },
+  ];
+  assert.equal(categoriaPeloHistorico("Mp*severyna", "saidas", hist, cats), "Bebida alcoólica");
+  assert.equal(categoriaPeloHistorico("Outra loja", "saidas", hist, cats), null);
+  assert.equal(categoriaPeloHistorico("", "saidas", hist, cats), null);
+  // categoria que não existe mais (ou é do outro tipo): ignora e olha o próximo
+  assert.equal(categoriaPeloHistorico("Mp*severyna", "saidas", [{ descricao: "Mp*severyna", categoria: "Apagada" }, ...hist], cats), "Bebida alcoólica");
+  assert.equal(categoriaPeloHistorico("Mp*severyna", "entradas", hist, cats), null);
 });

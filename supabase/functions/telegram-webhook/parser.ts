@@ -56,6 +56,24 @@ export function sugerirCategoriaTexto(
   return { nome: outros?.nome || candidatas[0]?.nome || "Outros", termo: null, palavras: [], porNome: false };
 }
 
+/** Aprende com o que você já lançou: a categoria do lançamento MAIS RECENTE com a mesma descrição (sem maiúsculas,
+ *  acentos nem espaços extras), se ela ainda existe entre as categorias ativas do tipo. Ex.: corrigiu "Mp*severyna" de
+ *  Outros para Bebida alcoólica — o próximo "Mp*severyna" já vem como Bebida alcoólica. `historico` vem do mais novo
+ *  para o mais antigo. */
+export function categoriaPeloHistorico(
+  descricao: string,
+  tipo: "entradas" | "saidas",
+  historico: { descricao: string | null; categoria: string | null }[],
+  categoriasApp: { nome: string; categoria_tipo: string | null }[],
+): string | null {
+  const chave = (s: string | null) => normalizarTexto(String(s ?? "")).replace(/\s+/g, " ").trim();
+  const alvo = chave(descricao);
+  if (!alvo) return null;
+  const validas = new Set(categoriasApp.filter((c) => c.categoria_tipo === tipo).map((c) => c.nome));
+  const achado = historico.find((t) => chave(t.descricao) === alvo && t.categoria && validas.has(t.categoria));
+  return achado?.categoria ?? null;
+}
+
 const CONECTIVOS_DESCRICAO = new Set(["foi", "era", "no", "na", "nos", "nas", "de", "do", "da", "dos", "das", "em", "pra", "para", "por", "com", "e", "a", "o", "um", "uma", "pelo", "pela"]);
 const PALAVRAS_FORMA_DESCRICAO = new Set(["pix", "credito", "cartao", "debito", "dinheiro"]);
 
