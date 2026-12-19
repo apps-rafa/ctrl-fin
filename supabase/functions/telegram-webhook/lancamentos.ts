@@ -396,7 +396,9 @@ export function textoLancamento(r: RascunhoLancamento, cabecalho?: string | null
   const linhas = [
     cabecalho ?? null,
     sinal,
-    `Valor: ${formatarMoedaBR(r.valor)}${r.parcelas && r.parcelas > 1 ? " (total)" : ""}`,
+    r.valor > 0
+      ? `Valor: ${formatarMoedaBR(r.valor)}${r.parcelas && r.parcelas > 1 ? " (total)" : ""}`
+      : "Valor: ⚠️ falta — responda a esta mensagem com o valor (ex.: 25) ou toque em ✏️ Editar",
     `Data: ${dataFmt}`,
     `Categoria: ${r.categoria}`,
     `Descrição: ${r.descricao || "(em branco)"}`,

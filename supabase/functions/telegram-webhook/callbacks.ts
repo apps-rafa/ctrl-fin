@@ -148,6 +148,12 @@ export async function tratarRascunhoConfirmarOuCancelar(c: ContextoCallback): Pr
       return;
     }
 
+    // Rascunho sem valor (e-mail em que não achei o valor): só confirma depois de o valor entrar
+    if (!(Number((rascunho.dados as RascunhoLancamento).valor) > 0)) {
+      await tg(token, "answerCallbackQuery", { callback_query_id: cq.id, text: "Falta o valor: responda à mensagem com o valor (ex.: 25) ou toque em ✏️ Editar.", show_alert: true });
+      return;
+    }
+
     // Reserva o rascunho ANTES de gravar (update condicional, atômico): com dois toques seguidos no Confirmar
     // (ou o Telegram reenviando o update), só o primeiro grava — o outro não acha mais o rascunho pendente.
     const { data: reservado } = await supabaseAdmin.from("telegram_rascunhos").update({ status: "descartado" })

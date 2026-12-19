@@ -148,3 +148,11 @@ test("pergunta do Pix: um botão por conta e, embaixo, 'É outro gasto' e Cancel
   assert.match(m.reply_markup.inline_keyboard[0][0].text, /Marcar como pago: Terapia/);
   assert.deepEqual(m.reply_markup.inline_keyboard[1].map((b) => b.callback_data), ["pixnovo:77", "cancelar"]);
 });
+
+test("valor com R$ sem centavos (Mercado Pago: 'Seu Pix de R$ 15 foi enviado')", () => {
+  const d = dadosAvulsoDoEmail("Seu Pix foi enviado", "Confira o comprovante e os dados de quem recebeu o Pix. Seu Pix de R$ 15 foi enviado Sábado, 19 de dezembro de 2026, às 00:18:38. Giselle da Silva Soares CPF/CNPJ: ***.686.627-**");
+  assert.equal(d.valor, 15);
+  assert.equal(dadosAvulsoDoEmail("Seu Pix foi enviado", "Seu Pix de R$ 1.500 foi enviado").valor, 1500);
+  assert.equal(dadosAvulsoDoEmail("Seu Pix foi enviado", "Seu Pix de R$ 290,00 foi enviado").valor, 290);
+  assert.equal(extrairDadosConta("Total a pagar R$ 80 vence 10/11", HOJE).valor, 80);
+});

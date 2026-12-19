@@ -52,6 +52,7 @@ import {
   montarDescricao,
   limparLinks,
   sugerirCategoriaTexto,
+  categoriaPeloHistorico,
   detectarMetodoNoTexto,
   hojeBrasiliaISO,
   interpretarValorETipo,
@@ -337,6 +338,20 @@ async function processarTextoLivre(
     ? limparLinks(achado.estabelecimento.charAt(0).toUpperCase() + achado.estabelecimento.slice(1).toLowerCase())
     : (montarDescricao(resto, { palavrasCategoria: cat.palavras, metodo: tipo === "saidas" ? metodoObj : null }) || descricaoExtra);
 
+  // Aprende com seus lançamentos: mesma descrição de um lançamento anterior -> a categoria que você deu a ele (inclusive
+  // quando corrigiu "Outros" para outra). Só não passa por cima de uma categoria citada pelo nome no texto, do Estorno e
+  // da regra do Reembolso.
+  const regraReembolso = tipo === "entradas" && /reembols/i.test(texto);
+  if (descricao && !cat.porNome && !regraReembolso && categoria !== "Estorno") {
+    try {
+      const { data: historico } = await supabaseAdmin.from("transacoes").select("descricao, categoria")
+        .eq("user_id", tgUser.user_id).eq("tipo", tipo).eq("a_confirmar", false)
+        .ilike("descricao", descricao.replace(/[\\%_]/g, "\\$&")).order("id", { ascending: false }).limit(20);
+      const aprendida = categoriaPeloHistorico(descricao, tipo, (historico ?? []) as { descricao: string | null; categoria: string | null }[], catsSugestao.filter((c: { nome: string }) => c.nome !== "Estorno"));
+      if (aprendida) categoria = aprendida;
+    } catch (e) { console.error("categoria pelo histórico:", e); }
+  }
+
   const rascunho: RascunhoLancamento = {
     tipo, valor, descricao, categoria,
     metodo: metodoObj ? rotuloMetodo(metodoObj) : null,
@@ -354,7 +369,7 @@ async function processarTextoLivre(
   // (a confirmar, a pagar, pagas). Ocorrência "a confirmar" de recorrência que bate: o rascunho a ATUALIZA; algo parecido: pergunta.
   let recCasada: string | null = null;
   let similaresTxt = "";
-  if (tipo === "saidas") {
+  if (tipo === "saidas" && valor > 0) { // sem valor (e-mail sem valor) não há com o que comparar
     try {
       const { casada, parecidos } = await analisarParecidos(supabaseAdmin, tgUser.user_id, { tipo, valor, data: rascunho.data || hojeBrasiliaISO(), texto: `${texto} ${rascunho.descricao}` });
       if (casada) {

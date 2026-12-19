@@ -19,6 +19,8 @@ export interface VinculoEmail { remetente: string; palavra: string; recorrencia_
 export interface OcorrenciaEmail { id: number; data: string; valor: number | string }
 
 const numeroBR = (s: string) => parseFloat(s.replace(/\./g, "").replace(",", "."));
+/** Valor depois de "R$", com centavos opcionais (grupo 1): "R$ 15", "R$ 1.500", "R$ 35,90". */
+const RS = String.raw`r\$\s*(\d+(?:\.\d{3})*(?:,\d{2})?)(?![\d,])`;
 const iso = (a: number, m: number, d: number) => `${a}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
 /** Valor e vencimento de um texto de conta. Valor: o que vem logo depois de "valor total / total a pagar / valor da fatura /
@@ -28,16 +30,17 @@ export function extrairDadosConta(textoBruto: string, hoje = hojeBrasiliaISO()):
   const baixo = normalizarTexto(texto);
   const rotulos = ["total a pagar", "valor a pagar", "valor total", "total da fatura", "valor da fatura", "valor do documento", "valor da conta", "valor"];
   let valor: number | null = null;
-  const dinheiro = [...baixo.matchAll(/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2})(?!\d)/g)];
+  // Com "R$" os centavos são opcionais ("Seu Pix de R$ 15 foi enviado"); sem "R$", só número com ",00".
+  const dinheiro = [...baixo.matchAll(new RegExp(String.raw`${RS}|(\d{1,3}(?:\.\d{3})*,\d{2})(?!\d)`, "g"))];
   for (const r of rotulos) {
     const achado = dinheiro.find((m) => {
       const antes = baixo.slice(Math.max(0, (m.index ?? 0) - 45), m.index ?? 0);
       return antes.includes(r);
     });
-    if (achado) { valor = numeroBR(achado[1]); break; }
+    if (achado) { valor = numeroBR(achado[1] ?? achado[2]); break; }
   }
   if (valor === null) {
-    const comRS = [...baixo.matchAll(/r\$\s*(\d{1,3}(?:\.\d{3})*,\d{2})/g)].map((m) => numeroBR(m[1]));
+    const comRS = [...baixo.matchAll(new RegExp(RS, "g"))].map((m) => numeroBR(m[1]));
     const unicos = [...new Set(comRS)];
     if (unicos.length === 1) valor = unicos[0];
   }
@@ -88,7 +91,7 @@ export function vinculoDoEmail(recs: RecorrenciaEmail[], vinculos: VinculoEmail[
 export function dadosAvulsoDoEmail(subject: string, body: string): { valor: number | null; tipo: "entradas" | "saidas"; descricao: string; texto: string; pessoa: string | null } {
   const corpo = body.replace(/\s+/g, " ").trim();
   let valor = extrairDadosConta(`${subject} ${corpo}`).valor;
-  const primeiro = corpo.match(/R\$\s*(\d{1,3}(?:\.\d{3})*,\d{2})/i);
+  const primeiro = corpo.match(new RegExp(RS, "i"));
   if (valor === null && primeiro) valor = numeroBR(primeiro[1]);
   const pos = primeiro?.index ?? 0;
   const trecho = corpo.slice(Math.max(0, pos - 150), pos + 250);
@@ -234,7 +237,13 @@ async function processarEmailAvulso(
   }
   if (d.valor === null) {
     await marcar("avulso_sem_valor");
-    await avisar(`📧 ${assunto}\nNão achei o valor nesse e-mail: lance pelo app ou mande aqui algo tipo "gastei 35,90 no mercado".`);
+    // Com Telegram vira rascunho do mesmo jeito (categoria adivinhada, "Outros" se não souber), só que sem valor:
+    // o Confirmar pede o valor, que entra respondendo à mensagem ("25") ou pelo ✏️ Editar.
+    if (chatId && lancarAvulso) {
+      await lancarAvulso(chatId, d.texto, { valor: 0, tipo: d.tipo, descricao: d.descricao, data: e.data ?? hojeBrasiliaISO(), cabecalho: `📧 ${assunto}` });
+    } else {
+      await avisar(`📧 ${assunto}\nNão achei o valor nesse e-mail: lance pelo app.`);
+    }
     return { ok: true, status: "avulso_sem_valor" };
   }
   // Pix enviado com o mesmo valor de uma conta do dia ainda "a pagar" (ex.: Terapia): pergunta se é ela, em vez de lançar de novo
