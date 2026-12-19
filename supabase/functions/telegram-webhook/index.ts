@@ -53,6 +53,7 @@ import {
   limparLinks,
   sugerirCategoriaTexto,
   categoriaPeloHistorico,
+  sugerirCategoriaAbatida,
   detectarMetodoNoTexto,
   hojeBrasiliaISO,
   interpretarValorETipo,
@@ -351,6 +352,8 @@ async function processarTextoLivre(
       if (aprendida) categoria = aprendida;
     } catch (e) { console.error("categoria pelo histórico:", e); }
   }
+  // Racha/Reembolso/Estorno: a despesa citada no texto vira o "Abate de" ("recebi 18 racha uber" -> Transporte app)
+  const abate = sugerirCategoriaAbatida(texto, tipo, categoria, catsSugestao);
 
   const rascunho: RascunhoLancamento = {
     tipo, valor, descricao, categoria,
@@ -361,6 +364,7 @@ async function processarTextoLivre(
     dataIndefinida: semData || undefined,
     parcelas: parcelasFinal,
     metodoOrigem,
+    ...(abate ? { categoriaAbatida: abate.nome } : {}),
   };
 
   await limparRascunhosAntigos(supabaseAdmin); // melhor esforço: não deixa a fila crescer sem fim

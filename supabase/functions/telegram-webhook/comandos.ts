@@ -3,7 +3,7 @@
 import type { createClient } from "npm:@supabase/supabase-js@2";
 import { executarBackup } from "./backup.ts";
 import { tg, rotuloMetodo } from "./util.ts";
-import { competenciaDe, hojeBrasiliaISO, aplicarRespostaAoRascunho, type RascunhoLancamento, type MetodoMenu } from "./parser.ts";
+import { competenciaDe, hojeBrasiliaISO, aplicarRespostaAoRascunho, categoriaPodeAbater, type RascunhoLancamento, type MetodoMenu } from "./parser.ts";
 import { enviarRascunho, ajustarCompetenciaFechamento, carregarListasUsuario, confirmarRascunhoNoBanco, criarCategoria, criarMetodo, textoLancamento, textoLancado, tecladoCorrigir } from "./lancamentos.ts";
 import { tirarTecladoDoChat } from "./callbacks.ts";
 import { carregarContasPluggy, executarAtualizacaoPluggy, rotuloBotaoConta, BOTAO_TODAS_CONTAS } from "./pluggy.ts";
@@ -62,6 +62,10 @@ export async function tratarFormularioMiniApp(c: ContextoFormulario): Promise<vo
     competencia: null,
     dataIndefinida: p.dataIndefinida === true && nParc === 1 ? true : undefined, // formulário com a Data em branco
   };
+  // "Abate de" (Racha/Reembolso/Estorno): uma categoria de despesa que existe; "Não conta no limite": só despesa
+  const abF = String(p.categoriaAbatida ?? "");
+  dadosF.categoriaAbatida = categoriaPodeAbater(tipoF, categoriaF) && abF !== "Estorno" && listas.catsD.includes(abF) ? abF : null;
+  dadosF.foraDoLimite = tipoF === "saidas" && categoriaF !== "Estorno" && p.foraDoLimite === true;
   // Mês escolhido no formulário (toda despesa; no crédito é o da fatura): o ano acompanha o
   // mês sugerido pela data (+ fechamento, no crédito), ajustando a virada de ano.
   if (/^(0[1-9]|1[0-2])$/.test(String(p.comp ?? ""))) {
@@ -84,7 +88,7 @@ export async function tratarFormularioMiniApp(c: ContextoFormulario): Promise<vo
     await ajustarCompetenciaFechamento(supabaseAdmin, tgUser.user_id, dadosF); // fatura já fechada: vai para a seguinte
     const { error: erroU } = await supabaseAdmin.from("transacoes").update({
       tipo: ehEst ? "entradas" : dadosF.tipo, data: dadosF.data, valor: dadosF.valor, metodo: dadosF.metodo, categoria: dadosF.categoria,
-      descricao: dadosF.descricao, competencia: dadosF.competencia || competenciaDe(dadosF.data, dadosF.metodoKind === "Crédito" ? dadosF.diaFechamento : null),
+      descricao: dadosF.descricao, categoria_abatida: dadosF.categoriaAbatida ?? null, fora_do_limite: !!dadosF.foraDoLimite, competencia: dadosF.competencia || competenciaDe(dadosF.data, dadosF.metodoKind === "Crédito" ? dadosF.diaFechamento : null),
       data_indefinida: !!dadosF.dataIndefinida, ...(dadosF.dataIndefinida || dadosF.data > hojeBrasiliaISO() ? { agendado: true } : {}),
     }).eq("id", Number(mT[1])).eq("user_id", tgUser.user_id);
     if (erroU) { await tg(token, "sendMessage", { chat_id: chatId, text: "Erro ao salvar — tenta de novo.", reply_markup: remover }); return; }
@@ -334,11 +338,14 @@ export async function tratarRespostaLancado(
     tipo: ehEstorno ? "saidas" : (t.tipo === "entradas" ? "entradas" : "saidas"), valor: Number(t.valor), descricao: t.descricao ?? "",
     categoria: ehEstorno ? "Estorno" : (t.categoria ?? ""), metodo: t.metodo || null, metodoKind: met?.metodo_kind ?? null, diaFechamento: met?.dia_fechamento ?? null,
     data: String(t.data).slice(0, 10), competencia: t.competencia ? String(t.competencia).slice(0, 10) : null, parcelas: null, dataIndefinida: !!t.data_indefinida,
+    categoriaAbatida: t.categoria_abatida || null, foraDoLimite: !!t.fora_do_limite,
   };
   const cats = listas.catsInfo;
   const novo = aplicarRespostaAoRascunho(atual, texto, cats, listas.metodos);
   // Estorno e mudança de tipo/parcelas ficam para o formulário: aqui só os campos simples
   const mudancas: Record<string, unknown> = { descricao: novo.descricao };
+  // "Abate de" citado na resposta ("racha uber"); some se a categoria deixou de ser Racha/Reembolso/Estorno
+  if (novo.tipo === atual.tipo && (novo.categoriaAbatida ?? null) !== (atual.categoriaAbatida ?? null)) mudancas.categoria_abatida = novo.categoriaAbatida ?? null;
   if (!ehEstorno && novo.tipo === atual.tipo) {
     mudancas.valor = novo.valor; mudancas.categoria = novo.categoria; mudancas.metodo = novo.metodo; mudancas.data = novo.data;
     if (novo.data !== atual.data || novo.metodo !== atual.metodo) {
@@ -351,7 +358,7 @@ export async function tratarRespostaLancado(
   }
   const { error } = await supabaseAdmin.from("transacoes").update(mudancas).eq("id", transacaoId).eq("user_id", tgUser.user_id);
   if (error) { console.error(error); await tg(token, "sendMessage", { chat_id: chatId, text: "Não consegui corrigir — tenta pelo ✏️ Corrigir › Editar." }); return; }
-  const final: RascunhoLancamento = ehEstorno || novo.tipo !== atual.tipo ? { ...atual, descricao: novo.descricao } : novo;
+  const final: RascunhoLancamento = ehEstorno || novo.tipo !== atual.tipo ? { ...atual, descricao: novo.descricao, ...(novo.tipo === atual.tipo ? { categoriaAbatida: novo.categoriaAbatida } : {}) } : novo;
   // Mantém o cabeçalho da mensagem original (ex.: "🏦 Lançamento do banco (Pluggy)")
   const primeira = String(mensagemRespondida.text ?? "").split("\n")[0];
   const cab = /^(💸 Despesa|💰 Receita)$/.test(primeira) ? null : primeira || null;

@@ -91,17 +91,29 @@
     </div>
 
     <div class="form-row" id="linhaCampos">
-      <div class="form-group">
-        <label for="categoria">Categoria</label>
-        <div class="campo-com-add">
-          <select id="categoria"></select>
-          <button type="button" id="btnNovaCategoria" class="btn-mini-add" title="Nova categoria">+</button>
+      <!-- Racha/Reembolso/Estorno: a Categoria fica com metade e "Abate de" ocupa a outra metade (como no app) -->
+      <div class="form-group categoria-par" id="categoriaPar">
+        <div class="categoria-par-item">
+          <label for="categoria">Categoria</label>
+          <div class="campo-com-add">
+            <select id="categoria"></select>
+            <button type="button" id="btnNovaCategoria" class="btn-mini-add" title="Nova categoria">+</button>
+          </div>
+        </div>
+        <div class="categoria-par-item" id="abateGroup" hidden>
+          <label for="categoriaAbatida">Abate de</label>
+          <select id="categoriaAbatida" title="Despesa cujo gasto este valor desconta (limite mensal)"></select>
         </div>
       </div>
       <div class="form-group">
-        <label for="descricao">Descrição (opcional)</label>
+        <label for="descricao">Descrição</label>
         <input type="text" id="descricao" placeholder="Ex: Mercado, Aluguel">
       </div>
+    </div>
+
+    <div class="fora-limite-grupo" id="foraLimiteGroup">
+      <label class="fora-limite-check"><input type="checkbox" id="foraDoLimite"> Não conta no limite</label>
+      <small class="fora-limite-dica">gasto pontual (obra, conserto): segue no balanço, mas não gasta o limite da categoria</small>
     </div>
 
     <div id="erro" class="erro-form"></div>
@@ -196,11 +208,32 @@
     recalcularCompetencia();
   }
 
+  /** "Abate de" (Racha/Reembolso/Estorno: as categorias de despesa) e "Não conta no limite" (só despesa), como no app. */
+  const podeAbater = () => {
+    const n = ($('categoria').value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    return tipo === 'saidas' ? n === 'estorno' : n === 'racha' || n === 'reembolso';
+  };
+  function atualizarCamposLimite(abate) {
+    const mostra = podeAbater();
+    const sel = $('categoriaAbatida');
+    const atual = abate !== undefined ? (abate || '') : sel.value;
+    const nomes = cats.saidas.filter(c => c !== CAT_ESTORNO);
+    if (atual && !nomes.includes(atual)) nomes.push(atual);
+    sel.innerHTML = '<option value="">Nenhuma</option>' + nomes.map(c => `<option>${c}</option>`).join('');
+    sel.value = mostra ? atual : '';
+    $('abateGroup').hidden = !mostra;
+    $('categoriaPar').classList.toggle('com-abate', mostra);
+    const fora = tipo === 'saidas' && !ehEstorno();
+    $('foraLimiteGroup').hidden = !fora;
+    if (!fora) $('foraDoLimite').checked = false;
+  }
+
   function atualizarTipo() {
     document.querySelectorAll('.tipo-btn').forEach(b => b.classList.toggle('active', b.dataset.tipo === tipo));
     preencherCategorias();
     preencherMetodos();
     atualizarCampoParcelas();
+    atualizarCamposLimite();
   }
 
   // ---- valores iniciais vindos do bot (o bot manda o TOTAL; o campo Valor é o de CADA parcela)
@@ -215,11 +248,13 @@
   preencherMetodos(q.get('m') || '');
   document.querySelectorAll('.tipo-btn').forEach(b => b.classList.toggle('active', b.dataset.tipo === tipo));
   atualizarCampoParcelas();
+  $('foraDoLimite').checked = q.get('fl') === '1';
+  atualizarCamposLimite(q.get('ab') || '');
   if (q.get('comp')) { $('competencia').value = q.get('comp'); $('competencia').dataset.editado = '1'; }
 
   // ---- interações
   document.querySelectorAll('.tipo-btn').forEach(b => b.addEventListener('click', () => { tipo = b.dataset.tipo; atualizarTipo(); }));
-  $('categoria').addEventListener('change', () => { preencherMetodos(); atualizarCampoParcelas(); });
+  $('categoria').addEventListener('change', () => { preencherMetodos(); atualizarCampoParcelas(); atualizarCamposLimite(); });
   $('metodo').addEventListener('change', () => { delete $('competencia').dataset.editado; atualizarCampoParcelas(); });
   $('competencia').addEventListener('change', () => { $('competencia').dataset.editado = '1'; });
   $('data').addEventListener('input', e => {
@@ -273,6 +308,7 @@
         preencherCategorias(nome);
         $('categoria').value = cats[tipo].find(c => c.toLowerCase() === nome.toLowerCase());
         preencherMetodos();
+        atualizarCamposLimite();
         aviso('');
       },
     });
@@ -355,6 +391,8 @@
       descricao: $('descricao').value.trim(),
       parcelas: n,
       comp: $('competencia').value,
+      categoriaAbatida: podeAbater() ? ($('categoriaAbatida').value || null) : null,
+      foraDoLimite: tipo === 'saidas' && !ehEstorno() && $('foraDoLimite').checked,
       novaCategoria: novasCats.filter(c => c.tipo === tipo && c.nome.toLowerCase() === cat.toLowerCase())[0] || null,
       novoMetodo: novosMetodos.filter(m => m.rotulo === met)[0] || null,
     };

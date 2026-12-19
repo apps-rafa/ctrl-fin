@@ -34,6 +34,7 @@ export async function tratarUltimoEditar(c: ContextoCallback): Promise<void> {
       metodo: t.metodo || null, metodoKind: met?.metodo_kind ?? null, diaFechamento: met?.dia_fechamento ?? null,
       data: String(t.data).slice(0, 10), competencia: t.competencia ? String(t.competencia).slice(0, 10) : null,
       dataIndefinida: !!t.data_indefinida,
+      categoriaAbatida: t.categoria_abatida || null, foraDoLimite: !!t.fora_do_limite, // o formulário abre com o que já está gravado
     };
     await tg(token, "answerCallbackQuery", { callback_query_id: cq.id });
     await tg(token, "sendMessage", {
@@ -241,7 +242,7 @@ export async function tratarRecorrenciaRascunho(c: ContextoCallback): Promise<vo
     await tg(token, "answerCallbackQuery", { callback_query_id: cq.id, text: "Conta não vinculada" });
     return;
   }
-  const { data: t } = await supabaseAdmin.from("transacoes").select("id, tipo, data, valor, metodo, categoria, descricao, competencia, data_indefinida")
+  const { data: t } = await supabaseAdmin.from("transacoes").select("id, tipo, data, valor, metodo, categoria, descricao, competencia, data_indefinida, categoria_abatida, fora_do_limite")
     .eq("id", txId).eq("user_id", tgUser.user_id).eq("a_confirmar", true).not("recorrencia_id", "is", null).maybeSingle();
   if (!t) {
     await tg(token, "answerCallbackQuery", { callback_query_id: cq.id, text: "Esse lançamento já foi confirmado ou apagado" });
@@ -262,6 +263,7 @@ export async function tratarRecorrenciaRascunho(c: ContextoCallback): Promise<vo
       metodo: t.metodo, metodoKind: met?.metodo_kind ?? null, diaFechamento: met?.dia_fechamento ?? null,
       data: String(t.data).slice(0, 10), parcelas: null, competencia: t.competencia ? String(t.competencia).slice(0, 10) : null,
       metodoOrigem: "texto", ocorrenciaId: txId, dataIndefinida: !!t.data_indefinida,
+      categoriaAbatida: t.categoria_abatida || null, foraDoLimite: !!t.fora_do_limite,
     };
     const { data: novo, error } = await supabaseAdmin.from("telegram_rascunhos").insert({ user_id: tgUser.user_id, chat_id: chatId, dados }).select("id").single();
     if (error || !novo) {
