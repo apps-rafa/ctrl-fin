@@ -99,11 +99,11 @@ test("dados do e-mail avulso: valor, despesa e nome de quem recebeu", () => {
   assert.equal(d.descricao, "João da Silva Santos");
   assert.match(d.texto, /Pix enviado/);
 });
-test("dados do e-mail avulso: Pix recebido vira receita; sem nome, a descrição é o assunto", () => {
+test("dados do e-mail avulso: Pix recebido vira receita; sem nome, a descrição fica em branco", () => {
   const d = dadosAvulsoDoEmail("Você recebeu um Pix", "Chegou R$ 200,00 na sua conta.");
   assert.equal(d.valor, 200);
   assert.equal(d.tipo, "entradas");
-  assert.equal(d.descricao, "Você recebeu um Pix");
+  assert.equal(d.descricao, "");
   assert.equal(dadosAvulsoDoEmail("Pix enviado", "Sem valor aqui").valor, null);
 });
 test("Pix para você mesmo (Seu nome completo) é reconhecido; outra pessoa ou só o primeiro nome, não", () => {
