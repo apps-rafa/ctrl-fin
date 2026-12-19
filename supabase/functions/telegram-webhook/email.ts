@@ -86,7 +86,7 @@ export function vinculoDoEmail(recs: RecorrenciaEmail[], vinculos: VinculoEmail[
 /** Dados de um e-mail "Sem recorrência" (ex.: "Pix enviado" do Mercado Pago) para montar o lançamento avulso:
  *  - valor: o do rótulo ("valor", "total"...) ou o único R$ do texto; com vários R$ sem rótulo, o primeiro;
  *  - tipo: receita quando o e-mail fala em recebido/recebeu (e não em enviado/pagou), senão despesa;
- *  - descricao: o nome depois de "para"/"de" (quem recebeu/mandou), senão o assunto;
+ *  - descricao: o nome depois de "para"/"de" (quem recebeu/mandou), senão em branco (o assunto, tipo "Seu Pix foi enviado", não diz nada);
  *  - texto: assunto + o trecho em volta do valor, usado para adivinhar a categoria e a forma de pagamento. */
 export function dadosAvulsoDoEmail(subject: string, body: string): { valor: number | null; tipo: "entradas" | "saidas"; descricao: string; texto: string; pessoa: string | null } {
   const corpo = body.replace(/\s+/g, " ").trim();
@@ -100,7 +100,7 @@ export function dadosAvulsoDoEmail(subject: string, body: string): { valor: numb
   const tipo: "entradas" | "saidas" = recebeu ? "entradas" : "saidas";
   const nome = trecho.match(new RegExp(`\\b${recebeu ? "de" : "para"}:?\\s+([A-ZÀ-Ý][\\p{L}'&-]*(?:\\s+(?:d[aeo]s?\\s+)?[A-ZÀ-Ý][\\p{L}'&-]*){0,4})`, "u"))?.[1];
   const titulo = (s: string) => s.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_m, e, l) => e + l.toUpperCase()).replace(/\s(D[aeo]s?)\s/g, (m) => m.toLowerCase());
-  const descricao = (nome ? titulo(nome.trim()) : subject.replace(/\s+/g, " ").trim()).slice(0, 60);
+  const descricao = nome ? titulo(nome.trim()).slice(0, 60) : "";
   return { valor, tipo, descricao, texto: `${subject} ${trecho}`.trim(), pessoa: nome?.trim() || null };
 }
 
@@ -270,7 +270,7 @@ async function processarEmailAvulso(
   }
   if (!chatId || !lancarAvulso) {
     await marcar("avulso");
-    await avisar(`${assunto}: ${formatarMoedaBR(d.valor)} (${d.descricao}). Lance no app.`);
+    await avisar(`${assunto}: ${formatarMoedaBR(d.valor)}${d.descricao ? ` (${d.descricao})` : ""}. Lance no app.`);
     return { ok: true, status: "avulso" };
   }
   await lancarAvulso(chatId, d.texto, { valor: d.valor, tipo: d.tipo, descricao: d.descricao, data: e.data ?? hojeBrasiliaISO(), cabecalho: `📧 ${assunto}` });

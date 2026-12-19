@@ -492,8 +492,8 @@ function saldoContasLigado() {
 
 /* ---------- Faixa de limites (entre os cards e o "+ Lançamento") ----------
  * Uma pílula por categoria com limite no mês em exibição: as que passaram primeiro, depois a maior %, empate pelo
- * gasto. Cabem 4 no PC e 2 no celular; as demais ficam no "Ver +N", que abre a página Limites (como as pílulas).
- * Poucas pílulas esticam até ocupar a largura toda. O gasto conta pela data do lançamento (o mesmo do bot e da
+ * gasto. Todas ficam numa trilha que rola para o lado (no celular, arrastando com o dedo): cabem 4 no PC e 2 no
+ * celular, com a ponta da próxima aparecendo quando há mais. Poucas pílulas esticam até ocupar a largura toda. O gasto conta pela data do lançamento (o mesmo do bot e da
  * página Limites), por isso vem de uma consulta própria e não da lista do mês (que é por competência). */
 let _faixaLimitesVez = 0;
 const _faixaCelular = window.matchMedia ? window.matchMedia('(max-width: 600px)') : null;
@@ -544,8 +544,8 @@ function _reservarFaixa(box, n) {
     if (!box.hidden && box.children.length) return;
     const cabem = _faixaCelular && _faixaCelular.matches ? 2 : 4;
     manterRolagem(box, () => {
-        box.innerHTML = `<span class="lim-faixa-icone" aria-hidden="true">${ICONE_LIMITE}</span>`
-            + '<span class="lim-pilula lim-pilula--esboco" aria-hidden="true"><span class="lim-pilula-nome">&nbsp;</span></span>'.repeat(Math.max(1, Math.min(n, cabem)));
+        box.innerHTML = `<span class="lim-faixa-icone" aria-hidden="true">${ICONE_LIMITE}</span><span class="faixa-trilha">`
+            + '<span class="lim-pilula lim-pilula--esboco" aria-hidden="true"><span class="lim-pilula-nome">&nbsp;</span></span>'.repeat(Math.max(1, Math.min(n, cabem))) + '</span>';
         box.hidden = false;
     });
 }
@@ -574,19 +574,25 @@ function _desenharFaixaLimites() {
 }
 
 function _preencherFaixa(box, lista) {
-    const cabem = _faixaCelular && _faixaCelular.matches ? 2 : 4;
-    const mostra = lista.length > cabem ? lista.slice(0, cabem) : lista;
-    const resto = lista.length - mostra.length;
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    box.innerHTML = `<button type="button" class="lim-faixa-icone" data-abrir-limites title="Limites do mês" aria-label="Limites do mês">${ICONE_LIMITE}</button>` + mostra.map(p => {
+    box.innerHTML = `<button type="button" class="lim-faixa-icone" data-abrir-limites title="Limites do mês" aria-label="Limites do mês">${ICONE_LIMITE}</button><div class="faixa-trilha">` + lista.map(p => {
         const passou = p.gasto > p.limite;
         const titulo = `${p.nome}: ${formatarMoeda(p.gasto)} de ${formatarMoeda(p.limite)} (${p.pct}%)${passou ? ` · passou ${formatarMoeda(p.gasto - p.limite)}` : ''}`;
         return `<button type="button" class="lim-pilula lim-pilula--${p.nivel}" data-abrir-categoria="${esc(p.nome)}" title="${esc(titulo)} · ver os lançamentos" style="--pil-pct:${Math.min(100, p.pct)}%; --pil-cat:${corDaCategoria(p.nome, 'saidas')}">
             <span class="lim-pilula-nome">${esc(p.nome)}</span>
             <span class="lim-pilula-val">${passou ? `<span class="lim-pilula-mais">+${formatarMoeda(p.gasto - p.limite)}</span><span class="lim-pilula-pct-oc">${p.pct}%</span>` : `${p.pct}%`}</span>
         </button>`;
-    }).join('') + (resto ? `<button type="button" class="lim-pilula-mais-btn" data-abrir-limites title="Ver todos os limites">${_faixaCelular && _faixaCelular.matches ? "" : "Ver "}+${resto}</button>` : '');
+    }).join('') + '</div>';
     box.hidden = false;
+    const trilha = box.querySelector('.faixa-trilha');
+    trilha.addEventListener('scroll', () => _marcarPontasTrilha(trilha), { passive: true });
+    _marcarPontasTrilha(trilha);
+}
+
+/** Esmaece a ponta da trilha onde ainda há pílulas escondidas (dica de que dá para rolar para o lado). */
+function _marcarPontasTrilha(t) {
+    t.classList.toggle('tem-dir', t.scrollLeft + t.clientWidth < t.scrollWidth - 2);
+    t.classList.toggle('tem-esq', t.scrollLeft > 2);
 }
 
 document.addEventListener('click', e => {

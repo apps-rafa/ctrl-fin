@@ -468,9 +468,22 @@ body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saida
     vertical-align: bottom;
 }
 
-/* Faixa de limites (js/dashboard.js: atualizarFaixaLimites): pílulas dividem a largura por igual; "Ver +N" é pequeno */
-.faixa-limites { display: flex; gap: .4rem; margin: 0 0 var(--spacing-md); height: var(--h-controle); }
-.faixa-limites > * { box-sizing: border-box; height: 100%; } /* pílulas, "Ver +N" e o botão de Limites: mesma altura do "+ Lançamento" e da busca */
+/* Faixa de limites (js/dashboard.js: atualizarFaixaLimites): o botão de Limites fixo à esquerda e as pílulas numa trilha
+   que rola para o lado (arrastando no celular). Cabem 4 no PC e 2 no celular, com a ponta da próxima aparecendo quando
+   há mais; poucas pílulas dividem a largura por igual. container-type: a fonte acompanha a das Recorrências (theme.css). */
+.faixa-limites { display: flex; gap: .4rem; margin: 0 0 var(--spacing-md); height: var(--h-controle); container-type: inline-size; --pil-cabem: 4.3; }
+@media (max-width: 600px) { .faixa-limites { --pil-cabem: 2.3; } }
+.faixa-limites > *, .faixa-trilha > * { box-sizing: border-box; height: 100%; } /* pílulas e o botão de Limites: mesma altura do "+ Lançamento" e da busca */
+.faixa-trilha {
+    flex: 1 1 0; min-width: 0; display: flex; gap: .4rem; overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.faixa-trilha::-webkit-scrollbar { display: none; }
+.faixa-trilha > .lim-pilula { flex: 1 0 calc((100% - (var(--pil-cabem) - 1) * .4rem) / var(--pil-cabem)); scroll-snap-align: start; }
+/* ponta com mais pílulas escondidas: esmaece, como dica de que dá para rolar */
+.faixa-trilha.tem-dir { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent); }
+.faixa-trilha.tem-esq { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 1.5rem), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 1.5rem), transparent); }
+.faixa-trilha.tem-esq.tem-dir { -webkit-mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent); mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent); }
 .faixa-limites[hidden] { display: none; }
 /* carregando o gasto do mês: o lugar fica reservado (pílulas de antes apagadas, ou um esboço do mesmo tamanho) */
 .faixa-limites.faixa-carregando > * { opacity: .45; pointer-events: none; transition: opacity .15s; }
@@ -485,7 +498,7 @@ body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saida
 .lim-pilula {
     --pil-cor: #22C55E;
     flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .4rem;
-    padding: 0 .65rem; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: .76rem; line-height: 1.2;
+    padding: 0 .65rem; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: .8rem; line-height: 1.2;
     border: 1px solid var(--border);
     border-left: 3px solid var(--pil-cat, var(--border));
     color: var(--text);
@@ -504,12 +517,9 @@ body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saida
 /* valores escondidos (olhinho): a pílula que passou mostra a % em vez do quanto passou */
 body.valores-ocultos .lim-pilula-mais { display: none; }
 body.valores-ocultos .lim-pilula-pct-oc { display: inline; }
-.lim-pilula-mais-btn {
-    flex: none; padding: 0 .7rem; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: .74rem; font-weight: 700;
-    border: 1px dashed var(--border); background: transparent; color: var(--text-muted); white-space: nowrap;
-}
-.lim-pilula-mais-btn:hover { color: var(--text); border-color: var(--text-muted); }
-/* botão de Limites à esquerda das pílulas (abre a página Limites, como o "Ver +N") */
+/* mesmo tamanho de texto das Recorrências/Recentes/Próximos (.acoes-topo em theme.css), inclusive ao apertar */
+@container (max-width: 510px) { .lim-pilula { font-size: .66rem; padding: 0 .45rem; gap: .3rem; } }
+/* botão de Limites à esquerda das pílulas (abre a página Limites) */
 .lim-faixa-icone {
     flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 .6rem; border-radius: var(--radius-sm); cursor: pointer;
     border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-size: 1rem;
