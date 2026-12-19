@@ -218,9 +218,9 @@ function _limHtmlResumo(r) {
 
 function _limHtmlUso(l) {
     // colunas fixas (gasto | % | barra | quanto passou): os chips de % de todas as linhas ficam alinhados
-    // "+ R$ X fora do limite" na mesma linha do gasto: a caixa da categoria fica da altura das outras
-    const fora = l.fora > 0 ? `<span class="lim-fora-nota" title="Lançamentos marcados &quot;Não conta no limite&quot;: estão no balanço e na despesa, mas não neste limite">+ ${formatarMoeda(l.fora)} fora<span class="lim-fora-longo"> do limite</span></span>` : '';
-    if (!(l.limite > 0)) return `<span class="lim-gasto">${formatarMoeda(l.gasto)}</span>${fora}`;
+    // "R$ 0 +290 fora do limite": colado ao gasto e sem repetir o R$ (a caixa da categoria fica da altura das outras)
+    const fora = l.fora > 0 ? `<span class="lim-fora-nota" title="Lançamentos marcados &quot;Não conta no limite&quot;: estão no balanço e na despesa, mas não neste limite">+${formatarMoeda(l.fora).replace(/^R\$\s*/, '')} fora<span class="lim-fora-longo"> do limite</span></span>` : '';
+    if (!(l.limite > 0)) return `<span class="lim-gasto${fora ? ' lim-gasto--fora' : ''}">${formatarMoeda(l.gasto)}${fora ? ` ${fora}` : ''}</span>`;
     const passou = l.gasto > l.limite ? `<span class="lim-passou" title="Passou do limite">+${formatarMoeda(l.gasto - l.limite)}</span>` : '';
     return `<span class="lim-gasto">${formatarMoeda(l.gasto)}</span>${_limHtmlPct(l)}<div class="cat-uso-barra cat-uso--${l.nivel}"><span style="width:${Math.min(100, l.pct)}%"></span></div>${passou}${fora}`;
 }

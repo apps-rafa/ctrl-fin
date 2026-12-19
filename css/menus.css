@@ -1561,8 +1561,9 @@ button.lim-nome:hover { color: var(--primary); }
 /* disquete antes do texto em todo botão de salvar */
 button .ico-disquete { flex: none; vertical-align: -.2em; margin-right: .35rem; }
 /* "Não conta no limite": nota na linha do gasto e o botão em cada despesa da categoria aberta */
-.lim-uso > .lim-fora-nota { flex: none; white-space: nowrap; font-size: .72rem; color: var(--text-muted); }
-@media (max-width: 600px) { .lim-fora-longo { display: none; } } /* celular: "+ R$ X fora", para a barra não sumir */
+.lim-fora-nota { flex: none; white-space: nowrap; font-size: .72rem; color: var(--text-muted); }
+.lim-gasto--fora { width: auto; } /* sem limite: "R$ 0 +290 fora do limite" colado, sem a coluna fixa */
+@media (max-width: 600px) { .lim-uso > .lim-fora-nota .lim-fora-longo { display: none; } } /* com limite, no celular: "+290 fora", para a barra não sumir */
 .lim-lanc { display: flex; align-items: center; gap: .5rem; }
 .lim-lanc > .despesa-item { flex: 1 1 auto; min-width: 0; }
 .lim-fora-check { flex: none; width: 1rem; }
