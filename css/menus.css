@@ -1441,7 +1441,7 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .lim-aviso { margin: 0; padding: .45rem .6rem; border-radius: var(--radius-sm); background: var(--surface); border: 1px dashed var(--border-strong, var(--border)); font-size: .76rem; color: var(--text-muted); }
 .lim-lista { display: flex; flex-direction: column; gap: .35rem; }
 /* PC: cor | nome | limite | gasto + barra | % */
-.lim-linha { display: grid; grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1.6fr); grid-template-areas: "nome campo uso"; cursor: pointer; align-items: center; gap: .6rem; padding: .45rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.lim-linha { display: grid; grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1.6fr); grid-template-areas: "nome campo uso"; cursor: pointer; align-items: center; gap: .6rem; padding: .45rem .6rem; border: 1px solid var(--border); border-left: 3px solid var(--cor-lim, var(--border)); border-radius: var(--radius-sm); background: var(--surface); } /* traço lateral e seta na cor da categoria, como os grupos das listas */
 .lim-nome { grid-area: nome; min-width: 0; font-size: .85rem; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .lim-nome small { font-weight: 400; color: var(--text-muted); }
 .lim-linha--inativa { opacity: .75; }
@@ -1464,14 +1464,13 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 /* nome da categoria na página Limites: toca e abre os lançamentos dela no mês, pela data */
 button.lim-nome { background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 600; color: var(--text); }
 button.lim-nome:hover { color: var(--primary); }
-.lim-seta { display: inline-block; width: .9rem; color: var(--text-muted); font-size: 1.2rem; line-height: 1; vertical-align: -.1em; } /* mesmo tamanho das setas dos grupos */
+.lim-seta { display: inline-block; width: .9rem; color: var(--cor-lim, var(--text-muted)); font-size: 1.2rem; line-height: 1; vertical-align: -.1em; } /* mesmo tamanho das setas dos grupos */
 .lim-lancs { margin: -.1rem 0 .4rem; padding-left: .6rem; border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: .35rem; }
 .lim-lancs .busca-ampla-btn { align-self: stretch; }
 .lim-base { margin: .35rem 0 0; font-size: .68rem; color: var(--text-muted); }
 /* Sugestão de limite (mediana dos meses anteriores): embaixo do nome; tocar preenche o campo */
 /* bolinha, nome e sugestão na mesma linha (quebra se não couber); a bolinha fica na altura do nome */
 .lim-nome-col { grid-area: nome; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; row-gap: .1rem; }
-.lim-nome-col > .cat-linha-cor { align-self: center; }
 .lim-sug { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; font: inherit; font-size: .7rem; color: var(--primary); text-decoration: underline dotted; text-underline-offset: 2px; }
 .lim-sug:hover { text-decoration-style: solid; }
 /* sugestão (e aviso de corte) à direita da coluna do nome, colada ao campo */
