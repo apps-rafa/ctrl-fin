@@ -581,7 +581,7 @@ function _preencherFaixa(box, lista) {
     box.innerHTML = `<button type="button" class="lim-faixa-icone" data-abrir-limites title="Limites do mês" aria-label="Limites do mês">${ICONE_LIMITE}</button>` + mostra.map(p => {
         const passou = p.gasto > p.limite;
         const titulo = `${p.nome}: ${formatarMoeda(p.gasto)} de ${formatarMoeda(p.limite)} (${p.pct}%)${passou ? ` · passou ${formatarMoeda(p.gasto - p.limite)}` : ''}`;
-        return `<button type="button" class="lim-pilula lim-pilula--${p.nivel}" data-abrir-categoria="${esc(p.nome)}" title="${esc(titulo)} · ver os lançamentos" style="--pil-pct:${Math.min(100, p.pct)}%">
+        return `<button type="button" class="lim-pilula lim-pilula--${p.nivel}" data-abrir-categoria="${esc(p.nome)}" title="${esc(titulo)} · ver os lançamentos" style="--pil-pct:${Math.min(100, p.pct)}%; --pil-cat:${corDaCategoria(p.nome, 'saidas')}">
             <span class="lim-pilula-nome">${esc(p.nome)}</span>
             <span class="lim-pilula-val">${passou ? `<span class="lim-pilula-mais">+${formatarMoeda(p.gasto - p.limite)}</span><span class="lim-pilula-pct-oc">${p.pct}%</span>` : `${p.pct}%`}</span>
         </button>`;

@@ -473,38 +473,44 @@ body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saida
 .faixa-limites[hidden] { display: none; }
 /* carregando o gasto do mês: o lugar fica reservado (pílulas de antes apagadas, ou um esboço do mesmo tamanho) */
 .faixa-limites.faixa-carregando > * { opacity: .45; pointer-events: none; transition: opacity .15s; }
-.lim-pilula--esboco { cursor: default; background: var(--surface-2, var(--surface)); border-color: var(--border); animation: faixa-pulsa 1.2s ease-in-out infinite; }
+.lim-pilula--esboco { cursor: default; background: var(--surface-2, var(--surface)); border-color: var(--border); border-left-color: var(--border); animation: faixa-pulsa 1.2s ease-in-out infinite; }
 @keyframes faixa-pulsa { 50% { opacity: .25; } }
 /* mês sem limites: encolhe em vez de sumir de uma vez */
 .faixa-limites.faixa-saindo { overflow: hidden; height: 0 !important; margin-bottom: 0; opacity: 0; transition: height .2s ease, margin-bottom .2s ease, opacity .15s ease; }
 @media (prefers-reduced-motion: reduce) { .lim-pilula--esboco { animation: none; } .faixa-limites.faixa-saindo { transition: none; } }
+/* Pílula neutra (fundo e contorno dos cards), com o traço lateral na cor da categoria, como os grupos das listas
+   (.rec-grupo). O status (verde/amarelo/vermelho) fica só no que mede: a % e a barrinha na base, que enche até a % usada.
+   A que passou do limite ganha contorno e fundo vermelhos, para chamar atenção. */
 .lim-pilula {
     --pil-cor: #22C55E;
     flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .4rem;
-    padding: .35rem .65rem; border-radius: 99px; cursor: pointer; font: inherit; font-size: .76rem; line-height: 1.2;
-    border: 1px solid color-mix(in srgb, var(--pil-cor) 55%, transparent);
+    padding: .35rem .65rem; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: .76rem; line-height: 1.2;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--pil-cat, var(--border));
     color: var(--text);
-    /* o fundo enche até a % usada */
-    background: linear-gradient(90deg, color-mix(in srgb, var(--pil-cor) 22%, transparent) var(--pil-pct), color-mix(in srgb, var(--pil-cor) 6%, var(--surface)) var(--pil-pct));
+    background: linear-gradient(var(--pil-cor), var(--pil-cor)) left bottom / var(--pil-pct, 0%) 2px no-repeat, var(--surface);
 }
 .lim-pilula--alerta { --pil-cor: #F59E0B; }
-.lim-pilula--passou { --pil-cor: #DC2626; background: #B91C1C; border-color: #B91C1C; color: #FEF2F2; }
+.lim-pilula--passou {
+    --pil-cor: #EF4444;
+    border-color: color-mix(in srgb, var(--pil-cor) 60%, transparent); border-left-color: var(--pil-cat, var(--pil-cor));
+    background: linear-gradient(var(--pil-cor), var(--pil-cor)) left bottom / 100% 2px no-repeat, color-mix(in srgb, var(--pil-cor) 14%, var(--surface));
+}
 .lim-pilula:hover { filter: brightness(1.08); }
 .lim-pilula-nome { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: clip; font-weight: 600; }
 .lim-pilula-val { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--pil-cor); }
-.lim-pilula--passou .lim-pilula-val { color: #FEF2F2; }
 .lim-pilula-pct-oc { display: none; }
 /* valores escondidos (olhinho): a pílula que passou mostra a % em vez do quanto passou */
 body.valores-ocultos .lim-pilula-mais { display: none; }
 body.valores-ocultos .lim-pilula-pct-oc { display: inline; }
 .lim-pilula-mais-btn {
-    flex: none; padding: .35rem .7rem; border-radius: 99px; cursor: pointer; font: inherit; font-size: .74rem; font-weight: 700;
+    flex: none; padding: .35rem .7rem; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: .74rem; font-weight: 700;
     border: 1px dashed var(--border); background: transparent; color: var(--text-muted); white-space: nowrap;
 }
 .lim-pilula-mais-btn:hover { color: var(--text); border-color: var(--text-muted); }
 /* botão de Limites à esquerda das pílulas (abre a página Limites, como o "Ver +N") */
 .lim-faixa-icone {
-    flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 .6rem; border-radius: 99px; cursor: pointer;
+    flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 .6rem; border-radius: var(--radius-sm); cursor: pointer;
     border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-size: 1rem;
 }
 .lim-faixa-icone:hover { color: var(--text); border-color: var(--text-muted); }

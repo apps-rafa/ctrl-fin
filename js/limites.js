@@ -417,8 +417,8 @@ function _limHtmlLinha(l, trancado) {
     const id = l.item.linha;
     const valor = l.limite > 0 ? formatarValorParaCampo(l.limite) : '';
     return `
-        <div class="lim-linha${l.item.status !== 'Ativo' ? ' lim-linha--inativa' : ''}" data-lim-linha="${id}">
-            <div class="lim-nome-col"><span class="cat-linha-cor" style="background:${corDoItemMenu(l.item)}" aria-hidden="true"></span><button type="button" class="lim-nome" data-lim-abrir="${id}" aria-expanded="${_limEstado.aberta === id}" title="Ver os lançamentos de ${_limEsc(l.item.nome)} no mês"><span class="lim-seta" aria-hidden="true">${_limEstado.aberta === id ? '▾' : '▸'}</span> ${_limEsc(l.item.nome)}${l.item.status !== 'Ativo' ? ' <small>(inativa)</small>' : ''}</button>${trancado ? '' : _limHtmlSugestao(l)}</div>
+        <div class="lim-linha${l.item.status !== 'Ativo' ? ' lim-linha--inativa' : ''}" data-lim-linha="${id}" style="--cor-lim:${corDoItemMenu(l.item)}">
+            <div class="lim-nome-col"><button type="button" class="lim-nome" data-lim-abrir="${id}" aria-expanded="${_limEstado.aberta === id}" title="Ver os lançamentos de ${_limEsc(l.item.nome)} no mês"><span class="lim-seta" aria-hidden="true">${_limEstado.aberta === id ? '▾' : '▸'}</span> ${_limEsc(l.item.nome)}${l.item.status !== 'Ativo' ? ' <small>(inativa)</small>' : ''}</button>${trancado ? '' : _limHtmlSugestao(l)}</div>
             <div class="lim-campo"><span aria-hidden="true">R$</span><input type="text" inputmode="numeric" autocomplete="off" data-lim-id="${id}" value="${valor}" placeholder="sem limite" aria-label="Limite de ${_limEsc(l.item.nome)}" ${trancado ? 'disabled' : ''}></div>
             <div class="lim-uso" id="limUso-${id}">${_limHtmlUso(l)}</div>
         </div>${_limEstado.aberta === id ? _limHtmlLancamentos(l.item.nome) : ''}`;
