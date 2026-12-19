@@ -47,6 +47,10 @@
     --spacing-lg: 1.5rem;
     --spacing-xl: 2rem;
 
+    /* Altura única dos controles de uma linha do topo: "+ Lançamento", Recorrências/Recentes/Próximos,
+       pílulas da faixa de limites e a busca — todos com a mesma altura, para dar unidade ao layout. */
+    --h-controle: 2.25rem;
+
     /* Bordas — um raio só pra tudo (era 3 valores diferentes, deixando o
        arredondamento inconsistente entre boxes/botões/campos pela mesma
        tela). --radius-sm/--radius-xs continuam existindo só pra não ter
