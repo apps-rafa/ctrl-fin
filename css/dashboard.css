@@ -469,7 +469,8 @@ body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saida
 }
 
 /* Faixa de limites (js/dashboard.js: atualizarFaixaLimites): pílulas dividem a largura por igual; "Ver +N" é pequeno */
-.faixa-limites { display: flex; gap: .4rem; margin: 0 0 var(--spacing-md); }
+.faixa-limites { display: flex; gap: .4rem; margin: 0 0 var(--spacing-md); height: var(--h-controle); }
+.faixa-limites > * { box-sizing: border-box; height: 100%; } /* pílulas, "Ver +N" e o botão de Limites: mesma altura do "+ Lançamento" e da busca */
 .faixa-limites[hidden] { display: none; }
 /* carregando o gasto do mês: o lugar fica reservado (pílulas de antes apagadas, ou um esboço do mesmo tamanho) */
 .faixa-limites.faixa-carregando > * { opacity: .45; pointer-events: none; transition: opacity .15s; }
@@ -484,7 +485,7 @@ body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saida
 .lim-pilula {
     --pil-cor: #22C55E;
     flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .4rem;
-    padding: .35rem .65rem; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: .76rem; line-height: 1.2;
+    padding: 0 .65rem; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: .76rem; line-height: 1.2;
     border: 1px solid var(--border);
     border-left: 3px solid var(--pil-cat, var(--border));
     color: var(--text);
@@ -504,7 +505,7 @@ body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saida
 body.valores-ocultos .lim-pilula-mais { display: none; }
 body.valores-ocultos .lim-pilula-pct-oc { display: inline; }
 .lim-pilula-mais-btn {
-    flex: none; padding: .35rem .7rem; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: .74rem; font-weight: 700;
+    flex: none; padding: 0 .7rem; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: .74rem; font-weight: 700;
     border: 1px dashed var(--border); background: transparent; color: var(--text-muted); white-space: nowrap;
 }
 .lim-pilula-mais-btn:hover { color: var(--text); border-color: var(--text-muted); }
