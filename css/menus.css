@@ -1458,6 +1458,13 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 /* celular: bolinha, nome, sugestão | campo (menor) em cima; gasto, % e barra embaixo, na largura toda */
 @media (max-width: 600px) {
   .lim-linha { grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: "nome campo" "uso uso"; row-gap: .4rem; column-gap: .5rem; }
+  /* sem limite (campo vazio): nome e gasto colados à esquerda; sugestão e campo centrados na altura dos dois. Digitou
+     um valor, a linha perde a classe e volta ao layout de cima (js/limites.js, _limDigitou) */
+  .lim-linha--sem { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "nome sug campo" "uso sug campo"; row-gap: .15rem; }
+  .lim-linha--sem .lim-nome-col { display: contents; }
+  .lim-linha--sem .lim-nome { justify-self: start; }
+  .lim-linha--sem .lim-sug-col { grid-area: sug; margin-left: 0; }
+  .lim-linha--sem .lim-sug-col, .lim-linha--sem .lim-campo { align-self: center; }
 }
 .lim-nota { margin: 0; font-size: .7rem; color: var(--text-muted); }
 .ico-limite { width: 1.2em; height: 1.2em; vertical-align: -.25em; flex: none; }
