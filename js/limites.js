@@ -105,14 +105,22 @@ async function abrirLimites() {
     if (itemAlvo) { _limEstado.aberta = itemAlvo.linha; _limEstado.mostrar = 5; _transacoesExtra = _limEstado.lancamentos; }
     _limDesenhar();
     if (itemAlvo) {
-        // rola até a linha, abaixo do topo preso da página; mede de novo algumas vezes, porque o resumo do dashboard encolhe (com animação) ao rolar
+        // rola até a linha, abaixo do topo preso da página; mede de novo algumas vezes, porque o resumo do dashboard encolhe (com animação) ao rolar.
+        // Rolagem instantânea (o <html> tem scroll-behavior: smooth, e com "auto" a última medida saía com a rolagem ainda andando);
+        // depois de cada salto a cópia do "Quero que sobre" pode entrar na barra fixa, então mede de novo na hora.
         const rolar = () => {
-            const linha = document.querySelector(`#limitesPagina [data-lim-linha="${itemAlvo.linha}"]`);
-            const presa = document.querySelector('#limites .pagina-topo');
-            if (!linha) return;
-            const fundo = presa ? presa.getBoundingClientRect().height + (parseFloat(getComputedStyle(presa).top) || 0) : 0;
-            const falta = linha.getBoundingClientRect().top - fundo - 8;
-            if (Math.abs(falta) > 2) window.scrollTo({ top: window.scrollY + falta, behavior: 'auto' });
+            for (let i = 0; i < 4; i++) {
+                const linha = document.querySelector(`#limitesPagina [data-lim-linha="${itemAlvo.linha}"]`);
+                const presa = document.querySelector('#limites .pagina-topo');
+                if (!linha) return;
+                _limChecarMetaFixa();
+                // a cópia do pedido na barra é absolute, pendurada embaixo do topo: não entra na altura dele, então soma à parte
+                const copia = presa && presa.classList.contains('lim-topo--meta') ? presa.querySelector('.lim-meta-linha--barra') : null;
+                const fundo = presa ? presa.getBoundingClientRect().height + (parseFloat(getComputedStyle(presa).top) || 0) + (copia ? copia.offsetHeight : 0) : 0;
+                const falta = linha.getBoundingClientRect().top - fundo - 8;
+                if (Math.abs(falta) <= 2) return;
+                window.scrollTo({ top: window.scrollY + falta, behavior: 'instant' });
+            }
         };
         [50, 200, 400, 700, 1000].forEach(ms => setTimeout(rolar, ms)); // até a animação do resumo acabar
     }
