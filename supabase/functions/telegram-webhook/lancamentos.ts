@@ -2,7 +2,7 @@
 
 import type { createClient } from "npm:@supabase/supabase-js@2";
 import { rotuloMetodo, tg, formatarMoedaBR } from "./util.ts";
-import { competenciaDe, competenciaComFechamento, addMeses, hojeBrasiliaISO, type FaturaFechada, type RascunhoLancamento } from "./parser.ts";
+import { competenciaDe, competenciaComFechamento, addMeses, hojeBrasiliaISO, categoriaPodeAbater, type FaturaFechada, type RascunhoLancamento } from "./parser.ts";
 
 /** Fatura fechada à mão no app (checkbox "Fatura fechada", tabela faturas_fechadas): compra no crédito sem mês escolhido
  *  à mão vai para a fatura seguinte. Ajusta r.competencia no lugar (quem fecha é o app ou a pergunta diária de fechamento.ts). */
@@ -31,11 +31,16 @@ export async function confirmarRascunhoNoBanco(
   const ehCredito = d.metodoKind === "Crédito";
   await ajustarCompetenciaFechamento(supabaseAdmin, userId, d); // fatura já fechada: compra nova vai para a seguinte
   const competencia = d.competencia || competenciaDe(d.data, ehCredito ? d.diaFechamento : null);
+  // "Abate de" (Racha/Reembolso/Estorno): só vale nessas categorias; nas outras fica vazio, como no app
+  const categoriaAbatida = categoriaPodeAbater(d.tipo, d.categoria) ? d.categoriaAbatida || null : null;
+  // "Não conta no limite": só despesa (o Estorno é gravado como entrada e não tem)
+  const foraDoLimite = d.tipo === "saidas" && d.categoria !== "Estorno" && !!d.foraDoLimite;
   // Ocorrência de recorrência ("a confirmar"): o lançamento JÁ existe — confirma/edita a própria linha, nunca insere outra.
   // O filtro a_confirmar=true evita duplicar/sobrescrever se ela já foi confirmada ou apagada pelo app.
   if (d.ocorrenciaId) {
     const campos = {
       tipo: d.tipo, data: d.data, valor: d.valor, metodo: d.metodo, categoria: d.categoria, descricao: d.descricao,
+      ...(d.categoriaAbatida !== undefined || !categoriaAbatida ? { categoria_abatida: categoriaAbatida } : {}), ...(d.foraDoLimite !== undefined ? { fora_do_limite: foraDoLimite } : {}),
       competencia, a_confirmar: false, data_indefinida: !!d.dataIndefinida, // data escolhida no bot deixa de ser "?/mês"
       ...(d.data > hojeBrasiliaISO() ? { agendado: true } : {}),
     };
@@ -80,6 +85,7 @@ export async function confirmarRascunhoNoBanco(
       metodo: d.metodo,
       categoria: d.categoria,
       descricao: d.descricao,
+      fora_do_limite: foraDoLimite,
       forma_pagamento: "À vista",
       tipo_recorrencia: "Parcelada",
       competencia: i === 0 ? competencia : addMeses(competencia, i),
@@ -116,6 +122,8 @@ export async function confirmarRascunhoNoBanco(
     metodo: d.metodo, // receita também guarda a forma (opcional)
     categoria: d.categoria,
     descricao: d.descricao,
+    categoria_abatida: categoriaAbatida,
+    fora_do_limite: foraDoLimite,
     forma_pagamento: "À vista",
     tipo_recorrencia: "Pontual",
     competencia,
@@ -250,6 +258,8 @@ export function urlMiniApp(id: number | string, r: RascunhoLancamento, l: Listas
   q.set("v", String(r.valor));
   q.set("d", r.data);
   q.set("c", r.categoria);
+  if (r.categoriaAbatida) q.set("ab", r.categoriaAbatida);
+  if (r.foraDoLimite) q.set("fl", "1");
   if (r.metodo) q.set("m", r.metodo);
   if (r.descricao) q.set("desc", r.descricao);
   if (r.parcelas && r.parcelas > 1) q.set("p", String(r.parcelas));
@@ -401,6 +411,8 @@ export function textoLancamento(r: RascunhoLancamento, cabecalho?: string | null
       : "Valor: ⚠️ falta — responda a esta mensagem com o valor (ex.: 25) ou toque em ✏️ Editar",
     `Data: ${dataFmt}`,
     `Categoria: ${r.categoria}`,
+    r.categoriaAbatida && categoriaPodeAbater(r.tipo, r.categoria) ? `Abate de: ${r.categoriaAbatida}` : null,
+    r.foraDoLimite && r.tipo === "saidas" && r.categoria !== "Estorno" ? "Não conta no limite" : null,
     `Descrição: ${r.descricao || "(em branco)"}`,
     `Forma de pgto.: ${r.metodo || "nenhuma cadastrada — ajuste no app"}${r.metodoOrigem === "padrao" ? " (padrão)" : ""}`,
     ehCreditoSaida ? `Mês da fatura: ${mesAbrevAno(compFatura)}` : `Mês: ${mesAbrevAno(r.competencia || r.data.slice(0, 7) + "-01")}`,

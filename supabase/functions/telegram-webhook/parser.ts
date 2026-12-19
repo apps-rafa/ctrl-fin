@@ -56,6 +56,30 @@ export function sugerirCategoriaTexto(
   return { nome: outros?.nome || candidatas[0]?.nome || "Outros", termo: null, palavras: [], porNome: false };
 }
 
+/** Categoria que devolve um gasto e pode abatê-lo do limite de uma despesa ("Abate de" do formulário do app):
+ *  Racha e Reembolso (receita) e Estorno (despesa, gravado como crédito no cartão). */
+export function categoriaPodeAbater(tipo: "entradas" | "saidas", categoria: string | null | undefined): boolean {
+  const n = normalizarTexto(String(categoria ?? "")).trim();
+  return tipo === "saidas" ? n === "estorno" : n === "racha" || n === "reembolso";
+}
+
+/** "Abate de" pelo texto, num Racha/Reembolso/Estorno: a categoria de DESPESA citada pelo nome (a mais específica) ou,
+ *  senão, pela palavra-chave ("recebi 18 racha uber" -> Transporte app). Nunca o próprio Estorno. `palavras` = palavras
+ *  do nome da categoria achada (vazio quando foi por palavra-chave, que continua na descrição). */
+export function sugerirCategoriaAbatida(
+  texto: string,
+  tipo: "entradas" | "saidas",
+  categoria: string,
+  categoriasApp: { nome: string; categoria_tipo: string | null; palavras_chave?: string[] | null }[],
+): { nome: string; palavras: string[] } | null {
+  if (!categoriaPodeAbater(tipo, categoria)) return null;
+  const despesas = categoriasApp.filter((c) => c.categoria_tipo === "saidas" && normalizarTexto(c.nome).trim() !== "estorno");
+  const porNome = categoriaCadastradaNoTexto(texto, despesas);
+  if (porNome) return porNome;
+  const porPalavra = categoriaPorPalavraChave(texto, despesas);
+  return porPalavra ? { nome: porPalavra.nome, palavras: [] } : null;
+}
+
 /** Aprende com o que você já lançou: a categoria do lançamento MAIS RECENTE com a mesma descrição (sem maiúsculas,
  *  acentos nem espaços extras), se ela ainda existe entre as categorias ativas do tipo. Ex.: corrigiu "Mp*severyna" de
  *  Outros para Bebida alcoólica — o próximo "Mp*severyna" já vem como Bebida alcoólica. `historico` vem do mais novo
@@ -124,6 +148,10 @@ export interface RascunhoLancamento {
   dataIndefinida?: boolean;
   /** Rascunho de uma transação do banco (lista do /atualizar): ao confirmar, o lançamento é ligado a ela na fila de revisão do app. */
   pluggyTransactionId?: string | null;
+  /** Racha/Reembolso/Estorno: a despesa cujo gasto este valor abate no limite mensal ("Abate de" do app; transacoes.categoria_abatida). */
+  categoriaAbatida?: string | null;
+  /** Despesa marcada "Não conta no limite" (transacoes.fora_do_limite): gasto pontual fora do limite da categoria. */
+  foraDoLimite?: boolean;
 }
 
 export type MetodoMenu = { nome: string; metodo_kind: string | null; banco: string | null; dia_fechamento: number | null };
@@ -351,7 +379,7 @@ function rotuloMetodoParser(m: MetodoMenu): string {
 export function aplicarRespostaAoRascunho(
   r: RascunhoLancamento,
   texto: string,
-  categorias: { nome: string; categoria_tipo: string | null }[],
+  categorias: { nome: string; categoria_tipo: string | null; palavras_chave?: string[] | null }[],
   metodos: MetodoMenu[],
   hoje = hojeBrasiliaISO(),
 ): RascunhoLancamento {
@@ -403,8 +431,16 @@ export function aplicarRespostaAoRascunho(
   }
   if (novo.tipo !== r.tipo) achouAlgo = true;
 
+  // "Abate de": só em Racha/Reembolso/Estorno; a resposta pode citar a despesa ("racha uber", "transporte app")
+  let palavrasAbate: string[] = [];
+  if (!categoriaPodeAbater(novo.tipo, novo.categoria)) novo.categoriaAbatida = null;
+  else {
+    const ab = sugerirCategoriaAbatida(t, novo.tipo, novo.categoria, categorias);
+    if (ab) { novo.categoriaAbatida = ab.nome; palavrasAbate = ab.palavras; achouAlgo = true; }
+  }
+
   // valor: número solto no que sobrou (com R$/vírgula, ou sozinho na resposta)
-  let desc = montarDescricao(t, { palavrasCategoria: cat?.palavras, metodo: met });
+  let desc = montarDescricao(t, { palavrasCategoria: [...(cat?.palavras ?? []), ...palavrasAbate], metodo: met });
   const mv = desc.match(/(?:r\$\s*)?\d+(?:\.\d{3})*(?:[.,]\d{1,2})?(?:\s*(?:reais|conto|pila)(?![\p{L}]))?/iu);
   if (mv) {
     const bruto = (mv[0].match(/\d+(?:\.\d{3})*(?:[.,]\d{1,2})?/) as RegExpMatchArray)[0];
