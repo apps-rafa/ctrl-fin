@@ -107,20 +107,23 @@ async function abrirLimites() {
     if (itemAlvo) {
         // rola até a linha, abaixo do topo preso da página; mede de novo algumas vezes, porque o resumo do dashboard encolhe (com animação) ao rolar.
         // Rolagem instantânea (o <html> tem scroll-behavior: smooth, e com "auto" a última medida saía com a rolagem ainda andando);
-        // depois de cada salto a cópia do "Quero que sobre" pode entrar na barra fixa, então mede de novo na hora.
+        // a linha do "Quero que sobre" fica acima das categorias: com a categoria no ponto final, ela já passou para baixo
+        // da barra e a cópia dela está na barra. Por isso mede sempre com a cópia (medir sem ela fazia a primeira categoria
+        // oscilar: o salto escondia a linha, a cópia aparecia e cobria a categoria).
         const rolar = () => {
             for (let i = 0; i < 4; i++) {
                 const linha = document.querySelector(`#limitesPagina [data-lim-linha="${itemAlvo.linha}"]`);
                 const presa = document.querySelector('#limites .pagina-topo');
-                if (!linha) return;
-                _limChecarMetaFixa();
+                if (!linha) break;
                 // a cópia do pedido na barra é absolute, pendurada embaixo do topo: não entra na altura dele, então soma à parte
-                const copia = presa && presa.classList.contains('lim-topo--meta') ? presa.querySelector('.lim-meta-linha--barra') : null;
+                const copia = presa && presa.querySelector('.lim-meta-linha--barra');
+                if (copia) presa.classList.add('lim-topo--meta');
                 const fundo = presa ? presa.getBoundingClientRect().height + (parseFloat(getComputedStyle(presa).top) || 0) + (copia ? copia.offsetHeight : 0) : 0;
                 const falta = linha.getBoundingClientRect().top - fundo - 8;
-                if (Math.abs(falta) <= 2) return;
+                if (Math.abs(falta) <= 2) break;
                 window.scrollTo({ top: window.scrollY + falta, behavior: 'instant' });
             }
+            _limChecarMetaFixa(); // confere a cópia na posição final (no fim da página a linha do pedido pode seguir à vista)
         };
         [50, 200, 400, 700, 1000].forEach(ms => setTimeout(rolar, ms)); // até a animação do resumo acabar
     }
