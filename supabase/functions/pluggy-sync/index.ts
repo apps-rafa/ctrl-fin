@@ -13,6 +13,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { categoriaPorPalavraChave } from "../_shared/palavras-chave.ts";
+import { carregarCategoriasAprendidas, categoriaAprendida } from "../_shared/categorias-aprendidas.ts";
 
 const DIAS_RETROATIVOS = 45;
 const PLUGGY_API_URL = "https://api.pluggy.ai";
@@ -343,6 +344,10 @@ Deno.serve(async (req: Request) => {
       .select("nome, categoria_tipo, palavras_chave")
       .eq("tipo", "Categoria")
       .eq("status", "Ativo");
+    // O que você já lançou/corrigiu com a mesma descrição (qualquer origem) vem antes da sugestão automática
+    const aprendidas = await carregarCategoriasAprendidas(supabaseClient, user.id);
+    const sugerir = (traduzida: string | null, desc: string, tipo: "entradas" | "saidas") =>
+      categoriaAprendida(aprendidas, desc, tipo, categoriasApp ?? []) ?? sugerirCategoria(traduzida, desc, tipo, categoriasApp ?? []);
 
     // Lançamentos já criados a partir do Pluggy antes (dados_originais leva
     // o pluggy_transaction_id original) — usado pra reconhecer, ao
@@ -491,7 +496,7 @@ Deno.serve(async (req: Request) => {
               tipo,
               descricao_banco: descricaoBanco,
               categoria_pluggy: categoriaTraduzida,
-              categoria_sugerida: sugerirCategoria(categoriaTraduzida, descricaoBanco, tipo, categoriasApp ?? []),
+              categoria_sugerida: sugerir(categoriaTraduzida, descricaoBanco, tipo),
               metodo_sugerido: conta.metodo_id ?? null,
               competencia_fatura: mesFatura ? `${mesFatura}-01` : null,
               parcela_num: Number(t.creditCardMetadata?.totalInstallments) > 1 && Number(t.creditCardMetadata?.installmentNumber) >= 1

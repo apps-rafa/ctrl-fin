@@ -23,6 +23,7 @@ import { categoriaPorPalavraChave } from "../_shared/palavras-chave.ts";
 import { enviarPush } from "../_shared/webpush.ts";
 import { aplicarFaturaPluggy, compDaFatura, type FaturaBanco } from "../_shared/fatura-pluggy.ts";
 import { ehTransferenciaPropria } from "../_shared/transferencia-propria.ts";
+import { carregarCategoriasAprendidas, categoriaAprendida } from "../_shared/categorias-aprendidas.ts";
 import { analisarParecidos, textoParecidos, tecladoParecidos, montarAvisoPluggy, competenciaAvisoPluggy } from "../_shared/parecidos.ts";
 
 const PLUGGY_API_URL = "https://api.pluggy.ai";
@@ -229,34 +230,6 @@ async function guardarFaturasBanco(
   }
 }
 
-/** Mesmo rótulo do formulário do app (js/menus-api.js:rotuloMetodo). */
-/** Chave de uma descrição do banco pra reconhecer o mesmo estabelecimento ("GUANABARA 0123" ==
- *  "guanabara 4567"): minúsculas, sem acento, sem números/pontuação. Vazia se muito curta. */
-function chaveDescricaoBanco(d: string | null | undefined): string {
-  const k = String(d ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
-  return k.length >= 4 ? k : "";
-}
-
-/** O que você JÁ corrigiu antes: descrição do banco -> categoria final do lançamento
- *  (a mais recente vale). Usado no lugar da sugestão automática. */
-async function carregarCategoriasAprendidas(
-  // deno-lint-ignore no-explicit-any
-  cliente: any, userId: string,
-): Promise<Map<string, string>> {
-  const mapa = new Map<string, string>();
-  try {
-    const { data } = await cliente.from("transacoes").select("categoria, dados_originais, data")
-      .eq("user_id", userId).eq("origem", "pluggy").order("data", { ascending: false }).limit(3000);
-    for (const t of (data ?? []) as { categoria: string; dados_originais: { descricao_banco?: string } | null }[]) {
-      const k = chaveDescricaoBanco(t.dados_originais?.descricao_banco);
-      if (k && t.categoria && !mapa.has(k)) mapa.set(k, t.categoria);
-    }
-  } catch (e) {
-    console.error("Aprendizado de categorias indisponível:", e);
-  }
-  return mapa;
-}
 
 /** "PIX" e "PIX <banco>" são a mesma forma de pagamento (tudo é PIX). */
 function mesmaFormaPgto(a: string, b: string): boolean {
@@ -568,11 +541,9 @@ Deno.serve(async (req: Request) => {
               tipo,
               descricao_banco: descricaoBanco,
               categoria_pluggy: categoriaTraduzida,
-              categoria_sugerida: (() => {
-                const aprendida = aprendidas.get(chaveDescricaoBanco(descricaoBanco));
-                const existe = aprendida && (categoriasApp ?? []).some((c: { nome: string; categoria_tipo: string | null }) => c.nome === aprendida && c.categoria_tipo === tipo);
-                return existe ? aprendida : sugerirCategoria(categoriaTraduzida, descricaoBanco, tipo, categoriasApp ?? []);
-              })(),
+              // o que você já lançou/corrigiu com essa descrição (qualquer origem) vem antes da sugestão automática
+              categoria_sugerida: categoriaAprendida(aprendidas, descricaoBanco, tipo, categoriasApp ?? [])
+                ?? sugerirCategoria(categoriaTraduzida, descricaoBanco, tipo, categoriasApp ?? []),
               metodo_sugerido: conta.metodo_id ?? null,
               parcela_num: Number(t.creditCardMetadata?.totalInstallments) > 1 && Number(t.creditCardMetadata?.installmentNumber) >= 1
                 ? Number(t.creditCardMetadata.installmentNumber) : null,
