@@ -120,7 +120,7 @@ async function abrirLimites() {
 
 /** Linhas do mês: {item, limite, gasto, pct, nivel}. Inativas só entram se tinham limite ou gasto nele. */
 function _limLinhas() {
-    // gasto pontual marcado "Não conta no limite", por categoria: fica de fora do gasto, mas aparece embaixo da barra
+    // gasto pontual marcado "Não conta no limite", por categoria: fica de fora do gasto, mas aparece ao lado dele
     const fora = new Map();
     (_limEstado.lancamentos || []).forEach(t => {
         if (t.foraDoLimite && !t.aConfirmar && t.tipo === 'saidas' && t.categoria) fora.set(t.categoria, Math.round(((fora.get(t.categoria) || 0) + ((t.valorMes != null ? t.valorMes : t.valor) || 0)) * 100) / 100);
@@ -207,9 +207,11 @@ function _limHtmlResumo(r) {
 
 function _limHtmlUso(l) {
     // colunas fixas (gasto | % | barra | quanto passou): os chips de % de todas as linhas ficam alinhados
-    if (!(l.limite > 0)) return `<span class="lim-gasto">${formatarMoeda(l.gasto)}</span>`;
+    // "+ R$ X fora do limite" na mesma linha do gasto: a caixa da categoria fica da altura das outras
+    const fora = l.fora > 0 ? `<span class="lim-fora-nota" title="Lançamentos marcados &quot;Não conta no limite&quot;: estão no balanço e na despesa, mas não neste limite">+ ${formatarMoeda(l.fora)} fora<span class="lim-fora-longo"> do limite</span></span>` : '';
+    if (!(l.limite > 0)) return `<span class="lim-gasto">${formatarMoeda(l.gasto)}</span>${fora}`;
     const passou = l.gasto > l.limite ? `<span class="lim-passou" title="Passou do limite">+${formatarMoeda(l.gasto - l.limite)}</span>` : '';
-    return `<span class="lim-gasto">${formatarMoeda(l.gasto)}</span>${_limHtmlPct(l)}<div class="cat-uso-barra cat-uso--${l.nivel}"><span style="width:${Math.min(100, l.pct)}%"></span></div>${passou}`;
+    return `<span class="lim-gasto">${formatarMoeda(l.gasto)}</span>${_limHtmlPct(l)}<div class="cat-uso-barra cat-uso--${l.nivel}"><span style="width:${Math.min(100, l.pct)}%"></span></div>${passou}${fora}`;
 }
 
 function _limHtmlPct(l) {
@@ -411,7 +413,6 @@ function _limHtmlLinha(l, trancado) {
             <div class="lim-nome-col"><span class="cat-linha-cor" style="background:${corDoItemMenu(l.item)}" aria-hidden="true"></span><button type="button" class="lim-nome" data-lim-abrir="${id}" aria-expanded="${_limEstado.aberta === id}" title="Ver os lançamentos de ${_limEsc(l.item.nome)} no mês"><span class="lim-seta" aria-hidden="true">${_limEstado.aberta === id ? '▾' : '▸'}</span> ${_limEsc(l.item.nome)}${l.item.status !== 'Ativo' ? ' <small>(inativa)</small>' : ''}</button>${trancado ? '' : _limHtmlSugestao(l)}</div>
             <div class="lim-campo"><span aria-hidden="true">R$</span><input type="text" inputmode="numeric" autocomplete="off" data-lim-id="${id}" value="${valor}" placeholder="sem limite" aria-label="Limite de ${_limEsc(l.item.nome)}" ${trancado ? 'disabled' : ''}></div>
             <div class="lim-uso" id="limUso-${id}">${_limHtmlUso(l)}</div>
-            ${l.fora > 0 ? `<div class="lim-fora-nota" title="Lançamentos marcados &quot;Não conta no limite&quot;: estão no balanço e na despesa, mas não neste limite">+ ${formatarMoeda(l.fora)} fora do limite</div>` : ''}
         </div>${_limEstado.aberta === id ? _limHtmlLancamentos(l.item.nome) : ''}`;
 }
 
