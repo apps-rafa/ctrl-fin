@@ -145,5 +145,7 @@ body .rec-item { padding-left: 2.3rem !important; }
 .rec-ger-linha > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .rec-ger-linha > :last-child:not(:first-child) { flex: none; white-space: nowrap; }
 .rec-ger-nome, .rec-ger-valor { font-weight: 600; }
+.rec-ger-item--ja :is(.rec-ger-nome, .rec-ger-valor) { color: var(--text-muted); font-weight: 400; }
+.rec-ger-ja { display: inline-block; margin-left: .25rem; padding: 0 .4rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: .68rem; white-space: nowrap; }
 .rec-ger-detalhe { font-size: .75rem; color: var(--text-muted); }
 .rec-ger .busca-ampla-btn { width: calc(100% - 1.5rem); margin: .3rem .75rem .6rem; padding: .4rem .7rem; font-size: .72rem; text-align: center; }
