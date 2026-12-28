@@ -1472,6 +1472,8 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 button.lim-nome { background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 600; color: var(--text); }
 button.lim-nome:hover { color: var(--primary); }
 .lim-seta { display: inline-block; width: .9rem; color: var(--cor-lim, var(--text-muted)); font-size: 1.2rem; line-height: 1; vertical-align: -.1em; } /* mesmo tamanho das setas dos grupos */
+.lim-seta--vazia { color: transparent; -webkit-text-stroke: 1px var(--cor-lim, var(--text-muted)); } /* sem lançamentos: só o contorno */
+.lim-linha--vazia { cursor: default; }
 .lim-lancs { margin: -.1rem 0 .4rem; padding-left: .6rem; border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: .35rem; }
 .lim-lancs .busca-ampla-btn { align-self: stretch; }
 .lim-base { margin: .35rem 0 0; font-size: .68rem; color: var(--text-muted); }
