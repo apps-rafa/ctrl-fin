@@ -82,6 +82,10 @@ body .rec-item { padding-left: 2.3rem !important; }
 .rec-grade .rec-c-freq, .rec-grade .rec-c-dia, .rec-grade .rec-c-inicio { grid-column: span 4; }
 .rec-grade .rec-c-comp, .rec-grade .rec-c-dur, .rec-grade .rec-c-valor, .rec-grade .rec-c-cat, .rec-grade .rec-c-desc, .rec-grade .rec-c-metodo { grid-column: span 6; }
 .rec-grade .rec-c-total { grid-column: span 6; }
+/* "Abate de" (Racha/Reembolso): no celular forma par com a Categoria e a Descrição desce ocupando a linha toda */
+.rec-c-abate[hidden] { display: none; }
+.rec-grade .rec-c-abate { grid-column: span 6; }
+.rec-grade:has(.rec-c-abate:not([hidden])) .rec-c-desc { grid-column: 1 / -1; }
 .rec-grade:has(.rec-c-total:not([hidden])) .rec-c-valor, .rec-grade:has(.rec-c-total:not([hidden])) .rec-c-total { grid-column: span 3; }
 .rec-grade:has(.rec-c-total:not([hidden])) .rec-c-metodo { grid-column: span 6; }
 .rec-grade .rec-meia { display: contents; }
