@@ -311,6 +311,9 @@ header.header {
     margin-bottom: 0;
     white-space: nowrap;
 }
+/* Nome do app = atalho pro início (mesma ação da casinha) */
+.header-content h1 .app-inicio { display: inline-flex; align-items: baseline; cursor: pointer; }
+.header-content h1 .app-inicio:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .header-content h1 .app-emoji { margin-right: -0.15em; }
 .header-content h1 .app-titulo-media,
 .header-content h1 .app-titulo-curto { display: none; }
