@@ -125,3 +125,25 @@ body .rec-item { padding-left: 2.3rem !important; }
     .rec-grade .lbl-ref-longo { display: none; }
     .rec-grade .lbl-ref-curto { display: inline; }
 }
+
+/* Aviso do "Gerar recorrências": o que foi criado, em Despesas e Receitas (a lista rola; título e OK ficam à vista) */
+.dialogo:has(.rec-ger) { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); box-sizing: border-box; }
+.dialogo:has(.rec-ger) > * { flex: none; }
+.dialogo:has(.rec-ger) > p { margin-bottom: .8rem; }
+.dialogo:has(.rec-ger) > .dialogo-corpo { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.rec-ger { display: flex; flex-direction: column; gap: .8rem; }
+.rec-ger-secao { border: 1px solid var(--cor-ger-borda); border-radius: var(--radius-sm); overflow: hidden; }
+.rec-ger-secao--saidas { --cor-ger-bg: var(--despesa-bg); --cor-ger: var(--despesa-text); --cor-ger-borda: var(--despesa-border); }
+.rec-ger-secao--entradas { --cor-ger-bg: var(--receita-bg); --cor-ger: var(--receita-text); --cor-ger-borda: var(--receita-border); }
+.rec-ger-cab { display: flex; align-items: center; gap: .45rem; padding: .45rem .75rem; background: var(--cor-ger-bg); color: var(--cor-ger); font-size: .88rem; font-weight: 700; }
+.rec-ger-total { margin-left: auto; white-space: nowrap; }
+.rec-ger-qtd { display: inline-block; padding: .05rem .4rem; border-radius: 999px; background: color-mix(in srgb, currentColor 14%, transparent); font-size: .7rem; font-weight: 700; white-space: nowrap; }
+.rec-ger ul { list-style: none; margin: 0; padding: 0; }
+.rec-ger-item { margin: 0; padding: .4rem .75rem; }
+.rec-ger-item + .rec-ger-item { border-top: 1px solid var(--border); }
+.rec-ger-linha { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; font-size: .86rem; color: var(--text); }
+.rec-ger-linha > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.rec-ger-linha > :last-child:not(:first-child) { flex: none; white-space: nowrap; }
+.rec-ger-nome, .rec-ger-valor { font-weight: 600; }
+.rec-ger-detalhe { font-size: .75rem; color: var(--text-muted); }
+.rec-ger .busca-ampla-btn { width: calc(100% - 1.5rem); margin: .3rem .75rem .6rem; padding: .4rem .7rem; font-size: .72rem; text-align: center; }
