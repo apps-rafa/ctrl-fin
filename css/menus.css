@@ -1594,11 +1594,9 @@ button.lim-nome:hover { color: var(--primary); }
 button .ico-disquete { flex: none; vertical-align: -.2em; margin-right: .35rem; }
 /* "Não conta no limite": nota na linha do gasto e o botão em cada despesa da categoria aberta */
 .lim-fora-nota { flex: none; white-space: nowrap; font-size: .64rem; line-height: 1.2; color: var(--text-muted); }
-.lim-gasto > .lim-fora-nota { position: absolute; top: calc(50% + .75rem); left: 0; } /* embaixo do gasto e do chip de %, sem tirar o gasto do alinhamento da linha */
-.lim-linha--sem .lim-gasto > .lim-fora-nota { top: calc(50% + .55rem); } /* sem limite não há chip: mais perto do gasto */
+.lim-gasto > .lim-fora-nota { position: absolute; top: calc(50% + .55rem); left: 0; } /* embaixo do gasto, sem tirá-lo do alinhamento da linha */
 .lim-gasto--fora { position: relative; }
-.lim-uso:has(.lim-gasto--fora) { padding-bottom: .4rem; } /* espaço para a nota embaixo do gasto */
-@media (max-width: 600px) { .lim-uso:has(.lim-gasto--fora) { padding-bottom: .55rem; } }
+@media (max-width: 600px) { .lim-uso:has(.lim-gasto--fora) { padding-bottom: .35rem; } } /* celular: espaço para a nota embaixo do gasto */
 .lim-lanc { display: flex; align-items: center; gap: .5rem; }
 .lim-lanc > .despesa-item { flex: 1 1 auto; min-width: 0; }
 .lim-fora-check { flex: none; width: 1rem; }
