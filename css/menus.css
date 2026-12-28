@@ -1579,8 +1579,7 @@ button.lim-nome:hover { color: var(--primary); }
 /* gasto | chip de % | barra | +quanto passou: larguras fixas, para os chips de todas as linhas ficarem alinhados */
 .lim-gasto { flex: none; width: 10.6ch; white-space: nowrap; font-size: .82rem; font-variant-numeric: tabular-nums; color: var(--text); } /* cabe R$ 99.999,99 */
 .lim-uso > .cat-uso-mini { width: 3.3rem; box-sizing: border-box; text-align: center; }
-.lim-barra-col { position: relative; flex: 1 1 auto; min-width: 2rem; }
-.lim-barra-col > .cat-uso-barra { margin: 0; }
+.lim-uso > .cat-uso-barra { flex: 1 1 auto; min-width: 2rem; margin: 0; }
 .lim-uso > .lim-passou { flex: none; white-space: nowrap; font-size: .78rem; font-weight: 600; }
 /* "Sem limite · R$ X gasto" com o botão de preencher ao lado (no celular, embaixo, na largura toda) */
 .lim-sem-cab { display: flex; align-items: center; justify-content: flex-start; gap: .8rem; }
@@ -1595,9 +1594,11 @@ button.lim-nome:hover { color: var(--primary); }
 button .ico-disquete { flex: none; vertical-align: -.2em; margin-right: .35rem; }
 /* "Não conta no limite": nota na linha do gasto e o botão em cada despesa da categoria aberta */
 .lim-fora-nota { flex: none; white-space: nowrap; font-size: .64rem; line-height: 1.2; color: var(--text-muted); }
-.lim-barra-col > .lim-fora-nota { position: absolute; top: calc(100% + 2px); left: 0; } /* embaixo da barra, sem tirá-la do alinhamento com o gasto */
-.lim-gasto--fora { width: auto; } /* sem limite: "R$ 0 +290 fora do limite" colado, sem a coluna fixa */
-@media (max-width: 600px) { .lim-uso:has(.lim-barra-col--fora) { padding-bottom: .35rem; } } /* celular: espaço para a nota embaixo da barra */
+.lim-gasto > .lim-fora-nota { position: absolute; top: calc(50% + .75rem); left: 0; } /* embaixo do gasto e do chip de %, sem tirar o gasto do alinhamento da linha */
+.lim-linha--sem .lim-gasto > .lim-fora-nota { top: calc(50% + .55rem); } /* sem limite não há chip: mais perto do gasto */
+.lim-gasto--fora { position: relative; }
+.lim-uso:has(.lim-gasto--fora) { padding-bottom: .4rem; } /* espaço para a nota embaixo do gasto */
+@media (max-width: 600px) { .lim-uso:has(.lim-gasto--fora) { padding-bottom: .55rem; } }
 .lim-lanc { display: flex; align-items: center; gap: .5rem; }
 .lim-lanc > .despesa-item { flex: 1 1 auto; min-width: 0; }
 .lim-fora-check { flex: none; width: 1rem; }
