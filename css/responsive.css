@@ -1,0 +1,271 @@
+/**
+ * RESPONSIVO
+ * Media queries para diferentes tamanhos de tela
+ */
+
+/* ============ TABLET (768px) ============ */
+@media (max-width: 768px) {
+    /* Layout principal */
+    .container {
+        box-shadow: none;
+    }
+
+    /* Header compacto no mobile — continua numa linha só (título e botões
+       encolhem em níveis, ver layout.css); só aperta o padding e o gap. */
+    header.header { padding: var(--spacing-md); }
+
+    .header-content {
+        gap: var(--spacing-sm);
+    }
+
+    .header-info {
+        gap: 0.4rem;
+    }
+
+    /* Main */
+    :root { --pad-main: var(--spacing-lg); }
+
+    /* Abas: fontes/padding menores no mobile (layout já é grid por padrão) */
+    .tabs .tab-btn {
+        padding: 0.45rem 0.25rem;
+        font-size: 0.76rem;
+    }
+
+    /* Barra do mês: mais estreita p/ caber a engrenagem à direita */
+    .month-bar { gap: var(--spacing-sm); }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .tipo-btn {
+        flex: 1;
+    }
+
+    /* Transações: dia+valor / método / descrição, ações à direita */
+
+    .despesa-valor {
+        width: auto;
+        text-align: right;
+    }
+
+    /* Listas */
+
+    /* Seletor de mês */
+}
+
+/* ============ SMARTPHONE (480px) ============ */
+@media (max-width: 480px) {
+    /* Reset */
+    /* Só no corpo e nos controles que NÃO herdam fonte sozinhos — antes era
+       "*", que cravava esse tamanho até nos <span> de dentro de chips e
+       botões (ex.: "CC Brad.", "Próximos"), inflando-os acima do pai. */
+    body, button, input, select, textarea {
+        font-size: calc(var(--font-size-base) * 0.95);
+    }
+
+    /* Container */
+    .container {
+        box-shadow: none;
+        background: var(--light);
+    }
+
+    /* Header */
+    .header {
+        padding: var(--spacing-lg) var(--spacing-md);
+    }
+
+    /* Main */
+    :root { --pad-main: var(--spacing-md); }
+
+    /* Dashboard cards */
+    .summary-card {
+        padding: var(--spacing-md);
+    }
+
+    .summary-card h3 {
+        font-size: 0.75rem;
+    }
+
+    /* .summary-card .amount: o tamanho vem de dashboard.css (cqw), que se ajusta à largura do card */
+
+    /* Tabs */
+    .tab-btn {
+        padding: 0.4rem 0.2rem;
+        font-size: 0.74rem;
+    }
+
+    .tab-content {
+        min-height: 200px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 0.5rem 0.7rem;
+        font-size: 0.85rem;
+        border-radius: var(--radius-xs);
+    }
+
+    .btn-submit {
+        padding: 0.65rem;
+        font-size: var(--font-size-sm);
+        border-radius: var(--radius-sm);
+    }
+
+    /* Transações */
+
+    /* Gráficos */
+
+    /* Seletor de mês */
+
+    .month-btn {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.75rem;
+    }
+
+    /* Footer */
+    footer.footer {
+        font-size: 0.8rem;
+        padding: var(--spacing-md);
+    }
+
+    /* Utility classes */
+}
+
+/* ============ EXTRA PEQUENO (<320px) ============ */
+@media (max-width: 320px) {
+    .header-content h1 {
+        font-size: 1.2rem;
+    }
+
+    .summary-card {
+        padding: var(--spacing-sm);
+    }
+
+    .tab-btn {
+        padding: 0.35rem 0.15rem;
+        font-size: 0.68rem;
+    }
+
+    .form-group input,
+    .form-group select {
+        font-size: 0.85rem;
+    }
+
+    .form-header h2 {
+        font-size: 0.78rem;
+    }
+}
+
+/* ============ GRANDE (1024px) ============ */
+@media (min-width: 1024px) {
+    .container {
+        max-width: 853px;
+    }
+
+    :root {
+        --pad-main: 2.5rem;
+    }
+
+    .form-row {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+/* ============ MUITO GRANDE (1440px) ============ */
+@media (min-width: 1440px) {
+    .container {
+        max-width: 853px;
+    }
+}
+
+/* ============ ORIENTAÇÃO ============ */
+@media (orientation: landscape) and (max-height: 600px) {
+    :root {
+        --pad-main: var(--spacing-md);
+    }
+
+    .dashboard {
+        gap: var(--spacing-md);
+    }
+
+    .form-transacao {
+        max-height: calc(100vh - 200px);
+        overflow-y: auto;
+    }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+    .header-content {
+        gap: var(--spacing-sm);
+    }
+
+    .header-content h1 {
+        font-size: 1.3rem;
+    }
+}
+
+/* ============ HIGH DPI (Retina) ============ */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    body {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Bordas mais finas em telas de alta DPI */
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+} /* (a redução de animações em si está em animations.css) */
+
+/* ============ ALTO CONTRASTE ============ */
+@media (prefers-contrast: more) {
+    .summary-card {
+        border-width: 3px;
+    }
+
+    button {
+        font-weight: bold;
+    }
+}
+
+/* ============ IMPRESSÃO ============ */
+@media print {
+    body {
+        background: white;
+    }
+
+    .container {
+        box-shadow: none;
+        max-width: 100%;
+    }
+
+    header.header,
+    footer.footer,
+    .tabs,
+    .form-transacao,
+    .btn-submit {
+        display: none;
+    }
+
+    main.main {
+        padding: 0;
+    }
+
+    .despesa-item {
+        page-break-inside: avoid;
+    }
+}
+
+/* "+ Lançamento" x "⏰ Próximos"/lixeira no mobile: as regras de breakpoint
+   acima davam tamanhos diferentes por acidente de especificidade (Próximos
+   saía maior que Lançamento). Mesmo tamanho, Lançamento um pouco maior —
+   por último no arquivo de propósito, pra ganhar o empate de especificidade
+   com ".tabs .tab-btn" (mesmo peso, 2 classes cada). */
+@media (max-width: 480px) {
+    .tabs [data-tab="adicionar"] { font-size: 0.85rem; }
+}

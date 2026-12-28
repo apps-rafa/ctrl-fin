@@ -1,0 +1,528 @@
+/**
+ * DASHBOARD - CARDS DE RESUMO
+ * Cards de entradas, saídas e balanço
+ */
+
+/* Padrão: Receita e Despesa lado a lado numa 3ª coluna só pra Balanço/Gasto
+   diário (empilhados) — as 4 caixas na mesma "linha". Só aperta pro 2x2
+   (abaixo) quando o espaço realmente não dá — a maioria das larguras já
+   cabe as 3 colunas sem espremer os cards. Posição por linha/coluna
+   numérica (não por grid-template-areas nomeada): trocar a contagem de
+   colunas por media query com áreas nomeadas cria colunas/linhas
+   implícitas extras pra "acomodar" nomes órfãos de uma resolução que não
+   existem na outra, bagunçando a grade inteira. */
+.dashboard {
+    display: grid;
+    /* 6 colunas: Receita 2, Despesa 2, Balanço/Gasto diário 2 (o mesmo molde dos botões do topo, ver .acoes-topo) */
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    /* 2 linhas iguais: Balanço e Gasto diário (empilhados na 3ª coluna) ficam com a mesma altura — a do maior */
+    grid-template-rows: 1fr 1fr;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-xl);
+}
+.summary-card.entradas     { grid-column: 1 / span 2; grid-row: 1 / span 2; }
+.summary-card.saidas       { grid-column: 3 / span 2; grid-row: 1 / span 2; }
+.summary-card.balanco      { grid-column: 5 / span 2; grid-row: 1; }
+.summary-card.gasto-diario { grid-column: 5 / span 2; grid-row: 2; }
+/* Alinhado no topo (não centralizado) — com o valor logo abaixo do
+   título nos 2, "Balanço" e "Gasto diário" ficam com o número na mesma
+   altura; centralizar bagunçava isso, já que só "Gasto diário" tem uma
+   3ª linha (subtítulo "N dias restantes") puxando o conteúdo dele mais
+   pra cima que o de "Balanço". */
+.summary-card.balanco,
+.summary-card.gasto-diario {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    /* Título/valor/subtítulo (h3/.amount/.sub) vinham com margin:0 entre si —
+       ficava tudo colado. Um respiro pequeno entre as linhas — via gap (não
+       o margin-bottom do h3 abaixo, que também vale pra Receita/Despesa, pra
+       não somar os dois espaçamentos aqui). */
+    gap: .3rem;
+}
+.summary-card.balanco h3,
+.summary-card.gasto-diario h3 {
+    margin-bottom: 0;
+}
+
+/* Espaço realmente apertado (mobile estreito): volta pro 2x2 empilhado. */
+@media (max-width: 480px) {
+    .dashboard {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto; /* aqui cada linha tem cards diferentes (Receita|Despesa, Balanço|Gasto): altura própria */
+    }
+    .summary-card.entradas     { grid-column: 1; grid-row: 1; }
+    .summary-card.saidas       { grid-column: 2; grid-row: 1; }
+    .summary-card.balanco      { grid-column: 1; grid-row: 2; }
+    .summary-card.gasto-diario { grid-column: 2; grid-row: 2; }
+}
+
+/* Grade 2x2: Receitas | Despesas ; Balanço | Gasto diário */
+.summary-card.entradas,
+.summary-card.saidas {
+    cursor: pointer;   /* abre a aba correspondente */
+}
+
+/* Linhas "Atual / A receber|pagar" + Total dentro dos cards. Rótulo
+   "colado" no valor (pouco espaço entre os dois) e a linha inteira (valor
+   + rótulo, como um bloco só) alinhada à direita do card. */
+.card-linhas-topo {
+    display: flex;
+    flex-direction: column;
+    row-gap: 0.3rem;
+}
+.card-linhas-topo .linha {
+    display: flex;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: .3rem;
+}
+.card-linhas-topo .linha b {
+    text-align: right;
+    white-space: nowrap;
+    font-size: clamp(0.8rem, 7.5cqw, 1.25rem);
+    font-weight: var(--font-weight-bold);
+}
+.card-linhas-topo .linha i {
+    min-width: 0;
+    font-style: normal;
+    opacity: 0.7;
+    text-align: left;
+    font-size: clamp(0.65rem, 6cqw, 1rem);
+    white-space: nowrap;
+}
+/* Linha "ponta a ponta" separando o total (sem rótulo — só o valor,
+   alinhado à direita) das 2 linhas de cima. */
+.card-linhas .linha-sep {
+    display: block;
+    border-top: 1px solid currentColor;
+    opacity: 0.3;
+    margin: 0.3rem 0 0.15rem;
+}
+.card-linhas .linha.total {
+    display: flex;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: .4rem;
+}
+/* "total" à esquerda do valor total (some se não couber, ver ajustarFontesDashboard) */
+.card-linhas .linha.total .rot-total { flex: none; font-style: normal; opacity: .7; font-size: clamp(.65rem, 6cqw, 1rem); }
+.card-linhas .linha.total .rot-total[hidden] { display: none; }
+.card-linhas .linha.total .amount { flex: 0 1 auto; min-width: 0; }
+.card-linhas .linha.total .amount {
+    /* Tamanho-base (cqw) pensado pro caso comum — quando um valor mais
+       longo (ex. "R$ 10.615,35") ainda não coube nisso, JS encolhe esse
+       font-size em cima do que tiver aqui até caber numa linha só (nunca
+       corta com "…" — ver ajustarFonteParaCaber em js/ui.js). */
+    font-size: clamp(.8rem, 14cqw, 2.6rem); /* 14cqw: o pior caso comum ("R$ 12.345,67", ~6,5em de largura) cabe no card sem JS */
+    white-space: nowrap;
+    display: block;
+    max-width: 100%;
+}
+
+.summary-card {
+    padding: var(--spacing-lg);
+    border-radius: var(--radius);
+    border: 2px solid;
+    background-color: var(--surface);
+    color: var(--text);
+    transition: all var(--transition-normal);
+    position: relative;
+    overflow: hidden;
+    /* Fontes de dentro (ver .card-linhas) escalam pela LARGURA DO CARD
+       (cqw), não da tela — cresce até preencher o espaço de sobra e
+       encolhe conforme o card aperta, em vez de deixar espaço vazio. */
+    container-type: inline-size;
+}
+
+.summary-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, inherit, currentColor);
+}
+
+.summary-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.summary-card h3 {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: .35rem;
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    white-space: nowrap;
+    overflow: hidden;
+}
+/* Nunca encolhe/trunca — é o aviso de duplicatas que cede espaço primeiro
+   (vira só o emoji, ver _atualizarAvisoDuplicatas); sem isso, um filho com
+   overflow:hidden vira o único que "cabe encolher" no flex e a JS nunca
+   detecta que faltou espaço, porque quem cede é sempre este aqui. */
+.card-titulo-txt { flex: 0 0 auto; }
+
+.summary-card .amount {
+    /* Tamanho-base (cqw) — ver comentário em .card-linhas .linha.total
+       .amount acima: JS encolhe em cima disso se ainda não couber. */
+    font-size: clamp(.8rem, 14cqw, 2.3rem); /* idem: cabe só com CSS; o JS só corrige se ainda estourar */
+    font-weight: var(--font-weight-bold);
+    margin: 0;
+    white-space: nowrap;
+    max-width: 100%;
+    display: block;
+}
+
+/* Card Entradas */
+.summary-card.entradas {
+    background-color: var(--receita-bg);
+    border-color: var(--receita-border);
+    color: var(--receita-text);
+}
+
+.summary-card.entradas:hover {
+    box-shadow: 0 8px 16px rgba(16, 185, 129, 0.2);
+}
+
+/* Card Saídas */
+.summary-card.saidas {
+    background-color: var(--despesa-bg);
+    border-color: var(--despesa-border);
+    color: var(--despesa-text);
+}
+
+.summary-card.saidas:hover {
+    box-shadow: 0 8px 16px rgba(239, 68, 68, 0.2);
+}
+
+/* Selecionado (aba aberta): mesmo padrão de "+ Lançamento"/"Próximos"
+   quando ativos — preenchimento mais forte + contorno na mesma cor. */
+.summary-card.entradas.active {
+    background-color: color-mix(in srgb, var(--receita-text) 18%, var(--receita-bg));
+    border-color: var(--receita-text);
+    outline: 2px solid var(--receita-text);
+    outline-offset: -2px;
+}
+.summary-card.saidas.active {
+    background-color: color-mix(in srgb, var(--despesa-text) 18%, var(--despesa-bg));
+    border-color: var(--despesa-text);
+    outline: 2px solid var(--despesa-text);
+    outline-offset: -2px;
+}
+
+/* Card Balanço */
+.summary-card.balanco {
+    background-color: var(--surface);   /* neutro como o Gasto diário: o amarelo fica para os limites em alerta */
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.summary-card.balanco:hover {
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* Breakpoints: tamanho de fonte de .amount já escala sozinho por cqw (ver
+   regra acima) — só o padding/rótulo do card precisam de ajuste manual
+   quando o espaço aperta de verdade. */
+@media (max-width: 480px) {
+    .summary-card {
+        padding: var(--spacing-md);
+    }
+
+    .summary-card h3 {
+        font-size: 0.8rem;
+    }
+}
+
+/* Card "Gasto diário" */
+.summary-card .sub {
+  margin: .2rem 0 0;
+  font-size: clamp(.85rem, 9cqw, 1.3rem);
+  white-space: nowrap;
+  opacity: .7;
+}
+.summary-card.gasto-diario {
+  background-color: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Card "Cartão virou" (só existe quando há crédito pós-fechamento).
+   PC/tablet: Receita | Despesa | Balanço + Gasto diário + Cartão virou empilhados na 3ª coluna (3 linhas iguais; os
+   três cards ficam mais baixos e a fileira cresce só o necessário).
+   Celular: Receita | Despesa 50/50 em cima e Balanço | Gasto diário | Cartão virou lado a lado embaixo. */
+.summary-card.cartao-virou { display: flex; flex-direction: column; gap: .3rem; cursor: pointer; } /* abre o mês da fatura em Despesas */
+.summary-card.cartao-virou h3 { margin-bottom: 0; }
+.summary-card.cartao-virou[hidden] { display: none; }
+.dashboard.com-cartao { grid-template-rows: 1fr 1fr 1fr; }
+.dashboard.com-cartao .summary-card.entradas { grid-column: 1 / span 2; grid-row: 1 / span 3; }
+.dashboard.com-cartao .summary-card.saidas { grid-column: 3 / span 2; grid-row: 1 / span 3; }
+.dashboard.com-cartao .summary-card.balanco { grid-column: 5 / span 2; grid-row: 1; }
+.dashboard.com-cartao .summary-card.gasto-diario { grid-column: 5 / span 2; grid-row: 2; }
+.dashboard.com-cartao .summary-card.cartao-virou { grid-column: 5 / span 2; grid-row: 3; }
+@media (min-width: 481px) {
+    /* Empilhados: cada um dos 3 cards um pouco mais baixo (menos respiro e valor menor) */
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card { padding-top: .25rem; padding-bottom: .25rem; gap: .1rem; }
+    .dashboard.com-cartao :is(#balanco, #gastoDiario, #cvFatura) { font-size: clamp(.8rem, 11cqw, 1.8rem); }
+    /* Receita/Despesa ficam altos ao lado dos 3 cards empilhados: as linhas de cima se espalham pela altura
+       (entrelinha maior) e o total desce para o pé do card, em vez de sobrar um vão vazio embaixo. */
+    .dashboard.com-cartao :is(.entradas, .saidas).summary-card { display: flex; flex-direction: column; }
+    .dashboard.com-cartao :is(.entradas, .saidas) .card-linhas { flex: 1 1 auto; display: flex; flex-direction: column; }
+    .dashboard.com-cartao :is(.entradas, .saidas) .card-linhas-topo { flex: 1 1 auto; justify-content: space-around; }
+}
+@media (max-width: 480px) {
+    /* O bloco mobile acima deixa .dashboard com 2 colunas; aqui os cards
+       usam as 6 colunas do molde "com cartão" — sem restaurar as 6, o grid
+       criava colunas implícitas e o Despesa/Balanço vazavam pra direita. */
+    .dashboard.com-cartao { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: auto auto; }
+    .dashboard.com-cartao .summary-card.entradas { grid-column: 1 / span 3; grid-row: 1; }
+    .dashboard.com-cartao .summary-card.saidas { grid-column: 4 / span 3; grid-row: 1; }
+    .dashboard.com-cartao .summary-card.balanco { grid-column: 1 / span 2; grid-row: 2; }
+    .dashboard.com-cartao .summary-card.gasto-diario { grid-column: 3 / span 2; grid-row: 2; }
+    .dashboard.com-cartao .summary-card.cartao-virou { grid-column: 5 / span 2; grid-row: 2; }
+}
+
+/* ============ Resumo compacto fixo (aparece ao rolar) ============ */
+/* Grid de 4 colunas — mesma proporção do dashboard (4 summary-cards em
+   cima, "+ Lançamento" ocupando 3 colunas + "Próximos" na 4ª embaixo). */
+.mini-resumo {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .35rem;
+  /* Padding horizontal precisa ser --pad-main (mesmo do header/main) —
+     o valor fixo antigo (.55rem) deixava essa barra bem mais larga que
+     o dashboard/cards abaixo dela, que recuam por --pad-main. */
+  padding: .45rem var(--pad-main);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+/* 2ª linha: "+ Lançamento" (3 colunas) + "Próximos" (1 coluna, do tamanho
+   do box "Gasto diário" acima dele) */
+.mini-linha2 {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .35rem;
+}
+.mini-lancamento {
+  grid-column: 1 / span 3;
+  padding: .4rem;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-xs);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: #fff;
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+.mini-lancamento .tab-mais { color: #FFD54A; font-weight: 800; margin-right: .15rem; }
+/* Recorrências, Recentes, Próximos e lixeira dividem a coluna do "Gasto diário" — só ícones */
+.mini-dir { grid-column: 4; display: flex; gap: .15rem; min-width: 0; }
+.mini-dir .mini-proximos { flex: 1 1 0; min-width: 0; padding: .4rem 0; border-color: transparent; background: transparent; } /* só o emoji: sem borda/contorno */
+.mini-dir .mini-proximos.active { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); border-color: var(--primary); outline: 2px solid var(--primary); outline-offset: -1px; } /* igual ao .tab-btn.active */
+.mini-proximos {
+  grid-column: span 1;
+  padding: .4rem .3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  /* Nunca corta com "…" — se não couber, JS encolhe (ajustarFonteParaCaber
+     em js/ui.js, chamado no load e no resize). */
+}
+.mini-box {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  padding: .35rem .2rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  font-weight: 400;
+}
+.mini-box.entradas, .mini-box.saidas { cursor: pointer; }
+.mini-box i { font-style: normal; font-size: .78rem; line-height: 1; flex: none; opacity: .85; }
+.mini-box b {
+  font-size: .64rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  .mini-box b { font-size: .56rem; }
+}
+.mini-box.entradas { background: var(--receita-bg); color: var(--receita-text); border-color: var(--receita-border); }
+.mini-box.saidas   { background: var(--despesa-bg); color: var(--despesa-text); border-color: var(--despesa-border); }
+/* Selecionada (aba aberta): mesmo destaque dos ícones 🔁/🕓/⏰, na cor da própria caixa */
+.mini-box.entradas.active { border-color: var(--receita-text); outline: 2px solid var(--receita-text); outline-offset: -1px; }
+.mini-box.saidas.active   { border-color: var(--despesa-text); outline: 2px solid var(--despesa-text); outline-offset: -1px; }
+.mini-box.balanco  { background: var(--surface); color: var(--text); border-color: var(--border); }
+.mini-box.gasto-diario { background: var(--surface); color: var(--text); border-color: var(--border); }
+
+/* Swipe horizontal troca de mês (ver events.js); vertical continua rolando */
+.dashboard { touch-action: pan-y; }
+
+/* Saldo real das contas (Open Finance): faixa fina no topo, abaixo do calendário */
+.saldo-contas {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .3rem var(--pad-main);
+    background: var(--surface);
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+}
+.saldo-contas[hidden] { display: none; }
+.saldo-contas .sc-rot { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; color: var(--text-muted); }
+.saldo-contas .sc-val { font-size: .85rem; font-variant-numeric: tabular-nums; }
+.saldo-contas .sc-hoje { font-style: italic; font-weight: 400; text-transform: none; opacity: .6; margin-left: .25rem; }
+/* Animação do swipe de mês (ver events.js): o painel não pode estourar a tela */
+.dashboard { will-change: transform, opacity; }
+
+/* Vários saldos: a faixa vira toggle (▸/▾) e a lista descortina embaixo */
+.saldo-contas--toggle { cursor: pointer; user-select: none; }
+.saldo-contas--toggle .sc-rot::after { content: ' ▸'; opacity: .6; font-size: 1.2rem; line-height: 0; vertical-align: -.1em; }
+.saldo-contas--toggle[aria-expanded="true"] .sc-rot::after { content: ' ▾'; }
+.saldo-contas-lista {
+    padding: .15rem var(--pad-main) .35rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+.saldo-contas-lista[hidden] { display: none; }
+.saldo-contas-lista .sc-linha {
+    display: flex; justify-content: space-between; gap: .5rem;
+    font-size: .72rem; padding: .15rem 0; color: var(--text-muted);
+}
+.saldo-contas-lista .sc-linha b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Despesa: detalhe do "a pagar" (avulsos + fatura), discreto */
+.summary-card .linha-detalhe { margin-top: -.3rem; } /* colado no valor da linha de cima */
+.summary-card .linha-detalhe i { font-size: .62rem; opacity: .75; font-style: normal; }
+.summary-card .linha-detalhe.vazio { visibility: hidden; } /* segura a altura da linha */
+
+/* ===== Extremos (telas muito largas e muito estreitas) ===== */
+/* Título de Balanço/Gasto diário: só encolhe e perde o emoji quando NÃO há espaço (card < ~112px de conteúdo;
+   com o emoji "GASTO DIÁRIO" precisa de ~110px) */
+@container (max-width: 112px) {
+    .summary-card h3 { font-size: clamp(.5rem, 8cqw, .68rem); }
+}
+/* Receita/Despesa em card estreito (≈ celular de 290–320px): linhas menores, até caber com respiro */
+@container (max-width: 125px) {
+    .card-linhas-topo .linha { gap: .15rem; }
+    .card-linhas-topo .linha b { font-size: clamp(.5rem, 7.5cqw, 1.25rem); }
+    .card-linhas-topo .linha i { font-size: clamp(.5rem, 6cqw, .95rem); }
+    .summary-card .linha-detalhe i { font-size: clamp(.42rem, 4.6cqw, .62rem); }
+}
+/* Menu flutuante (mini-resumo): sem emoji e com fonte menor quando a tela é muito estreita */
+@media (max-width: 340px) {
+    .mini-box .mini-emoji { display: none; }
+    .mini-box b { font-size: .5rem; }
+}
+
+/* Rótulos viraram emoji (🟢 / ⏭️): tamanho legível, independente da escala do card */
+.card-linhas-topo.rot-emoji .linha i[data-rot] { font-size: .8rem; font-style: normal; }
+/* sobrou espaço (o rótulo virou emoji): o valor cresce */
+.card-linhas-topo.rot-emoji .linha b { font-size: clamp(.7rem, 10.5cqw, 1.25rem); } /* (no celular o JS aumenta: ver ajustarRotulosCards) */
+/* pix / crédito / pendentes: sempre em itálico (e menores que os rótulos, ver _unificarDetalhes) */
+.card-linhas-topo .linha-detalhe i { font-style: normal; }
+/* emojis dos detalhes ("⚡ 37 + 💳 0") não ficam em itálico */
+.card-linhas-topo .linha-detalhe i .emo { font-style: normal; }
+
+/* ===== Olhinho (valores escondidos) =====
+   O texto real continua no card (os tamanhos de fonte/rótulos já foram calculados com ele) e só o desenho vira "••••":
+   alternar o olho não muda o layout. Sem selecionar/copiar o número escondido. */
+body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saidasAPagar, #totalEntradas, #totalSaidas, #balanco, #gastoDiario, #cvFatura, .summary-card .linha-detalhe i .num) {
+    position: relative;
+    -webkit-text-fill-color: transparent;
+    user-select: none;
+}
+body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saidasAPagar, #totalEntradas, #totalSaidas, #balanco, #gastoDiario, #cvFatura, .summary-card .linha-detalhe i .num)::after {
+    content: '••••';
+    position: absolute;
+    top: 0;
+    right: 0;
+    -webkit-text-fill-color: currentColor;
+    white-space: nowrap;
+}
+body.valores-ocultos :is(#balanco, #gastoDiario, #cvFatura)::after { right: auto; left: 0; }
+/* Receita/Despesa e detalhes: a caixa do valor encolhe para o tamanho do "••••", que fica colado ao rótulo (🟢, ⏭️, ∑)
+   em vez de lá na ponta. O scrollWidth continua o do valor real, então fontes e rótulos não mudam ao alternar o olho.
+   Nos detalhes, só os números viram "••••": os emojis (⚡ pix, 💳 crédito, ⏳ pendentes) continuam. */
+body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saidasAPagar, #totalEntradas, #totalSaidas, .summary-card .linha-detalhe i .num) {
+    display: inline-block;
+    width: 1.65em;
+    overflow: hidden;
+    vertical-align: bottom;
+}
+
+/* Faixa de limites (js/dashboard.js: atualizarFaixaLimites): o botão de Limites fixo à esquerda e as pílulas numa trilha
+   que rola para o lado (arrastando no celular). Cabem 4 no PC e 2 no celular, com a ponta da próxima aparecendo quando
+   há mais; poucas pílulas dividem a largura por igual. container-type: a fonte acompanha a das Recorrências (theme.css). */
+.faixa-limites { display: flex; gap: .4rem; margin: 0 0 var(--spacing-md); height: var(--h-controle); container-type: inline-size; --pil-cabem: 4.3; }
+@media (max-width: 600px) { .faixa-limites { --pil-cabem: 2.3; } }
+.faixa-limites > *, .faixa-trilha > * { box-sizing: border-box; height: 100%; } /* pílulas e o botão de Limites: mesma altura do "+ Lançamento" e da busca */
+.faixa-trilha {
+    flex: 1 1 0; min-width: 0; display: flex; gap: .4rem; overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.faixa-trilha::-webkit-scrollbar { display: none; }
+.faixa-trilha > .lim-pilula { flex: 1 0 calc((100% - (var(--pil-cabem) - 1) * .4rem) / var(--pil-cabem)); scroll-snap-align: start; }
+/* ponta com mais pílulas escondidas: esmaece, como dica de que dá para rolar */
+.faixa-trilha.tem-dir { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent); }
+.faixa-trilha.tem-esq { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 1.5rem), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 1.5rem), transparent); }
+.faixa-trilha.tem-esq.tem-dir { -webkit-mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent); mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent); }
+.faixa-limites[hidden] { display: none; }
+/* carregando o gasto do mês: o lugar fica reservado (pílulas de antes apagadas, ou um esboço do mesmo tamanho) */
+.faixa-limites.faixa-carregando > * { opacity: .45; pointer-events: none; transition: opacity .15s; }
+.lim-pilula--esboco { cursor: default; background: var(--surface-2, var(--surface)); border-color: var(--border); border-left-color: var(--border); animation: faixa-pulsa 1.2s ease-in-out infinite; }
+@keyframes faixa-pulsa { 50% { opacity: .25; } }
+/* mês sem limites: encolhe em vez de sumir de uma vez */
+.faixa-limites.faixa-saindo { overflow: hidden; height: 0 !important; margin-bottom: 0; opacity: 0; transition: height .2s ease, margin-bottom .2s ease, opacity .15s ease; }
+@media (prefers-reduced-motion: reduce) { .lim-pilula--esboco { animation: none; } .faixa-limites.faixa-saindo { transition: none; } }
+/* Pílula neutra (fundo e contorno dos cards), com o traço lateral na cor da categoria, como os grupos das listas
+   (.rec-grupo). O status (verde/amarelo/vermelho) fica só no que mede: a % e a barrinha na base, que enche até a % usada.
+   A que passou do limite ganha contorno e fundo vermelhos, para chamar atenção. */
+.lim-pilula {
+    --pil-cor: #22C55E;
+    flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .4rem;
+    padding: 0 .65rem; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: .8rem; line-height: 1.2;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--pil-cat, var(--border));
+    color: var(--text);
+    background: linear-gradient(var(--pil-cor), var(--pil-cor)) left bottom / var(--pil-pct, 0%) 2px no-repeat, var(--surface);
+}
+.lim-pilula--alerta { --pil-cor: #F59E0B; }
+.lim-pilula--passou {
+    --pil-cor: #EF4444;
+    border-color: color-mix(in srgb, var(--pil-cor) 60%, transparent); border-left-color: var(--pil-cat, var(--pil-cor));
+    background: linear-gradient(var(--pil-cor), var(--pil-cor)) left bottom / 100% 2px no-repeat, color-mix(in srgb, var(--pil-cor) 14%, var(--surface));
+}
+.lim-pilula:hover { filter: brightness(1.08); }
+.lim-pilula-nome { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: clip; font-weight: 600; }
+.lim-pilula-val { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--pil-cor); }
+.lim-pilula-pct-oc { display: none; }
+/* valores escondidos (olhinho): a pílula que passou mostra a % em vez do quanto passou */
+body.valores-ocultos .lim-pilula-mais { display: none; }
+body.valores-ocultos .lim-pilula-pct-oc { display: inline; }
+/* mesmo tamanho de texto das Recorrências/Recentes/Próximos (.acoes-topo em theme.css), inclusive ao apertar */
+@container (max-width: 510px) { .lim-pilula { font-size: .66rem; padding: 0 .45rem; gap: .3rem; } }
+/* botão de Limites à esquerda das pílulas (abre a página Limites) */
+.lim-faixa-icone {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 .6rem; border-radius: var(--radius-sm); cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-size: 1rem;
+}
+.lim-faixa-icone:hover,
+body:has(#limites.active) .lim-faixa-icone { color: var(--text); border-color: var(--text-muted); } /* página Limites aberta: fica selecionado */

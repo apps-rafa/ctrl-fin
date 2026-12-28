@@ -1,0 +1,147 @@
+/**
+ * BASE - RESET E ESTILOS FUNDAMENTAIS
+ * Normalizações e estilos padrão
+ */
+
+/* Reset universal */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* HTML e Body */
+html, body {
+    /* min-height (não height fixo): "height:100%" travava body na altura
+       exata da viewport — se o conteúdo (.container) precisasse ser mais
+       alto, o fundo (gradiente/tema) não acompanhava, sobrando uma faixa
+       sem cor (preta, o "canvas" padrão do navegador) embaixo no celular. */
+    min-height: 100%;
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-normal);
+    line-height: 1.6;
+    color: var(--dark);
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+/* Tipografia base */
+h1, h2, h3, h4, h5, h6 {
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.3;
+    margin-bottom: var(--spacing-md);
+}
+
+h1 {
+    font-size: var(--font-size-2xl);
+}
+
+h2 {
+    font-size: var(--font-size-xl);
+}
+
+h3 {
+    font-size: var(--font-size-lg);
+}
+
+p {
+    margin-bottom: var(--spacing-md);
+}
+
+/* Links */
+a {
+    color: var(--primary);
+    text-decoration: none;
+    transition: color var(--transition-normal);
+}
+
+a:hover {
+    color: var(--primary-dark);
+}
+
+/* Listas */
+ul, ol {
+    margin-bottom: var(--spacing-md);
+    margin-left: var(--spacing-lg);
+}
+
+li {
+    margin-bottom: var(--spacing-sm);
+}
+
+/* Tabelas */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: var(--spacing-md);
+}
+
+th, td {
+    padding: var(--spacing-md);
+    text-align: left;
+    border-bottom: 1px solid var(--light);
+}
+
+th {
+    background: var(--light);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* Código */
+code {
+    background: var(--light);
+    padding: 0.2em 0.4em;
+    border-radius: var(--radius-xs);
+    font-family: 'Courier New', monospace;
+    font-size: 0.9em;
+}
+
+pre {
+    background: var(--light);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-sm);
+    overflow-x: auto;
+    margin-bottom: var(--spacing-md);
+}
+
+pre code {
+    background: none;
+    padding: 0;
+}
+
+/* Scroll behavior */
+html {
+    scroll-behavior: smooth;
+}
+
+/* iOS/Android dão "zoom in" sozinhos ao focar um campo com font-size menor
+   que 16px — a tela "pula" a cada toque. Nenhum campo em que o usuário
+   digita ou escolhe pode ficar abaixo disso, não importa o que outra regra
+   (feita pra caber mais compacto) tenha pedido depois — por isso o
+   !important e max(): nunca deixa MENOR que 16px, mas respeita se alguma
+   regra pediu maior. Exceção: Forma de pgto./Mês/Parcelas (ver
+   forms.css:#metodoBloco), que abrem mão dessa proteção de propósito —
+   são caixas pequenas por natureza, 16px ficava apertado/truncando texto
+   ("Crédito Brad...", só "Out" cabendo). */
+/* (sem piso de 16px nos campos: o zoom automático do iOS ao focar é evitado
+   por maximum-scale=1 no <meta viewport> do index.html — o piso inflava
+   selects/inputs de tabelas e formulários compactos.) */
+
+/* Scrollbar personalizada */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--light);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--gray);
+    border-radius: var(--radius);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
+}

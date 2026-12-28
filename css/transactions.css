@@ -1,0 +1,912 @@
+/**
+ * TRANSAÇÕES
+ * Listagem de transações (entradas e saídas)
+ */
+
+.transacoes-lista {
+    display: grid;
+    gap: var(--spacing-md);
+}
+
+/* Faturas de cartão de crédito (topo das Próximas) — colapsável, com os
+   lançamentos daquele cartão dentro; fechado por padrão (mesmo padrão
+   visual/interativo do .rec-grupo). */
+.faturas-cartao { display: flex; flex-direction: column; gap: .4rem; margin-bottom: var(--spacing-md); }
+.fatura-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--cor-cartao, var(--primary));
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+.fatura-item > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem .7rem;
+}
+.fatura-item > summary::-webkit-details-marker { display: none; }
+.fatura-item > summary::before {
+    content: "▸";
+    font-size: 1.2rem;
+    line-height: 1;
+    color: var(--cor-cartao, var(--text-muted));
+}
+.fatura-item[open] > summary::before { content: "▾"; }
+.fatura-nome { flex: none; min-width: 0; font-weight: var(--font-weight-semibold); overflow-wrap: break-word; }
+.fatura-espaco { flex: 1; }
+.fatura-venc { font-size: .72rem; color: var(--text-muted); white-space: nowrap; }
+.fatura-total { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fatura-itens { display: grid; gap: var(--spacing-md); padding: 0 .7rem .6rem; }
+
+/* Alternância de visão das abas Receitas/Despesas/Próximas: recorrência /
+   método / categoria / ordem cronológica — sempre numa linha só (a fonte
+   encolhe pra caber; "Ordem cronológica", a mais longa, é quem mais aperta
+   em telas estreitas). */
+/* Linha com o filtro de modo + o "×" de fechar a aba (mesmo botão do
+   formulário de lançamento) ao lado. */
+.modo-lista-linha {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0 0 var(--spacing-sm);
+}
+.modo-lista-linha .modo-lista { flex: 1 1 auto; margin: 0; min-width: 0; }
+
+/* Busca em tempo real (descrição/categoria/forma de pagamento) — mesma
+   largura da lista, logo acima do filtro de modo. */
+.busca-lista {
+    width: 100%;
+    padding: .5rem .7rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: .82rem;
+    font-family: var(--font-family);
+}
+.busca-lista:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+.modo-lista-icone {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    opacity: .8;
+    background: transparent;
+    border: none;
+    padding: .2rem;
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    line-height: 0;
+}
+.modo-lista-icone:hover { opacity: 1; background: var(--surface-3); }
+/* "Aceso" quando algum filtro está ligado (clicar aqui desliga, igual
+   clicar de novo no botão ativo — volta pra ordem cronológica). */
+.modo-lista-icone.ativo {
+    color: var(--primary);
+    opacity: 1;
+}
+
+/* Sem lançamento nenhum no mês: os filtros não têm o que filtrar — fica
+   com cara de "desativado" (ainda clicável, só visualmente apagado). */
+.modo-lista.vazio { opacity: .45; pointer-events: none; }
+
+.modo-lista {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: .3rem;
+    background: var(--surface-3);
+    padding: .25rem;
+    border-radius: var(--radius-sm);
+    margin: 0 0 var(--spacing-md);
+}
+.modo-lista .modo-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: .4rem .3rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: .8rem;
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    white-space: normal;
+    line-height: 1.15;
+    text-align: center;
+}
+@media (max-width: 480px) {
+    .modo-lista .modo-btn { font-size: .62rem; padding: .35rem .15rem; }
+}
+@media (max-width: 360px) {
+    .modo-lista .modo-btn { font-size: .56rem; }
+}
+.modo-lista .modo-btn.active {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+/* ---- Card único do lançamento: DIA DOW — VALOR MÉTODO CATEGORIA DESCRIÇÃO ---- */
+/* Item = 2 colunas: conteúdo (cresce, quebra internamente) + ações (largura
+   fixa, nunca invadida pelo conteúdo — é outro flex item, não faz parte do
+   mesmo wrap). */
+/* Layout base do lançamento; espaçamento, fundo e borda saem de "body .despesa-item" (theme.css) */
+.despesa-item {
+    display: flex;
+    align-items: center;
+    transition: box-shadow var(--transition-normal);
+}
+
+.despesa-item:hover {
+    box-shadow: var(--shadow-sm);
+}
+
+.despesa-conteudo {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .05rem .5rem;
+}
+
+.despesa-item.entrada {
+    border-left-color: var(--success);
+}
+
+.despesa-item.saida {
+    border-left-color: var(--danger);
+}
+
+/* Dia/mês + tricode do dia da semana (ex.: 28/9 SEG) */
+.despesa-data {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: baseline;
+    gap: .25rem;
+    font-variant-numeric: tabular-nums;
+}
+.despesa-dia {
+    /* Dia e mês sem zero à esquerda, cada um variando entre 1 e 2 dígitos
+       ("1/10" x "26/12") — largura fixa (o pior caso, "31/12") + alinhado
+       à direita pra não desalinhar o dia da semana (nem o resto da linha)
+       de uma transação pra outra por causa disso. */
+    display: inline-block;
+    min-width: 5ch;
+    text-align: right;
+    font-size: .88rem;
+    line-height: 1;
+    font-weight: var(--font-weight-bold);
+    color: var(--text);
+}
+.despesa-dow {
+    font-size: .88rem;
+    font-weight: var(--font-weight-medium);
+    color: var(--text-muted);
+}
+
+.despesa-valor {
+    font-size: .88rem;
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+}
+
+/* Descrição — sempre na sua própria linha (flex-basis:100% força a quebra
+   mesmo quando o resto cabe numa linha só), discreta. Assim editar/excluir
+   (que ficam na linha principal) nunca "flutuam" entre duas linhas. */
+.despesa-desc {
+    flex: 1 0 100%;
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: .78rem;
+    line-height: 1.15;
+    word-break: break-word;
+}
+
+/* "Chip" / tarjinha colorida para método / categoria / recorrência */
+.chip {
+    display: inline-block;
+    font-size: 0.64rem;
+    color: #fff;
+    background: var(--primary);
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    font-weight: var(--font-weight-semibold);
+    max-width: 100%;
+    overflow-wrap: break-word;
+    vertical-align: middle;
+}
+/* contorno preto leve: texto branco continua legível em chips de cor clara */
+.chip { text-shadow: -.5px 0 rgba(0,0,0,.6), .5px 0 rgba(0,0,0,.6), 0 -.5px rgba(0,0,0,.6), 0 .5px rgba(0,0,0,.6), 0 0 2px rgba(0,0,0,.35); }
+.chip--neutro { background: var(--surface-3); color: var(--text-muted); text-shadow: none; }
+
+/* Chips de método/categoria/"quando"/quitado agrupados num item só do flex
+   de fora (.despesa-conteudo) — assim, se a linha não couber tudo, o grupo
+   INTEIRO pula pra próxima linha junto (nunca um chip embaixo e outro em
+   cima); dentro do grupo eles ainda quebram entre si se nem todos couberem
+   na mesma linha. */
+.despesa-badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .3rem;
+    min-width: 0;
+}
+
+/* Info da parcela: "3/12" */
+.parcela-tag {
+    font-size: .62rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--surface-3);
+    border-radius: 999px;
+    padding: .05rem .45rem;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.quitado-badge {
+    font-size: .66rem;
+    font-weight: 700;
+    color: #059669;
+    background: rgba(16, 185, 129, .12);
+    border-radius: 999px;
+    padding: .05rem .45rem;
+    white-space: nowrap;
+}
+
+/* Tag "em Xd" / "hoje" (usada nas Próximas) */
+.quando-tag {
+    font-size: .68rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--surface-3);
+    border-radius: 999px;
+    padding: .05rem .45rem;
+    white-space: nowrap;
+}
+
+/* Ícones de editar/excluir menores nas listas */
+.despesa-actions .btn-icon {
+    min-width: 18px;
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
+    line-height: 1;
+    padding: 0;
+}
+
+/* ---- Subgrupos recolhíveis por recorrência ---- */
+.rec-grupo {
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--cor-rec, var(--primary));
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    margin-bottom: .5rem;
+    overflow: hidden;
+}
+.rec-grupo > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .55rem .7rem;
+    font-size: .85rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--text);
+}
+.rec-grupo > summary::-webkit-details-marker { display: none; }
+.rec-grupo > summary::before {
+    content: "▸";
+    font-size: 1.2rem;
+    line-height: 1;
+    color: var(--cor-rec, var(--text-muted));
+}
+.rec-grupo[open] > summary::before { content: "▾"; }
+/* Nome encolhe pro próprio conteúdo (não empurra mais tudo depois pra
+   ponta direita) — o toggle "Ordenar por criação" vem logo em seguida, os
+   dois colados à esquerda ao lado um do outro; quem empurra o resto
+   (organizador de filtro, contagem, total) pra direita é o .rec-grupo-espaco. */
+.rec-grupo-nome { flex: none; }
+.rec-grupo-espaco { flex: 1; }
+/* Grupo de duplicatas tem 2 botões extras (Aceitar/Apagar todas) na mesma
+   linha do título — em telas estreitas quebra em vez de estourar/cortar. */
+.rec-grupo[data-nome="__duplicatas__"] > summary { flex-wrap: wrap; row-gap: .3rem; }
+.rec-grupo-contagem {
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--surface-3);
+    border-radius: 999px;
+    padding: .05rem .45rem;
+}
+.rec-grupo-total { font-variant-numeric: tabular-nums; }
+
+/* Grupo vazio (ex.: "Duplicatas" sem nada pra revisar) — mesma caixa, mas
+   sem <summary>/<details>: não tem nada pra abrir, então não é clicável
+   nem mostra a setinha de expandir. */
+.rec-grupo--vazio {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .55rem .7rem;
+    font-size: .85rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-muted);
+    opacity: .65;
+    cursor: default;
+}
+/* Sem <details>/<summary> aqui — não tem nada pra abrir — mas reserva o
+   mesmo espaço da setinha ▸ dos grupos vizinhos (mesmo font-size/gap),
+   invisível, só pra o nome começar na mesma coluna dos grupos que
+   colapsam, em vez de ficar mais pra esquerda que os outros. */
+.rec-grupo--vazio::before {
+    content: "▸";
+    font-size: 1.2rem;
+    line-height: 1;
+    visibility: hidden;
+}
+.rec-grupo-itens {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    padding: 0 .5rem .5rem;
+}
+
+/* Organizador dentro de um grupo de recorrência (ex.: "Pontual" por
+   Categoria/Forma de pgto.) — ao lado do nome do grupo, dentro do próprio
+   <summary> (não numa linha embaixo). Mesma ideia visual do .modo-lista de
+   fora, só menor. */
+.subgrupo-organizador {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: .2rem;
+    background: var(--surface-3);
+    padding: .15rem;
+    border-radius: var(--radius-xs);
+}
+.subgrupo-modo-icone {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    background: transparent;
+    border: none;
+    padding: .25rem;
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    line-height: 0;
+}
+.subgrupo-modo-icone:hover { background: var(--surface); }
+.subgrupo-modo-icone.ativo { color: var(--primary); }
+.subgrupo-modo-btn {
+    flex: none;
+    min-width: 0;
+    padding: .3rem .5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: .7rem;
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    white-space: nowrap;
+    line-height: 1.1;
+    text-align: center;
+}
+.subgrupo-modo-btn.active {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+/* Cartãozinho de cada subgrupo (categoria/forma de pgto.) dentro de um
+   grupo de recorrência — colapsável (<details>), fechado por padrão, igual
+   ao .rec-grupo de fora, só que sem borda própria (já vive dentro de um
+   grupo já recolhível). */
+.subgrupo:not(:first-child) { margin-top: .5rem; }
+.subgrupo-cab {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .25rem .1rem;
+    font-size: .75rem;
+    font-weight: var(--font-weight-semibold);
+    /* Mesma cor do cabeçalho do grupo de fora (.rec-grupo > summary,
+       branco/var(--text)) — só o nome herda essa cor; contagem e total têm
+       suas próprias cores abaixo (chip cinza e branco, respectivamente). */
+    color: var(--text);
+    cursor: pointer;
+    list-style: none;
+}
+.subgrupo-cab::-webkit-details-marker { display: none; }
+/* 3 itens flex (▸, nome, total) com justify-content:space-between deixava o
+   nome "flutuando" no meio (centralizado entre a seta e o valor) em vez de
+   colado à esquerda — por isso o nome ganha flex:1 e empurra só o total
+   pra direita, sem precisar de space-between no pai. */
+.subgrupo-cab::before {
+    content: '▸';
+    margin-right: .35rem;
+    font-size: 1.2rem;
+    line-height: 1;
+    /* Mesma cor da categoria/forma de pagamento do subgrupo (--cor-rec vem
+       inline no <details>, igual ao .rec-grupo de fora) — sem isso a seta
+       ficava branca/padrão em qualquer subgrupo, não só no de fora. */
+    color: var(--cor-rec, var(--text-muted));
+}
+/* Glifo troca (▸/▾) em vez de girar — sem animação nem "pisca" no hover. */
+.subgrupo[open] > .subgrupo-cab::before { content: '▾'; }
+.subgrupo:not([open]) > .subgrupo-cab { border-bottom: 1px dashed var(--border); }
+.subgrupo[open] > .subgrupo-cab { border-bottom: 1px dashed var(--border); margin-bottom: .3rem; }
+/* Único subgrupo do grupo (só uma forma de pagamento): cabeçalho fixo, sem seta nem recolher (ver _subgrupoUnico) */
+.subgrupo--unico > .subgrupo-cab { cursor: default; border-bottom: 1px dashed var(--border); margin-bottom: .3rem; }
+.subgrupo--unico > .subgrupo-cab::before { content: none; }
+.subgrupo-nome { flex: none; text-align: left; }
+.subgrupo-espaco { flex: 1; }
+.subgrupo-contagem {
+    flex: none;
+    font-size: .68rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--surface-3);
+    border-radius: 999px;
+    padding: .05rem .4rem;
+}
+.subgrupo-total { flex: none; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* Barra única (Cronológica): 2 segmentos proporcionais ao total de cada
+   grupo (Atual / A receber|pagar). Hover mostra %+valor (title nativo);
+   clique abre/fecha o grupo correspondente embaixo. */
+.cron-barra {
+    display: flex;
+    height: 1.1rem;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--surface-3);
+    margin-bottom: .8rem;
+}
+.cron-barra-seg {
+    border: none;
+    padding: 0;
+    background: var(--cor-rec);
+    cursor: pointer;
+    transition: opacity var(--transition-normal);
+    min-width: 3px;
+}
+.cron-barra-seg:hover { opacity: .8; }
+/* Nos modos que filtram (tudo menos Cronológica): o segmento que NÃO está
+   selecionado fica apagado, indicando que a lista embaixo só mostra o
+   outro status. */
+.cron-barra-seg--apagado { opacity: .25; }
+.cron-barra-seg--apagado:hover { opacity: .4; }
+
+/* Mensagem vazia */
+.empty-message {
+    text-align: center;
+    color: var(--gray);
+    padding: .3rem var(--spacing-xl);
+    font-size: .82rem;
+    font-style: italic;
+    grid-column: 1 / -1;
+}
+
+/* Estados especiais */
+.despesa-item.pendente {
+    opacity: 0.7;
+    background: rgba(245, 158, 11, 0.05);
+}
+
+.despesa-item.cancelada {
+    opacity: 0.5;
+    text-decoration: line-through;
+}
+
+.despesa-item.ativa {
+    background: white;
+    box-shadow: var(--shadow-sm);
+}
+
+/* Breakpoints */
+@media (max-width: 768px) {
+
+    .despesa-valor {
+        width: auto;
+        text-align: right;
+    }
+}
+
+/* Ações por transação (editar / excluir): coluna própria, largura fixa,
+   ao lado de .despesa-conteudo (não dentro dele) — o conteúdo nunca
+   invade esse espaço, não importa quanto quebre. Empilhados (lápis em
+   cima, lixeira embaixo) em vez de lado a lado: ocupam metade da largura
+   e continuam juntos e centralizados mesmo quando o card fica bem baixo. */
+.despesa-actions {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .1rem;
+}
+.despesa-actions .btn-icon.armed {
+  width: auto;
+  padding: 0 .5rem;
+  font-size: .7rem;
+  color: #DC2626;
+  font-weight: 700;
+}
+
+/* Ocorrência pendente (aguardando confirmação) */
+.despesa-item.pendente {
+  border: 1px dashed #C7B8F5;
+  background: rgba(124, 58, 237, .04);
+}
+.pendente-badge {
+  font-size: .68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .3px;
+  color: #7C3AED;
+  border: 1px solid #C7B8F5;
+  border-radius: var(--radius);
+  padding: 1px 5px;
+}
+
+/* Parcela quitada (zerada) */
+.despesa-item.quitada .despesa-valor {
+  text-decoration: line-through;
+  opacity: .55;
+}
+/* Checkbox "Pago"/"Recebido" e "quitar": uma pílula com caixinha arredondada; marcado, ela acende na cor da marca (como os botões ligados) */
+.quitar-check, .pago-check {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .12rem .55rem .12rem .3rem;
+  border: 1px solid var(--border-strong, #D1D5DB);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: .68rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-muted);
+  text-transform: lowercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* checkbox centrado com o texto (o respiro da linha não empurra o texto para baixo) */
+.quitar-check input[type="checkbox"], .pago-check input[type="checkbox"] { align-self: center; vertical-align: middle; }
+.fatura-virtual .fv-check { font-size: .68rem !important; }
+.quitar-check:hover, .pago-check:hover { border-color: var(--primary); color: var(--text); }
+.quitar-check:has(input:checked), .pago-check:has(input:checked) { border-color: var(--primary); color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.quitar-check input[type="checkbox"], .pago-check input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  width: 1rem;
+  height: 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--border-strong, #D1D5DB);
+  border-radius: 6px;
+  background: var(--surface);
+  cursor: pointer;
+}
+/* O ✓ é um desenho SVG (sempre na orientação certa, em qualquer navegador); aparece fraquinho no hover e firme quando marcado */
+.quitar-check input[type="checkbox"]::after, .pago-check input[type="checkbox"]::after {
+  content: '';
+  width: 100%;
+  height: 100%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.6l2.9 2.9 6-7' fill='none' stroke='%234F46E5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  opacity: 0;
+}
+.quitar-check input[type="checkbox"]:hover::after, .pago-check input[type="checkbox"]:hover::after { opacity: .45; }
+.quitar-check input[type="checkbox"]:checked, .pago-check input[type="checkbox"]:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(129, 140, 248, .35);
+}
+.quitar-check input[type="checkbox"]:checked::after, .pago-check input[type="checkbox"]:checked::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.6l2.9 2.9 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  opacity: 1;
+}
+.quitar-check input[type="checkbox"]:focus-visible, .pago-check input[type="checkbox"]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Diálogo modal */
+.dialogo-overlay {
+  position: fixed; inset: 0; z-index: 9998;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(17, 24, 39, .45);
+  padding: 1rem;
+}
+.dialogo {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: 0 20px 45px rgba(0,0,0,.25);
+}
+.dialogo h3 { margin: 0 0 .5rem; font-size: 1.05rem; color: #1F2937; }
+.dialogo p { margin: 0 0 1.25rem; color: #4B5563; font-size: .92rem; }
+/* Botões do alerta: dividem a largura da linha; se precisar quebrar, o que sobra sozinho ocupa 100% (sem viúva) */
+.dialogo-acoes { display: flex; gap: .6rem; flex-wrap: wrap; }
+.dialogo-acoes > button { flex: 1 1 0; min-width: max-content; box-sizing: border-box; min-height: 2.7rem; padding: .5rem 1rem; line-height: 1.2; display: inline-flex; align-items: center; justify-content: center; border-width: 1px; border-style: solid; }
+.dialogo-acoes > button:not(.btn-cancelar) { border-color: transparent; } /* mesma altura: todos têm 1px de borda */
+.dialogo-acoes--pilha { flex-direction: column; } /* três ações: uma por linha, todas da largura toda */
+.dialogo-acoes--pilha > button { flex: none; width: 100%; }
+
+.despesa-valor .valor-meta { font-weight: 400; opacity: .6; }
+
+/* Busca universal: com termo, o resultado agrupado ocupa o lugar do conteúdo
+   de qualquer aba (inclusive Configurações) */
+.busca-global { margin: 0 0 var(--spacing-md); }
+/* (a busca fica sempre visível acima da aba aberta; só some ao limpar o campo)
+   — exceto em Configurações, que abre por cima e esconde a busca. */
+
+/* Mobile (o "* { font-size }" global de responsive.css inflava os <span> soltos
+   dos cabeçalhos): tamanhos explícitos e menores em grupos, subgrupos, faturas
+   e na 1ª linha dos lançamentos (data e valor). */
+@media (max-width: 480px) {
+    .rec-grupo > summary,
+    .subgrupo-cab,
+    .fatura-item > summary { font-size: .74rem; padding: .4rem .5rem; gap: .3rem; }
+    .rec-grupo-nome, .rec-grupo-total,
+    .subgrupo-nome, .subgrupo-total,
+    .fatura-nome, .fatura-total { font-size: .74rem; }
+    .rec-grupo-total, .subgrupo-total, .fatura-total { white-space: nowrap; }
+    .rec-grupo-contagem, .subgrupo-contagem { font-size: .6rem; padding: .02rem .32rem; }
+    .despesa-dia, .despesa-dow, .despesa-valor, .despesa-valor .valor-meta { font-size: .76rem; }
+}
+
+/* Mobile: total do grupo em 2 linhas alinhadas à direita — valor em cima,
+   porcentagem embaixo (o filtro/organizador do cabeçalho ganha espaço). */
+@media (max-width: 480px) {
+    /* valor e porcentagem de volta na mesma linha (menores) */
+    .rec-grupo-total, .subgrupo-total { flex: none; white-space: nowrap; }
+    .rec-grupo-total .tot-valor, .subgrupo-total .tot-valor,
+    .rec-grupo-total .tot-pct, .subgrupo-total .tot-pct { font-size: .7rem; }
+    .rec-grupo-total .tot-pct, .subgrupo-total .tot-pct { opacity: .8; font-weight: 500; }
+}
+
+/* Barra do grupo aberto: "Ordem de criação" à esquerda (alinhada ao título) e
+   os botões de filtro ao lado — antes ficavam no cabeçalho, ao lado do título. */
+.grupo-barra {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-width: 0;
+    padding: .1rem 0 .45rem;
+}
+.grupo-barra .subgrupo-organizador { flex: 0 1 auto; }
+
+/* barra (Criação + filtro) alinhada à esquerda, na mesma borda dos lançamentos abaixo */
+
+/* Cabeçalho do grupo: título, chip com a contagem logo ao lado, depois o espaço
+   e o total à direita (só a ordem visual — vale pra todo grupo/subgrupo). */
+.rec-grupo-nome, .subgrupo-nome { order: 1; }
+.rec-grupo > summary > .mini-btn { order: 3; } /* Aceitar/Apagar todas: logo depois do título */
+.rec-grupo-contagem, .subgrupo-contagem { order: 2; }
+.rec-grupo-espaco, .subgrupo-espaco { order: 3; }
+.rec-grupo-total, .subgrupo-total { order: 4; }
+
+/* "Ordem de criação" e o filtro na barra do grupo: mesma altura */
+.grupo-barra { align-items: stretch; }
+
+/* Chip de método (Crédito Bradesco, PIX Mercado Pago...): encolhe em telas
+   estreitas em vez de estourar/cortar a linha do lançamento. */
+.chip .met-tier-media, .chip .met-tier-curto { display: none; }
+/* Qual versão do nome aparece é decidido por item em _ajustarBadgesQuebrados (data-met-tier): a mais completa que não quebra a linha. */
+.despesa-item[data-met-tier="media"] .chip .met-tier-full,
+.despesa-item[data-met-tier="curto"] .chip .met-tier-full { display: none; }
+.despesa-item[data-met-tier="media"] .chip .met-tier-media,
+.despesa-item[data-met-tier="curto"] .chip .met-tier-curto { display: inline; }
+
+/* Conferência da fatura do cartão com a do banco (Open Finance) */
+.fatura-confere { font-size: .7rem; font-weight: 700; flex: none; }
+.fatura-confere.ok { color: var(--receita-text); }
+.fatura-confere.dif { color: #f59e0b; }
+.fatura-banco { font-size: .72rem; padding: .1rem 0 .3rem; color: var(--text-muted); }
+.fatura-banco b { color: var(--text); }
+.fatura-banco.ok { color: var(--receita-text); }
+.fatura-banco.dif { color: #f59e0b; }
+
+/* Selo de lançamento conciliado com o banco */
+.conc-selo { font-size: .7rem; line-height: 1; flex: none; opacity: .9; }
+/* 🏦 conciliado: fica na margem esquerda da linha (antes da data), sem empurrar as colunas */
+.despesa-item { position: relative; }
+/* margem esquerda um pouco maior em TODAS as linhas (as colunas seguem alinhadas) pro ícone não apertar */
+body .despesa-item { padding-left: 1.55rem !important; }
+@media (max-width: 480px) { body .despesa-item { padding-left: 1.55rem !important; } .despesa-item > .despesa-conteudo > .conc-selo { left: .3rem; } }
+/* Centro do selo = centro da 1ª linha (data/valor): top = 1rem - metade da altura (line-height 1 = a própria fonte).
+   Sem transform: com translate fracionário o emoji "pulava" meio pixel quando o hover (box-shadow) criava a camada da linha. */
+.despesa-item > .despesa-conteudo > .conc-selo { position: absolute; left: .25rem; top: .65rem; transition: none !important; animation: none !important; transform: none; } /* sem animação nenhuma (nem no hover da linha) */
+@media (max-width: 480px) { .despesa-item > .despesa-conteudo > .conc-selo { top: .62rem; font-size: .52rem; } }
+
+/* Busca em todos os meses */
+.busca-ampla-btn { display: block; width: 100%; box-sizing: border-box; margin: 0 0 .6rem; padding: .55rem .7rem; background: var(--surface); border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--radius-sm); color: var(--text); font-size: .8rem; font-weight: 600; cursor: pointer; text-align: left; }
+.busca-ampla-btn small { display: block; margin-top: .15rem; font-weight: 400; color: var(--text-muted); font-size: .68rem; }
+.busca-ampla-resumo { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 0 0 .8rem; font-size: .8rem; }
+.busca-ampla-resumo span { color: var(--text-muted); flex: 1 1 12rem; }
+.busca-ampla-resumo .busca-dica { flex: 1 1 100%; color: var(--text-muted); font-size: .68rem; }
+
+/* Dica "buscar em todos os meses" acoplada à barra de busca */
+
+/* Grupos com 5 itens por vez */
+.despesa-item[hidden] { display: none !important; }
+.lista-mais-btn { margin: .4rem 0; }
+
+/* Fatura: título menor e vencimento alinhado à linha de base do valor */
+.fatura-item > summary { align-items: baseline; }
+@media (min-width: 601px) {
+  .fatura-nome, .fatura-total { font-size: .9rem; }
+}
+
+/* Contagem de lançamentos ao lado do nome do grupo (Próximos: formas de pagamento e faturas) */
+.fatura-contagem { flex: none; font-size: .72rem; font-weight: 700; color: var(--text-muted); background: var(--surface-3); border-radius: 999px; padding: .05rem .45rem; }
+@media (max-width: 600px) { .fatura-contagem { font-size: .6rem; padding: .02rem .32rem; } }
+
+/* Fatura do cartão como linha virtual em "A pagar" */
+.fatura-virtual { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .4rem .6rem; margin: .3rem 0; background: var(--surface); border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--radius-sm); }
+.fatura-virtual .fv-info { min-width: 0; display: flex; flex-direction: column; gap: .1rem; }
+.fatura-virtual .fv-info b { font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.fatura-virtual .fv-info span { font-size: .66rem !important; color: var(--text-muted); }
+.fatura-virtual .fv-info b span { font-size: inherit; color: inherit; }
+.fatura-virtual .fv-curto { display: none; }
+.fatura-virtual .fv-lado { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; }
+.fatura-virtual .fv-valor { font-size: 1em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fatura-virtual .fv-btn { font-size: .66rem !important; font-weight: 600; padding: .12rem .55rem; background: transparent; color: var(--text-muted); border: 1px solid var(--border-strong, var(--border)); border-radius: 999px; cursor: pointer; }
+.fatura-virtual .fv-btn.on { color: var(--primary); border-color: var(--primary); }
+.fatura-virtual--compacta .fv-lado { flex-direction: row; align-items: center; gap: .35rem; }
+.fatura-virtual.paga .fv-info b, .fatura-virtual.paga .fv-valor { text-decoration: line-through; opacity: .6; }
+@media (max-width: 600px) {
+  .fatura-virtual .fv-valor { font-size: .7rem; } /* mesmo tamanho do total do grupo */
+  .fatura-virtual .fv-longo { display: none; }
+  .fatura-virtual .fv-curto { display: inline; }
+}
+@media (min-width: 601px) {
+  .fatura-virtual .fv-valor { font-size: .9rem; font-weight: 700; } /* igual ao total do grupo */
+  .fatura-virtual .fv-info b { font-size: .85rem; }
+}
+/* Linha "Fatura · vcto." dentro do subgrupo do cartão: vencimento ao lado do nome, sem repetir o valor */
+.fatura-virtual--compacta .fv-info { flex-direction: row; align-items: baseline; gap: .6rem; }
+/* Caixa da fatura dentro do subgrupo: mais baixa e alinhada à grade (sem sair das bordas do subgrupo) */
+.fatura-virtual--compacta { margin: .25rem 0; padding: .2rem .5rem; background: transparent; border-radius: var(--radius-xs); }
+.fatura-virtual--compacta .fv-info b { font-size: .75rem; }
+/* Caixas tracejadas (fatura e "Carregar mais") alinhadas ao conteúdo dos lançamentos, não às bordas do grupo */
+.rec-grupo-itens .fatura-virtual, .subgrupo .fatura-virtual { margin-left: .8rem; margin-right: .8rem; }
+.rec-grupo-itens .lista-mais-btn, .subgrupo .lista-mais-btn { width: calc(100% - 1.6rem); box-sizing: border-box; margin-left: .8rem; margin-right: .8rem; }
+
+.grupo-barra > .subgrupo-organizador { box-sizing: border-box; height: 1.7rem; }
+
+/* "Carregar mais 5 · restam X": texto menor, "restam" na mesma linha e do mesmo tamanho (só a cor muda) */
+.lista-mais-btn, .busca-ampla-btn[data-mais-grupo], .busca-ampla-btn[data-recentes-mais], .busca-ampla-btn[data-lixeira-mais] { font-size: .72rem !important; padding: .4rem .7rem; }
+.lista-mais-btn small, .busca-ampla-btn[data-mais-grupo] small { display: inline; margin: 0 0 0 .4rem; font-size: inherit !important; font-weight: 400; color: var(--text-muted); }
+
+/* Parcelas a cair (já contam na fatura, mas o dia ainda não chegou): contorno tracejado e texto mais apagado = previsto */
+.subgrupo.subgrupo--a-cair.subgrupo--a-cair:not([data-mes]), .parcela-a-cair { margin: .3rem .4rem; padding: 0; border: 1px dashed var(--border-strong, var(--border)) !important; border-radius: var(--radius-sm); box-shadow: none; overflow: hidden; }
+/* textos e botões na mesma coluna dos outros lançamentos: compensa a margem e o contorno */
+.subgrupo--a-cair > .subgrupo-cab, .subgrupo--a-cair > .despesa-item, .parcela-a-cair > .despesa-item { margin-inline: calc(-.4rem - 1px); }
+.subgrupo--a-cair:not([open]) > .subgrupo-cab { border-bottom: 0; }
+.subgrupo--a-cair > .subgrupo-cab { color: var(--text-muted); }
+.subgrupo--a-cair .despesa-conteudo, .parcela-a-cair .despesa-conteudo { opacity: .72; }
+.a-cair-selo { font-size: .7rem; font-style: normal; color: var(--text-muted); white-space: nowrap; }
+
+/* Subgrupo da fatura: sem tracejado entre o cabeçalho e o box do vencimento */
+.subgrupo-cab:has(+ .fatura-virtual) { border-bottom: 0 !important; margin-bottom: 0 !important; }
+
+/* Subgrupos nunca levam a borda lateral esquerda: ela fica só no grupo pai (sem borda dupla) */
+.subgrupo, .rec-grupo .rec-grupo { border-left: 0 !important; }
+
+/* Próximos: o grupo do MÊS (Novembro/2026) não tem borda nenhuma; só Receitas e Despesas dentro dele mantêm a sua */
+.fatura-item[data-pend^="mes:"] { border: 0 !important; background: transparent; box-shadow: none; container-type: inline-size; }
+.fatura-item[data-pend^="mes:"] > summary { padding-left: .2rem; padding-right: .2rem; }
+.fatura-nome .mes-med, .fatura-nome .mes-num { display: none; }
+@container (max-width: 300px) { .fatura-nome .mes-longo { display: none; } .fatura-nome .mes-med { display: inline; } }
+@container (max-width: 210px) { .fatura-nome .mes-med { display: none; } .fatura-nome .mes-num { display: inline; } }
+
+/* Grupo "Fatura <cartão>": contorno em volta (sem usar a borda esquerda) pra ver onde começa e onde termina */
+.subgrupo[data-nome^="Fatura"], .subgrupo[data-nome^="Semanal"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor-rec, var(--primary)) 55%, var(--border)); border-radius: var(--radius-sm); margin: .35rem 0; } /* anel por dentro: sem recuo, a setinha alinha com as dos outros subgrupos */
+
+/* Barra de pendências: extensão da barra de meses (dentro do .topo sticky: colada e fixa ao rolar), 100% da largura */
+.barra-pendencias { display: flex; align-items: center; gap: .5rem; width: 100%; box-sizing: border-box; margin: 0; padding: .4rem var(--pad-main, 1rem); border: 0; border-bottom: 1px solid color-mix(in srgb, var(--balanco-text, #f5b942) 55%, var(--border)); border-radius: 0; background: color-mix(in srgb, var(--balanco-text, #f5b942) 22%, var(--surface)); color: var(--text); font-size: .8rem; font-weight: 700; cursor: pointer; text-align: left; }
+.barra-pendencias[hidden] { display: none; }
+.barra-pendencias:hover { background: color-mix(in srgb, var(--balanco-text, #f5b942) 30%, var(--surface)); }
+.barra-pendencias.active { outline: 2px solid var(--balanco-text, #f5b942); outline-offset: -2px; } /* "on": você está na página de Pendências */
+.barra-pendencias .bp-seta { margin-left: auto; font-size: 1.1rem; line-height: 1; }
+body.modo-anual .barra-pendencias, body.modo-docs .barra-pendencias { display: none; }
+/* Selos alinhados à linha do texto (dentro da data / da descrição, no espaço da margem esquerda) */
+.despesa-data, .despesa-desc { position: relative; }
+.conc-selo--in { font-style: normal; position: absolute; left: -.78rem; top: 50%; translate: -50% -50%; font-size: .7rem; line-height: 1; transition: none !important; animation: none !important; }
+@media (max-width: 480px) { .conc-selo--in { font-size: .58rem; left: -.78rem; } }
+/* Botões "todas" do cabeçalho do grupo: texto menor; o título nunca quebra (apertando, só o ✓ e a lixeira) */
+.rec-grupo[data-nome="__duplicatas__"] > summary, .rec-grupo[data-nome="__aconfirmar__"] > summary { flex-wrap: nowrap; }
+.rec-grupo[data-nome="__duplicatas__"] > summary > .rec-grupo-nome, .rec-grupo[data-nome="__aconfirmar__"] > summary > .rec-grupo-nome { white-space: nowrap; }
+.rec-grupo[data-nome="__duplicatas__"] > summary > .mini-btn, .rec-grupo[data-nome="__aconfirmar__"] > summary > .mini-btn { font-size: .66rem; padding: .12rem .4rem; white-space: nowrap; }
+.rec-grupo > summary > .mini-btn.so-ico .mb-txt { display: none; }
+.subgrupo-cab > .mini-btn.so-ico .mb-txt { display: none; } /* botões do conjunto de duplicatas: só o ícone quando falta largura */
+/* Pendências (cabeçalho "A confirmar"/"Duplicatas" de cada mês): o mesmo — sem espaço para o texto, ficam só o ✓/≠ e a lixeira */
+details[data-pend] > summary > .mini-btn { white-space: nowrap; }
+details[data-pend] > summary > .mini-btn.so-ico .mb-txt { display: none; }
+.mini-btn .mb-txt { margin-left: .25rem; } /* espaço entre o ✓/lixeira e o texto */
+.barra-pendencias.active { background: color-mix(in srgb, var(--balanco-text, #f5b942) 40%, var(--surface)); box-shadow: inset 0 -3px 0 var(--balanco-text, #f5b942); }
+/* Título da página Pendências */
+.pendencias-titulo { margin: .2rem 0 .4rem; font-size: .85rem; font-weight: 700; color: var(--text); }
+/* Home de cada mês: Duplicatas e A confirmar do mês, só com nenhuma aba aberta (as abas têm as suas) */
+#filaHome { margin: .6rem 0; }
+#filaHome:empty { display: none; }
+body:has(.tab-content.active) #filaHome, body.buscando #filaHome { display: none; }
+/* ⏰/🏦 + 🔁 sem descrição: coluna de 2 selos na margem; a linha ganha altura mínima e o lançamento fica centralizado verticalmente */
+.conc-selos-col { position: absolute; left: -.78rem; top: 50%; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: .35rem; line-height: 1; font-style: normal; }
+.conc-selos-col .conc-selo { position: static; font-size: .7rem; }
+.despesa-item.com-2-selos { min-height: 3.1rem; }
+@media (max-width: 480px) { .conc-selos-col .conc-selo { font-size: .58rem; } }
+/* Recentes: a zebra vai de ponta a ponta da área (cobre o recuo lateral dela); o conteúdo fica no mesmo lugar */
+#resultadoBusca .recentes-lista { margin-inline: -16px; }
+#resultadoBusca .recentes-lista > .despesa-item { padding-left: calc(.8rem + 16px); padding-right: calc(.3rem + 16px); }
+/* 🔁 na descrição: centrado na 1ª linha (não no meio da caixa, que nos Recentes reserva 2 linhas e em textos longos quebra) */
+.despesa-desc > .conc-selo--in { top: calc(.78rem * 1.15 / 2); }
+/* grupo semanal: contorno contínuo (sem o tracejado do cabeçalho) */
+.subgrupo[data-nome^="Semanal"] > .subgrupo-cab { border-bottom-style: solid; }
+/* semanal: cola na fatura, mas com folga antes dos próximos lançamentos; fechado, o contorno fecha sozinho (sem linha extra na base) */
+.subgrupo[data-nome^="Semanal"]:not([open]) > .subgrupo-cab { border-bottom: 0; }
+/* Regra de UI: forma de pagamento (chip) sempre na 1ª linha, ao lado do valor; categoria (chip) sempre na 2ª linha, ao lado da descrição. */
+.despesa-linha2 { flex: 1 0 100%; display: flex; align-items: flex-start; gap: .35rem; min-width: 0; }
+.despesa-linha2 > .chip { flex: none; margin-top: .05rem; }
+.despesa-linha2 > .chip:first-child { margin-left: 0; }
+.despesa-linha2 > .despesa-desc { flex: 0 1 auto; min-width: 0; }
+.despesa-linha2 .chip .cat-full { display: inline; }
+.despesa-linha2 .chip .cat-curto { display: none; }
+/* descrição em branco: a linha continua existindo (altura de 1 linha) e o chip da categoria encosta no início */
+.despesa-linha2 { min-height: calc(1.15 * .78rem); }
+.despesa-linha2 > .despesa-desc--vazia { flex: 0 0 0; width: 0; margin-right: -.35rem; }
+.despesa-linha2 > .despesa-desc--vazia:last-child { margin-right: 0; }
+
+/* Cor do grupo (--cor-rec) por classe, em vez de style="" no HTML gerado */
+.cor-rec-primary { --cor-rec: var(--primary); }
+.cor-rec-muted { --cor-rec: var(--text-muted); }
+.cor-rec-despesa { --cor-rec: var(--despesa-text); }
+.ico-olho { display: block; }
+/* descrição em branco: o selo 🔁 (preso à linha da descrição) fica na altura do chip da categoria, que é mais alto que a linha de texto */
+.despesa-linha2:has(> .despesa-desc--vazia) { align-items: center; }
+.despesa-linha2 > .despesa-desc--vazia { align-self: stretch; }
+/* Próximos: os meses em zebrado (alternando o fundo) */
+#proximas details.fatura-item[data-pend^="mes:"]:nth-of-type(even) { background: color-mix(in srgb, var(--surface-3) 55%, transparent); }
+/* Pendências: meses em zebrado, como em Próximos (e os botões "todas" dos grupos, com o mesmo tamanho dos de Duplicatas/A confirmar) */
+#pendencias details.fatura-item[data-pend^="mes:"]:nth-of-type(even) { background: color-mix(in srgb, var(--surface-3) 55%, transparent); }
+.fatura-item > summary .mini-btn { flex: none; }
+/* Duplicatas: selo do que o sistema sugere apagar (duplicata) e do que fica (original); ✓ do conjunto ao lado do título */
+.selo-dup { display: inline-block; font-size: .6rem; font-weight: 700; line-height: 1; padding: .18rem .45rem; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; border: 1px solid currentColor; font-style: normal; }
+.selo-dup--copia { color: var(--despesa-text); background: color-mix(in srgb, var(--despesa-text) 18%, transparent); }
+.selo-dup--original { color: var(--receita-text); }
+.subgrupo-cab .dup-resolver { margin-left: .5rem; order: 1; } /* logo depois do nome (o cabeçalho ordena nome=1, contagem=2, espaço=3, total=4) */
+.despesa-linha2 > .selo-dup { flex: none; align-self: center; }
+/* "A confirmar": ✓ e ✗ na 1ª linha, logo depois do último item dela (forma de pagamento, ou o valor se ela estiver escondida) */
+.despesa-confirmar { display: inline-flex; align-items: center; gap: .3rem; flex: none; }
+.despesa-confirmar .btn-icon { min-width: 22px; width: 22px; height: 22px; padding: 0; font-size: 12px; line-height: 1; border-radius: 999px; }
+/* Subgrupo aberto: contorno na cor da sua seta (o mesmo anel da fatura/semanal) pra ver onde começa e onde termina; o mês do Anual já tem caixa própria */
+.subgrupo[open]:not([data-mes]) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor-rec, var(--primary)) 55%, var(--border)); border-radius: var(--radius-sm); margin: .35rem 0; padding-bottom: .15rem; }
+.subgrupo[open]:not([data-mes]) > .subgrupo-cab { border-bottom-color: color-mix(in srgb, var(--cor-rec, var(--primary)) 40%, var(--border)); }
+/* Filho único de um grupo (qualquer nível): já aberto e sem recolher (ver _abrirFilhosUnicos em js/ui.js) */
+details.grupo-fixo > summary { cursor: default; }
+details.grupo-fixo > summary::before, details.grupo-fixo > .subgrupo-cab::before { content: none; }
+
+/* Pendências: "É da recorrência X?" abaixo do lançamento sugerido (texto em cima, os 2 botões dividem a largura toda) */
+.sugestao-rec { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 12px 10px; }
+.sugestao-rec-txt { flex: 1 0 100%; font-size: 0.85rem; color: var(--text-secondary, inherit); }
+.sugestao-rec .mini-btn { flex: 1 1 0; justify-content: center; }
+
+
+/* Despesas por categoria: aviso de que o total já desconta Racha/Reembolso/Estorno com "Abate de" */
+.grupo-abatido { margin: .3rem .5rem .4rem; font-size: .78rem; color: var(--text-muted); }

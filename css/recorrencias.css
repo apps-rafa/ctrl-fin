@@ -1,0 +1,123 @@
+/* Página "Recorrências": "+ Criar" (100%), lista de cards e, ao criar/editar, o formulário NO LUGAR deles. */
+/* Idêntico ao "+ Lançamento" do dashboard */
+.rec-btn-criar { display: block; width: 100%; margin: 0 0 .4rem; padding: .51rem .7rem; cursor: pointer; text-align: center; white-space: nowrap;
+    font-size: .8rem; font-weight: 700; border-radius: var(--radius); outline: none;
+    /* mesmo encolhimento do texto dos botões do topo (a área útil é ~32px menor que a janela) */
+    color: color-mix(in srgb, var(--primary) 85%, var(--text));
+    background: color-mix(in srgb, var(--primary) 16%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border)); }
+.rec-btn-criar:hover { color: var(--primary); }
+@media (max-width: 542px) { .rec-btn-criar { font-size: .66rem; } }
+.rec-btn-criar[hidden], .rec-lista[hidden], .rec-acoes-topo[hidden] { display: none; }
+/* "+ Criar recorrência" e "Gerar recorrências" lado a lado, dividindo a largura por igual */
+.rec-acoes-topo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: center; gap: .4rem; margin: 0 0 .5rem; }
+.rec-acoes-topo .rec-btn-criar { margin: 0; }
+
+.rec-form { margin-bottom: var(--spacing-md); }
+.rec-form[hidden] { display: none; }
+/* Formulário em 12 colunas
+   Linha 1: Recorrência 2 | Dia 2 | Início 1 | Duração 3 | Valor 2 | Total 2 (em pares, ver abaixo)
+   Linha 2: Forma de pagamento 4 | Categoria 4 | Descrição 4
+   Ações:   Salvar 10 | Cancelar 2 */
+.rec-linha { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .6rem; margin-bottom: .6rem; align-items: start; }
+.rec-linha > .form-group { margin: 0; min-width: 0; grid-column: span 4; }
+/* Linha 1 em 3 pares que nunca se separam: [Recorrência | Dia] [Início | Duração] [Valor | Total].
+   Largura máxima: os 3 pares lado a lado (Rec 2 | Dia 2 | Início 1 | Duração 3 | Valor 2 | Total 2).
+   Apertando: Valor+Total descem primeiro (Rec/Dia/Início/Duração ficam juntos o máximo possível); depois cada par numa linha. */
+.rec-linha--1 { container-type: inline-size; }
+.rec-c-dia[hidden] { display: none; }
+.rec-c-dia select { padding-left: .35rem; padding-right: 1.1rem; }
+.rec-c-inicio select { padding-left: .35rem; padding-right: .35rem; }
+.rec-form .rec-c-dur .campo-com-stepper { width: 100%; }
+.rec-form .rec-c-dur .campo-com-stepper input { min-width: 0; flex: 1 1 auto; }
+.rec-form .form-actions { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .6rem; }
+.rec-btn-salvar { grid-column: span 10; }
+.rec-btn-cancelar { grid-column: span 2; min-width: 0; padding-left: 0; padding-right: 0; }
+.rec-cancel-x { display: none; }
+.rec-linha select { text-overflow: ellipsis; }
+@media (max-width: 560px) {
+    .rec-btn-salvar { grid-column: span 8; }
+    .rec-btn-cancelar { grid-column: span 4; }
+}
+
+/* Campo "Total" (somente leitura): fundo escuro como o resto (forms.css traz um fundo claro) */
+.rec-form .form-group input.campo-travado[readonly] { background: var(--surface-3); color: var(--text-muted); border-color: var(--border); }
+
+/* Lista: grupos (rec-grupo) e linhas no padrão dos lançamentos convencionais (.despesa-item): sem bordas
+   próprias — a cor fica só no grupo — e zebrado a partir de 3 linhas. */
+.rec-lista { display: block; }
+.rec-itens { display: flex; flex-direction: column; }
+.rec-item { border-left: 0 !important; border: 0; box-shadow: none; }
+.rec-itens > .rec-item:nth-of-type(even):not(:nth-of-type(2):last-of-type) { background: color-mix(in srgb, var(--surface-3) 55%, transparent); }
+.rec-nome { font-size: .8rem; font-weight: var(--font-weight-bold); color: var(--text); overflow-wrap: anywhere; }
+.rec-item .despesa-desc { flex: 1 0 100%; }
+
+/* Chips: o par categoria + forma de pagamento nunca se separa (se um desce, descem os 2) */
+
+/* Play/stop em SVG no lugar do selo (margem esquerda, centralizado na altura da linha) */
+body .rec-item { padding-left: 2.3rem !important; }
+.rec-toggle { position: absolute; left: .3rem; top: 50%; translate: 0 -50%; width: 1.5rem; height: 1.5rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; cursor: pointer; border-radius: 50%; transition: none !important; }
+.rec-toggle svg { display: block; }
+.rec-toggle--play { color: #22c55e; }
+.rec-toggle--stop { color: #ef4444; }
+.rec-toggle:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+/* Dia/Início sem espaço pra seta: some a seta e o texto fica centralizado, inteiro */
+.rec-linha--1 select.compacto { appearance: none; -webkit-appearance: none; background-image: none; padding-left: .2rem; padding-right: .2rem; text-align: center; text-align-last: center; }
+/* Tela extrema (linhas de 2 colunas): Salvar e Cancelar meio a meio */
+@media (max-width: 380px) {
+    .rec-btn-salvar { grid-column: span 6; }
+    .rec-btn-cancelar { grid-column: span 6; }
+}
+/* card da recorrência em 3 linhas: nome/valor/forma de pgto.; frequência/categoria; duração/início */
+.rec-item .despesa-linha2 > .despesa-desc { flex: 0 1 auto; }
+
+/* ===== Formulário de recorrência =====
+   Tela larga (≥ 44rem): L1 Recorrência | Dia | Início | Mês ref. | Duração | Valor | (Total, só com duração); L2 Forma de pgto. | Categoria | Descrição | E-mail.
+   Cada campo tem a largura mínima de que precisa para mostrar tudo sem "..."; sobra espaço vai crescendo (Valor primeiro).
+   Celular: [Recorrência | Dia | Início] [Mês de referência | Duração] [Valor | Forma de pgto.] [Categoria | Descrição] [E-mail]. */
+.rec-grade { container-type: inline-size; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .6rem; margin-bottom: .6rem; }
+.rec-grade .rec-linha { display: contents; }
+.rec-grade .form-group { margin: 0; min-width: 0; }
+.rec-c-total[hidden] { display: none; }
+.rec-grade .rec-c-freq, .rec-grade .rec-c-dia, .rec-grade .rec-c-inicio { grid-column: span 4; }
+.rec-grade .rec-c-comp, .rec-grade .rec-c-dur, .rec-grade .rec-c-valor, .rec-grade .rec-c-cat, .rec-grade .rec-c-desc, .rec-grade .rec-c-metodo { grid-column: span 6; }
+.rec-grade .rec-c-total { grid-column: span 6; }
+.rec-grade:has(.rec-c-total:not([hidden])) .rec-c-valor, .rec-grade:has(.rec-c-total:not([hidden])) .rec-c-total { grid-column: span 3; }
+.rec-grade:has(.rec-c-total:not([hidden])) .rec-c-metodo { grid-column: span 6; }
+.rec-grade .rec-meia { display: contents; }
+.rec-grade .lbl-ref-curto { display: none; }
+.rec-grade select, .rec-grade input { text-overflow: clip; }
+@container (max-width: 21rem) {
+    .rec-grade .rec-c-freq, .rec-grade .rec-c-dia { grid-column: span 6; }
+    .rec-grade .rec-c-inicio { grid-column: span 12; }
+}
+/* Tela larga, 2 metades iguais: Recorrência | Dia | Início ocupam a largura de Forma de pgto. + Categoria; o resto (Mês ref. | Duração | Valor | Total)
+   ocupa a de Descrição + E-mail. Sem Total cabe a partir de 38rem; com Total, a partir de 47rem. */
+@container (min-width: 38rem) {
+    .rec-grade:not(:has(.rec-c-total:not([hidden]))) .rec-linha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; grid-column: 1 / -1; }
+    .rec-grade:not(:has(.rec-c-total:not([hidden]))) .rec-meia { display: flex; flex-wrap: nowrap; gap: .5rem; min-width: 0; }
+    .rec-grade:not(:has(.rec-c-total:not([hidden]))) .rec-meia > .form-group { flex: 1 1 0; min-width: 0; }
+    .rec-grade:not(:has(.rec-c-total:not([hidden]))) .rec-c-freq { flex: 1.2 1 6.4rem; min-width: 6.4rem; }
+    .rec-grade:not(:has(.rec-c-total:not([hidden]))) .rec-c-dia { flex: 1 1 5.4rem; min-width: 5.4rem; }
+    .rec-grade:not(:has(.rec-c-total:not([hidden]))) .rec-c-inicio { flex: 1 1 5rem; min-width: 5rem; }
+    .rec-grade:not(:has(.rec-c-total:not([hidden]))) .rec-c-comp { flex: 1 1 5.8rem; min-width: 5.8rem; }
+    .rec-grade:not(:has(.rec-c-total:not([hidden]))) .rec-c-dur { flex: 1.1 1 6.4rem; min-width: 6.4rem; }
+    .rec-grade:not(:has(.rec-c-total:not([hidden]))) .rec-c-valor { flex: 1.4 1 4.6rem; min-width: 4.6rem; }
+    .rec-grade:not(:has(.rec-c-total:not([hidden]))) .rec-c-total { flex: 1 1 4.6rem; min-width: 4.6rem; }
+    .rec-grade:not(:has(.rec-c-total:not([hidden]))) .lbl-ref-longo { display: none; }
+    .rec-grade:not(:has(.rec-c-total:not([hidden]))) .lbl-ref-curto { display: inline; }
+}
+@container (min-width: 47rem) {
+    .rec-grade .rec-linha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; grid-column: 1 / -1; }
+    .rec-grade .rec-meia { display: flex; flex-wrap: nowrap; gap: .5rem; min-width: 0; }
+    .rec-grade .rec-meia > .form-group { flex: 1 1 0; min-width: 0; }
+    .rec-grade .rec-c-freq { flex: 1.2 1 6.4rem; min-width: 6.4rem; }
+    .rec-grade .rec-c-dia { flex: 1 1 5.4rem; min-width: 5.4rem; }
+    .rec-grade .rec-c-inicio { flex: 1 1 5rem; min-width: 5rem; }
+    .rec-grade .rec-c-comp { flex: 1 1 5.8rem; min-width: 5.8rem; }
+    .rec-grade .rec-c-dur { flex: 1.1 1 6.4rem; min-width: 6.4rem; }
+    .rec-grade .rec-c-valor { flex: 1.4 1 4.6rem; min-width: 4.6rem; }
+    .rec-grade .rec-c-total { flex: 1 1 4.6rem; min-width: 4.6rem; }
+    .rec-grade .lbl-ref-longo { display: none; }
+    .rec-grade .lbl-ref-curto { display: inline; }
+}

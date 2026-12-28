@@ -1,0 +1,131 @@
+/**
+ * ABAS
+ * Navegação por abas (Entradas, Saídas, Próximas, Adicionar)
+ */
+
+/* "+ Lançamento" acompanha a largura de Receita+Despesa (2 das 3 colunas
+   do .dashboard logo acima) e "Próximos" a de Balanço/Gasto diário (a 3ª
+   coluna) — mesma grade de 3 colunas e mesmo gap, pra alinhar exatamente
+   com os cards em cima. Despesas/Receitas saíram daqui, os cards do
+   dashboard já abrem a aba correspondente. */
+.tabs {
+    display: grid;
+    /* mesmas colunas do .dashboard: "Lançamento" fica sob Receita+Despesa e
+       "Próximos"+lixeira sob Balanço/Gasto diário */
+    grid-template-columns: 2fr 2fr 150px;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+}
+.tabs [data-tab="adicionar"] { grid-column: 1 / span 2; }
+/* Lixeira: só o emoji — ocupa o mínimo necessário, com respiro */
+.tab-btn-icone { flex: none; padding: 0.55rem 0.7rem; }
+
+/* Espaço realmente apertado: meio a meio, mesmo fallback do .dashboard. */
+@media (max-width: 480px) {
+    .tabs {
+        grid-template-columns: 1fr 1fr;
+    }
+    .tabs [data-tab="adicionar"] { grid-column: 1; }
+}
+
+.tab-btn {
+    padding: 0.55rem 0.4rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: background var(--transition-normal), color var(--transition-normal), border-color var(--transition-normal);
+    white-space: nowrap;
+    text-align: center;
+}
+
+.tab-btn:hover { color: var(--text); }
+
+/* Selecionado: preenchido + outline (sem traço/underline) */
+.tab-btn.active {
+    background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+    border-color: var(--primary);
+    color: var(--primary);
+    font-weight: var(--font-weight-semibold);
+    outline: 2px solid var(--primary);
+    outline-offset: -1px;
+}
+
+/* Conteúdo das abas */
+.tab-content {
+    display: none;
+    animation: fadeIn 0.3s ease;
+    min-height: 300px;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 480px) {
+    .tab-content {
+        min-height: 200px;
+    }
+}
+
+/* Transição suave entre abas */
+@media (prefers-reduced-motion: no-preference) {
+    .tab-content {
+        transition: opacity 0.3s ease;
+    }
+}
+
+/* Modo dark (futuro) */
+
+/* Lixeira */
+.lixeira-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+    padding: .55rem .7rem;
+    margin-bottom: .4rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+.lixeira-info { min-width: 0; flex: 1 1 auto; }
+.lixeira-linha1 { display: flex; align-items: baseline; gap: .5rem; min-width: 0; }
+.lixeira-desc { white-space: normal; overflow-wrap: anywhere; font-size: .85rem; }
+.lixeira-valor.receita { color: var(--receita-text); }
+.lixeira-valor.despesa { color: var(--despesa-text); }
+.lixeira-linha2 { font-size: .72rem; color: var(--text-muted); margin-top: .15rem; }
+.lixeira-acoes { display: flex; gap: .35rem; flex: none; }
+
+.lixeira-linha3 { font-size: .68rem; color: var(--text-muted); opacity: .8; margin-top: .05rem; }
+/* Mobile: texto menor (o "* { font-size }" global inflava os spans) e o botão
+   Restaurar vira só o ↩ */
+@media (max-width: 480px) {
+    .lixeira-item { padding: .4rem .5rem; gap: .4rem; }
+    .lixeira-valor, .lixeira-desc { font-size: .74rem; }
+    .lixeira-linha2 { font-size: .62rem; }
+    .lixeira-linha3 { font-size: .58rem; }
+    .lixeira-acoes { gap: .25rem; }
+    .lixeira-acoes .mini-btn { font-size: .74rem; padding: .2rem .45rem; min-width: 0; }
+    #lixeira .menu-hint { font-size: .68rem; }
+}
+
+/* Nada da lixeira pode alargar a página: tudo encolhe (descrição longa vira "…") */
+#lixeira, #lixeira .proximas-container, #lixeiraLista { min-width: 0; max-width: 100%; }
+.lixeira-item { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.lixeira-info { overflow: hidden; }
+.lixeira-linha1 > * { min-width: 0; }
+.lixeira-valor { flex: none; white-space: nowrap; }
+.lixeira-desc { flex: 0 1 auto; min-width: 0; }

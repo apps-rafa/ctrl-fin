@@ -1,0 +1,525 @@
+/**
+ * LAYOUT PRINCIPAL
+ * Container, header, main, footer
+ */
+
+/* Container principal */
+.container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    /* 100vh no celular mede contra a MENOR altura possível de viewport (com
+       a barra de endereço/toolbar do navegador visível); ela costuma
+       recolher ao rolar, sobrando uma faixa preta (fundo da página, fora
+       do .container) embaixo do rodapé. 100dvh acompanha a altura REAL
+       — navegadores sem suporte ignoram a linha e ficam só com o 100vh
+       de cima. */
+    min-height: 100dvh;
+    /* Mais estreito que antes (1024px): em telas largas sobrava espaço
+       vazio nos cards de Balanço/Gasto diário, que só têm um número e
+       um rótulo curtos — largura menor deixa esses boxes mais cheios. */
+    max-width: 837px;
+    margin: 0 auto;
+    background: white;
+    box-shadow: var(--shadow-lg);
+}
+
+/* Topo fixo: header + barra de mês grudam no topo ao rolar */
+.topo {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    /* main.main tem a própria barra de rolagem (overflow-y:auto — ver
+       abaixo) e essa barra consome uns 15-17px de largura SÓ dela, num
+       navegador com scrollbar clássica (Windows/Linux). O .topo nunca
+       rola, então sem isto sua borda direita (header/barra de mês) ficava
+       sempre mais pra fora que o conteúdo abaixo, que é encolhido por
+       essa barra. overflow-y:hidden é só pra "scrollbar-gutter" valer
+       (não se aplica a quem não é container de scroll) — nunca corta nada
+       aqui, porque o header/barra de mês não crescem verticalmente. */
+    overflow-y: hidden;
+}
+/* Só reserva a faixa da barra de rolagem quando o main abaixo realmente
+   tem uma pra mostrar (ver configurarGutterScroll em js/main.js) — fixo
+   sempre deixava uma faixa vazia sobrando à direita em qualquer tela
+   curta o bastante pra não rolar (a maioria). */
+html.tem-scroll-conteudo .topo {
+    scrollbar-gutter: stable;
+}
+
+header.header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    /* Padding horizontal precisa ser --pad-main (não --spacing-xl fixo):
+       em telas ≥1024px --pad-main sobe pra 2.5rem (ver responsive.css) e o
+       header, preso no valor fixo de 2rem, ficava com a borda direita
+       ("Sair") saindo mais pra fora que o resto do conteúdo abaixo. */
+    padding: var(--spacing-lg) var(--pad-main);
+    border-bottom: 4px solid var(--primary-dark);
+}
+
+/* Barra de mês — largura inteira, entre o header e os cards. Padding
+   horizontal igual ao do header/main (--pad-main), pra alinhar a tira de
+   meses com o título e o "Sair" em cima, e os cards do dashboard embaixo. */
+.month-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--pad-main);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+/* Calendário: tudo numa linha só — setas, meses, setas, ano */
+.cal-nav {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.meses-lista {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    overflow: hidden;
+    /* Não cresce (flex-grow:0): fica do tamanho exato do conteúdo quando há
+       espaço de sobra, senão a seta direita fica longe do último mês. Ainda
+       encolhe (flex-shrink:1) quando aperta — é isso que dispara a medição
+       de scrollWidth x clientWidth em atualizarCalendarioNav(). */
+    flex: 0 1 auto;
+}
+.mes-btn {
+    position: relative;
+    flex: none;
+    background: none;
+    border: none;
+    /* padding-top igual ao padding-bottom (em vez de maior, só pra sobrar
+       espaço pra bolinha) — um "margin-top" negativo pra subir o texto de
+       volta ao centro funcionava, mas empurrava a bolinha pra fora da
+       caixa, e "overflow-x:hidden" no container (precisa pra medir largura)
+       faz o overflow-y virar "auto" sozinho (regra do spec de overflow) e
+       cortava ela. Com padding simétrico a caixa já nasce centralizada com
+       as setas, sem precisar empurrar nada pra fora dela. */
+    padding: .5rem .35rem;
+    border-radius: var(--radius);
+    color: var(--text);
+    opacity: .45;
+    font-size: .7rem;
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+    cursor: pointer;
+}
+.mes-btn:hover { opacity: .75; background: var(--surface-2); }
+/* Rótulo numérico ("9" em vez de "SET"): usado só quando nem o tricode
+   cabe mais — cada mês precisa de bem menos largura horizontal. */
+.mes-btn.numerico { padding-left: .2rem; padding-right: .2rem; }
+.mes-btn.selecionado { opacity: 1; }
+.mes-btn.hoje { text-decoration: underline; text-underline-offset: 2px; }
+
+/* Bolinha de indicação (lançamento no mês), em cima do texto: preenchida =
+   já aconteceu; oca (tipo "○") = só tem pendente/futuro. */
+.mes-btn .mes-dot {
+    position: absolute;
+    top: .12rem;
+    left: 50%;
+    translate: -50% 0; /* propriedade "translate" (não "transform"): a regra global de hover zera transform e o elemento pulava */
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.mes-btn .mes-dot.contorno {
+    background: transparent;
+    border: 1px solid currentColor;
+    width: 5px;
+    height: 5px;
+}
+
+/* Ano: à direita dos meses, na mesma linha — fixo no vigente, sem setas */
+.ano-atual {
+    flex: none;
+    font-size: .68rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--text-muted);
+    margin-left: .1rem;
+    padding-left: .3rem;
+    border-left: 1px solid var(--border);
+}
+
+/* Setas laterais — mesmo desenho e o mesmo glifo (▲) das setinhas de
+   reordenar em Configurações (.btn-mini-seta): aqui só giram pro lado via
+   transform, então ficam com o traço idêntico, sem depender de um
+   caractere "‹ ›" que pode renderizar mais fino/fora de proporção. */
+.seta-lateral {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    cursor: pointer;
+}
+.seta-lateral.seta-esq { transform: rotate(-90deg); }
+.seta-lateral.seta-dir { transform: rotate(90deg); }
+.seta-lateral.btn-home { display: inline-flex; align-items: center; justify-content: center; }
+/* Setas ◀ ▶ um pouco menores; a casinha (início) um pouco maior */
+.seta-lateral.seta-esq, .seta-lateral.seta-dir { min-width: 17px; width: 17px; height: 17px; font-size: 9px; }
+.seta-lateral.btn-home { min-width: 24px; width: 24px; height: 24px; }
+/* animations.css zera qualquer transform em :hover/:active/:focus (regra
+   global, !important, pra evitar "pulos" de outros botões) — sem essas
+   linhas aqui (mais específicas, então vencem mesmo com !important dos
+   dois lados), a seta desgirava e parecia trocar de direção ao passar
+   o mouse. */
+.seta-lateral.seta-esq:hover, .seta-lateral.seta-esq:active, .seta-lateral.seta-esq:focus {
+    transform: rotate(-90deg) !important;
+}
+.seta-lateral.seta-dir:hover, .seta-lateral.seta-dir:active, .seta-lateral.seta-dir:focus {
+    transform: rotate(90deg) !important;
+}
+/* Só opacidade — discreta em repouso, destaca no hover. */
+.seta-lateral { opacity: .55; }
+.seta-lateral:hover:not(:disabled) { opacity: 1; }
+.seta-lateral:disabled { opacity: .25; cursor: default; }
+.seta-lateral[hidden] { display: none; }
+/* Casinha (início): na cor do olho e da engrenagem, sem o apagado das setas */
+.seta-lateral.btn-home { color: var(--text); opacity: 1; }
+
+/* Tema + Configurações alinhados com a 3ª coluna do dashboard (Balanço /
+   Gasto diário / Próximos, 150px) — mesma largura, começando na mesma
+   borda esquerda. Só faz sentido acima de 480px: abaixo disso o
+   dashboard já não tem uma 3ª coluna de 150px (vira grade 2x2). */
+.month-bar-acoes {
+    flex: 0 0 auto;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+.month-bar-acoes { height: 1.9rem; }
+@media (min-width: 481px) {
+    /* min-width (não width fixo): 150px é o mínimo pra alinhar com a 3ª
+       coluna do dashboard, mas cresce se o conteúdo pedir mais (ex.: label
+       "Configurações" cheio numa tela larga) — largura fixa fazia esse
+       texto transbordar a caixa e desalinhar com "Sair"/dashboard. */
+    .month-bar-acoes { min-width: 150px; }
+}
+/* Mesma altura e mesmo arredondamento nos dois botões — cada um tinha o
+   seu próprio (tema: --radius-xs; config: --radius via #btnConfig no
+   theme.css) e a altura variava com o tamanho do conteúdo (ícone maior
+   no config) em vez de ficar travada. */
+.month-bar .month-btn--tema,
+.month-bar .month-btn--config {
+    height: 100%;
+    box-sizing: border-box;
+    border-radius: var(--radius-xs);
+}
+.month-bar .month-btn--tema {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .85rem;
+    line-height: 1;
+    padding: 0 0.55rem;
+}
+.month-bar .month-btn--config {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .25rem;
+    white-space: nowrap;
+    font-size: 0.6rem;
+    padding: 0 0.55rem;
+}
+@media (min-width: 481px) {
+    .month-bar .month-btn--config { flex: 1 1 auto; }
+}
+/* Impede que o "* { font-size }" do mobile aumente este texto filho */
+.month-bar .month-btn--config .cfg-label { font-size: inherit; }
+/* Engrenagem (SVG, na cor do texto) um pouco maior que o texto do botão */
+.month-bar .month-btn--config .cfg-ico {
+    display: inline-flex;
+    align-items: center;
+    font-size: 1.05rem;
+    line-height: 1;
+}
+.month-bar .month-btn--config .cfg-ico svg { display: block; }
+/* 3 níveis: "Configurações" -> "Config." -> só a engrenagem. Prioridade é
+   do calendário (a barra de mês é o que importa nessa linha) — por padrão
+   já entra em "Config." (curto); só usa o texto cheio "Configurações" numa
+   tela bem larga, onde claramente sobra espaço (a caixa cresce pra
+   acomodar — ver min-width acima — em vez de transbordar como antes). */
+.month-btn--config .cfg-label-full { display: none; }
+.month-btn--config .cfg-label-curto { display: inline; }
+@media (min-width: 700px) {
+    .month-btn--config .cfg-label-full { display: inline; }
+    .month-btn--config .cfg-label-curto { display: none; }
+}
+@media (max-width: 460px) {
+    .month-bar .month-btn--config { font-size: 0.55rem; gap: 0.2rem; }
+}
+@media (max-width: 400px) {
+    /* "Config." some, fica só a engrenagem */
+    .month-btn--config .cfg-label-full,
+    .month-btn--config .cfg-label-curto { display: none; }
+    .month-bar .month-btn--config { gap: 0; padding: 0.3rem 0.5rem; }
+}
+.month-bar .month-btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+}
+.month-bar .month-btn:hover { background: var(--surface-3); }
+
+/* Estado "ligado" do toggle Configurações */
+.month-bar .month-btn--config.active,
+.month-bar .month-btn--config[aria-pressed="true"] {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: var(--spacing-md);
+}
+
+.header-content h1 {
+    display: flex;
+    align-items: baseline;
+    /* O glifo do emoji tem bastante espaço em branco embutido à direita —
+       gap:0 (ou até negativo) é o que rende visualmente colado ao texto. */
+    gap: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: 0;
+    white-space: nowrap;
+}
+.header-content h1 .app-emoji { margin-right: -0.15em; }
+.header-content h1 .app-titulo-media,
+.header-content h1 .app-titulo-curto { display: none; }
+
+/* Título encolhe em 3 níveis pra sempre caber numa linha só (ver spans
+   montados no HTML): texto cheio -> "Ctrl Financeiro" -> "Ctrl Fin". */
+@media (max-width: 700px) {
+    .header-content h1 .app-titulo-full { display: none; }
+    .header-content h1 .app-titulo-media { display: inline; }
+}
+@media (max-width: 560px) {
+    .header-content h1 .app-titulo-media { display: none; }
+    .header-content h1 .app-titulo-curto { display: inline; }
+}
+/* Último nível: só o emoji, sem texto nenhum — o e-mail logado tem
+   prioridade sobre o nome do app quando o espaço aperta de vez. */
+@media (max-width: 380px) {
+    .header-content h1 .app-titulo-curto { display: none; }
+}
+
+.header-info {
+    display: flex;
+    flex: 0 0 auto;
+    gap: var(--spacing-md);
+    align-items: center;
+}
+
+/* Badge/botões da direita encolhem em 2 níveis, junto com o título, pra
+   nunca quebrar a linha do header (spans montados no HTML). */
+.header-info .modo-teste-curto,
+.header-info .apagar-curto { display: none; }
+@media (max-width: 700px) {
+    .header-info .modo-teste-full { display: none; }
+    .header-info .modo-teste-curto { display: inline; }
+    .header-info .apagar-full { display: none; }
+    .header-info .apagar-curto { display: inline; }
+    #btnLogout .sair-texto { display: none; }
+}
+@media (max-width: 560px) {
+    .header-info .modo-teste-curto { display: none; }
+    .header-info .apagar-curto { display: none; }
+}
+
+/* Seletor de mês */
+
+.month-btn {
+    background: rgba(255, 255, 255, 0.3);
+    border: none;
+    color: white;
+    padding: 0.4rem 0.8rem;
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    font-weight: var(--font-weight-bold);
+    transition: all var(--transition-normal);
+    font-size: var(--font-size-sm);
+}
+
+.month-btn:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.month-btn:active {
+}
+
+/* Main */
+:root { --pad-main: var(--spacing-xl); }
+main.main {
+    flex: 1;
+    padding: var(--pad-main);
+    overflow-y: auto;
+}
+html.tem-scroll-conteudo main.main {
+    scrollbar-gutter: stable;
+}
+
+/* Faixa de conteúdo abaixo do dashboard (100% da largura): a busca universal
+   fica no topo dela e a aba aberta logo abaixo — nunca dentro do dashboard. */
+.area-conteudo {
+    background: var(--surface);
+    color: var(--text);
+    margin-left: calc(-1 * var(--pad-main));
+    margin-right: calc(-1 * var(--pad-main));
+    /* Topo (até a busca) com o mesmo espaço que separa os botões
+       Lançamento/Próximos/lixeira da linha acima — igual ao margin-bottom
+       de .tabs (tabs.css), não o --spacing-lg de antes, que deixava mais
+       longe da linha do que os botões ficam por cima dela. */
+    padding: var(--spacing-md) var(--pad-main) var(--spacing-xl);
+    border-top: 1px solid var(--border);
+}
+.area-conteudo:has(.tab-content.active) { min-height: 60vh; }
+.tab-content.active { color: var(--text); }
+/* Receitas/Despesas tingem a faixa inteira (antes tingiam só a aba) */
+.area-conteudo:has(#entradas.active) { background: var(--receita-bg); }
+.area-conteudo:has(#saidas.active)   { background: var(--despesa-bg); }
+
+/* Footer */
+footer.footer {
+    background: var(--dark);
+    color: white;
+    text-align: center;
+    padding: var(--spacing-md);
+    margin-top: auto;
+    font-size: var(--font-size-sm);
+}
+
+/* Containers de conteúdo */
+.transacoes-container,
+.proximas-container,
+.form-transacao {
+    margin-bottom: var(--spacing-xl);
+}
+
+.transacoes-container h2,
+.proximas-container h2 {
+    margin-bottom: var(--spacing-lg);
+    color: var(--dark);
+    font-size: var(--font-size-xl);
+}
+
+/* Scrollbar mobile */
+main.main {
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Grid para layouts multi-coluna */
+.grid {
+    display: grid;
+    gap: var(--spacing-lg);
+}
+
+/* Flex utilitários */
+.flex {
+    display: flex;
+}
+
+/* Espaçamento utilitário */
+.mt {
+    margin-top: var(--spacing-md);
+}
+
+.p {
+    padding: var(--spacing-md);
+}
+
+/* Swipe de mês: o painel que sai pelo lado não gera rolagem horizontal */
+main.main { overflow-x: hidden; }
+/* "clip" corta igual, mas sem virar container de rolagem: com hidden/auto
+   o main (que nunca rola de fato: cresce com o conteúdo e quem rola é a
+   página) prendia os menus sticky (ex.: sub-abas da Configuração), que
+   grudavam nele e não no topo da tela. Navegador sem "clip" fica no hidden. */
+@supports (overflow-x: clip) {
+    main.main { overflow-x: clip; overflow-y: visible; }
+}
+
+/* Barras fixas das páginas (sticky): ao rolar, a barra de cima de cada
+   página gruda logo abaixo do topo fixo (--altura-topo, medido em
+   js/main.js) em vez de sumir — sub-abas da Configuração, filtro de
+   Despesas/Receitas, ações de Recorrências, título de Próximos e de
+   Recentes e título +
+   busca da Documentação. Fundo opaco, igual ao que está atrás (o degradê
+   da página, também fixo — ver html/body em css/theme.css —, ou o
+   verde/vermelho da área de Receitas/Despesas), pra o conteúdo que passa
+   por baixo não aparecer e sem faixa de outra cor; o padding vertical é compensado no
+   margin-top pra não mudar a posição parada. Seletores com
+   id/pai pra vencer as margens próprias de cada barra. */
+main.main .menus-gerenciamento .subtabs,
+main.main #entradas .modo-lista-linha,
+main.main #saidas .modo-lista-linha,
+main.main #recorrencias > .rec-acoes-topo,
+main.main #proximas .pagina-topo,
+main.main #limites .pagina-topo,
+main.main #resultadoBusca > .recentes-topo,
+main.main #docs .docs-fixo {
+    position: sticky;
+    top: var(--altura-topo, 0px);
+    z-index: 20;
+    background: var(--bg-gradient) fixed;
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+    margin-top: -0.4rem;
+}
+main.main #entradas .modo-lista-linha { background: var(--receita-bg); }
+main.main #saidas .modo-lista-linha   { background: var(--despesa-bg); }
+/* Recentes: fundo --surface (o da área da busca, css/theme.css) e de ponta
+   a ponta da área, cobrindo o recuo lateral (--pad-main) — a zebra da lista
+   também vai até a borda (css/transactions.css), e sem isto ela aparecia
+   recortada dos lados da barra ao rolar por baixo. O conteúdo fica no lugar. */
+main.main #resultadoBusca > .recentes-topo {
+    background: var(--surface);
+    margin-left: calc(-1 * var(--pad-main));
+    margin-right: calc(-1 * var(--pad-main));
+    padding-left: var(--pad-main);
+    padding-right: var(--pad-main);
+}
+
+/* Configurações: sem altura mínima forçada (criava barra de rolagem sem conteúdo) */
+.area-conteudo:has(#menus.active) { min-height: 0; }
+
+/* Tela de carregamento (#carregandoApp): cobre o app enquanto ele monta; some com fade (ver js/utils.js) */
+.carregando-app {
+    position: fixed; inset: 0; z-index: 9990; /* abaixo da tela de login (9999) */
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg-gradient, var(--bg));
+    transition: opacity .3s ease;
+}
+.carregando-app[hidden] { display: none; }
+.carregando-app.saindo { opacity: 0; pointer-events: none; }
+.carregando-app .ca-caixa { width: min(320px, 80vw); display: flex; flex-direction: column; align-items: center; gap: .7rem; }
+.carregando-app .ca-logo { font-size: 1.3rem; font-weight: 700; color: var(--text); }
+.carregando-app .ca-trilho { width: 100%; height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.carregando-app .ca-barra { height: 100%; width: var(--ca-progresso, 0%); border-radius: 999px; background: var(--primary); } /* a animação é feita no JS: o CSS global do app desliga transições de largura */
+.carregando-app .ca-pct { font-size: .8rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }

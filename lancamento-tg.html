@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Lançamento</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+    <meta name="theme-color" content="#0F1420">
+<!-- Mini app do Telegram: o MESMO formulário de lançamento do app (mesmo CSS e
+     mesma estrutura), pré-preenchido pelo bot. Sem login: ao tocar em
+     salvar os dados voltam ao bot (Telegram.WebApp.sendData) e ele grava no
+     nome de quem já está vinculado ao chat. -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/animations.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/tabs.css">
+<link rel="stylesheet" href="css/forms.css">
+<link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/theme.css">
+<style>
+  body { margin: 0; padding: 12px; min-height: 100vh; }
+  #adicionar { display: block !important; }
+  .erro-form { color: #f87171; font-size: .85rem; min-height: 1.1em; margin: 0 0 .4rem; }
+</style>
+</head>
+<body>
+<section id="adicionar" class="tab-content active">
+  <form id="formTransacao" class="form-transacao" autocomplete="off" novalidate>
+    <div class="form-header">
+      <div class="tipo-selector">
+        <button type="button" class="tipo-btn active" data-tipo="saidas">
+          <svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--despesa-text)" d="M12 4l8 8h-5v8h-6v-8H4z"/></svg><span class="tipo-label">Despesa</span>
+        </button>
+        <button type="button" class="tipo-btn" data-tipo="entradas">
+          <svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--receita-text)" d="M12 20l-8-8h5V4h6v8h5z"/></svg><span class="tipo-label">Receita</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="form-row" id="linhaPrincipal">
+      <div id="dataValorBloco">
+        <div class="form-group" id="dataGroup">
+          <label for="data">Data</label>
+          <input type="text" id="data" inputmode="numeric" placeholder="dd/mm" maxlength="5" autocomplete="off" title="Deixe em branco se ainda não sabe a data (vale só o mês de referência)">
+        </div>
+          <div class="form-group campo-mini" id="competenciaGroup">
+            <label for="competencia" title="Mês de referência"><span class="lbl-comp-longo">Mês de referência</span><span class="lbl-comp-medio">Mês ref.</span><span class="lbl-comp-curto">Ref.</span></label>
+            <select id="competencia">
+              <option value="01">Jan</option><option value="02">Fev</option>
+              <option value="03">Mar</option><option value="04">Abr</option>
+              <option value="05">Mai</option><option value="06">Jun</option>
+              <option value="07">Jul</option><option value="08">Ago</option>
+              <option value="09">Set</option><option value="10">Out</option>
+              <option value="11">Nov</option><option value="12">Dez</option>
+            </select>
+          </div>
+        <div id="valorTotalWrap">
+          <div class="form-group" id="valorGroup">
+            <label for="valor">Valor</label>
+            <input type="text" id="valor" inputmode="decimal" autocomplete="off" placeholder="0,00">
+          </div>
+          <div class="form-group" id="valorTotalGroup" hidden>
+            <label for="valorTotal">Total</label>
+            <input type="text" id="valorTotal" class="campo-travado" readonly tabindex="-1">
+          </div>
+        </div>
+      </div>
+      <div id="metodoBloco">
+        <div class="form-group" id="metodoGroup">
+          <label for="metodo">Forma de pagamento</label>
+          <div class="campo-com-add">
+            <select id="metodo"></select>
+            <button type="button" id="btnNovoMetodo" class="btn-mini-add" title="Nova forma de pagamento">+</button>
+          </div>
+        </div>
+        <div class="form-group campo-mini" id="parceleGroup" hidden>
+          <label for="parcelas">Parcelas</label>
+          <div class="campo-com-stepper">
+            <input type="text" id="parcelas" inputmode="numeric" maxlength="7" value="à vista" autocomplete="off">
+            <div class="stepper-v">
+              <button type="button" class="btn-icon btn-mini-seta" data-stepper="parcelas" data-dir="1" tabindex="-1" title="Aumentar">▲</button>
+              <button type="button" class="btn-icon btn-mini-seta" data-stepper="parcelas" data-dir="-1" tabindex="-1" title="Diminuir">▼</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row" id="linhaCampos">
+      <!-- Racha/Reembolso/Estorno: a Categoria fica com metade e "Abate de" ocupa a outra metade (como no app) -->
+      <div class="form-group categoria-par" id="categoriaPar">
+        <div class="categoria-par-item">
+          <label for="categoria">Categoria</label>
+          <div class="campo-com-add">
+            <select id="categoria"></select>
+            <button type="button" id="btnNovaCategoria" class="btn-mini-add" title="Nova categoria">+</button>
+          </div>
+        </div>
+        <div class="categoria-par-item" id="abateGroup" hidden>
+          <label for="categoriaAbatida">Abate de</label>
+          <select id="categoriaAbatida" title="Despesa cujo gasto este valor desconta (limite mensal)"></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="descricao">Descrição</label>
+        <input type="text" id="descricao" placeholder="Ex: Mercado, Aluguel">
+      </div>
+    </div>
+
+    <div class="fora-limite-grupo" id="foraLimiteGroup">
+      <label class="fora-limite-check"><input type="checkbox" id="foraDoLimite"> Não conta no limite</label>
+      <small class="fora-limite-dica">gasto pontual (obra, conserto): segue no balanço, mas não gasta o limite da categoria</small>
+    </div>
+
+    <div id="erro" class="erro-form"></div>
+    <div class="form-actions">
+      <button type="submit" class="btn-submit">Criar lançamento</button>
+    </div>
+  </form>
+</section>
+
+<script>
+(function () {
+  // Fora do Telegram o objeto existe, mas com platform 'unknown'.
+  const tgObj = window.Telegram && window.Telegram.WebApp;
+  const tg = tgObj && tgObj.platform && tgObj.platform !== 'unknown' ? tgObj : null;
+  const q = new URLSearchParams(location.search);
+  const $ = id => document.getElementById(id);
+  const lista = k => { try { return JSON.parse(q.get(k) || '[]'); } catch (_) { return []; } };
+  const CAT_ESTORNO = 'Estorno';
+  // O botão diz o que vai acontecer: lançamento já feito (id "t123" do /ultimos, "t123m45" do ✏️ Corrigir) = salvar;
+  // ocorrência de recorrência "a confirmar" (o=1) = confirmar; rascunho = criar
+  const jaLancado = /^t\d+(m\d+)?$/.test(q.get('id') || '');
+  const editando = jaLancado || q.get('o') === '1';
+  document.querySelector('.btn-submit').textContent = jaLancado ? 'Salvar lançamento' : editando ? 'Confirmar lançamento' : 'Criar lançamento';
+
+  // Listas vindas do bot (+ o que for criado aqui no "+" e o bot cadastra ao lançar)
+  const cats = { entradas: lista('cr'), saidas: lista('cd') };
+  const metodos = lista('mt').map(m => ({ rotulo: m[0], kind: m[1], fech: m[2] || null })); // rótulo, tipo, dia de fechamento
+  const novasCats = [];   // {nome, descricao, tipo}
+  const novosMetodos = []; // {kind, banco, venc, fech, melhor, rotulo}
+
+  let tipo = q.get('tipo') === 'entradas' ? 'entradas' : 'saidas';
+  const anoBase = (q.get('d') || '').slice(0, 4) || String(new Date().getFullYear());
+
+  const fmt = n => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const numero = s => parseFloat(String(s).replace(/\./g, '').replace(',', '.')) || 0;
+  const parcelasTexto = n => (n > 1 ? `${n}x` : 'à vista');
+  const parcelasNumero = () => Math.max(1, parseInt($('parcelas').value, 10) || 1);
+  const metodoAtual = () => metodos.find(m => m.rotulo === $('metodo').value) || null;
+  const ehCredito = () => tipo === 'saidas' && !!metodoAtual() && metodoAtual().kind === 'Crédito';
+  // Despesa > categoria "Estorno": só cartão de crédito, tem mês da fatura mas não parcelas
+  const ehEstorno = () => tipo === 'saidas' && $('categoria').value === CAT_ESTORNO;
+
+  /** Mesma regra do app (competenciaDe): a compra no/depois do dia de fechamento cai no mês seguinte. */
+  function competenciaMes(dia, mes, fech) {
+    let m = mes;
+    if (fech && dia >= fech) m = mes === 12 ? 1 : mes + 1;
+    return String(m).padStart(2, '0');
+  }
+
+  function preencherCategorias(preferida) {
+    const atual = preferida || $('categoria').value;
+    const l = tipo === 'entradas' ? cats.entradas.filter(c => c !== CAT_ESTORNO) : cats[tipo];
+    $('categoria').innerHTML = '<option value="">Selecione...</option>' + l.map(c => `<option>${c}</option>`).join('');
+    if (l.includes(atual)) $('categoria').value = atual;
+  }
+
+  /** Despesa: qualquer forma (obrigatória). Receita: forma opcional; só "Estorno" aceita crédito. */
+  function preencherMetodos(preferido) {
+    const sel = $('metodo');
+    const atual = preferido !== undefined ? preferido : sel.value;
+    const receita = tipo === 'entradas';
+    const estorno = ehEstorno();
+    // Receita tem forma de pagamento como a despesa, mas só PIX (os cartões de crédito aparecem desabilitados)
+    sel.innerHTML = '<option value="">Selecione...</option>' + metodos.map(m => {
+      const bloq = (estorno && m.kind !== 'Crédito') || (receita && m.kind === 'Crédito');
+      return `<option value="${m.rotulo}"${bloq ? ' disabled' : ''}>${m.rotulo}</option>`;
+    }).join('');
+    const op = [...sel.options].find(o => o.value === atual);
+    sel.value = op && !op.disabled ? atual : '';
+    if (receita && !sel.value && !editando) { const pix = metodos.find(m => m.kind === 'PIX' || m.kind === 'PIX/Débito'); if (pix) sel.value = pix.rotulo; }
+  }
+
+  function recalcularCompetencia() {
+    const c = $('competencia');
+    if (c.dataset.editado) return;
+    const m = /^(\d{2})\/(\d{2})$/.exec($('data').value);
+    if (!m) return;
+    const mt = metodoAtual();
+    c.value = competenciaMes(+m[1], +m[2], mt && mt.kind === 'Crédito' ? mt.fech : null);
+  }
+
+  function atualizarCampoParcelas() {
+    const cred = ehCredito();
+    // Todo lançamento tem o "Mês" (no crédito, o da fatura; nos outros, o da data): na receita fica
+    // ao lado do Valor, na despesa ao lado da forma de pagamento
+    $('competenciaGroup').hidden = false;
+    const parc = cred && !ehEstorno();
+    $('parceleGroup').hidden = !parc;
+    if (!parc) $('parcelas').value = parcelasTexto(1);
+    const n = parcelasNumero();
+    if (document.activeElement !== $('parcelas')) $('parcelas').value = parcelasTexto(n);
+    $('valorTotalGroup').hidden = !(parc && n > 1);
+    $('valorTotal').value = fmt(numero($('valor').value) * n);
+    recalcularCompetencia();
+  }
+
+  /** "Abate de" (Racha/Reembolso/Estorno: as categorias de despesa) e "Não conta no limite" (só despesa), como no app. */
+  const podeAbater = () => {
+    const n = ($('categoria').value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    return tipo === 'saidas' ? n === 'estorno' : n === 'racha' || n === 'reembolso';
+  };
+  function atualizarCamposLimite(abate) {
+    const mostra = podeAbater();
+    const sel = $('categoriaAbatida');
+    const atual = abate !== undefined ? (abate || '') : sel.value;
+    const nomes = cats.saidas.filter(c => c !== CAT_ESTORNO);
+    if (atual && !nomes.includes(atual)) nomes.push(atual);
+    sel.innerHTML = '<option value="">Nenhuma</option>' + nomes.map(c => `<option>${c}</option>`).join('');
+    sel.value = mostra ? atual : '';
+    $('abateGroup').hidden = !mostra;
+    $('categoriaPar').classList.toggle('com-abate', mostra);
+    const fora = tipo === 'saidas' && !ehEstorno();
+    $('foraLimiteGroup').hidden = !fora;
+    if (!fora) $('foraDoLimite').checked = false;
+  }
+
+  function atualizarTipo() {
+    document.querySelectorAll('.tipo-btn').forEach(b => b.classList.toggle('active', b.dataset.tipo === tipo));
+    preencherCategorias();
+    preencherMetodos();
+    atualizarCampoParcelas();
+    atualizarCamposLimite();
+  }
+
+  // ---- valores iniciais vindos do bot (o bot manda o TOTAL; o campo Valor é o de CADA parcela)
+  const d0 = q.get('d') || '';
+  $('data').value = q.get('di') === '1' ? '' : (/^\d{4}-\d{2}-\d{2}$/.test(d0) ? `${d0.slice(8, 10)}/${d0.slice(5, 7)}` : '');
+  const pIni = Math.max(1, Number(q.get('p')) || 1);
+  const vIni = Number(q.get('v')) || 0;
+  $('valor').value = vIni ? (vIni / pIni).toFixed(2).replace('.', ',') : '';
+  $('descricao').value = q.get('desc') || '';
+  $('parcelas').value = parcelasTexto(pIni);
+  preencherCategorias(q.get('c') || '');
+  preencherMetodos(q.get('m') || '');
+  document.querySelectorAll('.tipo-btn').forEach(b => b.classList.toggle('active', b.dataset.tipo === tipo));
+  atualizarCampoParcelas();
+  $('foraDoLimite').checked = q.get('fl') === '1';
+  atualizarCamposLimite(q.get('ab') || '');
+  if (q.get('comp')) { $('competencia').value = q.get('comp'); $('competencia').dataset.editado = '1'; }
+
+  // ---- interações
+  document.querySelectorAll('.tipo-btn').forEach(b => b.addEventListener('click', () => { tipo = b.dataset.tipo; atualizarTipo(); }));
+  $('categoria').addEventListener('change', () => { preencherMetodos(); atualizarCampoParcelas(); atualizarCamposLimite(); });
+  $('metodo').addEventListener('change', () => { delete $('competencia').dataset.editado; atualizarCampoParcelas(); });
+  $('competencia').addEventListener('change', () => { $('competencia').dataset.editado = '1'; });
+  $('data').addEventListener('input', e => {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 4);
+    if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2);
+    e.target.value = v;
+    delete $('competencia').dataset.editado;
+    recalcularCompetencia();
+  });
+  $('valor').addEventListener('input', () => { $('valorTotal').value = fmt(numero($('valor').value) * parcelasNumero()); });
+  $('parcelas').addEventListener('focus', () => { $('parcelas').value = parcelasNumero() > 1 ? String(parcelasNumero()) : ''; });
+  $('parcelas').addEventListener('input', () => { $('parcelas').value = $('parcelas').value.replace(/\D/g, '').slice(0, 2); $('valorTotal').value = fmt(numero($('valor').value) * parcelasNumero()); $('valorTotalGroup').hidden = !(ehCredito() && parcelasNumero() > 1); });
+  $('parcelas').addEventListener('blur', atualizarCampoParcelas);
+  document.querySelectorAll('[data-stepper="parcelas"]').forEach(b => b.addEventListener('click', () => {
+    $('parcelas').value = Math.min(48, Math.max(1, parcelasNumero() + Number(b.dataset.dir)));
+    atualizarCampoParcelas();
+  }));
+
+  // ---- diálogos "+" (mesmos campos e classes do app; o bot cadastra ao lançar)
+  function dialogo({ titulo, corpoHTML, aoAdicionar }) {
+    const ov = document.createElement('div');
+    ov.className = 'dialogo-overlay';
+    ov.innerHTML = `<div class="dialogo"><h3>${titulo}</h3><div class="dialogo-corpo">${corpoHTML}</div><div class="dialogo-acoes"></div></div>`;
+    const fechar = () => ov.remove();
+    const acoes = ov.querySelector('.dialogo-acoes');
+    const bC = document.createElement('button'); bC.type = 'button'; bC.className = 'btn-cancelar'; bC.textContent = 'Cancelar'; bC.onclick = fechar;
+    const bA = document.createElement('button'); bA.type = 'button'; bA.className = 'btn-add'; bA.textContent = 'Adicionar';
+    bA.onclick = () => { if (aoAdicionar(ov) !== true) fechar(); };
+    acoes.append(bC, bA);
+    ov.addEventListener('click', e => { if (e.target === ov) fechar(); });
+    document.body.appendChild(ov);
+    const primeiro = ov.querySelector('input, select'); if (primeiro) primeiro.focus();
+    return ov;
+  }
+  const aviso = t => { $('erro').textContent = t; };
+
+  $('btnNovaCategoria').addEventListener('click', () => {
+    const rotulo = tipo === 'entradas' ? 'receita' : 'despesa';
+    dialogo({
+      titulo: `Nova categoria de ${rotulo}`,
+      corpoHTML: `<div class="campo"><label for="dlgCatNome">Nome</label><input type="text" id="dlgCatNome" placeholder="Ex: Mercado" autocomplete="off"></div>
+        <div class="campo"><label for="dlgCatDesc">Descrição <span class="opt">(opcional)</span></label><input type="text" id="dlgCatDesc" autocomplete="off"></div>`,
+      aoAdicionar: ov => {
+        const nome = ov.querySelector('#dlgCatNome').value.trim();
+        if (!nome) { aviso('Informe o nome'); return true; }
+        if (!cats[tipo].some(c => c.toLowerCase() === nome.toLowerCase())) {
+          cats[tipo].push(nome);
+          cats[tipo].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+          novasCats.push({ nome, descricao: ov.querySelector('#dlgCatDesc').value.trim(), tipo });
+        }
+        preencherCategorias(nome);
+        $('categoria').value = cats[tipo].find(c => c.toLowerCase() === nome.toLowerCase());
+        preencherMetodos();
+        atualizarCamposLimite();
+        aviso('');
+      },
+    });
+  });
+
+  $('btnNovoMetodo').addEventListener('click', () => {
+    const ov = dialogo({
+      titulo: 'Nova forma de pagamento',
+      corpoHTML: `<div class="campo"><label for="dlgMetKind">Tipo</label>
+          <select id="dlgMetKind"><option value="">Selecione...</option><option value="PIX">PIX</option><option value="Crédito">Crédito</option></select></div>
+        <div class="campo"><label for="dlgMetBanco">Banco <span class="opt" id="dlgMetBancoOpt">(opcional)</span></label>
+          <input type="text" id="dlgMetBanco" placeholder="Ex: Nubank" autocomplete="off"></div>
+        <div class="campo" id="dlgMetVencWrap" hidden><label for="dlgMetVenc">Vencimento (dia)</label>
+          <input type="text" id="dlgMetVenc" inputmode="numeric" maxlength="2"></div>
+        <div id="dlgMetCartao" hidden>
+          <div class="campo"><label for="dlgMetFech">Fechamento (dia) <span class="opt">(opcional)</span></label>
+            <input type="text" id="dlgMetFech" inputmode="numeric" maxlength="2"></div>
+          <div class="campo"><label for="dlgMetMelhor">Melhor dia <span class="opt">(opcional)</span></label>
+            <input type="text" id="dlgMetMelhor" inputmode="numeric" maxlength="2"></div>
+        </div>`,
+      aoAdicionar: o => {
+        const kind = o.querySelector('#dlgMetKind').value;
+        const banco = o.querySelector('#dlgMetBanco').value.trim();
+        if (!kind) { aviso('Escolha o tipo'); return true; }
+        if (kind === 'Crédito' && !banco) { aviso('Informe o banco'); return true; }
+        const venc = parseInt(o.querySelector('#dlgMetVenc').value, 10);
+        const fechTxt = o.querySelector('#dlgMetFech').value.trim();
+        const fech = parseInt(fechTxt, 10);
+        if (kind === 'Crédito') {
+          if (!(venc >= 1 && venc <= 31)) { aviso('Vencimento inválido'); return true; }
+          if (fechTxt && !(fech >= 1 && fech <= 31)) { aviso('Fechamento inválido'); return true; }
+        }
+        const rotulo = banco ? `${kind} ${banco}` : kind;
+        if (!metodos.some(m => m.rotulo === rotulo)) {
+          metodos.push({ rotulo, kind, fech: fech >= 1 && fech <= 31 ? fech : null });
+          novosMetodos.push({ kind, banco, venc: venc || null, fech: fech || null, melhor: parseInt(o.querySelector('#dlgMetMelhor').value, 10) || null, rotulo });
+        }
+        preencherMetodos(rotulo);
+        delete $('competencia').dataset.editado;
+        atualizarCampoParcelas();
+        aviso('');
+      },
+    });
+    const kindSel = ov.querySelector('#dlgMetKind');
+    kindSel.addEventListener('change', () => {
+      const cred = kindSel.value === 'Crédito';
+      ov.querySelector('#dlgMetVencWrap').hidden = !cred;
+      ov.querySelector('#dlgMetCartao').hidden = !cred;
+      ov.querySelector('#dlgMetBancoOpt').hidden = cred;
+    });
+  });
+
+  function paraISO(ddmm) {
+    const m = /^(\d{2})\/(\d{2})$/.exec(ddmm);
+    if (!m) return null;
+    const dia = +m[1], mes = +m[2];
+    if (mes < 1 || mes > 12 || dia < 1 || dia > new Date(+anoBase, mes, 0).getDate()) return null;
+    return `${anoBase}-${m[2]}-${m[1]}`;
+  }
+
+  $('formTransacao').addEventListener('submit', e => {
+    e.preventDefault();
+    let data = paraISO($('data').value);
+    const n = ehCredito() && !ehEstorno() ? parcelasNumero() : 1;
+    const valorParcela = numero($('valor').value);
+    // Data em branco (ou que não é uma data) = lançamento sem data: vale só o mês de referência (fim do mês, marcado como indefinido)
+    const dataIndefinida = !data && n === 1;
+    if (dataIndefinida) { const mesRef = +$('competencia').value; data = `${anoBase}-${String(mesRef).padStart(2, '0')}-${String(new Date(+anoBase, mesRef, 0).getDate()).padStart(2, '0')}`; }
+    if (!data) { aviso('Informe a data (dd/mm).'); return; }
+    if (!(valorParcela > 0)) { aviso('Informe um valor maior que zero.'); return; }
+    if (!$('categoria').value) { aviso('Escolha a categoria.'); return; }
+    if (tipo === 'saidas' && !$('metodo').value) { aviso('Escolha a forma de pagamento.'); return; }
+    aviso('');
+    const cat = $('categoria').value, met = $('metodo').value;
+    const dados = {
+      id: q.get('id') || null,
+      tipo, data, dataIndefinida, categoria: cat,
+      valor: Math.round(valorParcela * n * 100) / 100,   // o bot recebe o TOTAL da compra
+      metodo: met || null,
+      descricao: $('descricao').value.trim(),
+      parcelas: n,
+      comp: $('competencia').value,
+      categoriaAbatida: podeAbater() ? ($('categoriaAbatida').value || null) : null,
+      foraDoLimite: tipo === 'saidas' && !ehEstorno() && $('foraDoLimite').checked,
+      novaCategoria: novasCats.filter(c => c.tipo === tipo && c.nome.toLowerCase() === cat.toLowerCase())[0] || null,
+      novoMetodo: novosMetodos.filter(m => m.rotulo === met)[0] || null,
+    };
+    if (tg) tg.sendData(JSON.stringify(dados));   // o bot grava e fecha o app
+    else aviso('Abra esta tela pelo botão do bot no Telegram.');
+  });
+
+  if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor('#0F1420'); tg.setBackgroundColor && tg.setBackgroundColor('#0F1420'); }
+})();
+</script>
+</body>
+</html>

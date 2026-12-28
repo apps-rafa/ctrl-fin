@@ -1,0 +1,588 @@
+/**
+ * FORMULÁRIOS
+ * Formulário de transações e inputs
+ */
+
+/* Sem "caixa" própria — o formulário fica direto no conteúdo da aba,
+   igual às outras páginas (Receitas/Despesas/Próximas não têm essa
+   moldura extra ao redor). */
+.form-transacao {
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
+/* Título + Despesa/Receita + "×", tudo numa linha só e alinhado ao centro
+   (o "×" faz parte do flex agora — não é mais position:absolute, que ficava
+   um pouco mais alto que o resto da linha). */
+.form-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: var(--spacing-md);
+}
+
+.form-header h2 {
+    margin: 0;
+    flex: none;
+    color: var(--dark);
+    font-size: 1rem;
+    white-space: nowrap;
+    padding: 0;
+}
+
+/* Seletor de tipo: ao lado do título, dividindo o espaço que sobrar */
+.tipo-selector {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0.35rem;
+    background: var(--surface-3);
+    padding: 0.25rem;
+    border-radius: var(--radius-sm);
+}
+
+.tipo-btn {
+    flex: 1;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.4rem 0.3rem;
+    font-size: 0.78rem;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-xs);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    text-align: center;
+    white-space: normal;
+    line-height: 1.15;
+}
+.seta-icone { flex: none; display: inline-block; vertical-align: -2px; }
+
+/* Cores iguais às dos cards do dashboard */
+.tipo-btn[data-tipo="entradas"] { color: var(--receita-text); }
+.tipo-btn[data-tipo="saidas"]   { color: var(--despesa-text); }
+
+.tipo-btn[data-tipo="entradas"].active {
+    background: var(--receita-bg);
+    color: var(--receita-text);
+    border-color: var(--receita-border);
+}
+.tipo-btn[data-tipo="saidas"].active {
+    background: var(--despesa-bg);
+    color: var(--despesa-text);
+    border-color: var(--despesa-border);
+}
+
+/* Linhas do formulário */
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+}
+
+/* Linha "Categoria | Descrição" — sempre as duas dividindo 100%. */
+#linhaCampos {
+    display: flex;
+    gap: .75rem;
+    margin-bottom: 0.85rem;
+}
+#linhaCampos > .form-group { flex: 1 1 0; min-width: 0; margin: 0; }
+
+.form-group {
+    position: relative;
+}
+
+/* Linha principal: "Data"+"Valor" e "Forma de pgto." (+ Mês/Parcelas em
+   Crédito) tentam caber tudo numa linha só; sem espaço, quebra em 2 blocos
+   inteiros (nenhum dos dois se parte ao meio) — ver #dataValorBloco/
+   #metodoBloco logo abaixo. */
+#linhaPrincipal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .5rem;
+    margin-bottom: 0.85rem;
+}
+#dataValorBloco {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: .5rem;
+    flex: 1 1 15rem;
+    min-width: 15rem;
+    container-type: inline-size; /* o rótulo "Mês de competência" só aparece inteiro se houver espaço */
+}
+/* Largura calculada pro conteúdo mais largo que a caixa precisa mostrar
+   ("00/00", medido) + padding — só o suficiente, sobra tudo pra "Valor".
+   4.9rem (não 3.9rem) porque o campo agora nunca fica abaixo de 16px de
+   fonte (ver base.css — evita o zoom automático do celular ao focar),
+   e "00/00" nesse tamanho não cabia mais nos 3.9rem antigos. */
+#dataValorBloco > #dataGroup { flex: 0 0 4.5rem; min-width: 0; margin: 0; }
+#dataGroup input { padding-left: .45rem; padding-right: .3rem; }
+/* "Valor" e "Total" ficam sempre colados, dividindo 50/50 o espaço que
+   sobrar (nunca quebram um pro outro lado nem soltam do "Data") — quando
+   "Total" está escondido, "Valor" ocupa os 100% sozinho. */
+#dataValorBloco > #valorTotalWrap {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: .5rem;
+    flex: 1 1 0;
+    min-width: 0;
+}
+#valorTotalWrap > #valorGroup,
+#valorTotalWrap > #valorTotalGroup { flex: 1 1 0; min-width: 0; margin: 0; }
+
+/* "Forma de pgto." — despesa sempre, receita só em Estorno/Reembolso. Em
+   Crédito, ganha "Mês" e "Parcelas" (ou "à vista") ao lado. */
+#metodoBloco {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .4rem;
+    flex: 2 1 18rem;
+}
+#metodoBloco > .form-group { margin: 0; min-width: 0; }
+#metodoBloco > #metodoGroup { flex: 1 1 8rem; }
+/* Forma de pgto./Mês/Parcelas: mesmo tamanho de texto entre os 3, menor
+   que o padrão de 16px forçado em base.css (a proteção contra zoom
+   automático do celular) — aqui abrimos mão dela de propósito, porque
+   16px nessas caixas estreitas ficava apertado e truncando ("Crédito
+   Brad...", só "Out" cabendo no "Mês"). */
+#metodoGroup select,
+#competenciaGroup select,
+#parceleGroup input {
+    font-size: 0.85rem !important;
+}
+/* Select "Mês" — tricode (Jan, Fev...), caixa pequena. width:100% (não
+   "auto") pra preencher toda a caixa reservada pelo flex-basis — sem isso
+   o <select> encolhia pro tamanho do texto ("Dez") e sobrava um vão vazio
+   dentro da própria caixa, parecendo um espaço "descolado" da Parcelas. */
+#competenciaGroup select {
+    padding-right: 1.5rem;
+    background-position: right .45rem center;
+    text-align: center;
+}
+/* Largura calculada pro tricode mais largo ("Ago", medido) + padding do
+   select (inclui a seta) — só o suficiente, sobra tudo pra "Forma de pgto.". */
+#dataValorBloco > #competenciaGroup { flex: 0 0 3.9rem; min-width: 0; margin: 0; }
+#competenciaGroup .lbl-comp-longo, #competenciaGroup .lbl-comp-medio { display: none; }
+/* O Valor tem prioridade: Data e Mês ref. só crescem se sobrar bastante espaço */
+@container (min-width: 21rem) {
+    #dataValorBloco > #competenciaGroup { flex: 0 0 5.4rem; }
+    #competenciaGroup .lbl-comp-medio { display: inline; }
+    #competenciaGroup .lbl-comp-curto { display: none; }
+}
+@container (min-width: 44rem) {
+    #dataValorBloco > #competenciaGroup { flex: 0 0 8.2rem; }
+    #competenciaGroup .lbl-comp-medio { display: none; }
+    #competenciaGroup .lbl-comp-longo { display: inline; }
+}
+#metodoBloco > #parceleGroup { flex: 0 0 4.9rem; }
+
+#parcelas { -moz-appearance: textfield; }
+#parcelas::-webkit-inner-spin-button,
+#parcelas::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* "Parcelas": input + setinhas ▲▼ empilhadas (aumentar/diminuir), mesmo
+   desenho da setinha de reordenar em Configurações. */
+.campo-com-stepper {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+}
+.campo-com-stepper input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.stepper-v {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: none;
+}
+.stepper-v .btn-mini-seta {
+    width: 14px;
+    min-width: 14px;
+    height: auto;
+    flex: 1 1 0;
+    min-height: 0;
+    font-size: 7px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--dark);
+    font-size: 0.76rem;
+}
+.form-group.campo-mini label {
+    font-size: 0.72rem;
+}
+
+.form-group label .required {
+    color: var(--danger);
+}
+
+/* Inputs e selects */
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    /* line-height explícito: sem isto o <select> renderiza um pouco mais
+       baixo/alto que o <input> em alguns navegadores (herdam line-height
+       padrão diferentes por padrão do UA), ficando desalinhado quando
+       os dois estão lado a lado numa mesma linha. */
+    line-height: 1.2;
+    border: 1px solid var(--light);
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    transition: all var(--transition-normal);
+    font-family: var(--font-family);
+    background: white;
+}
+
+/* Seta do dropdown com a mesma margem que o texto (0.7rem), não colada */
+.form-group select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 0.7rem auto;
+    padding-right: 1.9rem;
+}
+.campo-mini select {
+    background-position: right 0.4rem center;
+    background-size: 0.6rem auto;
+    padding-right: 1.35rem;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.form-group input:disabled,
+.form-group select:disabled {
+    background: var(--light);
+    color: var(--gray);
+    cursor: not-allowed;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 52px;
+}
+
+/* Placeholder */
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: var(--gray);
+}
+
+/* Sugestões */
+.sugestoes {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid var(--light);
+    border-top: none;
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 10;
+    box-shadow: var(--shadow-md);
+}
+
+.sugestoes.hidden {
+    display: none;
+}
+
+.sugestao-item {
+    padding: var(--spacing-md);
+    cursor: pointer;
+    border-bottom: 1px solid var(--light);
+    transition: background var(--transition-normal);
+    font-size: var(--font-size-sm);
+}
+
+.sugestao-item:hover {
+    background: var(--light); /* só o fundo: nada se desloca no hover */
+}
+
+.sugestao-item:last-child {
+    border-bottom: none;
+}
+
+/* Grupos de campos condicionais — visibilidade controlada pelo atributo [hidden] */
+
+/* Botão de submit */
+.btn-submit {
+    width: 100%;
+    padding: 0.7rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+}
+
+.btn-submit:hover:not(:disabled) {
+    box-shadow: 0 8px 16px rgba(79, 70, 229, 0.3);
+}
+
+.btn-submit:active:not(:disabled) {
+}
+
+.btn-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Estado de validação */
+.form-group.error input,
+.form-group.error select {
+    border-color: var(--danger);
+    background: rgba(239, 68, 68, 0.05);
+}
+
+.form-group.error input:focus,
+.form-group.error select:focus {
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+/* Animações */
+@keyframes slideDown {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.sugestoes {
+    animation: slideDown 0.2s ease;
+}
+
+/* Breakpoints */
+@media (max-width: 768px) {
+    .form-transacao {
+        padding: var(--spacing-lg);
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-transacao {
+        padding: var(--spacing-md);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 0.5rem 0.7rem;
+        font-size: 0.85rem;
+    }
+
+    .btn-submit {
+        padding: 0.65rem;
+        font-size: var(--font-size-sm);
+    }
+
+    .form-header {
+        gap: 0.35rem;
+    }
+
+    .form-header h2 {
+        font-size: 0.85rem;
+    }
+
+    /* Celular: "Despesa"/"Receita" continuam, um pouco menores (só somem numa tela muito estreita, abaixo) */
+    .tipo-btn { font-size: 0.7rem; padding: 0 0.3rem; }
+}
+@media (max-width: 300px) {
+    .tipo-label { display: none; }
+}
+/* Despesa/Receita com a mesma altura do ✕ ao lado (2rem): a linha fica alinhada */
+.form-header > .tipo-selector { box-sizing: border-box; height: 2rem; padding: 0.15rem; align-self: flex-start; }
+.form-header > .tipo-selector > .tipo-btn { height: 100%; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
+
+[hidden] { display: none !important; }
+
+/* Campos empilhados com label externo (design de Categorias) */
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+}
+.campo label {
+    font-size: .78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+.campo label .opt { font-weight: 400; opacity: .8; }
+.campo input,
+.campo select {
+    width: 100%;
+}
+
+.dialogo-corpo #dlgMetCartao { display: flex; flex-direction: column; gap: .5rem; }
+
+/* Ações do formulário (adicionar / cancelar edição) */
+.form-actions {
+  display: flex;
+  gap: .6rem;
+  align-items: stretch;
+  margin-top: 0.5rem;
+}
+.btn-cancelar {
+  padding: .6rem 1rem;
+  border: 1px solid #D1D5DB;
+  border-radius: var(--radius);
+  background: transparent;
+  color: #6B7280;
+  cursor: pointer;
+  font-size: .95rem;
+}
+
+/* "Apagar" o lançamento em edição: só o ícone, quadrado e discreto — fica
+   separado do Adicionar/Cancelar. Confirmação via confirm() nativo. */
+.btn-excluir-lancamento {
+  margin-left: auto;
+  flex: none;
+  min-width: 2.8rem;
+  height: auto;
+  padding: 0 .6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  border-color: var(--danger, #DC2626);
+  color: var(--danger, #DC2626);
+}
+.btn-excluir-lancamento:hover { background: rgba(220, 38, 38, .1); }
+
+/* Campo travado por valor automático (aparência de desabilitado) */
+.form-group input.campo-travado,
+.form-group input[readonly].campo-travado {
+  background: #EEF0F3;
+  color: #6B7280;
+  border-color: #E5E7EB;
+  cursor: not-allowed;
+}
+
+/* Select com botão "+" ao lado (criar categoria/método no lançamento) */
+.campo-com-add { display: flex; gap: .4rem; align-items: stretch; }
+.campo-com-add select { flex: 1; min-width: 0; }
+.btn-mini-add {
+  flex: 0 0 auto;
+  width: 2.4rem;
+  border: 2px solid var(--light);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--primary);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+}
+.btn-mini-add:hover { background: var(--light); }
+
+/* Corpo de formulário dentro de mostrarDialogo() */
+.dialogo-corpo { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1rem; }
+.dialogo-corpo input,
+.dialogo-corpo select {
+  padding: .5rem .7rem;
+  border: 1px solid #D1D5DB;
+  border-radius: var(--radius);
+  font-size: .85rem;
+  width: 100%;
+}
+
+/* Telas estreitas: "Categoria"/"Descrição" viram 1 campo por linha (cada um
+   100% de largura) em vez de dividir espaço. "Data"+"Valor" e a linha da
+   Forma de pgto. continuam lado a lado — a caixa da Data é pequena de
+   propósito, feita pra nunca precisar quebrar. */
+@media (max-width: 560px) {
+    #linhaCampos {
+        flex-direction: column;
+        /* em coluna, align-items controla a largura (eixo cruzado agora é
+           o horizontal) — sem isto os blocos ficavam do tamanho do
+           conteúdo em vez de ocupar 100% */
+        align-items: stretch;
+    }
+}
+
+/* Lixeiras (botão só com o ícone SVG): sem contorno nem fundo; acendem em vermelho ao passar o mouse */
+button:not(.dados-btn):has(> .ico-lixeira:only-child) { border: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--text-muted); }
+button:not(.dados-btn):has(> .ico-lixeira:only-child):hover { color: var(--danger, #DC2626); background: transparent !important; }
+.ico-lixeira { display: inline-block; vertical-align: -.15em; }
+.btn-excluir-lancamento { border: 0 !important; background: transparent !important; color: var(--text-muted); }
+.btn-excluir-lancamento:hover { background: transparent !important; color: var(--danger, #DC2626); }
+.btn-apagar-tudo .ico-lixeira, .mb-ico .ico-lixeira, .dados-btn .ico-lixeira { display: inline-block; vertical-align: -.15em; }
+
+/* "Editar recorrência" (ao lado de Salvar alterações): mesmo tamanho de texto do Salvar */
+#editarRecorrenciaEdicao { font-size: .95rem; font-weight: var(--font-weight-bold); }
+@media (max-width: 480px) { #editarRecorrenciaEdicao { font-size: var(--font-size-sm); } }
+
+/* Lápis (botão só com o ícone SVG): discreto, acende ao passar o mouse */
+button:has(> .ico-lapis:only-child) { color: var(--text-muted); }
+button:has(> .ico-lapis:only-child):hover { color: var(--primary); }
+.ico-lapis { display: inline-block; vertical-align: -.15em; }
+
+/* Largura máxima: 2 colunas iguais — Data + Mês ref. + Valor ocupam a largura da Categoria; a Forma de pagamento, a da Descrição. */
+@media (min-width: 561px) {
+    #linhaPrincipal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75rem; }
+    #linhaPrincipal > #dataValorBloco, #linhaPrincipal > #metodoBloco { flex: none; min-width: 0; }
+    #linhaCampos > .form-group { flex: 1 1 0; }
+}
+
+/* Categoria + "Abate de" (Racha/Reembolso/Estorno): a Categoria encolhe para metade e o "Abate de" ocupa a outra, no PC e no celular */
+.categoria-par { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+.categoria-par.com-abate { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.categoria-par-item { min-width: 0; }
+.categoria-par-item[hidden] { display: none; }
+.categoria-par-item > select { width: 100%; }
+/* "Não conta no limite" (só despesa): gasto pontual fora do limite da categoria */
+/* caixa, rótulo e dica centralizados na mesma linha (quebra embaixo do rótulo se não couber) */
+.fora-limite-grupo { margin: .1rem 0 .6rem; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; }
+.fora-limite-grupo[hidden] { display: none; }
+.fora-limite-check { display: inline-flex; align-items: center; gap: .5rem; margin: 0; font-size: .85rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
+.fora-limite-dica { font-size: .75rem; line-height: 1.2; color: var(--text-muted); }
+/* a caixa com o visual das outras do app (Pago/Recebido): cantos arredondados, ✓ desenhado, roxo quando marcada */
+.fora-limite-check input[type="checkbox"] {
+    -webkit-appearance: none; appearance: none; flex: none; display: inline-grid; place-content: center;
+    width: 1.1rem; height: 1.1rem; min-width: 0; margin: 0; padding: 0;
+    border: 1.5px solid var(--border-strong, #D1D5DB); border-radius: 6px; background: var(--surface); cursor: pointer;
+}
+.fora-limite-check input[type="checkbox"]::after {
+    content: ''; width: 1.1rem; height: 1.1rem; opacity: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.6l2.9 2.9 6-7' fill='none' stroke='%234F46E5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.fora-limite-check:hover input[type="checkbox"]::after { opacity: .45; }
+.fora-limite-check input[type="checkbox"]:checked { background: var(--primary); border-color: var(--primary); box-shadow: 0 0 0 2px rgba(129, 140, 248, .35); }
+.fora-limite-check input[type="checkbox"]:checked::after {
+    opacity: 1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.6l2.9 2.9 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.fora-limite-check input[type="checkbox"]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

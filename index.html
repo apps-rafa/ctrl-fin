@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+    <title>Controle Financeiro</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://hhmuqgkabknquvhxafmf.supabase.co" crossorigin>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+    <meta name="theme-color" content="#0F1420">
+    
+    <!-- CSS - Modular (carregado em ordem de dependência) -->
+    <!-- Estes CSS/JS separados são os FONTES (dev e testes). No site publicado, o build (scripts/build.mjs, workflow "Publicar site") junta e minifica
+         tudo em app.<hash>.js e app.<hash>.css e reescreve este arquivo; por isso o "?v=" abaixo não precisa mais ser mexido. -->
+    <link rel="stylesheet" href="app.6e7e83f47b.css">
+    <script>
+        // Aplica o tema antes de renderizar (evita flash)
+        (function () {
+            try {
+                var t = localStorage.getItem('tema');
+                if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+            } catch (e) {}
+        })();
+    </script>
+</head>
+<body>
+    <!-- Tela de carregamento: cobre o app enquanto ele monta (ver progressoCarregamento em js/utils.js) -->
+    <div id="carregandoApp" class="carregando-app" role="progressbar" aria-label="Carregando o app" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="ca-caixa">
+            <div class="ca-logo">💰 Ctrl Fin</div>
+            <div class="ca-trilho"><div class="ca-barra"></div></div>
+            <div class="ca-pct">0%</div>
+        </div>
+    </div>
+    <div class="container">
+        <!-- Topo fixo: header + barra de mês -->
+        <div class="topo">
+            <header class="header">
+                <div class="header-content">
+                    <h1><span class="app-emoji">💰</span><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span></h1>
+                    <div class="header-info">
+                        <button id="demoBadge" type="button" class="modo-teste-badge demo-badge" hidden title="Você está na Demo: nada é gravado. Toque para criar sua conta"><span class="header-emoji">👀</span><span class="modo-teste-full">Demo · criar conta</span><span class="modo-teste-curto">Demo</span></button>
+                        <span id="modoTesteBadge" class="modo-teste-badge" hidden><span class="header-emoji">🧪</span><span class="modo-teste-full">modo teste</span><span class="modo-teste-curto">TESTE</span></span>
+                        <button id="btnApagarTudo" type="button" class="btn-apagar-tudo" hidden title="Apagar todos os dados de teste"><span class="header-emoji"><svg class="ico-lixeira" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></span><span class="apagar-full">Apagar tudo</span><span class="apagar-curto">Apagar</span></button>
+                        <span id="userEmail" class="user-email" hidden></span>
+                        <button id="btnAnual" type="button" class="month-btn month-btn--tema-header" data-tab="anual" title="Visão anual" aria-label="Visão anual">📈</button>
+                        <button id="btnTema" type="button" class="month-btn month-btn--tema-header" title="Alternar tema claro/escuro">🌙</button>
+                        <button id="btnLogout" class="month-btn" hidden title="Sair"><span class="header-emoji">🚪</span><span class="sair-texto">Sair</span></button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="month-bar">
+                <div class="cal-nav">
+                    <button type="button" class="seta-lateral btn-home" id="btnMesAtual" title="Início: mês atual, tudo fechado">
+                        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 11h2.5v9H10v-6h4v6h4.5v-9H21z"/></svg>
+                    </button>
+                    <button type="button" class="seta-lateral seta-esq" id="mesesSetaEsq" title="Meses anteriores">▲</button>
+                    <div class="meses-lista" id="mesesLista"></div>
+                    <button type="button" class="seta-lateral seta-dir" id="mesesSetaDir" title="Próximos meses">▲</button>
+                    <span class="ano-atual" id="anoAtualLabel"></span>
+                </div>
+                <div class="month-bar-acoes">
+                    <button id="btnOlhoValores" type="button" class="month-btn month-btn--tema" title="Mostrar/esconder valores do dashboard"></button>
+                    <button id="btnConfig" class="month-btn month-btn--config" data-tab="menus"
+                            aria-pressed="false" title="Configurações"><span class="cfg-ico"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                        <span class="cfg-label cfg-label-full">Configurações</span>
+                        <span class="cfg-label cfg-label-curto">Config.</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pendências: extensão da barra de meses, colada e fixa (o .topo é sticky); só aparece quando há algo a resolver -->
+            <button type="button" id="barraPendencias" class="barra-pendencias" data-tab="pendencias" hidden><span aria-hidden="true">📥</span><span id="barraPendenciasTxt"></span><span class="bp-seta" aria-hidden="true">›</span></button>
+
+            <!-- Saldo real das contas bancárias (Open Finance): fora do dashboard, logo abaixo do calendário -->
+            <div class="saldo-contas" id="saldoContas" hidden title="Saldo atual das contas bancárias conectadas (Open Finance)">
+                <span class="sc-rot">🏦 Saldo em contas <em class="sc-hoje">hoje</em></span>
+                <b class="sc-val" id="saldoContasValor">••••</b>
+            </div>
+            <div class="saldo-contas-lista" id="saldoContasLista" hidden></div>
+
+            <!-- Resumo compacto: aparece ao rolar para além do dashboard -->
+            <div class="mini-resumo" id="miniResumo" hidden>
+                <span class="mini-box entradas"><i><svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--receita-text)" d="M12 20l-8-8h5V4h6v8h5z"/></svg></i><b id="miniEntradas">••••</b></span>
+                <span class="mini-box saidas"><i><svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--despesa-text)" d="M12 4l8 8h-5v8h-6v-8H4z"/></svg></i><b id="miniSaidas">••••</b></span>
+                <span class="mini-box balanco"><i class="mini-emoji">📊</i><b id="miniBalanco">••••</b></span>
+                <span class="mini-box gasto-diario"><i class="mini-emoji">📅</i><b id="miniGasto">••••</b></span>
+                <div class="mini-linha2" hidden>
+                    <button type="button" id="miniLancamento" class="mini-lancamento"><span class="tab-mais">+</span> Lançamento</button>
+                    <div class="mini-dir">
+                        <button type="button" id="miniRecorrencias" class="mini-proximos" title="Recorrências" aria-label="Recorrências">🔁</button>
+                        <button type="button" id="miniRecentes" class="mini-proximos" title="Recentes" aria-label="Recentes">🕓</button>
+                        <button type="button" id="miniProximos" class="mini-proximos" title="Próximos" aria-label="Próximos">⏰</button>
+                        <button type="button" id="miniLixeira" class="mini-proximos" title="Lixeira" aria-label="Lixeira"><svg class="ico-lixeira" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Dashboard Summary -->
+            <section class="dashboard">
+                <div class="summary-card entradas" data-tab="entradas">
+                    <h3><svg class="seta-icone" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="var(--receita-text)" d="M12 20l-8-8h5V4h6v8h5z"/></svg> <span class="card-titulo-txt">Receita</span></h3>
+                    <div class="card-linhas">
+                        <div class="card-linhas-topo">
+                            <span class="linha"><i data-rot="recebido" data-emo="🟢">recebido</i><b id="entradasAtual">••••</b></span>
+                            <span class="linha linha-detalhe vazio"><i>&nbsp;</i></span>
+                            <span class="linha"><i data-rot="a receber" data-emo="⏭️">a receber</i><b id="entradasAReceber">••••</b></span>
+                            <span class="linha linha-detalhe vazio"><i>&nbsp;</i></span>
+                        </div>
+                        <span class="linha-sep" aria-hidden="true"></span>
+                        <span class="linha total"><i class="rot-total">total</i><b class="amount" id="totalEntradas">••••</b></span>
+                    </div>
+                </div>
+                <div class="summary-card saidas" data-tab="saidas">
+                    <h3><svg class="seta-icone" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="var(--despesa-text)" d="M12 4l8 8h-5v8h-6v-8H4z"/></svg> <span class="card-titulo-txt">Despesa</span></h3>
+                    <div class="card-linhas">
+                        <div class="card-linhas-topo">
+                            <span class="linha"><i data-rot="pago" data-emo="🔴">pago</i><b id="saidasAtual">••••</b></span>
+                            <span class="linha linha-detalhe vazio" id="saidasPagoDetalheLinha"><i id="saidasPagoDetalhe">&nbsp;</i></span>
+                            <span class="linha"><i data-rot="a pagar" data-emo="⏭️">a pagar</i><b id="saidasAPagar">••••</b></span>
+                            <span class="linha linha-detalhe vazio" id="saidasDetalheLinha"><i id="saidasDetalhe">&nbsp;</i></span>
+                        </div>
+                        <span class="linha-sep" aria-hidden="true"></span>
+                        <span class="linha total"><i class="rot-total">total</i><b class="amount" id="totalSaidas">••••</b></span>
+                    </div>
+                </div>
+                <div class="summary-card balanco">
+                    <h3><span class="card-emoji">📊</span> Balanço</h3>
+                    <p class="amount" id="balanco">••••</p>
+                    <p class="sub" id="balancoSub"></p>
+                </div>
+                <div class="summary-card gasto-diario">
+                    <h3><span class="card-emoji">📅</span> Gasto diário</h3>
+                    <p class="amount" id="gastoDiario">••••</p>
+                    <p class="sub" id="gastoDiarioSub"></p>
+                </div>
+                <!-- Cartão virou: compras no crédito depois do fechamento (fatura do mês seguinte), já descontadas do gasto diário -->
+                <div class="summary-card cartao-virou" id="cartaoVirou" hidden>
+                    <h3><span class="card-emoji">💳</span> Cartão virou</h3>
+                    <p class="amount" id="cvFatura">••••</p>
+                    <p class="sub">na próxima fatura</p>
+                </div>
+            </section>
+
+            <!-- Faixa de limites: uma pílula por categoria com limite no mês (atualizarFaixaLimites, js/dashboard.js) -->
+            <section id="faixaLimites" class="faixa-limites" aria-label="Limites do mês" hidden></section>
+
+            <div class="acoes-topo">
+            <!-- Tabs Navigation: Despesas/Receitas saíram daqui — os próprios
+                 cards de Receita/Despesa do dashboard já abrem a aba
+                 correspondente ao clicar (abrirAba() em events.js). -->
+            <section class="tabs">
+                <button class="tab-btn" data-tab="adicionar"><span class="tab-mais">+</span> Lançamento</button>
+                <button class="tab-btn acao-sec" data-tab="recorrencias" title="Recorrências (lançamentos fixos)" aria-label="Recorrências"><span class="b-emo">🔁</span><span class="b-txt"> Recorrências</span></button>
+                <button class="tab-btn acao-sec" data-tab="proximas" title="Próximos" aria-label="Próximos"><span class="b-emo">⏰</span><span class="b-txt"> Próximos</span></button>
+            </section>
+
+            <!-- Busca universal: procura em Receitas, Despesas e Próximos, de qualquer tela -->
+            <section class="busca-global">
+                <button type="button" id="btnRecentes" class="busca-recentes acao-sec" title="Ver os últimos lançamentos criados" aria-label="Recentes"><span class="b-emo">🕓</span><span class="b-txt"> Recentes</span></button>
+                <div class="busca-campo">
+                    <input type="search" id="buscaGlobal" name="busca-global" aria-label="Buscar em todo o app" class="busca-lista" placeholder="🔎 Buscar..." autocomplete="off">
+                    <button type="button" id="buscaLimpar" class="busca-limpar" aria-label="Limpar busca" hidden>✕</button>
+                </div>
+                <button class="tab-btn tab-btn-icone" data-tab="lixeira" title="Lixeira (excluídos nos últimos 30 dias)" aria-label="Lixeira"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+            </section>
+            </div>
+
+            <!-- Área de conteúdo (faixa abaixo do dashboard): busca universal + abas -->
+            <div class="area-conteudo">
+            <section id="resultadoBusca" hidden></section>
+            <div id="filaHome"></div>
+
+            <!-- Tab: Entradas -->
+            <section id="entradas" class="tab-content">
+                <div class="transacoes-container">
+                    <div class="modo-lista-linha">
+                        <button type="button" class="modo-lista-icone" id="modoEntradasIcone" title="Tirar filtro (ordem cronológica)" aria-label="Tirar filtro"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 4h18v2.5l-7 8V19l-4 2v-6.5l-7-8V4z"/></svg></button>
+                        <div class="modo-lista" id="modoEntradas">
+                            <button type="button" class="modo-btn" data-modo="categoria" data-full="🏷️ Categoria" data-emoji="🏷️">🏷️ Categoria</button>
+                        </div>
+                        <button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button>
+                    </div>
+                    <div id="duplicatasEntradas"></div>
+                    <div id="entradasLista" class="transacoes-lista">
+                        <!-- Entradas serão listadas aqui -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Saídas -->
+            <section id="saidas" class="tab-content">
+                <div class="transacoes-container">
+                    <div class="modo-lista-linha">
+                        <button type="button" class="modo-lista-icone" id="modoSaidasIcone" title="Tirar filtro (ordem cronológica)" aria-label="Tirar filtro"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 4h18v2.5l-7 8V19l-4 2v-6.5l-7-8V4z"/></svg></button>
+                        <div class="modo-lista" id="modoSaidas">
+                            <button type="button" class="modo-btn" data-modo="metodo" data-full="💳 Forma de pagamento" data-emoji="💳">💳 Forma de pagamento</button>
+                            <button type="button" class="modo-btn" data-modo="categoria" data-full="🏷️ Categoria" data-emoji="🏷️">🏷️ Categoria</button>
+                        </div>
+                        <button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button>
+                    </div>
+                    <div id="duplicatasSaidas"></div>
+                    <div id="saidasLista" class="transacoes-lista">
+                        <!-- Saídas serão listadas aqui -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Próximas (faturas de cartão de crédito do mês) -->
+            <!-- Limites mensais das categorias, comparados com a receita do mês (js/limites.js, carregado só ao abrir) -->
+            <section id="limites" class="tab-content">
+                <div id="limitesPagina"></div>
+            </section>
+
+            <section id="proximas" class="tab-content">
+                <div class="proximas-container">
+                    <div class="pagina-topo busca-ampla-resumo"><b>⏰ Próximos lançamentos</b><span id="proximosSub"></span><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button></div>
+                    <div id="proximasLista" class="transacoes-lista">
+                        <!-- Faturas de cartão -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Pendências (duplicatas e rascunhos de recorrências), por mês como em Próximos -->
+            <section id="pendencias" class="tab-content">
+                <div class="proximas-container">
+                    <h3 class="pendencias-titulo">📥 Pendências</h3>
+                    <div id="pendenciasLista" class="transacoes-lista"></div>
+                </div>
+            </section>
+
+            <!-- Tab: Visão anual (comparar meses por categoria / forma de pagamento) -->
+            <section id="anual" class="tab-content">
+                <div class="anual-container">
+                    <div class="anual-barra-topo">
+                        <div class="anual-ano">
+                            <button type="button" class="seta-lateral" data-anual-ano="-1" title="Ano anterior">◂</button>
+                            <b id="anualAno"></b>
+                            <button type="button" class="seta-lateral" data-anual-ano="1" title="Próximo ano">▸</button>
+                        </div>
+                        <div class="anual-seg" role="group" aria-label="Agrupar por">
+                            <button type="button" data-anual-agrupar="categoria" class="active">🏷️ Categoria</button>
+                            <button type="button" data-anual-agrupar="metodo">💳 Forma de pgto.</button>
+                        </div>
+                    </div>
+                    <div id="anualConteudo"></div>
+                </div>
+            </section>
+
+            <!-- Tab: Documentação (explica todas as funcionalidades; conteúdo em js/docs.js) -->
+            <section id="docs" class="tab-content">
+                <div class="docs-container">
+                    <!-- Título + busca: fixos ao rolar (sticky, ver css/layout.css) -->
+                    <div class="docs-fixo">
+                        <div class="docs-topo">
+                            <h2>📖 Documentação</h2>
+                            <button type="button" id="docsFechar" class="docs-fechar">✕ Fechar</button>
+                        </div>
+                        <input type="search" id="docsBusca" class="docs-busca" placeholder="🔎 Buscar na documentação..." autocomplete="off" aria-label="Buscar na documentação">
+                    </div>
+                    <div id="docsIndice" class="docs-indice" aria-label="Assuntos"></div>
+                    <div id="docsConteudo"></div>
+                </div>
+            </section>
+
+            <!-- Tab: Lixeira (lançamentos excluídos nos últimos 30 dias) -->
+            <section id="lixeira" class="tab-content">
+                <div class="proximas-container">
+                    <p class="menu-hint">Lançamentos excluídos ficam aqui por 30 dias — depois somem de vez.</p>
+                    <div id="lixeiraLista" class="transacoes-lista"></div>
+                </div>
+            </section>
+
+            <!-- Tab: Adicionar Lançamento -->
+            <section id="adicionar" class="tab-content">
+                <form id="formTransacao" class="form-transacao">
+                    <div class="form-header">
+                        <div class="tipo-selector">
+                            <button type="button" class="tipo-btn active" data-tipo="saidas">
+                                <svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--despesa-text)" d="M12 4l8 8h-5v8h-6v-8H4z"/></svg><span class="tipo-label">Despesa</span>
+                            </button>
+                            <button type="button" class="tipo-btn" data-tipo="entradas">
+                                <svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--receita-text)" d="M12 20l-8-8h5V4h6v8h5z"/></svg><span class="tipo-label">Receita</span>
+                            </button>
+                        </div>
+                        <button type="button" id="fecharFormulario" class="form-fechar" aria-label="Fechar" title="Fechar">✕</button>
+                    </div>
+
+                    <input type="hidden" id="tipoTransacao" value="saidas">
+
+                    <!-- Linha 1 (larga o bastante): Data + Valor + Forma de pgto. (+ Mês e
+                         Parcelas/"à vista" em Crédito) — em telas estreitas quebra em 2
+                         blocos (Data+Valor / Forma+Mês+Parcelas), cada um sem se partir. -->
+                    <div class="form-row" id="linhaPrincipal">
+                        <div id="dataValorBloco">
+                            <div class="form-group" id="dataGroup">
+                                <label for="data">Data</label>
+                                <input type="text" id="data" inputmode="numeric" placeholder="dd/mm" maxlength="5" autocomplete="off" title="Deixe em branco se ainda não sabe a data (vale só o mês de referência)">
+                            </div>
+                        <div class="form-group campo-mini" id="competenciaGroup" hidden>
+                            <label for="competencia" title="Mês de referência"><span class="lbl-comp-longo">Mês de referência</span><span class="lbl-comp-medio">Mês ref.</span><span class="lbl-comp-curto">Ref.</span></label>
+                            <select id="competencia">
+                                <option value="01">Jan</option><option value="02">Fev</option>
+                                <option value="03">Mar</option><option value="04">Abr</option>
+                                <option value="05">Mai</option><option value="06">Jun</option>
+                                <option value="07">Jul</option><option value="08">Ago</option>
+                                <option value="09">Set</option><option value="10">Out</option>
+                                <option value="11">Nov</option><option value="12">Dez</option>
+                            </select>
+                        </div>
+                            <div id="valorTotalWrap">
+                                <div class="form-group" id="valorGroup">
+                                    <label for="valor">Valor</label>
+                                    <input type="text" id="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+                                </div>
+                                <div class="form-group" id="valorTotalGroup" hidden>
+                                    <label for="valorTotal">Total</label>
+                                    <input type="text" id="valorTotal" class="campo-travado" readonly tabindex="-1">
+                                </div>
+                            </div>
+                        </div>
+                        <div id="metodoBloco">
+                            <div class="form-group" id="metodoGroup">
+                                <label for="metodo">Forma de pagamento</label>
+                                <div class="campo-com-add">
+                                    <select id="metodo" required>
+                                        <option value="">Selecione...</option>
+                                    </select>
+                                    <button type="button" id="btnNovoMetodo" class="btn-mini-add" title="Nova forma de pagamento">+</button>
+                                </div>
+                            </div>
+                            <div class="form-group campo-mini" id="parceleGroup" hidden>
+                                <label for="parcelas">Parcelas</label>
+                                <div class="campo-com-stepper">
+                                    <input type="text" id="parcelas" inputmode="numeric" maxlength="2" value="1" autocomplete="off">
+                                    <div class="stepper-v">
+                                        <button type="button" class="btn-icon btn-mini-seta" data-stepper="parcelas" data-dir="1" tabindex="-1" title="Aumentar">▲</button>
+                                        <button type="button" class="btn-icon btn-mini-seta" data-stepper="parcelas" data-dir="-1" tabindex="-1" title="Diminuir">▼</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Linha 2: Categoria + Descrição -->
+                    <div class="form-row" id="linhaCampos">
+                        <!-- Racha/Reembolso/Estorno: a Categoria fica com metade e "Abate de" ocupa a outra metade (ver atualizarCampoAbate) -->
+                        <div class="form-group categoria-par" id="categoriaPar">
+                            <div class="categoria-par-item">
+                                <label for="categoria">Categoria</label>
+                                <div class="campo-com-add">
+                                    <select id="categoria" required>
+                                        <option value="">Selecione...</option>
+                                    </select>
+                                    <button type="button" id="btnNovaCategoria" class="btn-mini-add" title="Nova categoria">+</button>
+                                </div>
+                            </div>
+                            <div class="categoria-par-item" id="abateGroup" hidden>
+                                <label for="categoriaAbatida">Abate de</label>
+                                <select id="categoriaAbatida" title="Despesa cujo gasto este valor desconta (limite mensal)">
+                                    <option value="">Nenhuma</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="descricao">Descrição</label>
+                            <input type="text" id="descricao" placeholder="Ex: Mercado, Aluguel">
+                        </div>
+                    </div>
+                    <div class="fora-limite-grupo" id="foraLimiteGroup">
+                        <label class="fora-limite-check"><input type="checkbox" id="foraDoLimite"> Não conta no limite</label>
+                        <small class="fora-limite-dica">gasto pontual (obra, conserto): segue no balanço, mas não gasta o limite da categoria</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">Adicionar</button>
+                        <button type="button" id="editarRecorrenciaEdicao" class="btn-cancelar" hidden title="Editar a recorrência deste lançamento">🔁 Editar recorrência</button>
+                        <button type="button" id="excluirEdicao" class="btn-cancelar btn-excluir-lancamento" hidden title="Apagar este lançamento" aria-label="Apagar este lançamento"><svg class="ico-lixeira" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Tab: Recorrências (lançamentos fixos) -->
+            <section id="recorrencias" class="tab-content">
+                <div id="recAcoesTopo" class="rec-acoes-topo">
+                    <button type="button" id="recBtnCriar" class="rec-btn-criar"><span class="tab-mais">+</span> Criar recorrência</button>
+                    <button type="button" id="recBtnGerar" class="rec-btn-criar" title="Lança as recorrências do mês selecionado (só as que ainda não existem)"><span class="tab-mais">⟳</span> Gerar recorrências</button>
+                    <button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button>
+                </div>
+
+                <form id="recForm" class="form-transacao rec-form" hidden novalidate>
+                    <div class="form-header">
+                        <div class="tipo-selector">
+                            <button type="button" class="tipo-btn active" data-tipo="saidas">
+                                <svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--despesa-text)" d="M12 4l8 8h-5v8h-6v-8H4z"/></svg><span class="tipo-label">Despesa</span>
+                            </button>
+                            <button type="button" class="tipo-btn" data-tipo="entradas">
+                                <svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--receita-text)" d="M12 20l-8-8h5V4h6v8h5z"/></svg><span class="tipo-label">Receita</span>
+                            </button>
+                        </div>
+                        <button type="button" id="recFechar" class="form-fechar" aria-label="Fechar" title="Fechar">✕</button>
+                    </div>
+                    <input type="hidden" id="recTipo" value="saidas">
+
+                    <!-- Tela larga: L1 Recorrência | Dia | Início | Mês ref. | Duração | Valor | (Total, só com duração) ; L2 Forma de pgto. | Categoria | Descrição | E-mail.
+                         Celular (as duas linhas viram uma grade só): [Recorrência | Dia | Início] [Mês ref. | Duração] [Valor | Forma de pgto.] [Categoria | Descrição] [E-mail] -->
+                    <div class="rec-grade">
+                        <div class="rec-linha rec-linha--1">
+                          <div class="rec-meia">
+                            <div class="form-group rec-c-freq">
+                                <label for="recFrequencia">Recorrência</label>
+                                <select id="recFrequencia"><option value="mensal">Mensal</option><option value="semanal">Semanal</option></select>
+                            </div>
+                            <div class="form-group rec-c-dia" id="recDiaSemanaGrupo">
+                                <label for="recDiaSemana">Dia</label>
+                                <select id="recDiaSemana">
+                                    <option value="">Variável</option>
+                                    <option value="1">SEG</option><option value="2">TER</option><option value="3">QUA</option>
+                                    <option value="4">QUI</option><option value="5">SEX</option><option value="6">SÁB</option><option value="0">DOM</option>
+                                </select>
+                            </div>
+                            <div class="form-group rec-c-inicio">
+                                <label for="recInicio">Início</label>
+                                <select id="recInicio"></select>
+                            </div>
+                          </div>
+                          <div class="rec-meia">
+                            <div class="form-group rec-c-comp">
+                                <label for="recCompetencia" title="Mês de referência"><span class="lbl-ref-longo">Mês de referência</span><span class="lbl-ref-curto">Mês ref.</span></label>
+                                <select id="recCompetencia" title="Mês de referência em relação ao mês da data do lançamento">
+                                    <option value="0">Mesmo</option><option value="-1">Anterior</option><option value="1">Próximo</option>
+                                </select>
+                            </div>
+                            <div class="form-group rec-c-dur">
+                                <label for="recDuracao">Duração</label>
+                                <div class="campo-com-stepper">
+                                    <input type="text" id="recDuracao" inputmode="numeric" maxlength="9" value="Contínua" autocomplete="off">
+                                    <div class="stepper-v">
+                                        <button type="button" class="btn-icon btn-mini-seta" data-stepper="recDuracao" data-dir="1" data-min="1" data-max="360" tabindex="-1" title="Aumentar">▲</button>
+                                        <button type="button" class="btn-icon btn-mini-seta" data-stepper="recDuracao" data-dir="-1" data-min="1" data-max="360" tabindex="-1" title="Diminuir">▼</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group rec-c-valor">
+                                <label for="recValor">Valor</label>
+                                <input type="text" id="recValor" inputmode="decimal" autocomplete="off" placeholder="0,00">
+                            </div>
+                            <div class="form-group rec-c-total" hidden>
+                                <label for="recTotal">Total</label>
+                                <input type="text" id="recTotal" class="campo-travado" readonly tabindex="-1" value="-">
+                            </div>
+                          </div>
+                        </div>
+                        <div class="rec-linha">
+                          <div class="rec-meia">
+                            <div class="form-group rec-c-metodo">
+                                <label for="recMetodo">Forma de pagamento</label>
+                                <select id="recMetodo"><option value="">Selecione...</option></select>
+                            </div>
+                            <div class="form-group rec-c-cat">
+                                <label for="recCategoria">Categoria</label>
+                                <select id="recCategoria"><option value="">Selecione...</option></select>
+                            </div>
+                          </div>
+                          <div class="rec-meia">
+                            <div class="form-group rec-c-desc">
+                                <label for="recDescricao">Descrição (opcional)</label>
+                                <input type="text" id="recDescricao" placeholder="Ex: Terapia, Aluguel, Salário">
+                            </div>
+                          </div>
+                        </div>
+                    </div>
+
+                    <div id="recErro"></div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit rec-btn-salvar"><svg class="ico-disquete" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg>Salvar</button>
+                        <button type="button" id="recCancelar" class="btn-cancelar rec-btn-cancelar" title="Cancelar" aria-label="Cancelar"><span>Cancelar</span><span class="rec-cancel-x">✕</span></button>
+                    </div>
+                </form>
+
+                <div id="recLista" class="rec-lista"></div>
+            </section>
+
+            <!-- Tab: Gerenciar Menus -->
+            <section id="menus" class="tab-content">
+                <div id="menusContainer" class="menus-container">
+                    <p class="loading">Carregando menus...</p>
+                </div>
+            </section>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Este app foi desenvolvido pelo Claude &bull; <a href="#" id="linkDocs">Documentação</a></p>
+        </footer>
+    </div>
+
+    <!-- Supabase (banco de dados) -->
+    <script src="vendor.supabase.8596965fe9.js"></script>
+    <script>window.__modulos={"docs":"mod.docs.5cb63d5df5.js","anual":"mod.anual.3cfb10c54c.js","dados":"mod.dados.885537475b.js","pluggy-credenciais":"mod.pluggy-credenciais.13aed0e726.js","pluggy-revisao":"mod.pluggy-revisao.1b7cd08c1b.js","emails-contas":"mod.emails-contas.21dc4f3332.js","push":"mod.push.71e039e8b5.js","categorias":"mod.categorias.b151a535cc.js","limites":"mod.limites.c8166f59c1.js","css:anual":"mod.anual.f17a09f13e.css","css:docs":"mod.docs.c39bb9167d.css"};</script>
+    <script src="app.b06522342e.js"></script>
+    <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

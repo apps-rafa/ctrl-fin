@@ -1,0 +1,821 @@
+/**
+ * THEME — camada final que amarra todas as superfícies aos tokens.
+ * Carregado por último. Vale para claro e escuro (os tokens mudam).
+ */
+
+html, body {
+    /* fixed: o degradê acompanha a tela (não a página inteira), pra as
+       barras fixas (css/layout.css), que usam o mesmo degradê fixo,
+       ficarem idênticas ao fundo atrás delas, sem faixa de outra cor. */
+    background: var(--bg-gradient) fixed;
+    color: var(--text);
+}
+
+.container { background: transparent; }
+
+header.header {
+    background: var(--header-bg);
+    color: var(--header-text);
+    border-bottom-color: var(--primary-dark);
+}
+header.header h1,
+header.header .month-btn { color: var(--header-text); }
+
+main.main { background: transparent; color: var(--text); }
+
+footer.footer {
+    background: transparent;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+}
+
+/* ---------- Superfícies ---------- */
+.summary-card,
+.transacoes-container,
+.proximas-container,
+.menu-item,
+.despesa-item,
+.dialogo,
+.sugestoes {
+    background-color: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+.menus-container { background: transparent; color: var(--text); }
+/* Sem "caixa branca" em volta das listas — o fundo colorido da aba aparece */
+.transacoes-container,
+.proximas-container { background: transparent; border: none; }
+
+.despesa-item:hover,
+.menu-item:hover,
+.sugestao-item:hover { background-color: var(--surface-3); }
+
+/* Cards coloridos: mesmo verde/vermelho dos botões "Receitas"/"Despesas" ativos */
+.summary-card.entradas { background-color: color-mix(in srgb, var(--receita-text) 18%, var(--receita-bg)); color: var(--receita-text); border-color: var(--receita-border); }
+.summary-card.saidas   { background-color: color-mix(in srgb, var(--despesa-text) 18%, var(--despesa-bg)); color: var(--despesa-text); border-color: var(--despesa-border); }
+.summary-card.balanco  { background-color: var(--surface); color: var(--text); border-color: var(--border); } /* neutro como o Gasto diário: o amarelo é dos limites em alerta */
+/* Selecionado (aba aberta): já parte de um fundo colorido no escuro, então
+   o contorno é o que marca a seleção. */
+.summary-card.entradas.active { border-color: var(--receita-text); outline: 2px solid var(--receita-text); outline-offset: -2px; }
+.summary-card.saidas.active   { border-color: var(--despesa-text); outline: 2px solid var(--despesa-text); outline-offset: -2px; }
+
+/* Fundo da aba de conteúdo segue o padrão (Próximas fica branco, como os chips) */
+/* (o tingimento agora é da .area-conteudo — ver layout.css) */
+
+/* ---------- Texto ---------- */
+h1, h2, h3, h4, label, .item-nome, .amount { color: var(--text); }
+
+.item-descricao, .menu-hint,
+.summary-card .sub, .empty-message, .empty-text {
+    color: var(--text-muted);
+}
+
+/* ---------- Campos ---------- */
+.form-group input,
+.form-group select,
+.form-group textarea,
+.dialogo-corpo input,
+.dialogo-corpo select,
+.item-edit input,
+.busca-lista,
+.sugestoes {
+    background-color: var(--surface-2);
+    color: var(--text);
+    border-color: var(--border-strong);
+}
+.form-group input::placeholder,
+.form-group textarea::placeholder,
+.dialogo-corpo input::placeholder,
+.busca-lista::placeholder { color: var(--text-muted); }
+
+/* Busca universal (topo do dashboard) — sem o fundo mais claro dos outros
+   campos (pra não destacar como se fosse um card por cima da página) e com
+   a borda mais sutil dos outros elementos do dashboard (--border), não a
+   --border-strong dos campos de formulário, que aqui ficava destoando. */
+.busca-global .busca-lista { background-color: transparent; border-color: var(--border); }
+
+/* Lista de opções de QUALQUER <select> do app (nativa do navegador, um
+   popup à parte que não herda o fundo/cor do próprio <select> fechado —
+   inclusive quando o select em si usa fundo transparente, como os campos
+   "soltos" dentro de uma caixa em Importar). Sem isto, o navegador desenha
+   esse popup com as cores padrão do sistema, que ficam ilegíveis tanto no
+   tema claro quanto no escuro dependendo do SO/navegador. */
+select option {
+    background-color: var(--surface-2);
+    color: var(--text);
+}
+
+/* Autofill do navegador (Chrome/Edge) força fundo branco + texto preto
+   por conta própria, ignorando o CSS da página — sem isto, um campo
+   autopreenchido (ex.: "Data") destoava do tema (claro num fundo escuro). */
+.form-group input:-webkit-autofill,
+.form-group input:-webkit-autofill:hover,
+.form-group input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--text);
+    -webkit-box-shadow: 0 0 0 1000px var(--surface-2) inset;
+    box-shadow: 0 0 0 1000px var(--surface-2) inset;
+    /* atrasa a transição de cor que o navegador tenta aplicar sozinho */
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+input.campo-travado,
+.form-group input.campo-travado,
+.form-group input:read-only {
+    background-color: var(--surface-3);
+    color: var(--text-muted);
+    border-color: var(--border);
+}
+
+/* ---------- Abas ---------- */
+.tab-btn { color: var(--text-muted); }
+.tab-btn:hover { color: var(--text); }
+.tab-content { color: var(--text); }
+
+/* "+ Lançamento": mesmo padrão de Despesas/Receitas nos cards do dashboard
+   (cor própria sempre visível, preenchimento fraco em repouso, mais forte
+   quando selecionado + contorno/peso maiores) — só troca a cor pela do
+   primary. */
+.tab-btn[data-tab="adicionar"] {
+    color: color-mix(in srgb, var(--primary) 85%, var(--text));
+    background: color-mix(in srgb, var(--primary) 16%, var(--surface));
+    border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+    font-weight: 700;
+    padding: 0.7rem;
+    outline: none;
+}
+.tab-btn[data-tab="adicionar"]:hover { color: var(--primary); }
+.tab-btn[data-tab="adicionar"].active {
+    background: color-mix(in srgb, var(--primary) 30%, var(--surface));
+    color: var(--primary);
+    border-color: var(--primary);
+    font-weight: 800;
+    outline: 2px solid var(--primary);
+    outline-offset: -1px;
+}
+.tab-mais {
+    color: #FFD54A;
+    font-weight: 800;
+    margin-right: .15rem;
+}
+
+/* ---------- Chips / semanas ---------- */
+
+/* ---------- Botões auxiliares ---------- */
+.btn-mini-add {
+    background-color: var(--surface-2);
+    color: var(--primary);
+    border-color: var(--border-strong);
+}
+.btn-mini-add:hover { background-color: var(--surface-3); }
+
+.btn-cancelar {
+    background: transparent;
+    color: var(--text-muted);
+    border-color: var(--border-strong);
+}
+
+.btn-icon { color: var(--text); }
+.btn-icon:hover { background-color: var(--surface-3); }
+
+/* ---------- Diálogo ---------- */
+.dialogo-overlay { background: rgba(0, 0, 0, 0.5); }
+.dialogo h3 { color: var(--text); }
+.dialogo p { color: var(--text-muted); }
+
+/* ---------- Chips do cabeçalho: mesmo tamanho e formato ---------- */
+.header-info { gap: 0.4rem; }
+.header-info > * {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .3rem;
+    height: 1.6rem;
+    margin: 0;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1;
+    padding: 0 0.55rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+/* Emoji dos badges/botões do cabeçalho: mesmo tamanho sempre, independente
+   do font-size (menor) do texto ao lado — antes cada um tinha um tamanho
+   diferente (herdado do texto, ou um valor avulso só pro de "Sair"). */
+.header-emoji {
+    font-size: 0.95rem;
+    line-height: 1;
+}
+#btnLogout {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--header-text);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+}
+#btnLogout:hover { background: rgba(255, 255, 255, 0.28); }
+
+/* Tema (☀️/🌙), agora no cabeçalho — à esquerda do e-mail e do "Sair",
+   mesma pílula translúcida do "Sair" (era só ícone, no lugar do olho de
+   esconder valores, na barra do mês; ver .month-btn--tema em layout.css). */
+.month-btn--tema-header {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--header-text);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: var(--radius-xs);
+    width: 1.9rem;
+    height: 1.9rem;
+    flex: none;
+    font-size: .9rem;
+    cursor: pointer;
+}
+.month-btn--tema-header:hover { background: rgba(255, 255, 255, 0.28); }
+
+.user-email {
+    color: var(--header-text);
+    opacity: .75;
+    background: transparent;
+    padding: 0.26rem 0.15rem;
+    max-width: 11rem;
+    font-size: .8em;
+    /* Nunca quebra linha — um e-mail comprido que não cabe nos 11rem
+       precisa truncar (com "…"), não quebrar no meio da palavra: sem
+       isso, a última letra ("m" de ".com") caía numa 2ª linha sozinha,
+       fora da caixa do sublinhado, com cara de erro de estilo. */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+/* Some só numa tela BEM apertada — o e-mail logado tem prioridade sobre o
+   nome do app (que já encolheu até virar só o emoji nesse ponto). */
+@media (max-width: 340px) {
+    .user-email { display: none; }
+}
+
+/* ---------- Configuração (menus.css) ---------- */
+.menu-item {
+    background-color: var(--surface);
+    border-color: var(--border);
+}
+.menu-item:hover { background-color: var(--surface-2); }
+.item-nome { color: var(--text); }
+.item-descricao,
+.menus-gerenciamento .empty-text,
+.menu-hint { color: var(--text-muted); }
+
+.item-edit input {
+    background-color: var(--surface);
+    color: var(--text);
+    border-color: var(--border-strong);
+}
+
+/* ---------- Modo teste (sessão anônima) ---------- */
+.modo-teste-badge {
+    background: var(--warning);
+    color: #1F2937;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+/* Demo (nada é gravado): toque para sair e criar a conta */
+.demo-badge { background: #22D3EE; border: 0; cursor: pointer; font: inherit; }
+.demo-badge:hover { filter: brightness(1.08); }
+.btn-apagar-tudo {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--header-text);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+}
+.btn-apagar-tudo:hover { background: rgba(239, 68, 68, 0.35); border-color: rgba(239,68,68,.6); }
+
+.btn-perigo {
+    background: var(--danger);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* ---------- Densidade geral da UI (mais enxuta) ---------- */
+.transacoes-container,
+.proximas-container, .form-transacao {
+    margin-bottom: var(--spacing-lg);
+}
+.transacoes-container h2, .proximas-container h2 {
+    margin-bottom: var(--spacing-md);
+    font-size: var(--font-size-lg);
+}
+.summary-card { padding: var(--spacing-sm) 0.7rem; }
+.summary-card h3 { font-size: 0.68rem; margin-bottom: 0; }
+.card-linhas { gap: 0.2rem; }
+.card-linhas .linha.total { margin-top: 0; padding-top: 0; }
+/* Balanço e Gasto diário: cards mais baixos (só título + valor). Tamanho
+   de fonte NÃO é fixado aqui — .summary-card .amount (dashboard.css) já
+   escala pela largura do card via container query; um valor fixo nessa
+   densidade "compacta" do tema escuro andava anulando esse escalonamento
+   e deixando esses 2 cards com espaço vazio sobrando. */
+.summary-card.balanco, .summary-card.gasto-diario { padding: 0.4rem var(--spacing-md); }
+/* Título do mesmo tamanho que Receita/Despesa (.summary-card h3 acima) —
+   tinha um font-size próprio, menor, sem motivo pra ser diferente. */
+.menu-section { padding: 0; }
+
+/* Ritmo vertical padronizado entre os blocos: 1rem em todos */
+.dashboard { gap: var(--spacing-md); margin-bottom: var(--spacing-md); }
+.tabs { gap: var(--spacing-md); margin-bottom: var(--spacing-md); }
+.tab-content { min-height: 0; }
+
+/* Arredondamento uniforme dos "boxes" */
+.summary-card,
+.tabs .tab-btn,
+.subtabs .subtab,
+.menu-item,
+.rec-grupo,
+.despesa-item,
+.form-transacao,
+.transacoes-container,
+.proximas-container { border-radius: var(--radius); }
+
+/* Busca com "✕" à direita (aparece só com texto) */
+.busca-campo { position: relative; }
+.busca-campo .busca-lista { padding-right: 2rem; }
+.busca-campo .busca-lista::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+.busca-limpar {
+    position: absolute; right: .35rem;
+    width: 1.5rem; height: 1.5rem; padding: 0; border: none; border-radius: 50%;
+    background: transparent; color: var(--text-muted); font-size: .8rem; line-height: 1; cursor: pointer;
+}
+.busca-limpar:hover { background: var(--surface-3); color: var(--text); }
+.busca-limpar[hidden] { display: none; }
+
+/* Editando um lançamento: só o formulário aparece, sem a busca */
+body.editando-lancamento #resultadoBusca { display: none !important; }
+
+/* "✕" do formulário de lançamento */
+.form-fechar {
+    flex: none; width: 2rem; height: 2rem; padding: 0; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text-muted);
+    font-size: .85rem; line-height: 1; cursor: pointer;
+}
+.form-fechar:hover { background: var(--surface-3); color: var(--text); }
+/* O mesmo "✕" nas páginas (Receita, Despesa, Recorrências, Recentes, Próximos): à direita da 1ª linha, no mesmo lugar do formulário */
+.pagina-fechar { margin-left: auto; }
+.form-header > .form-fechar { align-self: flex-start; } /* no formulário também no topo da linha: o ✕ fica na mesma altura em todas as páginas */
+.modo-lista-linha > .pagina-fechar { margin-left: 0; }
+.pagina-topo { display: flex; justify-content: flex-end; margin: 0 0 .5rem; }
+.pagina-topo.busca-ampla-resumo { justify-content: flex-start; flex-wrap: nowrap; }
+.pagina-topo.busca-ampla-resumo > span { flex: 1 1 auto; min-width: 0; }
+.busca-ampla-resumo > .pagina-fechar { flex: none; }
+
+/* Formulário na mesma largura da busca e do dashboard: o padding próprio dele
+   somava com o da faixa (.area-conteudo) e o estreitava. Distância busca →
+   formulário = margin da busca (igual à do dashboard → busca). */
+.area-conteudo .form-transacao { padding: 0; }
+
+/* Faixa abaixo do dashboard com o mesmo fundo do dashboard (não o do header/cards) */
+.area-conteudo { background: transparent; }
+.area-conteudo:has(#entradas.active) { background: var(--receita-bg); }
+.area-conteudo:has(#saidas.active)   { background: var(--despesa-bg); }
+
+/* Buscando: só o resultado da busca aparece — qualquer aba aberta (formulário,
+   listas, config...) some e volta como estava quando a busca é limpa. */
+body.buscando .area-conteudo > .tab-content { display: none !important; }
+
+/* Cards de lançamento: colados um no outro, baixos, zebrados e sem a barra de
+   cor à esquerda (o tipo já aparece pela cor do grupo/valor) — mais fácil de
+   ler em sequência. "body" só pra ganhar dos vários .despesa-item por
+   breakpoint espalhados nos outros arquivos. */
+body .despesa-item {
+    border-left: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: .3rem .8rem;
+    gap: .4rem;
+    background: transparent;
+    animation: none;
+}
+/* zebrado só com 3 ou mais itens (com 2, o 2º seria o único listrado) */
+body .despesa-item:nth-of-type(even):not(:nth-of-type(2):last-of-type) { background: color-mix(in srgb, var(--surface-3) 55%, transparent); }
+body .rec-grupo-itens, body .fatura-itens, body .historico-lista { gap: 0; }
+body .despesa-actions { flex-direction: row; gap: .15rem; }
+
+/* Lançamentos: dia, tricode e valor em colunas alinhadas na vertical (valor à
+   esquerda) — leitura em sequência mais confortável; e chips mais baixos (só o
+   chip: o tamanho da fonte não muda). */
+body .despesa-data { flex: 0 0 auto; gap: .25rem; }
+body .despesa-dia { display: inline-block; flex: none; width: 2.9em; text-align: left; white-space: nowrap; }
+body .despesa-dow { display: inline-block; flex: none; width: 2.6em; text-align: left; white-space: nowrap; }
+body .despesa-valor { flex: 0 0 auto; min-width: 4.9rem; text-align: left; white-space: nowrap; }
+body .chip { padding: .02rem .42rem; line-height: 1.2; }
+body .despesa-conteudo { column-gap: .35rem; }
+
+/* Celular: melhor uso da largura nas listas — o grupo fica um pouco mais largo
+   (sangra um pouco nas laterais), os lançamentos começam mais à esquerda e vão
+   mais à direita, e lápis/lixeira ficam mais colados. A barra "Criação" mora no
+   mesmo container dos cards, então continua alinhada com eles. */
+@media (max-width: 480px) {
+    body .rec-grupo { margin-left: -.45rem; margin-right: -.45rem; }
+    body .rec-grupo-itens { padding: 0 .25rem .4rem; }
+    body .despesa-item { padding: .3rem .65rem; gap: .25rem; }
+    body .despesa-actions { gap: .05rem; }
+    body .despesa-actions .btn-icon { min-width: 16px; width: 16px; }
+}
+/* Toque (celular): lápis, lixeira, ✓ e ✗ maiores e mais afastados — os de 16 px eram difíceis de acertar com o dedo */
+@media (max-width: 480px), (pointer: coarse) {
+    body .despesa-actions { gap: .5rem; }
+    body .despesa-actions .btn-icon { min-width: 30px; width: 30px; height: 30px; font-size: 15px; }
+    body .despesa-confirmar { gap: .5rem; }
+    body .despesa-confirmar .btn-icon { min-width: 30px; width: 30px; height: 30px; font-size: 15px; }
+}
+
+/* Chip de categoria abreviado em telas estreitas */
+.chip .cat-curto { display: none; }
+@media (max-width: 480px) {
+    .chip .cat-full { display: none; }
+    .chip .cat-curto { display: inline; }
+}
+
+/* Chips logo depois do valor (sem coluna fixa pro valor) */
+body .despesa-valor { min-width: 0; }
+
+/* Espaço entre os grupos de uma lista: o grid (1rem) somava com a margem do
+   grupo — ficava exagerado. */
+body .transacoes-lista { gap: 0; }
+body .rec-grupo { margin-bottom: .35rem; }
+
+/* "×" da busca: centralizado sem transform — a regra global *:hover{transform:none}
+   (animations.css) cancelava o translateY(-50%) e o botão pulava no hover. */
+.busca-limpar { transform: none; top: 0; bottom: 0; margin: auto 0; }
+
+/* Zebrado ocupando 100% da largura do grupo: o container dos cards não tem
+   mais padding lateral (o recuo do texto fica no próprio card). */
+body .rec-grupo-itens, body .fatura-itens, body .historico-lista { padding-left: 0; padding-right: 0; }
+body .rec-grupo-itens > .grupo-barra { padding-left: .8rem; padding-right: .8rem; }
+@media (max-width: 480px) {
+    body .rec-grupo-itens { padding: 0 0 .4rem; }
+    body .rec-grupo-itens > .grupo-barra { padding-left: .65rem; padding-right: .65rem; }
+}
+
+/* Cabeçalho: tema e sair com a mesma altura */
+body #btnTema, body #btnLogout { height: 1.9rem; min-width: 1.9rem; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding-top: 0; padding-bottom: 0; }
+
+/* "Próximos" 3/4 e lixeira 1/4 da coluna */
+
+/* Resumo compacto: valores não vazam dos boxes */
+.mini-box { gap: .15rem; padding: .35rem .12rem; }
+.mini-box i { font-size: .66rem; }
+.mini-box b { font-size: .6rem; }
+
+/* Grupo vazio ("A receber 0") alinhado com os grupos vizinhos no celular: o
+   summary deles usa padding/gap menores nesse breakpoint. */
+@media (max-width: 480px) {
+    body .rec-grupo--vazio { padding: .4rem .5rem; gap: .3rem; font-size: .74rem; }
+}
+
+/* Cards Balanço / Gasto diário mais baixos: subtítulo pequeno colado no valor */
+.summary-card.balanco h3, .summary-card.gasto-diario h3, .summary-card.cartao-virou h3 { margin-bottom: 0; line-height: 1.2; }
+.summary-card.balanco .amount, .summary-card.gasto-diario .amount, .summary-card.cartao-virou .amount { line-height: 1.15; }
+.summary-card.balanco .sub, .summary-card.gasto-diario .sub, .summary-card.cartao-virou .sub { font-size: .62rem; margin: 0; line-height: 1.1; }
+@media (min-width: 481px) { .summary-card.balanco .sub, .summary-card.gasto-diario .sub, .summary-card.cartao-virou .sub { font-size: .72rem; } } /* tela larga: "N dias restantes" / "na próxima fatura" um pouco maiores */
+.summary-card.balanco, .summary-card.gasto-diario, .summary-card.cartao-virou { padding-top: .35rem; padding-bottom: .35rem; }
+/* Título de Gasto diário / Cartão virou: o ícone sempre aparece e o texto quebra de linha se não couber */
+.summary-card.gasto-diario h3, .summary-card.cartao-virou h3 { white-space: normal; overflow: visible; align-items: flex-start; }
+.summary-card.gasto-diario h3 .card-titulo-txt, .summary-card.cartao-virou h3 .card-titulo-txt { flex: 1 1 auto; min-width: 0; }
+.summary-card.cartao-virou .sub { white-space: normal; }
+/* Os 3 cards da linha de baixo: quando o título quebra, os três reservam 2 linhas e os valores seguem alinhados */
+@container (max-width: 150px) {
+    .dashboard.com-cartao .summary-card.balanco h3,
+    .dashboard.com-cartao .summary-card.gasto-diario h3,
+    .dashboard.com-cartao .summary-card.cartao-virou h3 { min-height: 2.4em; }
+}
+/* Celular: Balanço / Gasto diário / Cartão virou com altura MÍNIMA (não fixa): baixos quando o conteúdo é pequeno (3 cards),
+   mas crescem quando o valor fica maior (2 cards numa tela mais larga) — altura fixa encolhia o título e cortava o subtítulo.
+   Com 3 cards o título fica numa linha só (sem o emoji e um pouco menor) e o subtítulo também. */
+@media (max-width: 480px) {
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card { box-sizing: border-box; height: auto; min-height: 3.8rem; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; gap: .15rem; padding-top: .55rem; }
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card > * { flex-shrink: 0; }
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 { min-height: 0; white-space: nowrap; overflow: hidden; font-size: .6rem; letter-spacing: 0; }
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 .card-emoji { display: none; }
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card .sub { white-space: nowrap; font-size: .56rem; }
+    /* Mesma altura com 2 ou 3 cards na linha de baixo (o "Cartão virou" aparece só em alguns meses): a mínima sobe um pouco
+       e o valor/subtítulo dos 2 cards largos ficam com entrelinha mais justa — trocar de mês não faz a página "sambar". */
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card { min-height: 4.15rem; }
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card .amount { line-height: 1.05; }
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card .sub { line-height: 1; }
+    /* 3 lado a lado: o box fica do mesmo tamanho, mas o texto ganha espaço — margem lateral menor (o valor cresce),
+       título/subtítulo um pouco maiores, mais respiro entre as linhas e o conteúdo centralizado na altura do card */
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card { padding: .4rem .6rem; justify-content: center; gap: .3rem; }
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 { font-size: .66rem; }
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card .sub { font-size: .62rem; }
+}
+/* PC/tablet: com o "Cartão virou", os 3 cards empilhados na 3ª coluna usam fonte um pouco menor (valor, título e
+   subtítulo) para sobrar respiro e entrelinha sem ficarem apertados. A altura do bloco é travada na da versão mais alta
+   (_igualarAlturaDashboard, js/dashboard.js), então trocar de mês não faz a página "sambar". */
+@media (min-width: 481px) {
+    .dashboard.com-cartao { row-gap: .5rem; }
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card { padding-top: .4rem; padding-bottom: .4rem; gap: .15rem; }
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 { font-size: .62rem; line-height: 1.2; }
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card .amount { line-height: 1.1; }
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card .sub { font-size: .64rem; line-height: 1.2; }
+    .dashboard.com-cartao :is(#balanco, #gastoDiario, #cvFatura) { font-size: clamp(.8rem, 8.5cqw, 1.3rem); }
+    /* O bloco fica um pouco mais alto que o natural nos meses sem o card: Receita/Despesa espalham as linhas e o total
+       desce para o pé (como já fazem ao lado dos 3 empilhados), em vez de sobrar um vão vazio embaixo */
+    .dashboard :is(.entradas, .saidas).summary-card { display: flex; flex-direction: column; }
+    .dashboard :is(.entradas, .saidas) .card-linhas { flex: 1 1 auto; display: flex; flex-direction: column; }
+    .dashboard :is(.entradas, .saidas) .card-linhas-topo { flex: 1 1 auto; justify-content: space-around; }
+    /* Empilhados não precisam alinhar títulos entre si: card estreito (tablet pequeno) fica com o título numa linha só,
+       sem o emoji — com 2 linhas cada, os 3 cards somavam bem mais que os 2 de um mês sem o Cartão virou */
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 { min-height: 0; }
+    @container (max-width: 150px) {
+        .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 { white-space: nowrap; overflow: hidden; }
+        .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 .card-emoji { display: none; }
+    }
+}
+/* PC: o subtítulo ("14 dias restantes", "23% da receita", "na próxima fatura") vai para o lado do título, colado
+   nele — some o vão em branco e cada card ganha uma linha, que vira letra maior e respiro (o box não muda de
+   tamanho). Título + subtítulo e o valor ficam centralizados na altura do card. Em tela mais estreita a 3ª coluna
+   não comporta os dois lado a lado. */
+@media (min-width: 720px) {
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card {
+        display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; column-gap: .5rem;
+    }
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 { grid-column: 1; grid-row: 1; white-space: nowrap; align-self: baseline; font-size: .7rem; }
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card .sub { grid-column: 2; grid-row: 1; align-self: baseline; justify-self: start; white-space: nowrap; font-size: .72rem; }
+    /* "BALANÇO  •  23% da receita": um respiro e um ponto separando título e subtítulo (sem subtítulo, sem ponto) */
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card .sub::before { content: '•'; margin: 0 .5rem 0 .15rem; opacity: .8; }
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card .sub:empty::before { content: none; }
+    .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card { padding-top: .3rem; padding-bottom: .3rem; row-gap: .1rem; }
+    .dashboard.com-cartao :is(#balanco, #gastoDiario, #cvFatura) { font-size: clamp(.9rem, 10cqw, 1.5rem); line-height: 1.1; }
+    .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card .amount { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* Revisão Pluggy: espaçamento uniforme entre os grupos */
+#pluggyRevisaoLista { display: flex; flex-direction: column; gap: .5rem; }
+#pluggyRevisaoLista > * { margin: 0; }
+#pluggyRevisaoLista > .revisao-grupo, #pluggyRevisaoLista > .rec-grupo { margin: 0; }
+#pluggyRevisaoLista .revisao-acoes { margin-top: 0; }
+
+/* Cabeçalhos de grupo/subgrupo com o mesmo recuo horizontal dos lançamentos:
+   setinhas e valores (total à direita) ficam alinhados em toda a lista. */
+body .rec-grupo > summary, body .subgrupo-cab { padding-left: .8rem; padding-right: .8rem; }
+body .rec-grupo--vazio { padding-left: .8rem; padding-right: .8rem; }
+@media (max-width: 480px) {
+    body .rec-grupo > summary, body .subgrupo-cab, body .rec-grupo--vazio { padding-left: .65rem; padding-right: .65rem; }
+}
+
+/* Grupos colados (como em Próximos) em Despesas/Receitas também */
+body .rec-grupo { margin-bottom: 0; }
+body .rec-grupo + .rec-grupo { margin-top: -1px; }
+
+/* Valor mais perto da data (dia da semana ocupa só o que precisa) */
+/* (largura FIXA em em: "QUA" e "SEG" têm larguras diferentes — com min-width o valor ia tremendo de linha em linha) */
+body .despesa-dow { min-width: 0; }
+body .despesa-conteudo { column-gap: .3rem; }
+
+/* Histórico Pluggy: valores alinhados à esquerda, colados na data (a regra
+   de largura fixa da tabela de revisão não vale pros cards do histórico) */
+body #pluggyRevisaoLista .rec-grupo .despesa-valor { flex: 0 0 auto; min-width: 0; text-align: left; }
+
+/* Botões do cabeçalho: todos com a mesma altura; os que mostram só o emoji
+   também com a mesma largura (quadrados/redondos iguais). */
+body .header-info > * { height: 1.9rem; }
+body .header-info > #btnTema { width: 1.9rem; padding: 0; border-radius: 999px; }
+@media (max-width: 700px) {
+    body .header-info > #btnLogout { width: 1.9rem; padding: 0; }
+}
+@media (max-width: 560px) {
+    body .header-info > #btnApagarTudo, body .header-info > .modo-teste-badge { width: 1.9rem; padding: 0; }
+}
+
+/* Revisão Pluggy: grupos com a mesma fonte/peso (título e subgrupos), histórico
+   sem a faixa colorida; botão Importar em 100%; botões da barra em 50/50. */
+body .revisao-grupo > .revisao-grupo-titulo,
+body .rec-grupo > summary { font-size: .8rem; font-weight: 600; color: var(--text); }
+body .revisao-grupo .revisao-grupo > .revisao-grupo-titulo,
+body .subgrupo-cab { font-size: .75rem; font-weight: 600; color: var(--text); }
+body #pluggyRevisaoLista .revisao-acoes .btn-submit { width: 100%; flex: 1 1 100%; }
+
+body .pluggy-contas-sync, body .pluggy-toolbar-btns { gap: .5rem; }
+body .pluggy-conta-sync { flex: 1 1 calc(50% - .25rem); min-width: 0; height: var(--pluggy-toolbar-h); font-size: var(--pluggy-toolbar-fs); }
+@media (max-width: 600px) {
+    body .pluggy-toolbar-btns { flex: 1 1 100%; }
+}
+
+/* Histórico Pluggy no mesmo grupo dos outros: total do subgrupo à direita,
+   cards ocupando a largura toda do grupo. */
+.hist-total { float: right; font-variant-numeric: tabular-nums; color: var(--text); }
+#pluggyRevisaoLista .historico-lista { margin: 0 -.7rem; padding: 0; }
+@media (max-width: 600px) { #pluggyRevisaoLista .historico-lista { margin: 0 -.35rem; } }
+
+/* Barra do Pluggy: mesma fonte e peso em todos os elementos */
+body .pluggy-toolbar .pluggy-sync-mes,
+body .pluggy-toolbar .pluggy-sync-ano-valor,
+body .pluggy-toolbar .pluggy-sync-ano-seta,
+body .pluggy-toolbar .pluggy-total-valor,
+body .pluggy-toolbar .pluggy-toolbar-label,
+body .pluggy-toolbar .pluggy-toggle-opt,
+body .pluggy-toolbar .pluggy-conta-sync,
+body .pluggy-toolbar .pluggy-toolbar-btn { font-size: .78rem; font-weight: 600; }
+
+/* Comandos do Telegram */
+.tg-comandos { display: grid; grid-template-columns: auto 1fr; gap: .45rem .8rem; margin: 0 0 1rem; align-items: baseline; }
+.tg-comandos dt { font-weight: 700; color: var(--primary); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; }
+.tg-comandos dd { margin: 0; font-size: .8rem; color: var(--text-muted); }
+
+/* Legenda do selo 🏦 acima dos grupos da revisão */
+.pluggy-legenda { margin: 0 0 .5rem; font-size: .75rem; color: var(--text-muted); }
+
+/* Total (Pluggy) numa linha só dele quando não cabe ao lado do mês/ano */
+@media (max-width: 600px) {
+    body .pluggy-toolbar .pluggy-total { flex: 1 1 100%; min-width: 0; }
+}
+
+/* Linha da fatura do banco e barra "Criação"/filtro alinhadas com o texto dos
+   lançamentos (mesmo recuo do .despesa-item), em qualquer lugar onde apareçam */
+body .fatura-banco, body .grupo-barra { padding-left: .8rem; padding-right: .8rem; }
+@media (max-width: 480px) {
+    body .fatura-banco, body .grupo-barra { padding-left: .65rem; padding-right: .65rem; }
+}
+
+/* Botões Sincronizar/Limpar: metade e metade, alinhados com os das contas */
+body .pluggy-toolbar-btns > .pluggy-toolbar-btn { flex: 1 1 calc(50% - .25rem); width: auto; min-width: 0; padding: 0 .5rem; }
+body .pluggy-origem { margin: .2rem 0 .5rem; }
+
+/* E-mail do cabeçalho alinhado com a linha do título do app */
+.user-email { position: relative; top: 3px; }
+/* Botão da visão anual: mesma medida do botão de tema */
+body .header-info > #btnAnual { width: 1.9rem; padding: 0; border-radius: 999px; }
+
+/* Visão anual = página única: some tudo (calendário, saldo, dashboard, abas, busca) */
+body.modo-anual .month-bar,
+body.modo-anual .saldo-contas,
+body.modo-anual .saldo-contas-lista,
+body.modo-anual .mini-resumo,
+body.modo-anual .dashboard,
+body.modo-anual .tabs,
+body.modo-anual .busca-global,
+body.modo-anual #resultadoBusca,
+body.modo-docs .month-bar,
+body.modo-docs .saldo-contas,
+body.modo-docs .saldo-contas-lista,
+body.modo-docs .mini-resumo,
+body.modo-docs .dashboard,
+body.modo-anual .faixa-limites,
+body.modo-docs .faixa-limites,
+body.modo-docs .tabs,
+body.modo-docs .busca-global,
+body.modo-docs #resultadoBusca { display: none !important; }
+/* ícone aceso quando a página está ativa */
+#btnAnual.active, body.modo-anual #btnAnual { background: var(--primary); color: var(--primary-contrast, #fff); border-color: var(--primary); box-shadow: 0 0 0 2px rgba(129,140,248,.45), 0 0 12px rgba(129,140,248,.55); }
+
+/* Regra geral: texto longo nunca termina em "…" — o e-mail quebra em vez de truncar */
+.user-email { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.15; text-align: right; }
+
+/* Respiro entre o grupo de duplicatas e os filtros (Receitas/Despesas) */
+#duplicatasEntradas:not(:empty), #duplicatasSaidas:not(:empty) { margin-bottom: .8rem; }
+
+/* Visão anual: sem a faixa vazia entre o cabeçalho e o conteúdo */
+body.modo-anual main.main, body.modo-docs main.main { padding-top: 0; }
+body.modo-anual .area-conteudo, body.modo-docs .area-conteudo { border-top: 0; }
+
+/* Menos espaço no topo no desktop (o padding do main é grande) */
+main.main { padding-top: var(--spacing-md); }
+body.modo-anual main.main { padding-top: 0; }
+
+/* Barra de busca alinhada com as colunas do "Lançamento | Próximos" + botão Recentes */
+.busca-global { display: grid; grid-template-columns: 2fr 2fr 150px; gap: var(--spacing-md); align-items: stretch; }
+.busca-global .busca-campo { grid-column: 1 / span 2; min-width: 0; }
+.busca-recentes { grid-column: 3; min-width: 0; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: .78rem; font-weight: 600; cursor: pointer; padding: 0 .3rem; }
+.busca-recentes:hover { border-color: var(--primary); }
+@media (max-width: 480px) {
+  .busca-global { grid-template-columns: 1fr 1fr; }
+  .busca-global .busca-campo { grid-column: 1; }
+  .busca-recentes { grid-column: 2; }
+}
+/* A dica acoplada acompanha a largura do campo de busca */
+/* Recentes: botão aceso quando aberto; o ✕ nunca cai pra outra linha */
+.busca-recentes.active { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); border-color: var(--primary); color: var(--primary); font-weight: 600; outline: 2px solid var(--primary); outline-offset: -1px; } /* igual ao .tab-btn.active */
+.busca-ampla-resumo span { flex: 1 1 4rem; min-width: 0; }
+.busca-ampla-resumo .mini-btn { flex: none; margin-left: auto; white-space: nowrap; }
+
+/* Busca/Recentes: fundo neutro mesmo em Despesas/Receitas (não tinge de vermelho/verde) */
+body.buscando:not(.aba-por-cima) .area-conteudo, body.buscando:not(.aba-por-cima) .area-conteudo:has(#saidas.active), body.buscando:not(.aba-por-cima) .area-conteudo:has(#entradas.active) { background: var(--surface); }
+
+/* Aba aberta POR CIMA da busca/Recentes: mostra a aba e guarda o resultado por baixo */
+body.buscando.aba-por-cima .area-conteudo > .tab-content.active { display: block !important; }
+body.aba-por-cima #resultadoBusca { display: none !important; }
+
+/* Layout sem barra de rolagem à toa: o conteúdo ocupa o resto da altura (o fundo chega até o rodapé)
+   em vez de forçar uma altura mínima de 60vh */
+main.main { display: flex; flex-direction: column; padding-bottom: 0; }
+main.main > * { flex-shrink: 0; }
+.area-conteudo, .area-conteudo:has(.tab-content.active) { flex: 1 0 auto; min-height: 0; padding-bottom: var(--spacing-md); }
+
+/* Dashboard flutuante: setas e emojis menores; o valor tem prioridade (o emoji some se apertar) */
+.mini-box i { flex: 0 1 auto; min-width: 0; overflow: hidden; font-size: .58rem; }
+.mini-box .seta-icone { width: .62rem; height: .62rem; }
+.mini-box b { flex: none; }
+
+/* Ações do topo na MESMA grade de 6 colunas do dashboard:
+     linha 1: "+ Lançamento" (6)
+     linha 2: Recorrências (2) | Recentes (2) | Próximos (2)
+     linha 3: busca (5) | lixeira (1)
+   Em tela estreita os rótulos encolhem e, por fim, ficam só os emojis. */
+.acoes-topo { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--spacing-md); margin-bottom: var(--spacing-md); align-items: stretch; --h-linha: var(--h-controle); container-type: inline-size; }
+.acoes-topo > .tabs, .acoes-topo > .busca-global { display: contents; }
+.acoes-topo [data-tab="adicionar"] { grid-row: 1; grid-column: 1 / -1; height: var(--h-linha); padding-block: 0; display: inline-flex; align-items: center; justify-content: center; }
+.acoes-topo [data-tab="recorrencias"] { grid-row: 2; grid-column: 1 / span 4; }
+.acoes-topo .busca-recentes { grid-row: 2; grid-column: 5 / span 4; }
+.acoes-topo [data-tab="proximas"] { grid-row: 2; grid-column: 9 / span 4; }
+.acoes-topo .busca-global .busca-campo { grid-row: 3; grid-column: 1 / span 11; min-width: 0; }
+.acoes-topo [data-tab="lixeira"] { grid-row: 3; grid-column: 12; }
+/* Mesmo tamanho de texto em Recorrências, Recentes e Próximos (e em "Criar recorrência"); o "+ Lançamento" é maior (abaixo) */
+.acoes-topo .acao-sec .b-emo { margin-right: .3rem; } /* respiro entre o emoji e o texto */
+.acoes-topo .acao-sec { height: var(--h-linha); padding: 0 .6rem; min-width: 0; font-size: .8rem; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
+.acoes-topo .busca-recentes { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; }
+.acoes-topo .busca-recentes.active { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); border-color: var(--primary); color: var(--primary); font-weight: 600; outline: 2px solid var(--primary); outline-offset: -1px; } /* igual ao .tab-btn.active */
+.acoes-topo .busca-campo .busca-lista { height: var(--h-linha); box-sizing: border-box; }
+.acoes-topo .tab-btn-icone { height: var(--h-linha); padding: 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; }
+/* Lixeira: ícone SVG sem contorno; apagada em repouso, acesa quando selecionada */
+.acoes-topo [data-tab="lixeira"] { background: transparent !important; border: 0 !important; outline: none !important; box-shadow: none !important; color: var(--text-muted); opacity: .55; }
+.acoes-topo [data-tab="lixeira"]:hover { opacity: .85; }
+.acoes-topo [data-tab="lixeira"].active { opacity: 1; color: var(--primary); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--primary) 70%, transparent)); }
+.acoes-topo [data-tab="lixeira"] svg { display: block; }
+/* Apertando: primeiro some o emoji (sobra o texto, sempre com margem lateral); em tela extrema, só o emoji */
+/* Apertando: o texto diminui um pouco (preservando o emoji); depois some o emoji; só em tela extrema sobra o emoji */
+.acoes-topo { --fs-acao: .8rem; }
+.acoes-topo .acao-sec { font-size: var(--fs-acao); }
+/* "+ Lançamento" é a ação principal: texto maior que o dos botões ao lado */
+.acoes-topo .tab-btn[data-tab="adicionar"] { font-size: 1rem; white-space: nowrap; }
+@container (max-width: 510px) { .acoes-topo .tab-btn[data-tab="adicionar"] { font-size: .85rem; } .acoes-topo .acao-sec { font-size: .66rem; padding: 0 .35rem; } .acoes-topo .acao-sec .b-emo { margin-right: .2rem; } }
+@container (max-width: 340px) { .acoes-topo .acao-sec .b-emo { display: none; } .acoes-topo .acao-sec .b-txt { margin: 0; } }
+@container (max-width: 296px) { .acoes-topo .acao-sec .b-txt { display: none; } .acoes-topo .acao-sec .b-emo { display: inline; margin-right: 0; } .acoes-topo .acao-sec { font-size: 1rem; padding: 0 .3rem; } }
+body.modo-anual .acoes-topo { display: none; }
+
+/* Botões do lançamento (Pago/Recebido, quitar, ✓, ✏️, ✗/🗑️): sempre juntos, alinhados à direita, cada um com largura fixa e o próprio contorno.
+   Colunas fixas: quem falta não desloca os outros (o ✗ e a 🗑️ ocupam a mesma). */
+body .despesa-actions { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .2rem; margin-left: auto; max-width: 62%; }
+body .despesa-actions .btn-icon,
+body .despesa-actions .pago-check,
+body .despesa-actions .quitar-check {
+    box-sizing: border-box; height: 26px; border: 1px solid var(--border-strong, #D1D5DB); border-radius: 8px;
+    background: var(--surface-2); padding: 0; flex: none;
+}
+body .despesa-actions .btn-icon { min-width: 30px; width: 30px; font-size: 13px; }
+body .despesa-actions .btn-icon.btn-success { border-color: rgba(40, 167, 69, .6); }
+body .despesa-actions .btn-icon.btn-danger { border-color: rgba(220, 53, 69, .6); }
+body .despesa-actions .pago-check, body .despesa-actions .quitar-check { justify-content: center; gap: .25rem; padding: 0; }
+body .despesa-actions .quitar-check { width: 4rem; }
+body .despesa-actions .pago-check:has(input:checked), body .despesa-actions .quitar-check:has(input:checked) { border-color: var(--primary); }
+@media (max-width: 480px), (pointer: coarse) {
+    body .despesa-actions { gap: .2rem; }
+    body .despesa-item { padding-right: .3rem; }
+    body .rec-grupo { margin-left: -.95rem; margin-right: -.95rem; }
+    body .despesa-actions .btn-icon, body .despesa-actions .pago-check, body .despesa-actions .quitar-check { height: 30px; }
+    body .despesa-actions .btn-icon { min-width: 34px; width: 34px; font-size: 15px; }
+}
+/* Tela de toque: o desenho dos botões do lançamento (lápis, lixeira, ✓) não muda, mas o toque vale numa área
+   invisível de 44×44 em volta de cada um (o mínimo recomendado para o dedo); o espaço entre eles impede que as áreas se cruzem */
+@media (pointer: coarse) {
+    body .despesa-actions { gap: 10px; position: relative; z-index: 1; }
+    body .despesa-actions .btn-icon, body .despesa-actions .pago-check, body .despesa-actions .quitar-check { position: relative; }
+    body .despesa-actions .btn-icon::after, body .despesa-actions .pago-check::after, body .despesa-actions .quitar-check::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+}
+
+/* A regra global de botões só com lixeira (borda 0 !important) não vale nos botões do lançamento: a 🗑️ também tem contorno */
+body .despesa-actions button.btn-icon:has(> .ico-lixeira:only-child) {
+    border: 1px solid rgba(220, 53, 69, .6) !important; background: var(--surface-2) !important; color: #dc3545;
+}
+
+/* Pago/Recebido: só um ✓ verde, do tamanho dos outros botões (como o ✓ do "a confirmar"), em qualquer largura.
+   A caixinha some; o input continua dentro do label, invisível por cima. Marcado, o botão enche de verde e o ✓ fica branco.
+   O texto (Pago/Recebido) fica no aria-label e no title. */
+body .despesa-actions .pago-check { position: relative; width: 30px; padding: 0; color: #16A34A; border-color: rgba(22, 163, 74, .6); }
+body .despesa-actions .pago-check input[type="checkbox"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; border: 0; cursor: pointer; }
+body .despesa-actions .pago-check .pago-txt-full { display: none; }
+body .despesa-actions .pago-check .pago-txt-ok { display: inline-flex; align-items: center; justify-content: center; }
+body .despesa-actions .pago-check:has(input:checked) { background: #16A34A; border-color: #16A34A; color: #fff; }
+@media (max-width: 480px), (pointer: coarse) { body .despesa-actions .pago-check { width: 34px; } }
+/* ✓ do "a confirmar": o mesmo ✓ verde do Pago/Recebido no celular */
+body .despesa-actions .btn-icon.btn-confirmar-check { color: #16A34A; border-color: rgba(22, 163, 74, .6); display: inline-flex; align-items: center; justify-content: center; }
+
+/* Chips (categoria, forma de pagamento): texto centralizado na vertical (não apoiado na base) */
+.chip { display: inline-flex; align-items: center; line-height: 1; }
+body .chip { padding: .08rem .42rem .15rem; line-height: 1; } /* um pouco mais embaixo: compensa o espaço que a fonte reserva acima das letras */
+
+/* Quitar: texto quando há espaço; no celular vira o ícone ⏩ (SVG), do tamanho dos outros botões.
+   Marcado, enche na cor da marca com o ícone branco. */
+body .despesa-actions .quitar-check .quitar-ico { display: none; }
+@media (max-width: 480px) {
+    body .despesa-actions .quitar-check { position: relative; width: 34px; padding: 0; color: var(--primary); }
+    body .despesa-actions .quitar-check input[type="checkbox"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; border: 0; }
+    body .despesa-actions .quitar-check .quitar-txt { display: none; }
+    body .despesa-actions .quitar-check .quitar-ico { display: inline-flex; align-items: center; justify-content: center; }
+    body .despesa-actions .quitar-check:has(input:checked) { background: var(--primary); border-color: var(--primary); color: #fff; }
+}

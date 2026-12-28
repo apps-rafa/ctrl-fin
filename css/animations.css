@@ -1,0 +1,86 @@
+/**
+ * ANIMAÇÕES
+ * Keyframes e transições reutilizáveis
+ */
+
+/* Fade */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+/* Slide */
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Spin */
+@keyframes spin {
+    from {
+    }
+    to {
+    }
+}
+
+/* Respeitar preferências de movimento */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ============================================================
+ * SEM ANIMAÇÕES DE POSIÇÃO — em qualquer estado (hover/active/focus,
+ * keyframes ou transições). Elas causavam "pulos" e scrollbar
+ * momentânea ao renderizar/interagir.
+ * ============================================================ */
+
+/* 1) Nenhum keyframe roda */
+*, *::before, *::after {
+    animation: none !important;
+}
+
+/* 2) Nenhuma transição de transform (só cor/sombra/opacidade transicionam) */
+*, *::before, *::after {
+    transition-property: background-color, color, border-color, box-shadow,
+        opacity, fill, stroke, filter, outline-color !important;
+}
+
+/* 3) Nenhum deslocamento em estados de interação */
+*:hover, *:active, *:focus, *:focus-visible, *:focus-within,
+*:hover::before, *:hover::after,
+*:active::before, *:active::after,
+*:focus::before, *:focus::after {
+    transform: none !important;
+}
+
+/* "Desfazer" (js/desfazer.js): aviso fixo embaixo, com a barra de tempo diminuindo (wipe) durante os 5 s */
+#desfazerPilha { position: fixed; bottom: 20px; right: 20px; z-index: 1100; display: flex; flex-direction: column; gap: .5rem; align-items: flex-end; max-width: calc(100vw - 24px); pointer-events: none; }
+.desfazer-aviso { position: relative; overflow: hidden; pointer-events: auto; display: flex; align-items: center; gap: .9rem; min-width: min(280px, calc(100vw - 24px)); max-width: min(420px, calc(100vw - 24px)); padding: .75rem 1rem .85rem; border-radius: 8px; background: var(--surface-2, #1f2937); color: var(--text, #fff); border: 1px solid var(--border-strong, var(--border)); box-shadow: 0 4px 12px rgba(0, 0, 0, .35); animation: slideInUp .25s ease; font-size: .85rem; }
+.desfazer-texto { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.desfazer-btn { flex: none; border: 0; background: transparent; color: var(--primary, #818cf8); font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; cursor: pointer; padding: .2rem .3rem; }
+.desfazer-btn:hover { text-decoration: underline; }
+.desfazer-ok { margin-left: -.5rem; color: var(--text-muted, #9ca3af); }
+.desfazer-barra { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--primary, #818cf8); transform-origin: left center; } /* a largura é animada por JS (js/desfazer.js): o CSS do app desliga todo keyframe */
+.despesa-item.desfazendo, .desfazendo-linha, details.desfazendo-grupo, .despesa-item.desfazendo + .sugestao-rec { display: none !important; }
+@media (max-width: 480px) { #desfazerPilha { left: 12px; right: 12px; bottom: 12px; align-items: stretch; } .desfazer-aviso { max-width: none; } }
