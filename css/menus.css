@@ -1432,23 +1432,26 @@ button.lim-nome:hover { color: var(--primary); }
 
 /* --- a linha de verdade, depois do gráfico. PC: valor, OK, Desfazer e Salvar em cima; Propor | Aumentar embaixo --- */
 .lim-meta .lim-meta-linha { flex-wrap: wrap; }
-.lim-meta .lim-meta-linha > button { flex: 1 1 0; }
+.lim-meta .lim-meta-linha > .lim-ok { flex: 1 1 0; }
+/* Desfazer + Salvar ocupam a metade direita (a de Aumentar); o valor e o OK, a esquerda (a de Propor) */
+.lim-meta .lim-desfazer, .lim-meta .lim-salvar-topo { flex: 0 0 calc((50% - .75rem) / 2); }
 .lim-meta .lim-grupo { flex: 1 1 100%; }
-/* celular: valor, OK (só o ícone) e Salvar em cima; Propor | Aumentar e Desfazer embaixo */
+/* celular: valor, OK (só o ícone) e Salvar em cima; Propor | Aumentar e Desfazer embaixo. Em grade: Salvar e Desfazer
+   na mesma coluna; o grupo embaixo do valor + OK. A coluna da direita encolhe (até o texto) se o valor precisar */
 @container (max-width: 560px) {
     .lim-folga-longo { display: none; }
-    .lim-meta .lim-meta-linha > .lim-ok { flex: none; min-width: 2.6rem; }
+    .lim-meta .lim-meta-linha { display: grid; grid-template-columns: max-content max-content minmax(2.1rem, 1fr) minmax(max-content, calc((100% - 1rem) / 3)); }
+    .lim-meta .lim-meta-linha > .lim-ok { padding-inline: .3rem; }
     .lim-meta .lim-ok .lim-btn-txt { display: none; }
     .lim-meta .lim-salvar-topo { order: 1; }
-    .lim-meta .lim-grupo { order: 2; flex: 0 0 calc((100% - 1rem) * 2 / 3 + .5rem); }
+    .lim-meta .lim-grupo { order: 2; grid-column: span 3; min-width: 0; }
     .lim-meta .lim-desfazer { order: 3; }
 }
 @container (max-width: 380px) { .lim-meta .lim-grupo button, .lim-meta .lim-desfazer { padding-inline: .3rem; font-size: .78rem; } }
-/* estreito: com a etapa ("2/3"), o ícone de aumentar sai para caber; no mais estreito, Propor | Aumentar ficam só com o texto */
-@container (max-width: 345px) { .lim-meta .lim-folga:has(.lim-folga-etapa:not(:empty)) > svg { display: none; } }
-@container (max-width: 310px) { .lim-meta .lim-grupo svg { display: none; } }
-@container (min-width: 311px) and (max-width: 345px) { .lim-meta .lim-salvar-topo > svg { display: none; } }
-@container (max-width: 310px) { .lim-meta .lim-salvar-topo .lim-btn-txt, .lim-meta .lim-desfazer .lim-btn-txt { display: none; } .lim-meta .lim-meta-linha > .lim-ok, .lim-meta .lim-salvar-topo { min-width: 2.1rem; padding-inline: .3rem; } }
+/* estreito: Salvar perde o ícone; no mais estreito, Salvar e Desfazer ficam só com o ícone */
+@container (max-width: 345px) { .lim-meta .lim-meta-linha { column-gap: .4rem; } }
+@container (min-width: 326px) and (max-width: 340px) { .lim-meta .lim-salvar-topo > svg { display: none; } }
+@container (max-width: 325px) { .lim-meta .lim-salvar-topo .lim-btn-txt, .lim-meta .lim-desfazer .lim-btn-txt { display: none; } .lim-meta .lim-meta-linha > .lim-ok, .lim-meta .lim-salvar-topo { min-width: 2.1rem; padding-inline: .3rem; } }
 
 /* --- a cópia na barra fixa: por cima do conteúdo, logo embaixo do título (não empurra a página ao aparecer) --- */
 .lim-meta-linha--barra { display: none; }
