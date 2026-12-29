@@ -126,7 +126,7 @@ body .rec-item { padding-left: 2.3rem !important; }
     .rec-grade .lbl-ref-curto { display: inline; }
 }
 
-/* Aviso do "Gerar recorrências": o que foi criado, em Despesas e Receitas (a lista rola; título e OK ficam à vista) */
+/* Janela do "Gerar recorrências": o que falta (com caixas) e o que já está no mês (a lista rola; título e botões ficam à vista) */
 .dialogo:has(.rec-ger) { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); box-sizing: border-box; }
 .dialogo:has(.rec-ger) > * { flex: none; }
 .dialogo:has(.rec-ger) > p { margin-bottom: .8rem; }
@@ -149,3 +149,11 @@ body .rec-item { padding-left: 2.3rem !important; }
 .rec-ger-ja { display: inline-block; margin-left: .25rem; padding: 0 .4rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: .68rem; white-space: nowrap; }
 .rec-ger-detalhe { font-size: .75rem; color: var(--text-muted); }
 .rec-ger .busca-ampla-btn { width: calc(100% - 1.5rem); margin: .3rem .75rem .6rem; padding: .4rem .7rem; font-size: .72rem; text-align: center; }
+.rec-girando { display: inline-block; font-weight: 800; }
+.rec-ger .rec-esc-linha.fora-limite-check { display: flex; width: 100%; gap: .6rem; color: var(--text); }
+.rec-esc-nome { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rec-esc-nome small { display: block; margin-top: .1rem; font-size: .75rem; font-weight: 400; color: var(--text-muted); }
+.rec-esc-linha .rec-ger-valor { flex: none; white-space: nowrap; }
+.rec-esc-linha:has(input:not(:checked)) :is(.rec-esc-nome, .rec-ger-valor) { color: var(--text-muted); font-weight: 400; }
+.rec-esc-todas { width: 100%; margin: 0; flex: none; }
+.dialogo .rec-esc-sub { margin: .4rem 0 0; font-size: .8rem; font-weight: 600; }
