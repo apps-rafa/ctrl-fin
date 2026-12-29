@@ -16,8 +16,8 @@ const _limEstado={mes:null,itens:null,gasto:null,rascunho:{},lancamentos:[],aber
             <label for="${t}" title="Quanto voc\xEA quer que sobre da receita no m\xEAs"><span class="lim-txt-longo">Quero que sobre</span><span class="lim-txt-curto">Sobra</span></label>
             <div class="lim-campo"><span aria-hidden="true">R$</span><input type="text" id="${t}" inputmode="numeric" autocomplete="off" data-lim-meta value="${_limEsc(_limEstado.meta)}" placeholder="0,00"></div>
             <button type="button" class="lim-ok" data-lim-ok title="Aplicar o valor \xE0 simula\xE7\xE3o, sem salvar" aria-label="OK: aplicar o valor \xE0 simula\xE7\xE3o, sem salvar">${ICONE_CHECK_LIM}<span class="lim-btn-txt">OK</span></button>
-            <button type="button" class="lim-desfazer" data-lim-desfazer aria-label="Desfazer">${ICONE_DESFAZER}<span class="lim-btn-txt">Desfazer</span></button>
             <button type="button" class="lim-salvar-topo" data-lim-salvar aria-label="Salvar">${ICONE_DISQUETE}<span class="lim-btn-txt">Salvar</span></button>
+            <button type="button" class="lim-desfazer" data-lim-desfazer aria-label="Desfazer">${ICONE_DESFAZER}<span class="lim-btn-txt">Desfazer</span></button>
             <div class="lim-grupo" role="group" aria-label="Propor e aumentar os limites">
                 <button type="button" class="lim-propor" data-lim-propor title="Propor limites" aria-label="Propor limites">${ICONE_PROPOR}<span class="lim-btn-txt">Propor limites</span></button>
                 <button type="button" class="lim-folga" data-lim-folga>${ICONE_FOLGA}<span class="lim-btn-txt">Aumentar<span class="lim-folga-longo"> limites</span></span><span class="lim-folga-etapa"></span></button>

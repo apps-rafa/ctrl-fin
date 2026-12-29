@@ -1397,7 +1397,7 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-sug-col { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .lim-usar-sug { width: 100%; padding: .5rem; border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
 .lim-usar-sug:hover { border-color: var(--primary); }
-/* "Quero que sobre" [valor] OK, Desfazer, Salvar e (Propor limites | Aumentar limites): fica depois do gráfico do
+/* "Quero que sobre" [valor] OK, Salvar, Desfazer e (Propor limites | Aumentar limites): fica depois do gráfico do
    resumo (.lim-meta). Ao rolar, quando some sob a barra fixa do topo, uma cópia compacta aparece embaixo do título
    da barra (.lim-meta-linha--barra, com .lim-topo--meta, ver _limChecarMetaFixa em js/limites.js). */
 .pagina-topo.lim-topo { flex-direction: column; align-items: stretch; container-type: inline-size; }
@@ -1430,22 +1430,22 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-folga-etapa:empty { display: none; }
 .lim-txt-curto { display: none; }
 
-/* --- a linha de verdade, depois do gráfico. PC: valor, OK, Desfazer e Salvar em cima; Propor | Aumentar embaixo --- */
+/* --- a linha de verdade, depois do gráfico. PC: valor, OK, Salvar e Desfazer em cima; Propor | Aumentar embaixo --- */
 .lim-meta .lim-meta-linha { flex-wrap: wrap; }
 .lim-meta .lim-meta-linha > .lim-ok { flex: 1 1 0; }
-/* Desfazer + Salvar ocupam a metade direita (a de Aumentar); o valor e o OK, a esquerda (a de Propor) */
+/* Salvar + Desfazer ocupam a metade direita (a de Aumentar); o valor e o OK, a esquerda (a de Propor) */
 .lim-meta .lim-desfazer, .lim-meta .lim-salvar-topo { flex: 0 0 calc((50% - .75rem) / 2); }
 .lim-meta .lim-grupo { flex: 1 1 100%; }
-/* celular: valor, OK (só o ícone) e Salvar em cima; Propor | Aumentar e Desfazer embaixo. Em grade: Salvar e Desfazer
+/* celular: valor, OK (só o ícone) e Desfazer em cima; Propor | Aumentar e Salvar embaixo. Em grade: Salvar e Desfazer
    na mesma coluna; o grupo embaixo do valor + OK. A coluna da direita encolhe (até o texto) se o valor precisar */
 @container (max-width: 560px) {
     .lim-folga-longo { display: none; }
     .lim-meta .lim-meta-linha { display: grid; grid-template-columns: max-content max-content minmax(2.1rem, 1fr) minmax(max-content, calc((100% - 1rem) / 3)); }
     .lim-meta .lim-meta-linha > .lim-ok { padding-inline: .3rem; }
     .lim-meta .lim-ok .lim-btn-txt { display: none; }
-    .lim-meta .lim-salvar-topo { order: 1; }
+    .lim-meta .lim-desfazer { order: 1; }
     .lim-meta .lim-grupo { order: 2; grid-column: span 3; min-width: 0; }
-    .lim-meta .lim-desfazer { order: 3; }
+    .lim-meta .lim-salvar-topo { order: 3; }
 }
 @container (max-width: 380px) { .lim-meta .lim-grupo button, .lim-meta .lim-desfazer { padding-inline: .3rem; font-size: .78rem; } }
 /* estreito: Salvar perde o ícone; no mais estreito, Salvar e Desfazer ficam só com o ícone */
@@ -1460,10 +1460,10 @@ button.lim-nome:hover { color: var(--primary); }
     background: var(--bg-gradient) fixed; border-bottom: 1px solid var(--border);
 }
 .lim-meta-linha--barra > button { flex: 1 1 0; }
-/* a mesma ordem em qualquer largura: ... OK, Propor | Aumentar, Desfazer, Salvar */
+/* a mesma ordem em qualquer largura: ... OK, Propor | Aumentar, Salvar, Desfazer */
 .lim-meta-linha--barra .lim-grupo { flex: 2 1 0; order: 1; }
-.lim-meta-linha--barra .lim-desfazer { order: 2; }
-.lim-meta-linha--barra .lim-salvar-topo { order: 3; }
+.lim-meta-linha--barra .lim-salvar-topo { order: 2; }
+.lim-meta-linha--barra .lim-desfazer { order: 3; }
 @container (min-width: 720px) {
     .lim-meta-linha--barra .lim-grupo { flex: 3 1 auto; }
     .lim-meta-linha--barra button { padding-inline: .5rem; }
