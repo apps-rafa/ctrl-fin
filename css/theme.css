@@ -402,7 +402,7 @@ body .despesa-item {
 }
 /* zebrado só com 3 ou mais itens (com 2, o 2º seria o único listrado) */
 body .despesa-item:nth-of-type(even):not(:nth-of-type(2):last-of-type) { background: color-mix(in srgb, var(--surface-3) 55%, transparent); }
-body .rec-grupo-itens, body .fatura-itens, body .historico-lista { gap: 0; }
+body .rec-grupo-itens, body .fatura-itens { gap: 0; }
 body .despesa-actions { flex-direction: row; gap: .15rem; }
 
 /* Lançamentos: dia, tricode e valor em colunas alinhadas na vertical (valor à
@@ -455,7 +455,7 @@ body .rec-grupo { margin-bottom: .35rem; }
 
 /* Zebrado ocupando 100% da largura do grupo: o container dos cards não tem
    mais padding lateral (o recuo do texto fica no próprio card). */
-body .rec-grupo-itens, body .fatura-itens, body .historico-lista { padding-left: 0; padding-right: 0; }
+body .rec-grupo-itens, body .fatura-itens { padding-left: 0; padding-right: 0; }
 body .rec-grupo-itens > .grupo-barra { padding-left: .8rem; padding-right: .8rem; }
 @media (max-width: 480px) {
     body .rec-grupo-itens { padding: 0 0 .4rem; }
@@ -607,19 +607,10 @@ body .pluggy-conta-sync { flex: 1 1 calc(50% - .25rem); min-width: 0; height: va
     body .pluggy-toolbar-btns { flex: 1 1 100%; }
 }
 
-/* Histórico Pluggy no mesmo grupo dos outros: total do subgrupo à direita,
-   cards ocupando a largura toda do grupo. */
-.hist-total { float: right; font-variant-numeric: tabular-nums; color: var(--text); }
-#pluggyRevisaoLista .historico-lista { margin: 0 -.7rem; padding: 0; }
-@media (max-width: 600px) { #pluggyRevisaoLista .historico-lista { margin: 0 -.35rem; } }
-
 /* Barra do Pluggy: mesma fonte e peso em todos os elementos */
 body .pluggy-toolbar .pluggy-sync-mes,
 body .pluggy-toolbar .pluggy-sync-ano-valor,
 body .pluggy-toolbar .pluggy-sync-ano-seta,
-body .pluggy-toolbar .pluggy-total-valor,
-body .pluggy-toolbar .pluggy-toolbar-label,
-body .pluggy-toolbar .pluggy-toggle-opt,
 body .pluggy-toolbar .pluggy-conta-sync,
 body .pluggy-toolbar .pluggy-toolbar-btn { font-size: .78rem; font-weight: 600; }
 
@@ -628,14 +619,6 @@ body .pluggy-toolbar .pluggy-toolbar-btn { font-size: .78rem; font-weight: 600; 
 .tg-comandos dt { font-weight: 700; color: var(--primary); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; }
 .tg-comandos dd { margin: 0; font-size: .8rem; color: var(--text-muted); }
 
-/* Legenda do selo 🏦 acima dos grupos da revisão */
-.pluggy-legenda { margin: 0 0 .5rem; font-size: .75rem; color: var(--text-muted); }
-
-/* Total (Pluggy) numa linha só dele quando não cabe ao lado do mês/ano */
-@media (max-width: 600px) {
-    body .pluggy-toolbar .pluggy-total { flex: 1 1 100%; min-width: 0; }
-}
-
 /* Linha da fatura do banco e barra "Criação"/filtro alinhadas com o texto dos
    lançamentos (mesmo recuo do .despesa-item), em qualquer lugar onde apareçam */
 body .fatura-banco, body .grupo-barra { padding-left: .8rem; padding-right: .8rem; }
@@ -643,8 +626,7 @@ body .fatura-banco, body .grupo-barra { padding-left: .8rem; padding-right: .8re
     body .fatura-banco, body .grupo-barra { padding-left: .65rem; padding-right: .65rem; }
 }
 
-/* Botões Sincronizar/Limpar: metade e metade, alinhados com os das contas */
-body .pluggy-toolbar-btns > .pluggy-toolbar-btn { flex: 1 1 calc(50% - .25rem); width: auto; min-width: 0; padding: 0 .5rem; }
+body .pluggy-toolbar-btns > .pluggy-toolbar-btn { flex: 1 1 100%; width: auto; min-width: 0; padding: 0 .5rem; }
 body .pluggy-origem { margin: .2rem 0 .5rem; }
 
 /* E-mail do cabeçalho alinhado com a linha do título do app */
