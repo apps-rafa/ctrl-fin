@@ -430,8 +430,6 @@ body .despesa-conteudo { column-gap: .35rem; }
 @media (max-width: 480px), (pointer: coarse) {
     body .despesa-actions { gap: .5rem; }
     body .despesa-actions .btn-icon { min-width: 30px; width: 30px; height: 30px; font-size: 15px; }
-    body .despesa-confirmar { gap: .5rem; }
-    body .despesa-confirmar .btn-icon { min-width: 30px; width: 30px; height: 30px; font-size: 15px; }
 }
 
 /* Chip de categoria abreviado em telas estreitas */
@@ -621,9 +619,9 @@ body .pluggy-toolbar .pluggy-toolbar-btn { font-size: .78rem; font-weight: 600; 
 
 /* Linha da fatura do banco e barra "Criação"/filtro alinhadas com o texto dos
    lançamentos (mesmo recuo do .despesa-item), em qualquer lugar onde apareçam */
-body .fatura-banco, body .grupo-barra { padding-left: .8rem; padding-right: .8rem; }
+body .grupo-barra { padding-left: .8rem; padding-right: .8rem; }
 @media (max-width: 480px) {
-    body .fatura-banco, body .grupo-barra { padding-left: .65rem; padding-right: .65rem; }
+    body .grupo-barra { padding-left: .65rem; padding-right: .65rem; }
 }
 
 body .pluggy-toolbar-btns > .pluggy-toolbar-btn { flex: 1 1 100%; width: auto; min-width: 0; padding: 0 .5rem; }

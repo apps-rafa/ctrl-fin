@@ -1218,7 +1218,6 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .regra-x { border: 0; background: transparent; color: var(--text-muted); cursor: pointer; font-size: .9rem; line-height: 1; padding: 0 .25rem; border-radius: 999px; }
 .regra-x:hover { color: var(--despesa-text, #ef4444); }
 .regra-nada { font-size: .72rem; color: var(--text-muted); }
-.regra-add { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
 .regra-input { flex: 1 1 11rem; min-width: 0; padding: .3rem .5rem; font-size: .78rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
 
 /* ---------- Configurações > Categorias (js/categorias.js) ---------- */

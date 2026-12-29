@@ -4,9 +4,9 @@
 //  - app.<hash>.js/css, mod.<hash>.js e vendor.<hash>.js (supabase-js): nome com hash = nunca muda → CACHE PRIMEIRO.
 //  - Imagens e CSS soltos: usa o guardado e atualiza em segundo plano.
 //  - CDN (Pluggy, versão fixa): cache primeiro. Todo o resto (API do Supabase, Telegram, etc.) passa direto, sem cache.
-const VERSAO = "912c08140b";
+const VERSAO = "c6ca5cd89c";
 const CACHE = "ctrlfin-" + VERSAO;
-const PRECACHE = ["vendor.supabase.4ec3b7e87b.js","app.a26c5cf8d2.js","app.77b0c7483d.css","img/icon-192.png","img/favicon.svg"];
+const PRECACHE = ["vendor.supabase.4ec3b7e87b.js","app.05d62fdae8.js","app.04a24e19b6.css","img/icon-192.png","img/favicon.svg"];
 const INDEX = new URL("./index.html", self.location).href;
 
 self.addEventListener("install", (e) => {
