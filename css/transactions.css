@@ -821,7 +821,17 @@ body .despesa-item { padding-left: 1.55rem !important; }
 @container (max-width: 210px) { .fatura-nome .mes-med { display: none; } .fatura-nome .mes-num { display: inline; } }
 
 /* Grupo "Fatura <cartão>": contorno em volta (sem usar a borda esquerda) pra ver onde começa e onde termina */
-.subgrupo[data-nome^="Fatura"], .subgrupo[data-nome^="Semanal"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor-rec, var(--primary)) 55%, var(--border)); border-radius: var(--radius-sm); margin: .35rem 0; } /* anel por dentro: sem recuo, a setinha alinha com as dos outros subgrupos */
+.subgrupo[data-nome^="Fatura"], .subgrupo[data-nome^="Semanal"] { margin: .35rem 0; }
+/* Anel dos subgrupos: desenhado por cima do conteúdo e um pouco para dentro (--anel), pra não encostar no contorno do grupo pai nem
+   sumir atrás do zebrado. Não ocupa espaço: a setinha e os textos seguem alinhados com os dos outros grupos. */
+.subgrupo { --anel: 3px; position: relative; }
+.subgrupo .subgrupo { --anel: 6px; }
+.subgrupo .subgrupo .subgrupo { --anel: 9px; }
+.subgrupo--a-cair .subgrupo.subgrupo { --anel: 3px; } /* a caixa "A cair" já tem recuo próprio */
+@media (max-width: 480px) { body .subgrupo .despesa-item { padding-right: .65rem; } } /* celular: botões alinhados ao total do cabeçalho, sem encostar no anel */
+/* o tracejado do cabeçalho e o zebrado param no anel, sem atravessar para o grupo pai */
+.subgrupo:is([open], [data-nome^="Fatura"], [data-nome^="Semanal"]):not([data-mes], .subgrupo--a-cair) { clip-path: inset(0 var(--anel) round var(--radius-sm)); }
+.subgrupo:is([open], [data-nome^="Fatura"], [data-nome^="Semanal"]):not([data-mes], .subgrupo--a-cair)::after { content: ''; position: absolute; inset: 0 var(--anel); border: 1px solid color-mix(in srgb, var(--cor-rec, var(--primary)) 55%, var(--border)); border-radius: var(--radius-sm); pointer-events: none; }
 
 /* Barra de pendências: extensão da barra de meses (dentro do .topo sticky: colada e fixa ao rolar), 100% da largura */
 .barra-pendencias { display: flex; align-items: center; gap: .5rem; width: 100%; box-sizing: border-box; margin: 0; padding: .4rem var(--pad-main, 1rem); border: 0; border-bottom: 1px solid color-mix(in srgb, var(--balanco-text, #f5b942) 55%, var(--border)); border-radius: 0; background: color-mix(in srgb, var(--balanco-text, #f5b942) 22%, var(--surface)); color: var(--text); font-size: .8rem; font-weight: 700; cursor: pointer; text-align: left; }
@@ -900,7 +910,7 @@ body:has(.tab-content.active) #filaHome, body.buscando #filaHome { display: none
 .despesa-confirmar { display: inline-flex; align-items: center; gap: .3rem; flex: none; }
 .despesa-confirmar .btn-icon { min-width: 22px; width: 22px; height: 22px; padding: 0; font-size: 12px; line-height: 1; border-radius: 999px; }
 /* Subgrupo aberto: contorno na cor da sua seta (o mesmo anel da fatura/semanal) pra ver onde começa e onde termina; o mês do Anual já tem caixa própria */
-.subgrupo[open]:not([data-mes]) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor-rec, var(--primary)) 55%, var(--border)); border-radius: var(--radius-sm); margin: .35rem 0; padding-bottom: .15rem; }
+.subgrupo[open]:not([data-mes]) { margin: .35rem 0; padding-bottom: .25rem; }
 .subgrupo[open]:not([data-mes]) > .subgrupo-cab { border-bottom-color: color-mix(in srgb, var(--cor-rec, var(--primary)) 40%, var(--border)); }
 /* Filho único de um grupo (qualquer nível): já aberto e sem recolher (ver _abrirFilhosUnicos em js/ui.js) */
 details.grupo-fixo > summary { cursor: default; }
