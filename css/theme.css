@@ -360,10 +360,10 @@ body.editando-lancamento #resultadoBusca { display: none !important; }
 /* "✕" do formulário de lançamento */
 .form-fechar {
     flex: none; width: 2rem; height: 2rem; padding: 0; border: 1px solid var(--border);
-    border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text-muted);
+    border-radius: var(--radius-sm); background: transparent; color: var(--text-muted);
     font-size: .85rem; line-height: 1; cursor: pointer;
 }
-.form-fechar:hover { background: var(--surface-3); color: var(--text); }
+.form-fechar:hover { background: transparent; color: var(--text); border-color: var(--text-muted); }
 /* O mesmo "✕" nas páginas (Receita, Despesa, Recorrências, Recentes, Próximos): à direita da 1ª linha, no mesmo lugar do formulário */
 .pagina-fechar { margin-left: auto; }
 .form-header > .form-fechar { align-self: flex-start; } /* no formulário também no topo da linha: o ✕ fica na mesma altura em todas as páginas */
