@@ -1431,7 +1431,6 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-txt-curto { display: none; }
 
 /* --- a linha de verdade, depois do gráfico. PC: valor, OK, Desfazer e Salvar em cima; Propor | Aumentar embaixo --- */
-.lim-meta .lim-grupo svg { display: none; } /* só texto; Desfazer e Salvar com o ícone */
 .lim-meta .lim-meta-linha { flex-wrap: wrap; }
 .lim-meta .lim-meta-linha > button { flex: 1 1 0; }
 .lim-meta .lim-grupo { flex: 1 1 100%; }
@@ -1445,6 +1444,9 @@ button.lim-nome:hover { color: var(--primary); }
     .lim-meta .lim-desfazer { order: 3; }
 }
 @container (max-width: 380px) { .lim-meta .lim-grupo button, .lim-meta .lim-desfazer { padding-inline: .3rem; font-size: .78rem; } }
+/* estreito: com a etapa ("2/3"), o ícone de aumentar sai para caber; no mais estreito, Propor | Aumentar ficam só com o texto */
+@container (max-width: 345px) { .lim-meta .lim-folga:has(.lim-folga-etapa:not(:empty)) > svg { display: none; } }
+@container (max-width: 310px) { .lim-meta .lim-grupo svg { display: none; } }
 @container (min-width: 311px) and (max-width: 345px) { .lim-meta .lim-salvar-topo > svg { display: none; } }
 @container (max-width: 310px) { .lim-meta .lim-salvar-topo .lim-btn-txt, .lim-meta .lim-desfazer .lim-btn-txt { display: none; } .lim-meta .lim-meta-linha > .lim-ok, .lim-meta .lim-salvar-topo { min-width: 2.1rem; padding-inline: .3rem; } }
 
