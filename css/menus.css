@@ -1460,21 +1460,18 @@ button.lim-nome:hover { color: var(--primary); }
     background: var(--bg-gradient) fixed; border-bottom: 1px solid var(--border);
 }
 .lim-meta-linha--barra > button { flex: 1 1 0; }
-.lim-meta-linha--barra .lim-grupo { flex: 2 1 0; }
-/* PC: ... OK, Propor | Aumentar, Desfazer, Salvar */
+/* a mesma ordem em qualquer largura: ... OK, Propor | Aumentar, Desfazer, Salvar */
+.lim-meta-linha--barra .lim-grupo { flex: 2 1 0; order: 1; }
+.lim-meta-linha--barra .lim-desfazer { order: 2; }
+.lim-meta-linha--barra .lim-salvar-topo { order: 3; }
 @container (min-width: 720px) {
-    .lim-meta-linha--barra .lim-grupo { order: 1; flex: 3 1 auto; }
-    .lim-meta-linha--barra .lim-desfazer { order: 2; }
-    .lim-meta-linha--barra .lim-salvar-topo { order: 3; }
+    .lim-meta-linha--barra .lim-grupo { flex: 3 1 auto; }
     .lim-meta-linha--barra button { padding-inline: .5rem; }
 }
-/* celular, tablet estreito: OK, Salvar, Propor | Aumentar, Desfazer, só com o ícone, dividindo o que sobra da linha */
+/* celular, tablet estreito: só com o ícone, dividindo o que sobra da linha */
 @container (max-width: 719px) {
     .lim-meta-linha--barra .lim-btn-txt { display: none; }
     .lim-meta-linha--barra button { min-width: 0; padding: .4rem .15rem; gap: .2rem; }
-    .lim-meta-linha--barra .lim-salvar-topo { order: 1; }
-    .lim-meta-linha--barra .lim-grupo { order: 2; }
-    .lim-meta-linha--barra .lim-desfazer { order: 3; }
     .lim-meta-linha--barra svg { width: 1.2em; height: 1.2em; }
 }
 @container (max-width: 480px) { .lim-meta-linha--barra .lim-txt-longo { display: none; } .lim-meta-linha--barra .lim-txt-curto { display: inline; } .lim-meta-linha--barra { gap: .35rem; } }
