@@ -300,9 +300,6 @@ header.header {
 .header-content h1 {
     display: flex;
     align-items: baseline;
-    /* O glifo do emoji tem bastante espaço em branco embutido à direita —
-       gap:0 (ou até negativo) é o que rende visualmente colado ao texto. */
-    gap: 0;
     flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
@@ -314,24 +311,32 @@ header.header {
 /* Nome do app = atalho pro início (mesma ação da casinha) */
 .header-content h1 .app-inicio { display: inline-flex; align-items: baseline; cursor: pointer; }
 .header-content h1 .app-inicio:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
-.header-content h1 .app-emoji { margin-right: -0.15em; }
+.header-content h1 .app-logo { align-self: center; height: 1em; width: auto; flex: none; margin-right: 0.35em; }
+/* Versão publicada (preenchida pelo build): pequena, depois do nome, em qualquer largura */
+.header-content h1 .app-versao { margin-left: 0.6em; font-size: 0.75rem; font-weight: 500; opacity: 0.85; }
 .header-content h1 .app-titulo-media,
 .header-content h1 .app-titulo-curto { display: none; }
 
 /* Título encolhe em 3 níveis pra sempre caber numa linha só (ver spans
    montados no HTML): texto cheio -> "Ctrl Financeiro" -> "Ctrl Fin". */
-@media (max-width: 700px) {
+@media (max-width: 750px) {
     .header-content h1 .app-titulo-full { display: none; }
     .header-content h1 .app-titulo-media { display: inline; }
 }
-@media (max-width: 560px) {
+@media (max-width: 640px) {
     .header-content h1 .app-titulo-media { display: none; }
     .header-content h1 .app-titulo-curto { display: inline; }
+    /* celular: a versão fica embaixo do nome, e quem cede espaço é o e-mail (que quebra antes do "@") */
+    .header-content h1 { flex-shrink: 0; }
+    .header-content h1 .app-inicio { display: inline-grid; grid-template-columns: auto auto; align-items: center; line-height: 1.1; }
+    .header-content h1 .app-logo { grid-row: 1 / 3; }
+    .header-content h1 .app-versao { grid-column: 2; margin-left: 0; font-size: 0.7rem; }
 }
-/* Último nível: só o emoji, sem texto nenhum — o e-mail logado tem
+/* Último nível: só a logo, sem texto nenhum — o e-mail logado tem
    prioridade sobre o nome do app quando o espaço aperta de vez. */
 @media (max-width: 380px) {
     .header-content h1 .app-titulo-curto { display: none; }
+    .header-content h1 .app-versao { grid-row: 1 / 3; }
 }
 
 .header-info {
@@ -351,6 +356,9 @@ header.header {
 }
 @media (max-width: 560px) {
     .header-info .modo-teste-curto { display: none; }
+    .header-info { flex: 0 1 auto; min-width: 0; }
+    .header-info > * { flex-shrink: 0; }
+    .header-info > .user-email { flex-shrink: 1; min-width: 0; }
 }
 
 /* Seletor de mês */
