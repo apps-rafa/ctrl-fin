@@ -313,7 +313,7 @@ header.header {
 .header-content h1 .app-inicio:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .header-content h1 .app-logo { align-self: center; height: 1em; width: auto; flex: none; margin-right: 0.35em; }
 /* Versão publicada (preenchida pelo build): pequena, depois do nome, em qualquer largura */
-.header-content h1 .app-versao { margin-left: 0.6em; font-size: 0.75rem; font-weight: 500; opacity: 0.85; }
+.header-content h1 .app-versao { margin-left: 0.6em; font-size: 0.65rem; font-weight: 500; opacity: 0.85; }
 .header-content h1 .app-titulo-media,
 .header-content h1 .app-titulo-curto { display: none; }
 
@@ -334,7 +334,7 @@ header.header {
        linha em volta das letras; onde o navegador sabe recortá-la (text-box), a conta é exata em qualquer fonte. */
     .header-content h1 .app-logo { grid-row: 1 / 3; height: calc(1.1em + .44rem); }
     .header-content h1 .app-titulo-curto { align-self: start; margin-top: calc((1.1em + .44rem) * .1135 - .15em); }
-    .header-content h1 .app-versao { grid-column: 2; align-self: end; margin: 0 0 -.16em; font-size: 0.7rem; }
+    .header-content h1 .app-versao { grid-column: 2; align-self: end; margin: 0 0 -.16em; font-size: 0.58rem; }
     @supports (text-box: trim-both cap alphabetic) {
         .header-content h1 .app-titulo-curto, .header-content h1 .app-versao { text-box: trim-both cap alphabetic; }
         .header-content h1 .app-titulo-curto { margin-top: calc((1.1em + .44rem) * .1135); }
@@ -345,7 +345,7 @@ header.header {
    prioridade sobre o nome do app quando o espaço aperta de vez. */
 @media (max-width: 380px) {
     .header-content h1 .app-titulo-curto { display: none; }
-    .header-content h1 .app-versao { grid-row: 1 / 3; align-self: center; margin-bottom: 0; }
+    .header-content h1 .app-versao { grid-row: 1 / 3; align-self: center; margin-bottom: 0; font-size: 0.7rem; }
     .header-content h1 .app-logo { height: 1em; } /* uma linha só */
 }
 
