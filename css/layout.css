@@ -500,20 +500,18 @@ main.main #docs .docs-fixo {
     padding-top: 0.4rem;
     padding-bottom: 0.4rem;
     margin-top: -0.4rem;
-}
-main.main #entradas .modo-lista-linha { background: var(--receita-bg); }
-main.main #saidas .modo-lista-linha   { background: var(--despesa-bg); }
-/* Recentes: fundo --surface (o da área da busca, css/theme.css) e de ponta
-   a ponta da área, cobrindo o recuo lateral (--pad-main) — a zebra da lista
-   também vai até a borda (css/transactions.css), e sem isto ela aparecia
-   recortada dos lados da barra ao rolar por baixo. O conteúdo fica no lugar. */
-main.main #resultadoBusca > .recentes-topo {
-    background: var(--surface);
+    /* De ponta a ponta: cobre o recuo lateral (--pad-main). As listas passam
+       dele (zebra e grupos, no celular) e, sem isto, apareciam recortadas
+       dos dois lados da barra ao rolar por baixo. O conteúdo fica no lugar. */
     margin-left: calc(-1 * var(--pad-main));
     margin-right: calc(-1 * var(--pad-main));
     padding-left: var(--pad-main);
     padding-right: var(--pad-main);
 }
+main.main #entradas .modo-lista-linha { background: var(--receita-bg); }
+main.main #saidas .modo-lista-linha   { background: var(--despesa-bg); }
+/* Recentes: fundo --surface (o da área da busca, css/theme.css) */
+main.main #resultadoBusca > .recentes-topo { background: var(--surface); }
 
 /* Configurações: sem altura mínima forçada (criava barra de rolagem sem conteúdo) */
 .area-conteudo:has(#menus.active) { min-height: 0; }

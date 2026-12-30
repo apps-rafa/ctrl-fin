@@ -8,6 +8,7 @@
     border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border)); }
 .rec-btn-criar:hover { color: var(--primary); }
 @media (max-width: 542px) { .rec-btn-criar { font-size: .66rem; } }
+@media (max-width: 350px) { .rec-btn-criar { font-size: .6rem; padding-inline: .3rem; } }
 .rec-btn-criar[hidden], .rec-lista[hidden], .rec-acoes-topo[hidden] { display: none; }
 /* "+ Criar recorrência" e "Gerar recorrências" lado a lado, dividindo a largura por igual */
 .rec-acoes-topo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: center; gap: .4rem; margin: 0 0 .5rem; }

@@ -303,8 +303,7 @@
   border-bottom: 1px solid var(--border);
 }
 
-/* 2ª linha: "+ Lançamento" (3 colunas) + "Próximos" (1 coluna, do tamanho
-   do box "Gasto diário" acima dele) */
+/* 2ª linha: "+ Lançamento" (metade) + os 4 ícones (a outra metade) */
 .mini-linha2 {
   grid-column: 1 / -1;
   display: grid;
@@ -312,8 +311,9 @@
   gap: .35rem;
 }
 .mini-lancamento {
-  grid-column: 1 / span 3;
-  padding: .4rem;
+  grid-column: 1 / span 2;
+  height: 2rem;
+  padding: 0 .4rem;
   border: 1px solid var(--primary);
   border-radius: var(--radius-xs);
   background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
@@ -323,10 +323,10 @@
   cursor: pointer;
 }
 .mini-lancamento .tab-mais { color: #FFD54A; font-weight: 800; margin-right: .15rem; }
-/* Recorrências, Recentes, Próximos e lixeira dividem a coluna do "Gasto diário" — só ícones */
-.mini-dir { grid-column: 4; display: flex; gap: .15rem; min-width: 0; }
-.mini-dir .mini-proximos { flex: 1 1 0; min-width: 0; padding: .4rem 0; border-color: transparent; background: transparent; } /* só o emoji: sem borda/contorno */
-.mini-dir .mini-proximos.active { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); border-color: var(--primary); outline: 2px solid var(--primary); outline-offset: -1px; } /* igual ao .tab-btn.active */
+/* Recorrências, Recentes, Próximos e lixeira: só ícones, mais largos que altos, para o canto arredondado não virar um "ovo" */
+.mini-dir { grid-column: 3 / span 2; display: flex; gap: .3rem; min-width: 0; }
+.mini-dir .mini-proximos { flex: 1 1 0; min-width: 0; height: 2rem; padding: 0; border-radius: 10px; background: var(--surface-2); }
+.mini-dir .mini-proximos.active { background: color-mix(in srgb, var(--primary) 28%, var(--surface)); border-color: var(--primary); }
 .mini-proximos {
   grid-column: span 1;
   padding: .4rem .3rem;

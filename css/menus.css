@@ -16,9 +16,9 @@
   margin-bottom: var(--spacing-md);
 }
 /* Fixa (sticky) ao rolar: ver "Barras fixas das páginas" em css/layout.css. */
-/* As linhas sempre preenchem 100% da largura e quebrar nunca deixa 1 botão
-   sozinho (a "viúva"). 7 itens + ✕: uma linha só; ao quebrar, 4+3 (até
-   700px) e 2+2+3 (até 420px), com o ✕ no fim da última linha. */
+/* Todo botão tem o mesmo desenho: emoji em cima, rótulo numa linha só embaixo.
+   As linhas preenchem 100% da largura e quebrar nunca deixa 1 botão sozinho:
+   7 itens + ✕ numa linha só; até 700px, 4 em cima e 3 + ✕ embaixo. */
 .subtabs-itens {
   --vao: 0.35rem;
   --larg-fechar: 2rem;
@@ -28,8 +28,8 @@
   gap: var(--vao);
 }
 .subtabs-itens > .subtab { flex: 1 1 0; }
-/* ✕ de fechar as Configurações: depois do último botão, na altura da linha dele */
-.subtabs-itens > .subtabs-fechar { flex: 0 0 var(--larg-fechar); width: var(--larg-fechar); height: auto; min-height: 0; }
+/* ✕ de fechar as Configurações: tamanho padrão do ✕, centralizado na altura da linha dele */
+.subtabs-itens > .subtabs-fechar { flex: 0 0 var(--larg-fechar); align-self: center; }
 /* ✕ da página aberta: à direita da 1ª linha dela (o conteúdo contorna) */
 .sub-fechar { float: right; margin: 0 0 .4rem .6rem; }
 @media (max-width: 700px) {
@@ -37,44 +37,35 @@
   .subtabs-itens > .subtab { flex-basis: calc((100% - 3 * var(--vao)) / 4 - 1px); }
   .subtabs-itens > .subtab:nth-child(n+5) { flex-basis: calc((100% - var(--larg-fechar) - 3 * var(--vao)) / 3 - 1px); }
 }
-@media (max-width: 420px) {
-  .subtabs-itens > .subtab { flex-basis: calc((100% - var(--vao)) / 2 - 1px); }
-  .subtabs .subtab { font-size: clamp(0.72rem, 0.5rem + 1.6vw, 0.95rem); }
-}
 
-/* Rótulos longos ("Formas de pagamento", "Frequência") encolhem em níveis
-   conforme o espaço aperta, em vez de quebrar em 2 linhas feio ou truncar.
-   O ponto de troca é o MESMO em que ".subtabs-itens" vira 3 colunas
-   (700px, ver acima) — é exatamente aí que "Formas de pgto." deixa de
-   caber numa coluna só e quebrava linha; vai direto pro "Pgtos." em vez
-   de passar por um meio-termo que ainda não cabe. Num aperto extremo,
-   TODO subtab (não só esses 2) vira só o emoji — ver .subtab-texto abaixo. */
+/* "Formas de pgto." vira "Pgtos." quando deixa de caber na coluna */
 .subtab .met-curto { display: none; }
-
-@media (max-width: 700px) {
+@media (max-width: 800px) {
   .subtab .met-full { display: none; }
   .subtab .met-curto { display: inline; }
 }
-@media (max-width: 340px) {
-  .subtab .subtab-texto { display: none; }
-}
 .subtabs .subtab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
   min-width: 0;
-  padding: 0.4rem 0.3rem;
+  padding: 0.4rem 0.15rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text-muted);
   font-weight: 600;
-  font-size: clamp(0.6rem, 0.35rem + 1.1vw, 0.82rem); /* maior na largura máxima, encolhe conforme aperta */
+  font-size: 0.72rem;
   cursor: pointer;
-  white-space: normal;
+  white-space: nowrap;
   line-height: 1.15;
   text-align: center;
 }
-@media (max-width: 480px) {
-  .subtabs .subtab { padding: 0.35rem 0.25rem; }
-}
+.subtab .subtab-emo { font-size: 1.05rem; line-height: 1; }
+@media (max-width: 360px) { .subtabs .subtab { font-size: 0.6rem; } }
+@media (max-width: 290px) { .subtab .subtab-texto { display: none; } } /* aperto extremo: só o emoji */
 .subtabs .subtab.active {
   background: var(--primary);
   color: var(--primary-contrast);
