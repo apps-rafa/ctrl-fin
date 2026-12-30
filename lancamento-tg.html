@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-6Uj1wEhzDQ9hPcvjw9kXqFK9WCQjCTQ8XezhB00oHsk=' https://telegram.org/js/telegram-web-app.js; img-src 'self' data:; font-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-UtPmnOcCHCIhS1deqTd4vDrTT1TZlStmCAgQLJNuYFc=' https://telegram.org/js/telegram-web-app.js; img-src 'self' data:; font-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Lançamento</title>
     <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
@@ -421,7 +421,9 @@
     let data = anoEscolhido || possiveis[0] || null;
     const n = ehCredito() && !ehEstorno() ? parcelasNumero() : 1;
     const total = totalDaCompra(n);
-    // Data em branco (ou que não é uma data) = lançamento sem data: vale só o mês de referência (fim do mês, marcado como indefinido)
+    const digitado = $('data').value.trim();
+    if (digitado && !possiveis.length) { aviso(`A data ${digitado} não existe. Corrija ou deixe em branco para lançar sem data.`); return; }
+    // Data em branco = lançamento sem data: vale só o mês de referência (fim do mês, marcado como indefinido)
     const dataIndefinida = !possiveis.length && n === 1;
     const candidatas = dataIndefinida ? datasPossiveis(0, +$('competencia').value) : possiveis;
     if (dataIndefinida && !anoEscolhido) data = candidatas[0];
