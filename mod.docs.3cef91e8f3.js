@@ -68,7 +68,7 @@ const DOCS_SECOES=[{id:"inicio",emoji:"\u{1F680}",titulo:"Primeiros passos",iten
     </ul>`,"Busca universal":`
     <ul>
       <li><em>&gt;100</em>: valor maior que 100; <em>&lt;50</em>: menor que 50; <em>100-200</em>: entre 100 e 200.</li>
-      <li><em>2026</em> ou <em>jan</em>: filtra por ano ou m\xEAs; <em>"frase exata"</em> procura o trecho inteiro.</li>
+      <li><em>2026</em> ou <em>jan</em>: filtra por ano ou m\xEAs (<em>mar</em>, <em>set</em> e <em>mai</em> tamb\xE9m acham a palavra, como em "Bar do Mar"); <em>"frase exata"</em> procura o trecho inteiro.</li>
       <li>A busca olha categoria, forma de pagamento, descri\xE7\xE3o, valor e data.</li>
       <li>A busca procura em todos os meses (agrupados por m\xEAs); "\u{1F4C5} S\xF3 m\xEAs/ano" filtra para o m\xEAs em exibi\xE7\xE3o, agrupado em Receitas e Despesas. Cada grupo tem "Carregar mais 5 de X".</li>
       <li>Editar um resultado e salvar devolve voc\xEA \xE0 mesma busca.</li>
