@@ -343,18 +343,14 @@ header.header {
 
 /* Badge/botões da direita encolhem em 2 níveis, junto com o título, pra
    nunca quebrar a linha do header (spans montados no HTML). */
-.header-info .modo-teste-curto,
-.header-info .apagar-curto { display: none; }
+.header-info .modo-teste-curto { display: none; }
 @media (max-width: 700px) {
     .header-info .modo-teste-full { display: none; }
     .header-info .modo-teste-curto { display: inline; }
-    .header-info .apagar-full { display: none; }
-    .header-info .apagar-curto { display: inline; }
     #btnLogout .sair-texto { display: none; }
 }
 @media (max-width: 560px) {
     .header-info .modo-teste-curto { display: none; }
-    .header-info .apagar-curto { display: none; }
 }
 
 /* Seletor de mês */

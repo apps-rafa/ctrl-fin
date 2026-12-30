@@ -275,23 +275,16 @@ input.campo-travado,
     border-color: var(--border-strong);
 }
 
-/* ---------- Modo teste (sessão anônima) ---------- */
+/* ---------- Selo da Demo ---------- */
 .modo-teste-badge {
     background: var(--warning);
     color: #1F2937;
     text-transform: uppercase;
     letter-spacing: 0.3px;
 }
-/* Demo (nada é gravado): toque para sair e criar a conta */
+/* Demo (nada é gravado): toque para sair */
 .demo-badge { background: #22D3EE; border: 0; cursor: pointer; font: inherit; }
 .demo-badge:hover { filter: brightness(1.08); }
-.btn-apagar-tudo {
-    background: rgba(255, 255, 255, 0.12);
-    color: var(--header-text);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    cursor: pointer;
-}
-.btn-apagar-tudo:hover { background: rgba(239, 68, 68, 0.35); border-color: rgba(239,68,68,.6); }
 
 .btn-perigo {
     background: var(--danger);
@@ -588,7 +581,7 @@ body .header-info > #btnTema { width: 1.9rem; padding: 0; border-radius: 999px; 
     body .header-info > #btnLogout { width: 1.9rem; padding: 0; }
 }
 @media (max-width: 560px) {
-    body .header-info > #btnApagarTudo, body .header-info > .modo-teste-badge { width: 1.9rem; padding: 0; }
+    body .header-info > .modo-teste-badge { width: 1.9rem; padding: 0; }
 }
 
 /* Revisão Pluggy: grupos com a mesma fonte/peso (título e subgrupos), histórico
