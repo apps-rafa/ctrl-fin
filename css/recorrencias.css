@@ -27,8 +27,8 @@
    Apertando: Valor+Total descem primeiro (Rec/Dia/Início/Duração ficam juntos o máximo possível); depois cada par numa linha. */
 .rec-linha--1 { container-type: inline-size; }
 .rec-c-dia[hidden] { display: none; }
-.rec-c-dia select { padding-left: .35rem; padding-right: 1.1rem; }
-.rec-c-inicio select { padding-left: .35rem; padding-right: .35rem; }
+.rec-c-dia select { padding-left: .35rem; }
+.rec-c-inicio select { padding-left: .35rem; }
 .rec-form .rec-c-dur .campo-com-stepper { width: 100%; }
 .rec-form .rec-c-dur .campo-com-stepper input { min-width: 0; flex: 1 1 auto; }
 .rec-form .form-actions { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .6rem; }

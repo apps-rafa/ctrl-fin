@@ -30,8 +30,6 @@
 .subtabs-itens > .subtab { flex: 1 1 0; }
 /* ✕ de fechar as Configurações: tamanho padrão do ✕, centralizado na altura da linha dele */
 .subtabs-itens > .subtabs-fechar { flex: 0 0 var(--larg-fechar); align-self: center; }
-/* ✕ da página aberta: à direita da 1ª linha dela (o conteúdo contorna) */
-.sub-fechar { float: right; margin: 0 0 .4rem .6rem; }
 @media (max-width: 700px) {
   .subtabs-itens { flex-wrap: wrap; }
   .subtabs-itens > .subtab { flex-basis: calc((100% - 3 * var(--vao)) / 4 - 1px); }
@@ -1048,7 +1046,7 @@ summary [role="button"] { font-family: Arial; text-align: center; }
   .revisao-tabela--compacta,
   .revisao-tabela--compacta th, .revisao-tabela--compacta td,
   .revisao-tabela--compacta td span { font-size: .62rem; }
-  .revisao-tabela--compacta select { font-size: .62rem; padding: .1rem .5rem .1rem .15rem; background-size: .45rem; background-position: right .15rem center; }
+  .revisao-tabela--compacta select { font-size: .62rem; padding: .1rem .15rem; }
   .revisao-tabela--compacta .import-desc-input { font-size: .62rem; padding: .1rem .2rem; }
   .revisao-tabela--compacta .import-x { width: 1rem; height: 1rem; font-size: .5rem; }
 }
@@ -1187,8 +1185,7 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .regra-input { flex: 1 1 11rem; min-width: 0; padding: .3rem .5rem; font-size: .78rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
 
 /* ---------- Configurações > Categorias (js/categorias.js) ---------- */
-/* Em bloco (não flex): só a 1ª linha divide o espaço com o ✕ da página (.sub-fechar); o resto usa a largura toda */
-.cat-secao > * + *, .cat-secao > .busca-ampla-btn.cat-ver-mais { clear: right; margin-top: .55rem; }
+.cat-secao > * + *, .cat-secao > .busca-ampla-btn.cat-ver-mais { margin-top: .55rem; }
 .cat-secao > .cat-tipo-sel { flex: none; }
 /* "+ Nova categoria" e "A→Z": botões de ação sob o seletor, dividindo 100% da largura por igual */
 .cat-acoes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .4rem; }

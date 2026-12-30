@@ -164,8 +164,6 @@
    o <select> encolhia pro tamanho do texto ("Dez") e sobrava um vão vazio
    dentro da própria caixa, parecendo um espaço "descolado" da Parcelas. */
 #competenciaGroup select {
-    padding-right: 1.5rem;
-    background-position: right .45rem center;
     text-align: center;
 }
 /* Largura calculada pro tricode mais largo ("Ago", medido) + padding do
@@ -247,22 +245,6 @@
     transition: all var(--transition-normal);
     font-family: var(--font-family);
     background: white;
-}
-
-/* Seta do dropdown com a mesma margem que o texto (0.7rem), não colada */
-.form-group select {
-    appearance: none;
-    -webkit-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.7rem center;
-    background-size: 0.7rem auto;
-    padding-right: 1.9rem;
-}
-.campo-mini select {
-    background-position: right 0.4rem center;
-    background-size: 0.6rem auto;
-    padding-right: 1.35rem;
 }
 
 .form-group input:focus,

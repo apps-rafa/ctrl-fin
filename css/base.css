@@ -145,3 +145,18 @@ html {
 ::-webkit-scrollbar-thumb:hover {
     background: var(--primary);
 }
+
+/* Setinha de TODOS os menus dropdown do app: a mesma, com margem até a borda e sem encostar no texto. Quem tem pouco
+   espaço só diminui --seta-margem. (!important: os campos definem "background"/"padding" em regras mais específicas.) */
+select:not(.compacto) {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: var(--seta-select) !important;
+    background-repeat: no-repeat !important;
+    background-position: right var(--seta-margem, .8rem) center !important;
+    background-size: var(--seta-larg, .65rem) auto !important;
+    padding-right: calc(var(--seta-margem, .8rem) + var(--seta-larg, .65rem) + .3rem) !important;
+}
+.campo-mini select, #competenciaGroup select, .rec-c-dia select, .rec-c-inicio select, .pluggy-sync-mes { --seta-margem: .5rem; --seta-larg: .6rem; }
+.revisao-tabela select { --seta-margem: .45rem; --seta-larg: .5rem; }
+@media (max-width: 600px) { .revisao-tabela--compacta select { --seta-margem: .3rem; --seta-larg: .45rem; } }
