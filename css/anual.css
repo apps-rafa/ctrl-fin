@@ -112,7 +112,6 @@
   .anual-menus, .anual-linha-cmp { gap: .5rem; }
   .anual-menus select, .anual-linha-cmp > * { flex: 1 1 0; min-width: 0; }
   .anual-linha-cmp > [data-anual-cmp].active { flex: 2 1 0; white-space: nowrap; } /* sobra espaço para os dois meses ao lado */
-  .anual-linha-cmp > [data-anual-cmp-inverter] { flex: 0 0 2.4rem; }
   .anual-filtros select, .anual-filtros .anual-toggle, .anual-seg button { width: 100%; padding-inline: .5rem; height: 2.4rem; box-sizing: border-box; font-size: .8rem; font-weight: 600; }
   .anual-toggle { display: flex; align-items: center; justify-content: center; }
 }
