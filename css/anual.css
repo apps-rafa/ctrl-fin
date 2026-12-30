@@ -9,16 +9,16 @@
 .anual-card b { font-size: .9rem; overflow-wrap: anywhere; }
 .anual-card b.bom, .anual-tabela .delta.bom { color: var(--receita-text); }
 .anual-card b.ruim, .anual-tabela .delta.ruim { color: var(--despesa-text); }
-@media (max-width: 600px) { .anual-cards { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 720px) { .anual-cards { grid-template-columns: 1fr 1fr; } }
 
 .anual-tabela-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
-.anual-tabela { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 760px; font-size: .74rem; font-variant-numeric: tabular-nums; }
+.anual-tabela { margin: 0; border-collapse: separate; border-spacing: 0; width: 100%; min-width: 760px; font-size: .74rem; font-variant-numeric: tabular-nums; }
 .anual-tabela th, .anual-tabela td { padding: .32rem .4rem; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
 .anual-tabela thead th { color: var(--text-muted); font-weight: 600; background: var(--surface-2); position: sticky; top: 0; }
 .anual-tabela .anual-nome { text-align: left; position: sticky; left: 0; background: var(--surface); z-index: 1; min-width: 8.5rem; max-width: 11rem; font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
 .anual-tabela thead .anual-nome { background: var(--surface-2); z-index: 2; }
 .anual-tabela .anual-ponto { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .4rem; vertical-align: baseline; }
-.anual-tabela td.vazio { color: var(--text-muted); opacity: .5; text-align: center; }
+.anual-tabela td.vazio { color: var(--text-muted); opacity: .5; }
 .anual-tabela td.cel { border-radius: 4px; }
 .anual-tabela .total { font-weight: 700; background: var(--surface-2); }
 .anual-tabela th.mes button { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 0; }
@@ -27,18 +27,17 @@
 .anual-nota { margin: 0; }
 
 /* Respiro entre os blocos (nesta página os grupos não ficam colados) */
-.anual-container { gap: 1.2rem; padding-top: .4rem; }
-.anual-cards { gap: .7rem; }
+.anual-container { --vao-anual: 1.2rem; gap: var(--vao-anual); padding-top: .4rem; }
+.anual-cards { gap: .5rem; }
 .anual-toggle { border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); border-radius: var(--radius-sm); padding: .35rem .7rem; font-size: .78rem; font-weight: 600; cursor: pointer; }
 .anual-toggle.active { background: var(--primary); border-color: var(--primary); color: var(--primary-contrast, #fff); }
-.anual-cards { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
 .anual-card small { font-size: .65rem; color: var(--text-muted); }
 .anual-tabela .ant { color: var(--text-muted); }
 .anual-tabela .anual-nome.clicavel { cursor: pointer; }
 .anual-tabela .anual-nome.clicavel:hover span { text-decoration: underline; }
 
 /* Gráfico = 1ª linha da tabela: barras duplas (receita | despesa) sobre cada mês */
-.anual-tabela .grafico-linha th, .anual-tabela .grafico-linha td { border-bottom: 1px solid var(--border); background: var(--surface); vertical-align: bottom; padding: .6rem .3rem .3rem; }
+.anual-tabela .grafico-linha th, .anual-tabela .grafico-linha td { border-bottom: 1px solid var(--border); background: var(--surface); vertical-align: bottom; padding: .6rem .4rem .3rem; }
 .anual-tabela .grafico-rot { vertical-align: bottom; }
 .anual-tabela .grafico-rot .leg { display: inline-flex; align-items: center; gap: .25rem; font-size: .66rem; font-weight: 600; color: var(--text-muted); }
 .anual-tabela .leg i { display: inline-block; width: .6rem; height: .6rem; border-radius: 2px; margin-left: .3rem; }
@@ -46,20 +45,18 @@
 .anual-tabela .leg i.desp, .anual-tabela .barra.desp { --cap: var(--despesa-text); }
 .leg i { background: var(--cap); }
 .anual-tabela .grafico-cel { height: 150px; }
-.anual-tabela .grafico-cel .par { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 130px; }
+.anual-tabela .grafico-cel .par { display: flex; align-items: flex-end; justify-content: flex-end; gap: 3px; height: 130px; }
 .anual-tabela .grafico-cel .barra { width: 40%; max-width: 22px; min-width: 8px; display: flex; flex-direction: column-reverse; border-radius: 4px 4px 0 0; overflow: hidden; border-top: 3px solid var(--cap); background: var(--surface-2); }
 .anual-tabela .grafico-cel .barra .seg { display: block; min-height: 1px; }
 .anual-tabela .grafico-cel.atual .barra { box-shadow: 0 0 0 1px var(--text-muted); }
 /* Comparação de dois meses */
 .anual-cmp { display: flex; flex-direction: column; gap: .7rem; }
-/* Comparação com filtro: duas barras lado a lado */
-.gd-titulo { font-size: .8rem; font-weight: 700; margin-bottom: .6rem; }
-.gd-titulo .anual-ponto { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .4rem; }
-.gd-corpo { display: flex; justify-content: center; align-items: flex-end; gap: 1rem; }
-.gd-col { flex: 0 1 8rem; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .76rem; font-variant-numeric: tabular-nums; }
-.gd-col span { color: var(--text-muted); font-weight: 600; }
-.gd-barra { width: 60%; border-radius: 4px 4px 0 0; }
-.anual-tabela-cmp { min-width: 0; }
+.anual-tabela-cmp { min-width: 0; table-layout: fixed; }
+.anual-tabela-cmp thead th:first-child { width: 36%; }
+@media (max-width: 600px) { .anual-tabela-cmp thead th:first-child { width: 32%; } .anual-tabela-cmp th:not(:first-child), .anual-tabela-cmp td { padding-left: .1rem; } }
+/* Barra e valor alinhados à direita, como os números da coluna do mês */
+.anual-tabela .grafico-cel .par.com-valor { flex-direction: column; align-items: flex-end; justify-content: flex-end; height: auto; min-height: 150px; gap: .3rem; font-size: .76rem; }
+.anual-tabela .grafico-cel .com-valor .barra.unica { max-width: 4rem; }
 .anual-tabela-cmp th.anual-nome { position: static; }
 .anual-bloco { margin: 0; }
 
@@ -78,7 +75,6 @@
 
 /* Respiro entre os blocos da página (o conteúdo é montado dentro de #anualConteudo) */
 #anualConteudo { display: flex; flex-direction: column; gap: 1.5rem; }
-.anual-barra-topo { margin-bottom: .4rem; }
 /* Mês em foco: o resto fica esmaecido */
 .anual-tabela .dim { opacity: .3; }
 .anual-tabela th.mes.foco button { color: var(--text); text-decoration: underline; }
@@ -189,3 +185,38 @@
   .anual-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .anual-filtros > select:first-child:nth-last-child(3) { grid-column: 1 / -1; } /* só um menu de filtro: linha inteira */
 }
+
+/* Linha "Ver mais 5 de X" dos blocos da tabela: o botão fica à vista mesmo com a tabela rolada para o lado */
+.anual-tabela-wrap { container-type: inline-size; }
+.anual-tabela tr.mais td { padding: .35rem 0; text-align: left; cursor: default; }
+.anual-tabela .anual-ver-mais { position: sticky; left: .4rem; width: calc(100cqw - .8rem); margin: 0; text-align: center; }
+
+/* ---- Barras fixas (ver _atualizarFixosAnual) ---- */
+.anual-topo { display: flex; flex-direction: column; gap: .7rem; }
+#anualControles { display: flex; flex-direction: column; gap: .7rem; }
+.anual-topo.carregando #anualControles { opacity: .5; pointer-events: none; }
+.anual-recolher { display: none; }
+main.main #anual .anual-topo, .anual-resumo { background: var(--bg-gradient) fixed; margin-inline: calc(-1 * var(--pad-main)); padding-inline: var(--pad-main); }
+main.main #anual .anual-topo { position: sticky; top: var(--altura-topo, 0px); z-index: 20; padding-block: .6rem; margin-block: -.6rem; }
+.anual-resumo { position: sticky; top: var(--altura-topo, 0px); z-index: 19; visibility: hidden; border-bottom: 1px solid var(--border); }
+.anual-resumo.visivel { visibility: visible; }
+.anual-resumo button { display: block; width: 100%; padding: .4rem 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ar-linha { display: block; position: relative; padding-right: 1.4rem; font-size: .76rem; }
+.ar-linha i { position: absolute; right: 0; top: 0; font-style: normal; font-size: 1rem; line-height: 1; }
+.ar-valores { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: .4rem; margin-top: .25rem; font-variant-numeric: tabular-nums; }
+.ar-valores small { display: block; font-size: .62rem; color: var(--text-muted); }
+.ar-valores b { font-size: .8rem; white-space: nowrap; }
+.ar-valores b.bom { color: var(--receita-text); }
+.ar-valores b.ruim { color: var(--despesa-text); }
+@media (max-width: 720px), (max-height: 640px) {
+  main.main #anual .anual-topo:not(.aberto) { position: static; }
+  main.main #anual .anual-topo.aberto { max-height: calc(100vh - var(--altura-topo, 0px)); overflow-y: auto; box-sizing: border-box; box-shadow: 0 12px 24px rgba(0, 0, 0, .35); }
+  .anual-topo.aberto .anual-recolher { display: block; width: 100%; padding: .3rem; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; }
+}
+/* Cópia das linhas-chave da tabela; a margem negativa (posta pelo JS) faz com que não ocupe lugar */
+.anual-fixa { position: sticky; z-index: 18; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; visibility: hidden; background: var(--surface); border: 1px solid var(--border); border-top: 0; box-sizing: border-box; box-shadow: 0 6px 10px -6px rgba(0, 0, 0, .45); }
+.anual-fixa::-webkit-scrollbar { display: none; }
+.anual-fixa.visivel { visibility: visible; }
+.anual-fixa .anual-tabela { table-layout: fixed; min-width: 0; }
+.anual-fixa th.mes, .anual-fixa td:not(:last-child) { cursor: pointer; }
+.anual-fixa .anual-tabela-cmp td { cursor: default !important; }
