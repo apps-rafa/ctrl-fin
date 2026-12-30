@@ -163,10 +163,19 @@
     return String(m).padStart(2, '0');
   }
 
+  /** Refaz as opções de um <select>: `vazio` é o texto da 1ª (valor ""); itens: { texto, desabilitado }. */
+  function preencherOpcoes(sel, vazio, itens) {
+    sel.replaceChildren(new Option(vazio, ''), ...itens.map(i => {
+      const o = new Option(i.texto, i.texto);
+      o.disabled = !!i.desabilitado;
+      return o;
+    }));
+  }
+
   function preencherCategorias(preferida) {
     const atual = preferida || $('categoria').value;
     const l = tipo === 'entradas' ? cats.entradas.filter(c => c !== CAT_ESTORNO) : cats[tipo];
-    $('categoria').innerHTML = '<option value="">Selecione...</option>' + l.map(c => `<option>${c}</option>`).join('');
+    preencherOpcoes($('categoria'), 'Selecione...', l.map(c => ({ texto: c })));
     if (l.includes(atual)) $('categoria').value = atual;
   }
 
@@ -177,10 +186,10 @@
     const receita = tipo === 'entradas';
     const estorno = ehEstorno();
     // Receita tem forma de pagamento como a despesa, mas só PIX (os cartões de crédito aparecem desabilitados)
-    sel.innerHTML = '<option value="">Selecione...</option>' + metodos.map(m => {
-      const bloq = (estorno && m.kind !== 'Crédito') || (receita && m.kind === 'Crédito');
-      return `<option value="${m.rotulo}"${bloq ? ' disabled' : ''}>${m.rotulo}</option>`;
-    }).join('');
+    preencherOpcoes(sel, 'Selecione...', metodos.map(m => ({
+      texto: m.rotulo,
+      desabilitado: (estorno && m.kind !== 'Crédito') || (receita && m.kind === 'Crédito'),
+    })));
     const op = [...sel.options].find(o => o.value === atual);
     sel.value = op && !op.disabled ? atual : '';
     if (receita && !sel.value && !editando) { const pix = metodos.find(m => m.kind === 'PIX' || m.kind === 'PIX/Débito'); if (pix) sel.value = pix.rotulo; }
@@ -221,7 +230,7 @@
     const atual = abate !== undefined ? (abate || '') : sel.value;
     const nomes = cats.saidas.filter(c => c !== CAT_ESTORNO);
     if (atual && !nomes.includes(atual)) nomes.push(atual);
-    sel.innerHTML = '<option value="">Nenhuma</option>' + nomes.map(c => `<option>${c}</option>`).join('');
+    preencherOpcoes(sel, 'Nenhuma', nomes.map(c => ({ texto: c })));
     sel.value = mostra ? atual : '';
     $('abateGroup').hidden = !mostra;
     $('categoriaPar').classList.toggle('com-abate', mostra);
