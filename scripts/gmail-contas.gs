@@ -31,6 +31,14 @@ function instalar() {
   processarContas(); // já processa o que estiver esperando
 }
 
+/** O que o Gmail conferiu do remetente (SPF, DKIM e DMARC). Vale só o primeiro "Authentication-Results": é o que o Gmail
+ *  põe no topo; um e-mail falso pode trazer outro mais abaixo, escrito por quem mandou. */
+function autenticacaoDoGmail(original) {
+  var cabecalho = original.split(/\r?\n\r?\n/)[0].replace(/\r?\n[ \t]+/g, ' ');
+  var achado = cabecalho.match(/^Authentication-Results:[ \t]*(.*)$/im);
+  return achado ? achado[1].substring(0, 4000) : '';
+}
+
 function processarContas() {
   var props = PropertiesService.getScriptProperties();
   var url = props.getProperty('URL');
@@ -59,7 +67,8 @@ function processarContas() {
           from: m.getFrom(),
           subject: m.getSubject(),
           data: Utilities.formatDate(m.getDate(), 'America/Sao_Paulo', 'yyyy-MM-dd'), // quando o e-mail chegou
-          body: corpo.substring(0, 40000)
+          body: corpo.substring(0, 40000),
+          autenticacao: autenticacaoDoGmail(m.getRawContent())
         })
       });
       if (resp.getResponseCode() >= 300) todosOk = false; // tenta de novo na próxima rodada
