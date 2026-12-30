@@ -974,6 +974,10 @@ summary [role="button"] { font-family: Arial; text-align: center; }
   .revisao-grupo .revisao-grupo > .revisao-tabela-wrap--solta { margin: 0 -.15rem; }
 }
 
+/* Contas Pluggy: conexão caída ou vencendo */
+.pluggy-conexao-problema { color: var(--text); font-weight: 600; }
+.pluggy-renovar { width: 100%; margin: .4rem 0 .2rem; }
+
 /* Contas Pluggy: layout mobile — ícones de ação alinhados ao topo do card;
    campo "Forma de pagamento" empilha (select em cima, botão + embaixo, 100%
    da largura) em vez de dividir a linha, que espremia o + a quase nada. */

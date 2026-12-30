@@ -6,10 +6,10 @@
 //    app aberto durante uma publicação continua abrindo todas as telas da versão dele (no servidor, os arquivos antigos já não existem).
 //  - Imagens e CSS soltos: usa o guardado e atualiza em segundo plano.
 //  - Todo o resto (API do Supabase, Telegram, etc.) passa direto, sem cache.
-const VERSAO = "eae8b88158";
+const VERSAO = "cd0acd3357";
 const CACHE = "ctrlfin-" + VERSAO;
-const PRECACHE = ["vendor.supabase.4ec3b7e87b.js","app.abccadac26.js","app.6559765a16.css","img/icon-192.png","img/favicon.svg"];
-const SOB_DEMANDA = ["mod.docs.a23601b50a.js","mod.anual.c17c0ae661.js","mod.dados.8a4d07bb84.js","mod.pluggy-credenciais.51c6059f84.js","mod.pluggy-revisao.97ed4dee71.js","mod.emails-contas.9974c45b4c.js","mod.push.71e039e8b5.js","mod.categorias.d2f48c1cf8.js","mod.limites.766996e0d2.js","mod.anual.f17a09f13e.css","mod.docs.c39bb9167d.css","vendor.pluggy.6c3079c79b.js"];
+const PRECACHE = ["vendor.supabase.4ec3b7e87b.js","app.3978c93b5a.js","app.f014fb03ab.css","img/icon-192.png","img/favicon.svg"];
+const SOB_DEMANDA = ["mod.docs.97bead30f8.js","mod.anual.c17c0ae661.js","mod.dados.8a4d07bb84.js","mod.pluggy-credenciais.51c6059f84.js","mod.pluggy-revisao.97ed4dee71.js","mod.emails-contas.9974c45b4c.js","mod.push.71e039e8b5.js","mod.categorias.d2f48c1cf8.js","mod.limites.766996e0d2.js","mod.anual.f17a09f13e.css","mod.docs.c39bb9167d.css","vendor.pluggy.6c3079c79b.js"];
 const VERSOES_ANTERIORES = 2;
 const INDEX = new URL("./index.html", self.location).href;
 
