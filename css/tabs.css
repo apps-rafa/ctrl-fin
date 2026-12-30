@@ -149,6 +149,9 @@
 .notif-topo { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
 .notif-titulo { min-width: 0; font-size: .84rem; overflow-wrap: anywhere; }
 .notif-hora { flex: none; font-size: .68rem; color: var(--text-muted); }
+.notif-lida { flex: none; align-self: center; width: 1.75rem; height: 1.75rem; padding: 0; border: 1px solid var(--primary); border-radius: 50%; background: transparent; color: var(--primary); font-size: .8rem; font-weight: 700; line-height: 1; cursor: pointer; }
+.notif-lida[aria-pressed="true"] { border-color: var(--border-strong); color: var(--text-muted); opacity: .6; }
+.notif-tudo-lido { display: block; width: 100%; box-sizing: border-box; margin-bottom: .6rem; padding: .45rem .7rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--primary); font-size: .76rem; font-weight: 600; cursor: pointer; }
 .notif-texto { margin: .2rem 0 0; font-size: .76rem; line-height: 1.45; color: var(--text-muted); overflow-wrap: break-word; }
 .notif-lancs { list-style: none; margin: .45rem 0 0; padding: 0; display: grid; gap: .3rem; }
 .notif-lancs > li { margin: 0; padding: 0; }
