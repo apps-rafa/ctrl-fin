@@ -16,25 +16,29 @@
   margin-bottom: var(--spacing-md);
 }
 /* Fixa (sticky) ao rolar: ver "Barras fixas das páginas" em css/layout.css. */
-/* Grid em vez de flex-wrap: as linhas sempre preenchem 100% da largura e
-   quebrar nunca deixa 1 botão sozinho (a "viúva"). 7 itens: 7 colunas numa
-   linha só; ao quebrar, grade de 12 colunas com spans — 4+3 (até 700px) e
-   2+2+3 (até 420px). */
+/* As linhas sempre preenchem 100% da largura e quebrar nunca deixa 1 botão
+   sozinho (a "viúva"). 7 itens + ✕: uma linha só; ao quebrar, 4+3 (até
+   700px) e 2+2+3 (até 420px), com o ✕ no fim da última linha. */
 .subtabs-itens {
+  --vao: 0.35rem;
+  --larg-fechar: 2rem;
   flex: 1 1 auto;
   min-width: 0;
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.35rem;
+  display: flex;
+  gap: var(--vao);
 }
+.subtabs-itens > .subtab { flex: 1 1 0; }
+/* ✕ de fechar as Configurações: depois do último botão, na altura da linha dele */
+.subtabs-itens > .subtabs-fechar { flex: 0 0 var(--larg-fechar); width: var(--larg-fechar); height: auto; min-height: 0; }
+/* ✕ da página aberta: à direita da 1ª linha dela (o conteúdo contorna) */
+.sub-fechar { float: right; margin: 0 0 .4rem .6rem; }
 @media (max-width: 700px) {
-  .subtabs-itens { grid-template-columns: repeat(12, 1fr); }
-  .subtabs-itens > .subtab { grid-column: span 3; }
-  .subtabs-itens > .subtab:nth-child(n+5) { grid-column: span 4; }
+  .subtabs-itens { flex-wrap: wrap; }
+  .subtabs-itens > .subtab { flex-basis: calc((100% - 3 * var(--vao)) / 4 - 1px); }
+  .subtabs-itens > .subtab:nth-child(n+5) { flex-basis: calc((100% - var(--larg-fechar) - 3 * var(--vao)) / 3 - 1px); }
 }
 @media (max-width: 420px) {
-  .subtabs-itens > .subtab { grid-column: span 6; }
-  .subtabs-itens > .subtab:nth-child(n+5) { grid-column: span 4; }
+  .subtabs-itens > .subtab { flex-basis: calc((100% - var(--vao)) / 2 - 1px); }
   .subtabs .subtab { font-size: clamp(0.72rem, 0.5rem + 1.6vw, 0.95rem); }
 }
 
@@ -1154,8 +1158,15 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .eml-backup select { width: auto; flex: 0 0 auto; }
 .eml-linha input[readonly] { opacity: .75; }
 .eml-segredo { margin-top: .35rem; }
-.eml-segredo-linha { display: flex; gap: .5rem; }
-.eml-segredo-linha input { flex: 1 1 auto; min-width: 0; font-family: monospace; font-size: .8rem; padding: .5rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+/* Campo do tamanho do segredo e os botões com o menor tamanho possível; no celular o segredo quebra em duas linhas (todo
+   à vista) e os botões ficam só com o ícone */
+.eml-segredo-linha { display: flex; gap: .5rem; align-items: stretch; }
+.eml-segredo-btn { flex: 0 0 auto; width: auto; min-width: 2.5rem; margin: 0; padding: .4rem .8rem; font-size: .82rem; line-height: 1.2; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; }
+@media (max-width: 600px) {
+    .eml-segredo-btn { padding: .4rem .5rem; }
+    .eml-segredo-btn .eml-btn-txt { display: none; }
+}
+.eml-segredo-valor { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; font-family: monospace; font-size: .8rem; line-height: 1.35; padding: .5rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
 .eml-segredo .eml-status { margin: .35rem 0 0; }
 .eml-link { background: none; border: none; padding: 0; color: var(--primary); text-decoration: underline; cursor: pointer; font: inherit; }
 .eml-titular { margin-top: .8rem; }
@@ -1185,7 +1196,8 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .regra-input { flex: 1 1 11rem; min-width: 0; padding: .3rem .5rem; font-size: .78rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
 
 /* ---------- Configurações > Categorias (js/categorias.js) ---------- */
-.cat-secao { display: flex; flex-direction: column; gap: .55rem; }
+/* Em bloco (não flex): só a 1ª linha divide o espaço com o ✕ da página (.sub-fechar); o resto usa a largura toda */
+.cat-secao > * + *, .cat-secao > .busca-ampla-btn.cat-ver-mais { clear: right; margin-top: .55rem; }
 .cat-secao > .cat-tipo-sel { flex: none; }
 /* "+ Nova categoria" e "A→Z": botões de ação sob o seletor, dividindo 100% da largura por igual */
 .cat-acoes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .4rem; }

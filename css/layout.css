@@ -329,7 +329,8 @@ header.header {
     /* celular: a versão fica embaixo do nome, e quem cede espaço é o e-mail (que quebra antes do "@") */
     .header-content h1 { flex-shrink: 0; }
     .header-content h1 .app-inicio { display: inline-grid; grid-template-columns: auto auto; align-items: center; line-height: 1.1; }
-    .header-content h1 .app-logo { grid-row: 1 / 3; }
+    /* nome + versão em 2 linhas: a logo vai do topo do nome à base da versão (as duas linhas, sem as sobras de cima e de baixo) */
+    .header-content h1 .app-logo { grid-row: 1 / 3; height: calc(1.1em + .44rem); }
     .header-content h1 .app-versao { grid-column: 2; margin-left: 0; font-size: 0.7rem; }
 }
 /* Último nível: só a logo, sem texto nenhum — o e-mail logado tem
@@ -337,6 +338,7 @@ header.header {
 @media (max-width: 380px) {
     .header-content h1 .app-titulo-curto { display: none; }
     .header-content h1 .app-versao { grid-row: 1 / 3; }
+    .header-content h1 .app-logo { height: 1em; } /* uma linha só */
 }
 
 .header-info {
