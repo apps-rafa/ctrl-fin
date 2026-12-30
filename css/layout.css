@@ -498,6 +498,8 @@ main.main #entradas .modo-lista-linha,
 main.main #saidas .modo-lista-linha,
 main.main #recorrencias > .rec-acoes-topo,
 main.main #proximas .pagina-topo,
+main.main #notificacoes .pagina-topo,
+main.main #lixeira .pagina-topo,
 main.main #limites .pagina-topo,
 main.main #resultadoBusca > .recentes-topo,
 main.main #docs .docs-fixo {

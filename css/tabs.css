@@ -156,23 +156,36 @@
 .notif-ajuste.notif-nova { border-left-color: var(--primary); }
 .notif-emoji { flex: none; font-size: .9rem; }
 .notif-corpo { flex: 1 1 auto; min-width: 0; }
-.notif-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
-.notif-dizer { flex: 1 1 auto; min-width: 0; }
-.notif-lado { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; }
-.notif-titulo { min-width: 0; font-size: .84rem; overflow-wrap: anywhere; }
-.notif-hora { font-size: .68rem; line-height: 1.2; color: var(--text-muted); }
-.notif-lida { flex: none; min-width: 1.75rem; height: 1.75rem; padding: 0; border: 1px solid var(--primary); border-radius: 50%; background: transparent; color: var(--primary); font-size: .8rem; font-weight: 700; line-height: 1; cursor: pointer; }
-.notif-lida[aria-pressed="true"] { padding: 0 .55rem; border-color: var(--border-strong); border-radius: 1rem; color: var(--text-muted); font-size: .7rem; font-weight: 600; white-space: nowrap; }
-.notif-tudo-lido { display: block; width: 100%; box-sizing: border-box; margin-bottom: .6rem; padding: .45rem .7rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--primary); font-size: .76rem; font-weight: 600; cursor: pointer; }
-.notif-texto { margin: .2rem 0 0; font-size: .76rem; line-height: 1.45; color: var(--text-muted); overflow-wrap: break-word; }
-.notif-lancs { list-style: none; margin: .45rem 0 0; padding: 0; display: grid; gap: .3rem; }
+/* Card em duas linhas: título | ✓ Lida e, embaixo, lançamento + Desfazer | hora (alinhada com o texto do botão) */
+.notif-corpo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .6rem; align-items: center; }
+.notif-resto { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; min-width: 0; }
+.notif-resto > .notif-texto { flex: 0 1 auto; }
+.notif-resto--texto { flex-wrap: nowrap; }
+.pagina-topo .ico-sino, .pagina-topo .ico-lixeira { margin-right: .2rem; vertical-align: -.2em; }
+.notif-lancs--varios { flex: 1 1 100%; }
+.notif-titulo { min-width: 0; line-height: 1.35; font-size: .84rem; overflow-wrap: anywhere; }
+.notif-hora { align-self: end; margin-bottom: .45rem; padding-right: calc(.55rem + 1px); text-align: right; white-space: nowrap; font-size: .68rem; line-height: 1.2; color: var(--text-muted); }
+.notif-lida { justify-self: end; min-width: 3.5rem; height: 1.75rem; padding: 0 .55rem; border: 1px solid var(--primary); border-radius: 1rem; background: transparent; color: var(--primary); font-size: .8rem; font-weight: 700; line-height: 1; cursor: pointer; }
+.notif-lida[aria-pressed="true"], .notif-devolver { border-color: var(--border-strong); color: var(--text-muted); font-size: .7rem; font-weight: 600; white-space: nowrap; }
+.notif-geral { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .4rem; margin-bottom: .6rem; }
+.notif-geral > button { min-width: 0; padding: .45rem .3rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--primary); font-size: .74rem; font-weight: 600; cursor: pointer; }
+.notif-dia-ler { margin: 0; padding: .1rem .55rem; border: 1px solid var(--border-strong); border-radius: 1rem; background: transparent; color: var(--text); font-size: .68rem; font-weight: 600; line-height: 1.5; white-space: nowrap; cursor: pointer; }
+.notif-dia-ler:hover { border-color: var(--primary); }
+.notif-arquivadas { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: .4rem; }
+.notif-texto { margin: 0; font-size: .76rem; line-height: 1.45; color: var(--text-muted); overflow-wrap: break-word; }
+.notif-lancs { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; min-width: 0; max-width: 100%; }
 .notif-lancs > li { margin: 0; padding: 0; }
-.notif-lanc { display: flex; flex-wrap: wrap; gap: 0 .5rem; width: 100%; box-sizing: border-box; padding: .35rem .5rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: .76rem; text-align: left; overflow-wrap: anywhere; }
-.notif-lancs > li { display: flex; align-items: stretch; gap: .3rem; }
-.notif-lancs > li > .notif-lanc { flex: 1 1 auto; width: auto; min-width: 0; }
-.notif-desfazer { flex: none; padding: .35rem .6rem; border: 1px solid var(--border-strong); border-radius: 8px; background: transparent; color: var(--text); font: inherit; font-size: .74rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.notif-lanc { display: flex; flex-wrap: wrap; gap: 0 .5rem; box-sizing: border-box; padding: .35rem .5rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: .76rem; text-align: left; overflow-wrap: anywhere; }
+.notif-lancs > li { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.notif-lancs > li > .notif-lanc { flex: 0 1 auto; min-width: 0; }
+.notif-desfazer { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 1.9rem; padding: 0 .6rem; border: 1px solid var(--border-strong); border-radius: 8px; background: transparent; color: var(--text); font: inherit; font-size: .74rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .notif-desfazer:hover { border-color: var(--primary); }
-.notif-corpo > .notif-desfazer { display: block; width: 100%; margin-top: .5rem; }
+@media (max-width: 600px) { /* celular: só o ícone, para caber ao lado do lançamento */
+    .notif-desfazer { min-width: 2.1rem; padding: 0; }
+    .notif-desfazer > span { display: none; }
+    .notif-item { gap: .45rem; padding: .55rem .6rem; }
+    .notif-geral > button { font-size: .7rem; }
+}
 .notif-desfeito { display: inline-block; margin-left: .4rem; padding: 0 .4rem; border-radius: 1rem; background: color-mix(in srgb, var(--warning) 22%, transparent); color: var(--text) !important; font-size: .66rem !important; font-weight: 700; line-height: 1.5; }
 .notif-lanc > .notif-desfeito { margin-left: 0; }
 .notif-lanc > * { min-width: 0; font-size: inherit; }
@@ -180,4 +193,4 @@
 button.notif-lanc { cursor: pointer; }
 button.notif-lanc:hover { border-color: var(--primary); }
 .notif-link { display: inline; padding: 0; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 600; text-decoration: underline; text-align: left; cursor: pointer; }
-.notif-lancs + .notif-link { margin-top: .4rem; font-size: .74rem; }
+.notif-resto > .notif-link { font-size: .74rem; }
