@@ -220,3 +220,6 @@ main.main #anual .anual-topo { position: sticky; top: var(--altura-topo, 0px); z
 .anual-fixa .anual-tabela { table-layout: fixed; min-width: 0; }
 .anual-fixa th.mes, .anual-fixa td:not(:last-child) { cursor: pointer; }
 .anual-fixa .anual-tabela-cmp td { cursor: default !important; }
+
+/* Celular bem estreito: "Despesas: nenhuma" cabe inteiro ao lado do outro menu */
+@media (max-width: 350px) { .anual-filtros > select { padding-left: .4rem; font-size: .7rem; } }
