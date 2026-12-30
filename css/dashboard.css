@@ -325,7 +325,7 @@
 .mini-lancamento .tab-mais { color: #FFD54A; font-weight: 800; margin-right: .15rem; }
 /* Recorrências, Recentes, Próximos e lixeira: só ícones, mais largos que altos, para o canto arredondado não virar um "ovo" */
 .mini-dir { grid-column: 3 / span 2; display: flex; gap: .3rem; min-width: 0; }
-.mini-dir .mini-proximos { flex: 1 1 0; min-width: 0; height: 2rem; padding: 0; border-radius: 10px; background: var(--surface-2); }
+.mini-dir .mini-proximos { position: relative; flex: 1 1 0; min-width: 0; height: 2rem; padding: 0; border-radius: 10px; background: var(--surface-2); }
 .mini-dir .mini-proximos.active { background: color-mix(in srgb, var(--primary) 28%, var(--surface)); border-color: var(--primary); }
 .mini-proximos {
   grid-column: span 1;

@@ -129,3 +129,33 @@
 .lixeira-linha1 > * { min-width: 0; }
 .lixeira-valor { flex: none; white-space: nowrap; }
 .lixeira-desc { flex: 0 1 auto; min-width: 0; }
+
+/* Notificações: contagem do que falta ler, no canto do sino */
+.notif-contagem {
+    position: absolute; top: 0; left: calc(50% + 2px); min-width: 1rem; height: 1rem; padding: 0 .22rem; box-sizing: border-box;
+    border-radius: 1rem; background: #DC2626; color: #fff; font-size: .62rem !important; font-weight: 700; line-height: 1rem; text-align: center;
+}
+.notif-contagem[hidden] { display: none; }
+.notif-filtros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-bottom: .6rem; }
+.notif-filtro { min-width: 0; padding: .4rem .2rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-muted); font-size: .76rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.notif-filtro.active { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); border-color: var(--primary); color: var(--primary); }
+.notif-dia { margin: .7rem 0 .35rem; font-size: .74rem; font-weight: 700; color: var(--text-muted); }
+.notif-item { display: flex; gap: .55rem; padding: .6rem .7rem; margin-bottom: .4rem; background: var(--surface-2); border: 1px solid var(--border); border-left-width: 3px; border-radius: var(--radius-sm); min-width: 0; }
+.notif-problema { border-left-color: var(--warning); }
+.notif-nova { background: color-mix(in srgb, var(--primary) 9%, var(--surface)); }
+.notif-ajuste.notif-nova { border-left-color: var(--primary); }
+.notif-emoji { flex: none; font-size: .9rem; }
+.notif-corpo { flex: 1 1 auto; min-width: 0; }
+.notif-topo { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.notif-titulo { min-width: 0; font-size: .84rem; overflow-wrap: anywhere; }
+.notif-hora { flex: none; font-size: .68rem; color: var(--text-muted); }
+.notif-texto { margin: .2rem 0 0; font-size: .76rem; line-height: 1.45; color: var(--text-muted); overflow-wrap: break-word; }
+.notif-lancs { list-style: none; margin: .45rem 0 0; padding: 0; display: grid; gap: .3rem; }
+.notif-lancs > li { margin: 0; padding: 0; }
+.notif-lanc { display: flex; flex-wrap: wrap; gap: 0 .5rem; width: 100%; box-sizing: border-box; padding: .35rem .5rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: .76rem; text-align: left; overflow-wrap: anywhere; }
+.notif-lanc > * { min-width: 0; font-size: inherit; }
+.notif-lanc > span { color: var(--text-muted); }
+button.notif-lanc { cursor: pointer; }
+button.notif-lanc:hover { border-color: var(--primary); }
+.notif-link { display: inline; padding: 0; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 600; text-decoration: underline; text-align: left; cursor: pointer; }
+.notif-lancs + .notif-link { margin-top: .4rem; font-size: .74rem; }
