@@ -494,19 +494,39 @@
 /* Select com botão "+" ao lado (criar categoria/método no lançamento) */
 .campo-com-add { display: flex; gap: .4rem; align-items: stretch; }
 .campo-com-add select { flex: 1; min-width: 0; }
+/* Botão "+" de todo o app: UM só estilo (quadrado arredondado, tom suave da
+   cor primária, cheio ao passar o mouse). O sinal é um SVG em máscara, no
+   centro exato; o texto "+" fica escondido (font-size: 0), só pra leitores
+   de tela. Fica aqui porque a tela do Telegram também carrega este arquivo. */
 .btn-mini-add {
   flex: 0 0 auto;
-  width: 2.4rem;
-  border: 2px solid var(--light);
-  border-radius: var(--radius-sm);
-  background: #fff;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
   color: var(--primary);
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-size: 0;
+  line-height: 0;
   cursor: pointer;
-  line-height: 1;
+  transition: background-color .15s, border-color .15s, color .15s;
 }
-.btn-mini-add:hover { background: var(--light); }
+.btn-mini-add::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  --mais: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M8 3v10M3 8h10'/%3E%3C/svg%3E");
+  -webkit-mask: var(--mais) center / contain no-repeat;
+  mask: var(--mais) center / contain no-repeat;
+}
+.btn-mini-add:hover { background: var(--primary); border-color: var(--primary); color: var(--primary-contrast); }
+.btn-mini-add:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* Corpo de formulário dentro de mostrarDialogo() */
 .dialogo-corpo { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1rem; }

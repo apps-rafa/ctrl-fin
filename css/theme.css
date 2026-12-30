@@ -162,13 +162,6 @@ input.campo-travado,
 /* ---------- Chips / semanas ---------- */
 
 /* ---------- Botões auxiliares ---------- */
-.btn-mini-add {
-    background-color: var(--surface-2);
-    color: var(--primary);
-    border-color: var(--border-strong);
-}
-.btn-mini-add:hover { background-color: var(--surface-3); }
-
 .btn-cancelar {
     background: transparent;
     color: var(--text-muted);

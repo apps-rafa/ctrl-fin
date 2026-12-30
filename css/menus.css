@@ -96,26 +96,6 @@
   gap: 8px;
 }
 
-/* "+" ao lado do título da seção. Quando "A→Z" e "+" aparecem juntos, só o
-   PRIMEIRO botão empurra pra direita (margin-left:auto) — se os dois
-   tivessem auto, o flexbox reparte o espaço livre entre os dois e eles
-   ficam longe um do outro em vez de colados. */
-.h3-add {
-  margin-left: 0;
-  width: 1.9rem;
-  height: 1.9rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-2);
-  color: var(--primary);
-  font-size: 1.1rem;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-}
-.menu-section h3 .h3-add:first-of-type { margin-left: auto; }
-.h3-add:hover { background: var(--surface-3); }
-
 /* Linha de ações (A→Z / +) depois do texto de ajuda da seção — mesmo
    alinhamento à direita que tinha dentro do <h3>, só que agora vem depois
    da explicação em vez de flutuar sozinha em cima dela. */
@@ -142,20 +122,20 @@
 .menu-secao-topo .menu-hint { flex: 1 1 12rem; margin: 0; }
 .menu-secao-topo .menu-acoes-linha { margin: 0; flex: none; }
 
-/* "A→Z" tem texto, não cabe no círculo do "+" — vira uma pílula discreta.
-   Precisa de 2 classes (mais peso que o ".h3-add" genérico) pra não
-   perder a caixa/fonte de volta pro tamanho do "+" dentro dessa seção. */
-.h3-add.h3-az {
-  width: auto;
-  height: auto;
-  padding: .1rem .35rem;
-  font-size: .58rem;
-  font-weight: 600;
-  border-radius: 999px;
+/* "A→Z": botão discreto ao lado do "+" (.btn-mini-add, em forms.css). */
+.h3-az {
+  padding: 0 .5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
   color: var(--text-muted);
+  font-size: .68rem;
+  font-weight: 600;
+  line-height: 1;
   flex: none;
+  cursor: pointer;
 }
-.h3-az:hover { color: var(--primary); }
+.h3-az:hover { background: var(--surface-3); color: var(--primary); }
 
 /* Setinhas ▲▼ pra reordenar manualmente um item da lista — lado a lado.
    ".btn-icon.btn-mini-seta" (2 classes) pra não perder o tamanho de volta
@@ -702,6 +682,7 @@
    sem um .form-group/.dialogo-corpo em volta pra herdar o tema. */
 .campo-com-add--mini select {
   box-sizing: border-box;
+  height: 2.1rem; /* a mesma do botão "+" ao lado */
   font-size: .78rem;
   padding: .3rem .5rem;
   border: 1px solid var(--border-strong, #D1D5DB);
@@ -993,24 +974,6 @@ summary [role="button"] { font-family: Arial; text-align: center; }
   .revisao-grupo .revisao-grupo > .revisao-tabela-wrap--solta { margin: 0 -.15rem; }
 }
 
-/* Botões "+" de todo o app (círculos .h3-add e quadrados .btn-mini-add): o
-   sinal é desenhado com 2 barras de gradiente no centro exato do botão — o
-   caractere "+" da fonte nunca ficava centralizado na vertical. O texto do
-   botão fica escondido (font-size:0), só continua lá pra leitores de tela. */
-.h3-add:not(.h3-az),
-.btn-mini-add {
-  font-size: 0 !important;
-  line-height: 0;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background-image: linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor) !important;
-  background-repeat: no-repeat !important;
-  background-position: center !important;
-  background-size: 46% 2px, 2px 46% !important;
-}
-
 /* Contas Pluggy: layout mobile — ícones de ação alinhados ao topo do card;
    campo "Forma de pagamento" empilha (select em cima, botão + embaixo, 100%
    da largura) em vez de dividir a linha, que espremia o + a quase nada. */
@@ -1024,7 +987,6 @@ summary [role="button"] { font-family: Arial; text-align: center; }
   }
   #pluggyContasList .campo-com-add--mini { width: 100%; }
   #pluggyContasList .campo-com-add--mini select { flex: 1 1 auto; min-width: 0; }
-  #pluggyContasList .campo-com-add--mini .btn-mini-add { flex: 0 0 2.2rem; width: 2.2rem; }
 }
 
 /* ---- Revisão/Histórico do Pluggy: cabe na largura, sem "caderno
@@ -1201,8 +1163,6 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 @media (max-width: 480px) { .eml-form { grid-template-columns: 1fr; } }
 .eml-rec-linha { display: flex; gap: .35rem; }
 .eml-rec-linha select { flex: 1 1 auto; min-width: 0; }
-.eml-rec-nova { flex: 0 0 auto; width: 2.4rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 1.2rem; font-weight: 700; cursor: pointer; }
-.eml-rec-nova:hover { border-color: var(--primary); color: var(--primary); }
 .eml-item .item-actions { display: flex; gap: .2rem; flex: 0 0 auto; }
 .eml-lista { display: flex; flex-direction: column; gap: .35rem; margin-bottom: .8rem; }
 .eml-item { display: flex; align-items: center; gap: .4rem; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .4rem .55rem; }

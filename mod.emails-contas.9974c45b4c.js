@@ -23,7 +23,7 @@ let _emlVinculos=[],_emlRecs=[],_emlEditandoId=null,_emlQtd=5,_emlTemSegredo=!1,
                 <input type="text" id="emlPalavra" autocomplete="off" placeholder="ex.: condom\xEDnio"></div>
             <div class="form-group eml-campo-rec"><label for="emlRec">Recorr\xEAncia</label>
                 <div class="eml-rec-linha"><select id="emlRec"><option value="">Selecione...</option><option value="${EML_SEM_REC}">${_emlNomeRec(null,!0)}</option>${t}</select>
-                <button type="button" class="eml-rec-nova" id="emlRecNova" title="Criar recorr\xEAncia" aria-label="Criar recorr\xEAncia">+</button></div></div>
+                <button type="button" class="btn-mini-add" id="emlRecNova" title="Criar recorr\xEAncia" aria-label="Criar recorr\xEAncia">+</button></div></div>
             <div class="form-actions eml-acoes">
                 <button type="submit" class="btn-submit" id="emlVincSalvar">Adicionar</button>
                 <button type="button" class="btn-cancelar" id="emlVincCancelar" hidden>Cancelar</button>

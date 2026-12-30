@@ -424,8 +424,8 @@ const DEMO_CHAVE="ctrlfin_demo",MODO_DEMO=(()=>{try{return sessionStorage.getIte
         <div class="menu-secao-topo">
           <p class="menu-hint">Use as setinhas \u25B2\u25BC pra reordenar do jeito que voc\xEA quiser \u2014 \xE9 essa ordem que aparece no dropdown do lan\xE7amento.</p>
           <div class="menu-acoes-linha">
-            <button type="button" class="h3-add h3-az" data-met-acao="az" title="Ordenar de A a Z">A\u2192Z</button>
-            <button type="button" class="h3-add" data-met-acao="novo" title="Nova forma de pagamento">+</button>
+            <button type="button" class="h3-az" data-met-acao="az" title="Ordenar de A a Z">A\u2192Z</button>
+            <button type="button" class="btn-mini-add" data-met-acao="novo" title="Nova forma de pagamento">+</button>
           </div>
         </div>
         <div class="menu-list" id="metodosList"></div>
@@ -560,7 +560,7 @@ const DEMO_CHAVE="ctrlfin_demo",MODO_DEMO=(()=>{try{return sessionStorage.getIte
           <div class="pluggy-contas-caixa">
             <div class="pluggy-contas-cab">
               <span class="pluggy-contas-cab-tit">\u{1F3E6} Contas conectadas</span>
-              <button type="button" class="h3-add" id="btnConectarPluggy" title="Conectar nova conta" aria-label="Conectar nova conta">+</button>
+              <button type="button" class="btn-mini-add" id="btnConectarPluggy" title="Conectar nova conta" aria-label="Conectar nova conta">+</button>
             </div>
             <div class="menu-list" id="pluggyContasList"></div>
           </div>
