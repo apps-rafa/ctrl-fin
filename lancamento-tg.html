@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-RQWsTTT7O4MepscrC9On5JrcZMlu6XThYNfVGGfSf8w=' https://telegram.org/js/telegram-web-app.js; img-src 'self' data:; font-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-6Uj1wEhzDQ9hPcvjw9kXqFK9WCQjCTQ8XezhB00oHsk=' https://telegram.org/js/telegram-web-app.js; img-src 'self' data:; font-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Lançamento</title>
     <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
@@ -150,7 +150,12 @@
   let tipo = q.get('tipo') === 'entradas' ? 'entradas' : 'saidas';
 
   const fmt = n => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  const numero = s => parseFloat(String(s).replace(/\./g, '').replace(',', '.')) || 0;
+  // "35.90" é trinta e cinco e noventa; "1.500" e "1.500,00" são mil e quinhentos (como nas mensagens do bot)
+  const numero = s => parseFloat(/^\s*\d+\.\d{1,2}\s*$/.test(s) ? s : String(s).replace(/\./g, '').replace(',', '.')) || 0;
+  /** Total da compra: a parcela vezes n. Sem mexer em nada, o total que veio do bot (100 em 3x não vira 3 x 33,33 = 99,99). */
+  function totalDaCompra(n) {
+    return n === pIni && $('valor').value === parcelaIni ? vIni : Math.round(numero($('valor').value) * n * 100) / 100;
+  }
   const parcelasTexto = n => (n > 1 ? `${n}x` : 'à vista');
   const parcelasNumero = () => Math.max(1, parseInt($('parcelas').value, 10) || 1);
   const metodoAtual = () => metodos.find(m => m.rotulo === $('metodo').value) || null;
@@ -217,7 +222,7 @@
     const n = parcelasNumero();
     if (document.activeElement !== $('parcelas')) $('parcelas').value = parcelasTexto(n);
     $('valorTotalGroup').hidden = !(parc && n > 1);
-    $('valorTotal').value = fmt(numero($('valor').value) * n);
+    $('valorTotal').value = fmt(totalDaCompra(n));
     recalcularCompetencia();
   }
 
@@ -254,7 +259,8 @@
   $('data').value = q.get('di') === '1' ? '' : (/^\d{4}-\d{2}-\d{2}$/.test(d0) ? `${d0.slice(8, 10)}/${d0.slice(5, 7)}` : '');
   const pIni = Math.max(1, Number(q.get('p')) || 1);
   const vIni = Number(q.get('v')) || 0;
-  $('valor').value = vIni ? (vIni / pIni).toFixed(2).replace('.', ',') : '';
+  const parcelaIni = vIni ? (vIni / pIni).toFixed(2).replace('.', ',') : '';
+  $('valor').value = parcelaIni;
   $('descricao').value = q.get('desc') || '';
   $('parcelas').value = parcelasTexto(pIni);
   preencherCategorias(q.get('c') || '');
@@ -277,9 +283,9 @@
     delete $('competencia').dataset.editado;
     recalcularCompetencia();
   });
-  $('valor').addEventListener('input', () => { $('valorTotal').value = fmt(numero($('valor').value) * parcelasNumero()); });
+  $('valor').addEventListener('input', () => { $('valorTotal').value = fmt(totalDaCompra(parcelasNumero())); });
   $('parcelas').addEventListener('focus', () => { $('parcelas').value = parcelasNumero() > 1 ? String(parcelasNumero()) : ''; });
-  $('parcelas').addEventListener('input', () => { $('parcelas').value = $('parcelas').value.replace(/\D/g, '').slice(0, 2); $('valorTotal').value = fmt(numero($('valor').value) * parcelasNumero()); $('valorTotalGroup').hidden = !(ehCredito() && parcelasNumero() > 1); });
+  $('parcelas').addEventListener('input', () => { $('parcelas').value = $('parcelas').value.replace(/\D/g, '').slice(0, 2); $('valorTotal').value = fmt(totalDaCompra(parcelasNumero())); $('valorTotalGroup').hidden = !(ehCredito() && parcelasNumero() > 1); });
   $('parcelas').addEventListener('blur', atualizarCampoParcelas);
   document.querySelectorAll('[data-stepper="parcelas"]').forEach(b => b.addEventListener('click', () => {
     $('parcelas').value = Math.min(48, Math.max(1, parcelasNumero() + Number(b.dataset.dir)));
@@ -414,13 +420,13 @@
     const possiveis = digitada && +digitada[1] >= 1 && +digitada[2] >= 1 && +digitada[2] <= 12 ? datasPossiveis(+digitada[1], +digitada[2]) : [];
     let data = anoEscolhido || possiveis[0] || null;
     const n = ehCredito() && !ehEstorno() ? parcelasNumero() : 1;
-    const valorParcela = numero($('valor').value);
+    const total = totalDaCompra(n);
     // Data em branco (ou que não é uma data) = lançamento sem data: vale só o mês de referência (fim do mês, marcado como indefinido)
     const dataIndefinida = !possiveis.length && n === 1;
     const candidatas = dataIndefinida ? datasPossiveis(0, +$('competencia').value) : possiveis;
     if (dataIndefinida && !anoEscolhido) data = candidatas[0];
     if (!data) { aviso('Informe a data (dd/mm).'); return; }
-    if (!(valorParcela > 0)) { aviso('Informe um valor maior que zero.'); return; }
+    if (!(total > 0)) { aviso('Informe um valor maior que zero.'); return; }
     if (!$('categoria').value) { aviso('Escolha a categoria.'); return; }
     if (tipo === 'saidas' && !$('metodo').value) { aviso('Escolha a forma de pagamento.'); return; }
     aviso('');
@@ -433,7 +439,7 @@
     const dados = {
       id: q.get('id') || null,
       tipo, data, dataIndefinida, categoria: cat,
-      valor: Math.round(valorParcela * n * 100) / 100,   // o bot recebe o TOTAL da compra
+      valor: total,   // o bot recebe o TOTAL da compra
       metodo: met || null,
       descricao: $('descricao').value.trim(),
       parcelas: n,
