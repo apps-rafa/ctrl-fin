@@ -126,11 +126,13 @@ body .rec-item { padding-left: 2.3rem !important; }
     .rec-grade .lbl-ref-curto { display: inline; }
 }
 
-/* Janela do "Gerar recorrências": o que falta (com caixas) e o que já está no mês (a lista rola; título e botões ficam à vista) */
-.dialogo:has(.rec-ger) { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); box-sizing: border-box; }
-.dialogo:has(.rec-ger) > * { flex: none; }
-.dialogo:has(.rec-ger) > p { margin-bottom: .8rem; }
-.dialogo:has(.rec-ger) > .dialogo-corpo { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+/* Janela do "Gerar recorrências": o que falta (com caixas) e o que já está no mês (a lista rola; título e botões ficam à vista).
+   A classe é posta por mostrarDialogo (js/utils.js). Não trocar por :has() com "> *": o navegador passa a reconferir a página
+   inteira a cada mudança, e todo redesenho fica bem mais lento. */
+.dialogo.dialogo--rec-ger { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); box-sizing: border-box; }
+.dialogo.dialogo--rec-ger > * { flex: none; }
+.dialogo.dialogo--rec-ger > p { margin-bottom: .8rem; }
+.dialogo.dialogo--rec-ger > .dialogo-corpo { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .rec-ger { display: flex; flex-direction: column; gap: .8rem; }
 .rec-ger-secao { border: 1px solid var(--cor-ger-borda); border-radius: var(--radius-sm); overflow: hidden; }
 .rec-ger-secao--saidas { --cor-ger-bg: var(--despesa-bg); --cor-ger: var(--despesa-text); --cor-ger-borda: var(--despesa-border); }
