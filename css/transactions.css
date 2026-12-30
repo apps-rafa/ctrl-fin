@@ -578,6 +578,14 @@
 /* checkbox centrado com o texto (o respiro da linha não empurra o texto para baixo) */
 .quitar-check input[type="checkbox"], .pago-check input[type="checkbox"] { align-self: center; vertical-align: middle; }
 .fatura-virtual .fv-check { font-size: .68rem !important; }
+/* Confirmada pelo banco: cadeado no lugar da caixinha, na cor de marcada; o toque abre a evidência */
+.fatura-virtual .fv-travada { font-family: inherit; min-height: 0; border-color: var(--primary); color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.fv-travada .ico-cadeado { flex: none; }
+.evidencia-banco { margin: 0; display: flex; flex-direction: column; gap: .4rem; font-size: .88rem; }
+.evidencia-banco > div { display: flex; justify-content: space-between; gap: 1rem; }
+.evidencia-banco dt { flex: none; color: var(--text-muted); }
+.evidencia-banco dd { margin: 0; min-width: 0; text-align: right; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.dialogo .fech-resumo { margin: .2rem 0 0; font-size: .85rem; }
 .quitar-check:hover, .pago-check:hover { border-color: var(--primary); color: var(--text); }
 .quitar-check:has(input:checked), .pago-check:has(input:checked) { border-color: var(--primary); color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); }
 .quitar-check input[type="checkbox"], .pago-check input[type="checkbox"] {
@@ -639,6 +647,11 @@
 .dialogo-acoes > button:not(.btn-cancelar) { border-color: transparent; } /* mesma altura: todos têm 1px de borda */
 .dialogo-acoes--pilha { flex-direction: column; } /* três ações: uma por linha, todas da largura toda */
 .dialogo-acoes--pilha > button { flex: none; width: 100%; }
+.dialogo-acoes > button[hidden] { display: none; }
+@media (max-width: 520px) { /* três botões não cabem na linha: um por linha, sem sobrar um sozinho */
+  .dialogo-acoes--tres { flex-direction: column; }
+  .dialogo-acoes--tres > button { flex: none; width: 100%; }
+}
 
 .despesa-valor .valor-meta { font-weight: 400; opacity: .6; }
 
