@@ -18,7 +18,9 @@
 <link rel="stylesheet" href="css/animations.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/tabs.css">
+<link rel="stylesheet" href="css/transactions.css">
 <link rel="stylesheet" href="css/forms.css">
+<link rel="stylesheet" href="css/menus.css">
 <link rel="stylesheet" href="css/responsive.css">
 <link rel="stylesheet" href="css/theme.css">
 <style>
@@ -145,7 +147,6 @@
   const novosMetodos = []; // {kind, banco, venc, fech, melhor, rotulo}
 
   let tipo = q.get('tipo') === 'entradas' ? 'entradas' : 'saidas';
-  const anoBase = (q.get('d') || '').slice(0, 4) || String(new Date().getFullYear());
 
   const fmt = n => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const numero = s => parseFloat(String(s).replace(/\./g, '').replace(',', '.')) || 0;
@@ -372,27 +373,61 @@
     });
   });
 
-  function paraISO(ddmm) {
-    const m = /^(\d{2})\/(\d{2})$/.exec(ddmm);
-    if (!m) return null;
-    const dia = +m[1], mes = +m[2];
-    if (mes < 1 || mes > 12 || dia < 1 || dia > new Date(+anoBase, mes, 0).getDate()) return null;
-    return `${anoBase}-${m[2]}-${m[1]}`;
+  // Dia e mês sem ano: vale a data mais próxima da que veio do bot (sem ela, de hoje), para frente ou para trás.
+  // Se até a mais próxima passar de 4 meses, pergunta o ano. Mesma regra das mensagens do bot (parser.ts:extrairData).
+  const MESES_ANO_CERTO = 4;
+  const iso = (a, m, d) => `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const ultimoDia = (a, m) => new Date(a, m, 0).getDate();
+  const hoje = new Date();
+  const referencia = /^\d{4}-\d{2}-\d{2}$/.test(d0) ? d0 : iso(hoje.getFullYear(), hoje.getMonth() + 1, hoje.getDate());
+  /** As datas possíveis de um dia/mês (dia 0 = último do mês), da mais próxima da referência para a mais distante. */
+  function datasPossiveis(dia, mes) {
+    const distancia = x => Math.abs(Date.parse(x) - Date.parse(referencia));
+    const ano = +referencia.slice(0, 4);
+    return [ano - 1, ano, ano + 1].filter(a => dia <= ultimoDia(a, mes)).map(a => iso(a, mes, dia || ultimoDia(a, mes)))
+      .sort((x, y) => distancia(x) - distancia(y));
+  }
+  function maisMeses(x, n) {
+    const [a, m, d] = x.split('-').map(Number);
+    const total = a * 12 + m - 1 + n, ano = Math.floor(total / 12), mes = total % 12 + 1;
+    return iso(ano, mes, Math.min(d, ultimoDia(ano, mes)));
+  }
+  const longe = x => x > maisMeses(referencia, MESES_ANO_CERTO) || x < maisMeses(referencia, -MESES_ANO_CERTO);
+  function perguntarAno(oQue, datas, escolher) {
+    const ov = dialogo({ titulo: 'De qual ano?', corpoHTML: '<p id="dlgAnoTexto"></p>', aoAdicionar: () => {} });
+    ov.querySelector('#dlgAnoTexto').textContent = `${oQue} pode ser de ${datas[0].slice(0, 4)} ou de ${datas[1].slice(0, 4)}.`;
+    ov.querySelector('.btn-add').remove();
+    ov.querySelector('.dialogo-acoes').append(...datas.map(x => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn-add'; b.textContent = x.slice(0, 4);
+      b.onclick = () => { ov.remove(); escolher(x); };
+      return b;
+    }));
   }
 
-  $('formTransacao').addEventListener('submit', e => {
-    e.preventDefault();
-    let data = paraISO($('data').value);
+  $('formTransacao').addEventListener('submit', e => { e.preventDefault(); enviar(null); });
+
+  /** anoEscolhido: a data já com o ano, quando ele foi perguntado. */
+  function enviar(anoEscolhido) {
+    const digitada = /^(\d{2})\/(\d{2})$/.exec($('data').value);
+    const possiveis = digitada && +digitada[1] >= 1 && +digitada[2] >= 1 && +digitada[2] <= 12 ? datasPossiveis(+digitada[1], +digitada[2]) : [];
+    let data = anoEscolhido || possiveis[0] || null;
     const n = ehCredito() && !ehEstorno() ? parcelasNumero() : 1;
     const valorParcela = numero($('valor').value);
     // Data em branco (ou que não é uma data) = lançamento sem data: vale só o mês de referência (fim do mês, marcado como indefinido)
-    const dataIndefinida = !data && n === 1;
-    if (dataIndefinida) { const mesRef = +$('competencia').value; data = `${anoBase}-${String(mesRef).padStart(2, '0')}-${String(new Date(+anoBase, mesRef, 0).getDate()).padStart(2, '0')}`; }
+    const dataIndefinida = !possiveis.length && n === 1;
+    const candidatas = dataIndefinida ? datasPossiveis(0, +$('competencia').value) : possiveis;
+    if (dataIndefinida && !anoEscolhido) data = candidatas[0];
     if (!data) { aviso('Informe a data (dd/mm).'); return; }
     if (!(valorParcela > 0)) { aviso('Informe um valor maior que zero.'); return; }
     if (!$('categoria').value) { aviso('Escolha a categoria.'); return; }
     if (tipo === 'saidas' && !$('metodo').value) { aviso('Escolha a forma de pagamento.'); return; }
     aviso('');
+    if (!anoEscolhido && longe(data) && candidatas.length > 1) { 
+      const oQue = dataIndefinida ? `O mês de ${new Date(2020, $('competencia').value - 1).toLocaleDateString('pt-BR', { month: 'long' })}` : `A data ${$('data').value}`;
+      perguntarAno(oQue, candidatas.slice(0, 2).sort(), enviar);
+      return;
+    }
     const cat = $('categoria').value, met = $('metodo').value;
     const dados = {
       id: q.get('id') || null,
@@ -409,7 +444,7 @@
     };
     if (tg) tg.sendData(JSON.stringify(dados));   // o bot grava e fecha o app
     else aviso('Abra esta tela pelo botão do bot no Telegram.');
-  });
+  }
 
   if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor('#0F1420'); tg.setBackgroundColor && tg.setBackgroundColor('#0F1420'); }
 })();
