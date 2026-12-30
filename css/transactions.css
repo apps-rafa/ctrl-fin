@@ -791,9 +791,12 @@ body .despesa-item { padding-left: 1.55rem !important; }
 .lista-mais-btn, .busca-ampla-btn[data-mais-grupo], .busca-ampla-btn[data-recentes-mais], .busca-ampla-btn[data-lixeira-mais] { font-size: .72rem !important; padding: .4rem .7rem; }
 .lista-mais-btn small, .busca-ampla-btn[data-mais-grupo] small { display: inline; margin: 0 0 0 .4rem; font-size: inherit !important; font-weight: 400; color: var(--text-muted); }
 
-/* Quanto da fatura já bateu no cartão (só quando há algo "A cair") */
-.fatura-ja-caiu { margin: .25rem .8rem; font-size: .72rem; color: var(--text-muted); }
-.fatura-ja-caiu b { color: var(--text); font-variant-numeric: tabular-nums; }
+/* Quanto já bateu no cartão, logo abaixo do "A cair" (só quando ele existe): nome e valor nas mesmas colunas dos dele (a seta
+   invisível guarda o lugar da seta do grupo, que aqui não existe: a linha não recolhe) */
+.fatura-ja-caiu { display: flex; align-items: center; gap: .5rem; margin: .3rem 0; padding: 0 .8rem; font-size: .75rem; font-weight: 600; color: var(--text-muted); }
+.fatura-ja-caiu::before { content: '▸'; margin-right: .35rem; font-size: 1.2rem; line-height: 1; visibility: hidden; }
+.fatura-ja-caiu b { margin-left: auto; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .fatura-ja-caiu { gap: .3rem; padding: 0 .65rem; } .fatura-ja-caiu span { font-size: .74rem; } .fatura-ja-caiu b { font-size: .7rem; } }
 
 /* A cair (já conta na fatura, mas o dia ainda não chegou): contorno tracejado e texto mais apagado = previsto */
 .subgrupo.subgrupo--a-cair.subgrupo--a-cair:not([data-mes]), .parcela-a-cair { margin: .3rem .4rem; padding: 0; border: 1px dashed var(--border-strong, var(--border)) !important; border-radius: var(--radius-sm); box-shadow: none; overflow: hidden; }
