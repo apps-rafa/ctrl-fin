@@ -2,24 +2,30 @@
 // Objetivo: o app abre na hora nas visitas seguintes (JS/CSS vêm do aparelho) e abre até sem internet (os DADOS é que precisam de rede).
 //  - Páginas (index.html, mini app): REDE PRIMEIRO (sempre pega a versão nova quando há internet; com rede lenta, em 3 s abre a guardada).
 //  - app.<hash>.js/css, mod.<hash>.js e vendor.<hash>.js (supabase-js, Pluggy): nome com hash = nunca muda → CACHE PRIMEIRO.
+//    As telas baixadas sob demanda (mod.*) também são guardadas ao instalar, e os caches das 2 versões anteriores ficam: quem está com o
+//    app aberto durante uma publicação continua abrindo todas as telas da versão dele (no servidor, os arquivos antigos já não existem).
 //  - Imagens e CSS soltos: usa o guardado e atualiza em segundo plano.
 //  - Todo o resto (API do Supabase, Telegram, etc.) passa direto, sem cache.
-const VERSAO = "d14f7a1f5f";
+const VERSAO = "8f64e1a48a";
 const CACHE = "ctrlfin-" + VERSAO;
-const PRECACHE = ["vendor.supabase.4ec3b7e87b.js","app.d7ac2e98aa.js","app.94d4f85a11.css","img/icon-192.png","img/favicon.svg"];
+const PRECACHE = ["vendor.supabase.4ec3b7e87b.js","app.92caaa617d.js","app.94d4f85a11.css","img/icon-192.png","img/favicon.svg"];
+const SOB_DEMANDA = ["mod.docs.e8797594e6.js","mod.anual.3cfb10c54c.js","mod.dados.676f0f7ca0.js","mod.pluggy-credenciais.51c6059f84.js","mod.pluggy-revisao.b7fe4b73a4.js","mod.emails-contas.995f101e86.js","mod.push.71e039e8b5.js","mod.categorias.b151a535cc.js","mod.limites.766996e0d2.js","mod.anual.f17a09f13e.css","mod.docs.c39bb9167d.css","vendor.pluggy.6c3079c79b.js"];
+const VERSOES_ANTERIORES = 2;
 const INDEX = new URL("./index.html", self.location).href;
 
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
-    await Promise.all([...PRECACHE.map((u) => c.add(new Request(u, { cache: "reload" }))), c.add(new Request(INDEX, { cache: "reload" }))]);
+    const guardar = (u) => c.add(new Request(u, { cache: "reload" }));
+    await Promise.all([...PRECACHE.map(guardar), guardar(INDEX), ...SOB_DEMANDA.map((u) => guardar(u).catch(() => {}))]); // sem uma tela sob demanda, instala assim mesmo
     await self.skipWaiting();
   })());
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k.startsWith("ctrlfin-") && k !== CACHE) await caches.delete(k);
+    const antigos = (await caches.keys()).filter((k) => k.startsWith("ctrlfin-") && k !== CACHE); // do mais antigo para o mais novo
+    for (const k of antigos.slice(0, -VERSOES_ANTERIORES)) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -30,6 +36,10 @@ async function cachePrimeiro(req) {
   const c = await caches.open(CACHE);
   const guardado = await c.match(req);
   if (guardado) return guardado;
+  for (const k of await caches.keys()) { // página aberta numa versão anterior
+    const antigo = k.startsWith("ctrlfin-") && k !== CACHE && await (await caches.open(k)).match(req);
+    if (antigo) return antigo;
+  }
   const res = await fetch(req);
   if (guardavel(res)) c.put(req, res.clone());
   return res;
