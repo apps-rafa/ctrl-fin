@@ -1,12 +1,12 @@
 // Service worker do app (copiado para dist/sw.js pelo build, com a lista de arquivos e a versão preenchidas).
 // Objetivo: o app abre na hora nas visitas seguintes (JS/CSS vêm do aparelho) e abre até sem internet (os DADOS é que precisam de rede).
 //  - Páginas (index.html, mini app): REDE PRIMEIRO (sempre pega a versão nova quando há internet; com rede lenta, em 3 s abre a guardada).
-//  - app.<hash>.js/css, mod.<hash>.js e vendor.<hash>.js (supabase-js): nome com hash = nunca muda → CACHE PRIMEIRO.
+//  - app.<hash>.js/css, mod.<hash>.js e vendor.<hash>.js (supabase-js, Pluggy): nome com hash = nunca muda → CACHE PRIMEIRO.
 //  - Imagens e CSS soltos: usa o guardado e atualiza em segundo plano.
-//  - CDN (Pluggy, versão fixa): cache primeiro. Todo o resto (API do Supabase, Telegram, etc.) passa direto, sem cache.
-const VERSAO = "fe54b0c019";
+//  - Todo o resto (API do Supabase, Telegram, etc.) passa direto, sem cache.
+const VERSAO = "d20bda30c7";
 const CACHE = "ctrlfin-" + VERSAO;
-const PRECACHE = ["vendor.supabase.4ec3b7e87b.js","app.e9eeb28d0a.js","app.94d4f85a11.css","img/icon-192.png","img/favicon.svg"];
+const PRECACHE = ["vendor.supabase.4ec3b7e87b.js","app.53f03515d3.js","app.94d4f85a11.css","img/icon-192.png","img/favicon.svg"];
 const INDEX = new URL("./index.html", self.location).href;
 
 self.addEventListener("install", (e) => {
@@ -68,7 +68,6 @@ self.addEventListener("fetch", (e) => {
     if (/\/(app|mod|vendor)\.[^/]+\.(js|css)$/.test(url.pathname)) return e.respondWith(cachePrimeiro(req));
     return e.respondWith(atualizaEmSegundoPlano(req));
   }
-  if (url.hostname === "cdn.jsdelivr.net") return e.respondWith(cachePrimeiro(req));
 });
 
 // Notificação no aparelho (Web Push, para quem não usa o Telegram): o servidor manda {titulo, corpo, url, tag}
