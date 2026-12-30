@@ -135,22 +135,34 @@
     position: absolute; top: 0; left: calc(50% + 2px); min-width: 1rem; height: 1rem; padding: 0 .22rem; box-sizing: border-box;
     border-radius: 1rem; background: #DC2626; color: #fff; font-size: .62rem !important; font-weight: 700; line-height: 1rem; text-align: center;
 }
+.mini-dir .notif-contagem { top: -.3rem; left: calc(50% + 6px); } /* barra compacta: mais solta do sino */
 .notif-contagem[hidden] { display: none; }
 .notif-filtros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-bottom: .6rem; }
 .notif-filtro { min-width: 0; padding: .4rem .2rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-muted); font-size: .76rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .notif-filtro.active { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); border-color: var(--primary); color: var(--primary); }
-.notif-dia { margin: .7rem 0 .35rem; font-size: .74rem; font-weight: 700; color: var(--text-muted); }
+.notif-grupo { margin: 0 0 .5rem; }
+.notif-grupo > summary { display: flex; align-items: center; gap: .45rem; min-height: 2.1rem; font-size: .8rem; font-weight: 700; color: var(--text); list-style: none; cursor: pointer; }
+.notif-grupo > summary::-webkit-details-marker { display: none; }
+.notif-grupo > summary::before { content: "▸"; flex: none; width: .8rem; color: var(--text-muted); }
+.notif-grupo[open] > summary::before { content: "▾"; }
+.notif-grupo.grupo-fixo > summary { cursor: default; }
+.notif-grupo.grupo-fixo > summary::before { content: none; }
+.notif-dia-estado { padding: .05rem .45rem; border-radius: 1rem; background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary); font-size: .68rem; font-weight: 700; }
+.notif-dia-estado.ok { padding-left: 0; background: none; color: var(--text-muted); font-weight: 600; }
+.notif-grupo > .notif-link { font-size: .74rem; }
 .notif-item { display: flex; gap: .55rem; padding: .6rem .7rem; margin-bottom: .4rem; background: var(--surface-2); border: 1px solid var(--border); border-left-width: 3px; border-radius: var(--radius-sm); min-width: 0; }
 .notif-problema { border-left-color: var(--warning); }
 .notif-nova { background: color-mix(in srgb, var(--primary) 9%, var(--surface)); }
 .notif-ajuste.notif-nova { border-left-color: var(--primary); }
 .notif-emoji { flex: none; font-size: .9rem; }
 .notif-corpo { flex: 1 1 auto; min-width: 0; }
-.notif-topo { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.notif-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
+.notif-dizer { flex: 1 1 auto; min-width: 0; }
+.notif-lado { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; }
 .notif-titulo { min-width: 0; font-size: .84rem; overflow-wrap: anywhere; }
-.notif-hora { flex: none; font-size: .68rem; color: var(--text-muted); }
-.notif-lida { flex: none; align-self: center; width: 1.75rem; height: 1.75rem; padding: 0; border: 1px solid var(--primary); border-radius: 50%; background: transparent; color: var(--primary); font-size: .8rem; font-weight: 700; line-height: 1; cursor: pointer; }
-.notif-lida[aria-pressed="true"] { border-color: var(--border-strong); color: var(--text-muted); opacity: .6; }
+.notif-hora { font-size: .68rem; line-height: 1.2; color: var(--text-muted); }
+.notif-lida { flex: none; min-width: 1.75rem; height: 1.75rem; padding: 0; border: 1px solid var(--primary); border-radius: 50%; background: transparent; color: var(--primary); font-size: .8rem; font-weight: 700; line-height: 1; cursor: pointer; }
+.notif-lida[aria-pressed="true"] { padding: 0 .55rem; border-color: var(--border-strong); border-radius: 1rem; color: var(--text-muted); font-size: .7rem; font-weight: 600; white-space: nowrap; }
 .notif-tudo-lido { display: block; width: 100%; box-sizing: border-box; margin-bottom: .6rem; padding: .45rem .7rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--primary); font-size: .76rem; font-weight: 600; cursor: pointer; }
 .notif-texto { margin: .2rem 0 0; font-size: .76rem; line-height: 1.45; color: var(--text-muted); overflow-wrap: break-word; }
 .notif-lancs { list-style: none; margin: .45rem 0 0; padding: 0; display: grid; gap: .3rem; }

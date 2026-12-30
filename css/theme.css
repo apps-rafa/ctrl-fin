@@ -725,6 +725,12 @@ main.main > * { flex-shrink: 0; }
 .acoes-topo .acao-sec { font-size: var(--fs-acao); }
 /* "+ Lançamento" é a ação principal: texto maior que o dos botões ao lado */
 .acoes-topo .tab-btn[data-tab="adicionar"] { font-size: 1rem; white-space: nowrap; }
+/* Celular: a busca ocupa 2/3 e o sino e a lixeira dividem o último terço, alinhados com os botões da linha de cima */
+@container (max-width: 510px) {
+    .acoes-topo .busca-global .busca-campo { grid-column: 1 / span 8; }
+    .acoes-topo [data-tab="notificacoes"] { grid-column: 9 / span 2; }
+    .acoes-topo [data-tab="lixeira"] { grid-column: 11 / span 2; }
+}
 @container (max-width: 510px) { .acoes-topo .tab-btn[data-tab="adicionar"] { font-size: .85rem; } .acoes-topo .acao-sec { font-size: .66rem; padding: 0 .35rem; } .acoes-topo .acao-sec .b-emo { margin-right: .2rem; } }
 @container (max-width: 340px) { .acoes-topo .acao-sec .b-emo { display: none; } .acoes-topo .acao-sec .b-txt { margin: 0; } }
 @container (max-width: 296px) { .acoes-topo .acao-sec .b-txt { display: none; } .acoes-topo .acao-sec .b-emo { display: inline; margin-right: 0; } .acoes-topo .acao-sec { font-size: 1rem; padding: 0 .3rem; } }
