@@ -120,6 +120,7 @@ const DOCS_SECOES=[{id:"inicio",emoji:"\u{1F680}",titulo:"Primeiros passos",iten
       <li><b>Cart\xE3o de cr\xE9dito</b>: banco, dia de fechamento, dia de vencimento e melhor dia de compra (sugerido: fechamento + 1). Ele alimenta {ver:cartao}.</li>
       <li><b>PIX</b>: forma base, pode ter banco.</li>
       <li><b>Dinheiro</b>: fixa, n\xE3o se renomeia nem se remove.</li>
+      <li>Renomear uma forma de pagamento ou categoria leva junto lan\xE7amentos, recorr\xEAncias, faturas, "Abate de", a Lixeira e a forma padr\xE3o do bot.</li>
       <li>Desativar tira a forma dos formul\xE1rios e do bot, mas os lan\xE7amentos antigos continuam intactos e com a mesma cor. Editando um desses lan\xE7amentos, a forma aparece no menu como "(Desativada)"; trocar por outra avisa que ela vai sumir de l\xE1.</li>
     </ul>`};let _docsAberta=null;function _docsLinks(a){return String(a||"").replace(/\{ver:(\w+)\}/g,(r,o)=>{const t=DOCS_SECOES.find(e=>e.id===o);return t?`<a href="#" class="doc-link" data-doc-ir="${o}">${t.titulo}</a>`:o})}function _htmlDocItem(a){const r=a.d||DOCS_DETALHES[a.t];return`
     <article class="doc-item">
