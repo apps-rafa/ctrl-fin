@@ -6,9 +6,9 @@
 //    app aberto durante uma publicação continua abrindo todas as telas da versão dele (no servidor, os arquivos antigos já não existem).
 //  - Imagens e CSS soltos: usa o guardado e atualiza em segundo plano.
 //  - Todo o resto (API do Supabase, Telegram, etc.) passa direto, sem cache.
-const VERSAO = "756cf30563";
+const VERSAO = "705566cdde";
 const CACHE = "ctrlfin-" + VERSAO;
-const PRECACHE = ["vendor.supabase.4ec3b7e87b.js","app.f05322d15f.js","app.94d4f85a11.css","img/icon-192.png","img/favicon.svg"];
+const PRECACHE = ["vendor.supabase.4ec3b7e87b.js","app.b10aca7a55.js","app.94d4f85a11.css","img/icon-192.png","img/favicon.svg"];
 const SOB_DEMANDA = ["mod.docs.2e9e2acd3a.js","mod.anual.3cfb10c54c.js","mod.dados.676f0f7ca0.js","mod.pluggy-credenciais.51c6059f84.js","mod.pluggy-revisao.4e0392d0c1.js","mod.emails-contas.995f101e86.js","mod.push.71e039e8b5.js","mod.categorias.b151a535cc.js","mod.limites.766996e0d2.js","mod.anual.f17a09f13e.css","mod.docs.c39bb9167d.css","vendor.pluggy.6c3079c79b.js"];
 const VERSOES_ANTERIORES = 2;
 const INDEX = new URL("./index.html", self.location).href;
