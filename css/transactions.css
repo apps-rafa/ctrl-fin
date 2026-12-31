@@ -836,6 +836,9 @@ body .despesa-item { padding-left: 1.55rem !important; }
 /* Barra de pendências: extensão da barra de meses (dentro do .topo sticky: colada e fixa ao rolar), 100% da largura */
 .barra-pendencias { display: flex; align-items: center; gap: .5rem; width: 100%; box-sizing: border-box; margin: 0; padding: .4rem var(--pad-main, 1rem); border: 0; border-bottom: 1px solid color-mix(in srgb, var(--balanco-text, #f5b942) 55%, var(--border)); border-radius: 0; background: color-mix(in srgb, var(--balanco-text, #f5b942) 22%, var(--surface)); color: var(--text); font-size: .8rem; font-weight: 700; cursor: pointer; text-align: left; }
 .barra-pendencias[hidden] { display: none; }
+/* Problema do banco para resolver: a mesma faixa, em vermelho */
+.barra-banco { border-bottom-color: color-mix(in srgb, var(--danger) 60%, var(--border)); background: color-mix(in srgb, var(--danger) 24%, var(--surface)); }
+.barra-banco:hover { background: color-mix(in srgb, var(--danger) 34%, var(--surface)); }
 .barra-pendencias:hover { background: color-mix(in srgb, var(--balanco-text, #f5b942) 30%, var(--surface)); }
 .barra-pendencias.active { outline: 2px solid var(--balanco-text, #f5b942); outline-offset: -2px; } /* "on": você está na página de Pendências */
 .barra-pendencias .bp-seta { margin-left: auto; font-size: 1.1rem; line-height: 1; }
