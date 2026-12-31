@@ -76,17 +76,19 @@
 
 /* Pilha única dos avisos do canto (js/desfazer.js), por ordem de chegada: o mais antigo embaixo, os novos em cima (column-reverse) */
 #desfazerPilha { position: fixed; bottom: 20px; right: 20px; z-index: 1100; display: flex; flex-direction: column-reverse; gap: .5rem; align-items: stretch; width: min(420px, calc(100vw - 40px)); pointer-events: none; }
-/* Card: texto e botões na base. O texto que não cabe ao lado dos botões ocupa a largura toda e eles descem para a linha de baixo */
-.desfazer-aviso, .aviso-simples { position: relative; overflow: hidden; pointer-events: auto; flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; padding: .6rem .7rem .75rem 1rem; border-radius: 8px; font-size: .85rem; }
+/* Card: texto e, ao lado, os botões na base. Se o texto não cabe numa linha, os botões ficam só com o ícone (.so-icones, por JS) */
+.desfazer-aviso, .aviso-simples { position: relative; overflow: hidden; pointer-events: auto; flex-shrink: 0; display: flex; align-items: center; gap: .9rem; padding: .6rem .7rem .75rem 1rem; border-radius: 8px; font-size: .85rem; }
 .desfazer-aviso { background: var(--surface-2, #1f2937); color: var(--text, #fff); border: 1px solid var(--border-strong, var(--border)); box-shadow: 0 4px 12px rgba(0, 0, 0, .35); }
 /* Aviso colorido que só informa (mostrarNotificacao, js/utils.js) */
 .aviso-simples { --cor-aviso: #3B82F6; background: linear-gradient(135deg, var(--cor-aviso), color-mix(in srgb, var(--cor-aviso) 60%, transparent)), var(--surface-2, #1f2937); color: #fff; font-weight: 600; box-shadow: 0 4px 12px rgba(0, 0, 0, .25); }
 .aviso-sucesso { --cor-aviso: #10B981; }
 .aviso-erro { --cor-aviso: #EF4444; }
-.desfazer-texto { flex: 0 1 auto; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
-.desfazer-botoes { flex: none; display: flex; align-items: center; gap: .4rem; margin-left: auto; }
+.desfazer-texto { flex: 1 1 auto; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.desfazer-botoes { flex: none; align-self: flex-end; display: flex; align-items: center; gap: .4rem; }
 .desfazer-btn { position: relative; display: inline-flex; align-items: center; gap: .25rem; min-height: 1.5rem; border: 1px solid color-mix(in srgb, currentColor 50%, transparent); border-radius: 6px; background: transparent; color: var(--primary, #818cf8); font-weight: 700; font-size: .65rem; text-transform: uppercase; letter-spacing: .03em; cursor: pointer; padding: .1rem .45rem; }
 .desfazer-btn svg { flex: none; width: .85rem; height: .85rem; }
+.so-icones .desfazer-btn { min-width: 1.75rem; padding: 0; justify-content: center; }
+.so-icones .desfazer-btn span { display: none; }
 .desfazer-btn:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
 .desfazer-ok { color: var(--text-muted, #9ca3af); }
 .aviso-simples .desfazer-btn { color: #fff; }
@@ -96,8 +98,8 @@
 @media (max-width: 480px) { #desfazerPilha { left: 12px; right: 12px; bottom: 12px; width: auto; }
     /* celular: só o ícone, num botão de 32px; a área de toque (::after) tem 44px */
     .desfazer-btn { min-height: 32px; }
-    .desfazer-btn.com-icone { min-width: 32px; padding: 0; justify-content: center; }
-    .desfazer-btn.com-icone span { display: none; }
+    .desfazer-btn { min-width: 32px; padding: 0; justify-content: center; }
+    .desfazer-btn span { display: none; }
     .desfazer-btn::after { content: ""; position: absolute; inset: -7px; } /* a partir de dentro da borda de 1px */
     .desfazer-btn svg { width: 1.05rem; height: 1.05rem; }
     .desfazer-botoes { gap: 12px; } }
