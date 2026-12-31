@@ -460,6 +460,7 @@ body .v-real, body .v-real::after { transition-property: filter, opacity, -webki
 }
 body.valores-ocultos .v-real {
     filter: blur(.24em);
+    opacity: .5;
     -webkit-text-fill-color: transparent;
     text-shadow: none;
     -webkit-user-select: none;
