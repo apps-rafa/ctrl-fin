@@ -546,6 +546,16 @@ button:not(.dados-btn):has(> .ico-lixeira:only-child):hover { color: var(--dange
 /* "Editar recorrência" (ao lado de Salvar alterações): mesmo tamanho de texto do Salvar */
 #editarRecorrenciaEdicao { font-size: .95rem; font-weight: var(--font-weight-bold); }
 @media (max-width: 480px) { #editarRecorrenciaEdicao { font-size: var(--font-size-sm); } }
+/* Os dois dividem a largura por igual e cada texto fica numa linha só (senão a fileira toda engorda); no celular, menos espaço e letra menor */
+.form-actions:has(> #editarRecorrenciaEdicao:not([hidden])) > :is(.btn-submit, #editarRecorrenciaEdicao) { flex: 1 1 0; width: auto; min-width: 0; padding-left: .5rem; padding-right: .5rem; white-space: nowrap; }
+.form-actions:has(> #editarRecorrenciaEdicao:not([hidden])) > .btn-submit { border: 1px solid transparent; background-origin: border-box; } /* borda como a do vizinho: larguras idênticas */
+@media (max-width: 480px) {
+    .form-actions:has(> #editarRecorrenciaEdicao:not([hidden])) { gap: .4rem; }
+    .form-actions:has(> #editarRecorrenciaEdicao:not([hidden])) > :is(.btn-submit, #editarRecorrenciaEdicao) { padding-left: .1rem; padding-right: .1rem; }
+    .form-actions:has(> #editarRecorrenciaEdicao:not([hidden])) > .btn-excluir-lancamento { min-width: 2.2rem; padding: 0 .3rem; }
+}
+@media (max-width: 380px) { .form-actions:has(> #editarRecorrenciaEdicao:not([hidden])) > :is(.btn-submit, #editarRecorrenciaEdicao) { font-size: .72rem; } }
+@media (max-width: 340px) { #editarRecorrenciaEdicao .rec-emoji { display: none; } }
 
 /* Lápis (botão só com o ícone SVG): discreto, acende ao passar o mouse */
 button:has(> .ico-lapis:only-child) { color: var(--text-muted); }

@@ -14,7 +14,7 @@
     <!-- CSS - Modular (carregado em ordem de dependência) -->
     <!-- Estes CSS/JS separados são os FONTES (dev e testes). No site publicado, o build (scripts/build.mjs, workflow "Publicar site") junta e minifica
          tudo em app.<hash>.js e app.<hash>.css e reescreve este arquivo; por isso o "?v=" abaixo não precisa mais ser mexido. -->
-    <link rel="stylesheet" href="app.adebde2447.css">
+    <link rel="stylesheet" href="app.fa71935c41.css">
     <script>
         // Aplica o tema antes de renderizar (evita flash)
         (function () {
@@ -40,7 +40,7 @@
         <div class="topo">
             <header class="header">
                 <div class="header-content">
-                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 31/12/2026, 13:45">v833</span></span></h1>
+                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 31/12/2026, 13:49">v834</span></span></h1>
                     <div class="header-info">
                         <button id="demoBadge" type="button" class="modo-teste-badge demo-badge" hidden title="Você está na Demo: nada é gravado. Toque para sair"><span class="header-emoji">👀</span><span class="modo-teste-full">Demo · sair</span><span class="modo-teste-curto">Demo</span></button>
                         <span id="userEmail" class="user-email" hidden></span>
@@ -400,12 +400,12 @@
                     </div>
                     <div class="fora-limite-grupo" id="foraLimiteGroup">
                         <label class="fora-limite-check"><input type="checkbox" id="foraDoLimite"> Não conta no limite</label>
-                        <small class="fora-limite-dica">gasto pontual (obra, conserto): segue no balanço, mas não gasta o limite da categoria</small>
+                        <small class="fora-limite-dica">gasto pontual (obra, conserto): segue no&nbsp;balanço, mas&nbsp;não gasta o&nbsp;limite da&nbsp;categoria</small>
                     </div>
 
                     <div class="form-actions">
                         <button type="submit" class="btn-submit">Adicionar</button>
-                        <button type="button" id="editarRecorrenciaEdicao" class="btn-cancelar" hidden title="Editar a recorrência deste lançamento">🔁 Editar recorrência</button>
+                        <button type="button" id="editarRecorrenciaEdicao" class="btn-cancelar" hidden title="Editar a recorrência deste lançamento"><span class="rec-emoji">🔁 </span>Editar recorrência</button>
                         <button type="button" id="excluirEdicao" class="btn-cancelar btn-excluir-lancamento" hidden title="Apagar este lançamento" aria-label="Apagar este lançamento"><svg class="ico-lixeira" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
                     </div>
                 </form>
