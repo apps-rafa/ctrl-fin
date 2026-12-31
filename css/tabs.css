@@ -193,10 +193,11 @@
 .notif-desfazer:hover { border-color: var(--primary); }
 @media (max-width: 600px) { /* celular: só o ícone, para caber ao lado do título */
     /* alvo de toque de 44px */
-    .notif-desfazer { min-width: 2.75rem; min-height: 2.75rem; padding: 0; }
-    .notif-lida { min-width: 2.75rem; height: 2.75rem; }
+    .notif-desfazer { min-width: 2.75rem; padding: 0; }
+    /* baixos à vista (1.75rem), mas o toque pega 44px de altura */
+    .notif-desfazer, .notif-lida { position: relative; }
+    .notif-desfazer::after, .notif-lida::after { content: ""; position: absolute; inset: calc(-.5rem - 1px) 0; }
     .notif-filtro, .notif-geral > button, .notif-grupo > summary { min-height: 2.75rem; }
-    .notif-topo { min-height: 2.75rem; }
     .notif-lancs { gap: .75rem; }
     button.notif-lanc { position: relative; }
     button.notif-lanc::after { content: ""; position: absolute; inset: -.45rem 0; }
