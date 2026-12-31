@@ -1337,7 +1337,7 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .lim-uso { grid-area: uso; min-width: 0; display: flex; align-items: center; gap: .6rem; }
 .lim-campo { cursor: text; padding: 0 .4rem; gap: .2rem; width: max-content; } /* do tamanho exato de 99.999,99 (o máximo) */
 .lim-campo input { flex: none; width: 8.5ch; font-variant-numeric: tabular-nums; }
-.lim-passou { color: #F87171; }
+.lim-passou, .cat-subtitulo.lim-sub-passou { color: var(--lim-excesso, #DC2626); } /* o vermelho forte da barra (.lim-barra-dupla): o texto serve de legenda dela */
 /* celular: bolinha, nome, sugestão | campo (menor) em cima; gasto, % e barra embaixo, na largura toda */
 @media (max-width: 600px) {
   .lim-linha { grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: "nome campo" "uso uso"; row-gap: .4rem; column-gap: .5rem; }
@@ -1461,11 +1461,27 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-meta-msg--erro { color: #F87171; }
 .lim-corte { font-size: .68rem; color: #F59E0B; }
 .lim-meta-linha > .lim-campo { grid-area: auto; } /* o .lim-campo das linhas tem lugar fixo na grade delas */
-/* gasto | chip de % | barra | +quanto passou: larguras fixas, para os chips de todas as linhas ficarem alinhados */
+/* gasto | chip de % | barra: larguras fixas, para os chips ficarem alinhados dentro de cada grupo */
 .lim-gasto { flex: none; width: 10.6ch; white-space: nowrap; font-size: .82rem; font-variant-numeric: tabular-nums; color: var(--text); } /* cabe R$ 99.999,99 */
 .lim-uso > .cat-uso-mini { width: 3.3rem; box-sizing: border-box; text-align: center; }
 .lim-uso > .cat-uso-barra { flex: 1 1 auto; min-width: 2rem; margin: 0; }
-.lim-uso > .lim-passou { flex: none; white-space: nowrap; font-size: .78rem; font-weight: 600; }
+.lim-passou { white-space: nowrap; font-weight: 600; }
+/* passou do limite: "gasto (+excesso)" numa coluna só, da medida do maior (--lim-total, em js/limites.js) */
+.lim-total { flex: 0 1 calc(var(--lim-total, 0ch) * .9 + .5rem); /* pontuação é mais estreita que 1ch */ min-width: max-content; display: flex; align-items: baseline; gap: .3rem; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.lim-total > .lim-gasto { width: auto; }
+/* a barra inteira é o gasto: o que cabia no limite | o que passou */
+.lim-barra-dupla { display: flex; gap: 2px; background: transparent; }
+.lim-barra-dupla > span { flex: 0 1 0; min-width: 3px; border-radius: 0; }
+.lim-barra-dupla > span:first-child { background: color-mix(in srgb, var(--uso-cor) 35%, transparent); }
+.cat-subtitulo.lim-sub-passou { margin-top: 0; }
+/* tela estreita e valor longo: não sobra largura útil para a barra. Ela sai, e o chip alinha com o campo do limite */
+@media (max-width: 345px) {
+  @supports (grid-template-columns: subgrid) {
+    .lim-lista--longo .lim-uso:has(> .lim-total) { display: grid; grid-template-columns: subgrid; }
+    .lim-lista--longo .lim-uso > .lim-barra-dupla { display: none; }
+  }
+}
+.cat-subtitulo.lim-sub-dentro, .lim-sub-dentro ~ .lim-sem-cab { margin-top: .6rem; }
 /* "Sem limite · R$ X gasto" com o botão de preencher ao lado (no celular, embaixo, na largura toda) */
 .lim-sem-cab { display: flex; align-items: center; justify-content: flex-start; gap: .8rem; }
 .lim-sem-cab > .cat-subtitulo { margin: 0; }

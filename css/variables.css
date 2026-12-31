@@ -87,6 +87,7 @@
 
 /* ---------- TEMA ESCURO ---------- */
 :root[data-theme="dark"] {
+    --lim-excesso: #F87171; /* mais claro: legível no fundo escuro */
     color-scheme: dark;
 
     --primary: #818CF8;
@@ -120,6 +121,7 @@
 /* Segue o sistema quando não há escolha explícita */
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
+        --lim-excesso: #F87171;
         color-scheme: dark;
 
         --primary: #818CF8;
