@@ -1365,6 +1365,12 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-nome-col { grid-area: nome; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; row-gap: .1rem; }
 .lim-sug { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; font: inherit; font-size: .7rem; color: var(--primary); text-decoration: underline dotted; text-underline-offset: 2px; }
 .lim-sug:hover { text-decoration-style: solid; }
+/* celular estreito: a lâmpada no lugar da palavra "sugestão:" */
+.ico-sugestao { display: none; width: 1.25em; height: 1.25em; vertical-align: -.25em; }
+@media (max-width: 375px) {
+  .lim-sug-txt { display: none; }
+  .ico-sugestao { display: inline-block; }
+}
 /* sugestão (e aviso de corte) à direita da coluna do nome, colada ao campo */
 .lim-sug-col { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .lim-usar-sug { width: 100%; padding: .5rem; border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
@@ -1428,7 +1434,7 @@ button.lim-nome:hover { color: var(--primary); }
 /* --- a cópia na barra fixa: por cima do conteúdo, logo embaixo do título (não empurra a página ao aparecer) --- */
 .lim-meta-linha--barra { display: none; }
 .lim-topo--meta > .lim-meta-linha--barra {
-    display: flex; position: absolute; top: 100%; left: 0; right: 0; padding: 0 0 .45rem;
+    display: flex; position: absolute; top: 100%; left: 0; right: 0; padding: 0 var(--pad-main) .45rem; /* a barra vai de ponta a ponta da tela: o mesmo recuo do título */
     background: var(--bg-gradient) fixed; border-bottom: 1px solid var(--border);
 }
 .lim-meta-linha--barra > button { flex: 1 1 0; }
