@@ -137,7 +137,7 @@
 }
 .mini-dir .notif-contagem { top: -.3rem; left: calc(50% + 6px); } /* barra compacta: mais solta do sino */
 .notif-contagem[hidden] { display: none; }
-.notif-filtros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-bottom: .6rem; }
+.notif-filtros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; margin-bottom: .6rem; }
 .notif-filtro { min-width: 0; padding: .4rem .2rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-muted); font-size: .76rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .notif-filtro.active { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); border-color: var(--primary); color: var(--primary); }
 .notif-grupo { margin: 0 0 .5rem; }
@@ -152,6 +152,7 @@
 .notif-grupo > .notif-link { font-size: .74rem; }
 .notif-item { display: flex; gap: .55rem; padding: .6rem .7rem; margin-bottom: .4rem; background: var(--surface-2); border: 1px solid var(--border); border-left-width: 3px; border-radius: var(--radius-sm); min-width: 0; }
 .notif-problema { border-left-color: var(--warning); }
+.notif-corpo > .notif-titulo:has(+ .notif-resto) { grid-column: 1 / -1; } /* sem botão ao lado do título */
 .notif-nova { background: color-mix(in srgb, var(--primary) 9%, var(--surface)); }
 .notif-ajuste.notif-nova { border-left-color: var(--primary); }
 .notif-emoji { flex: none; font-size: .9rem; }
@@ -183,6 +184,7 @@
 @media (max-width: 600px) { /* celular: só o ícone, para caber ao lado do lançamento */
     .notif-desfazer { min-width: 2.1rem; padding: 0; }
     .notif-desfazer > span { display: none; }
+    .notif-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .notif-item { gap: .45rem; padding: .55rem .6rem; }
     .notif-geral > button { font-size: .7rem; }
 }
