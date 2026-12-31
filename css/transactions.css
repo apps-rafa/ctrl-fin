@@ -921,6 +921,9 @@ details.grupo-fixo > summary::before, details.grupo-fixo > .subgrupo-cab::before
 .sugestao-rec { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 12px 10px; }
 .sugestao-rec-txt { flex: 1 0 100%; font-size: 0.85rem; color: var(--text-secondary, inherit); }
 .sugestao-rec .mini-btn { flex: 1 1 0; justify-content: center; }
+.soma-detalhe { white-space: nowrap; }
+.sugestao-soma .sugestao-rec-txt { line-height: 1.5; overflow-wrap: anywhere; }
+.sugestao-soma[data-n="4"] .mini-btn { flex-basis: calc(50% - 6px); } /* 3 opções + Lançar separado: 2 + 2 */
 
 
 /* Despesas por categoria: aviso de que o total já desconta Racha/Reembolso/Estorno com "Abate de" */

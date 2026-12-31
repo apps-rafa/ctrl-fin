@@ -212,6 +212,20 @@
 .notif-problema.notif-resolvida { border-left-color: var(--success); }
 .notif-lanc > .notif-desfeito { margin-left: 0; }
 .notif-lanc > * { min-width: 0; font-size: inherit; }
+/* Decisão da conferência com o banco: os botões dividem a largura toda do aviso */
+.notif-decisao { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .4rem; margin-top: .55rem; }
+.notif-decisao > button, .notif-corrigir { min-width: 0; min-height: 2rem; padding: .35rem .3rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .76rem; font-weight: 600; line-height: 1.25; cursor: pointer; }
+.notif-decisao > button:hover, .notif-corrigir:hover { border-color: var(--primary); }
+.notif-decisao > .primaria { border-color: var(--primary); color: var(--primary); font-weight: 700; }
+.notif-decisao > .perigo { color: var(--despesa-text); }
+.notif-lancs li:has(> .notif-corrigir) { flex-wrap: wrap; } /* sem espaço ao lado, o Corrigir desce em vez de espremer o nome */
+.notif-corrigir { flex: none; padding: .35rem .6rem; white-space: nowrap; }
+.notif-opcao { margin: .15rem 0 0; font-size: .76rem; font-weight: 700; }
+.notif-igual { font-weight: 700; padding-left: .5rem !important; }
+@media (max-width: 600px) {
+    .notif-decisao > button, .notif-corrigir { min-height: 2.75rem; }
+    .notif-decisao[data-n="4"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .notif-lanc > span { color: var(--text-muted); }
 .notif-lanc--inativo { border-style: dashed; background: transparent; color: var(--text-muted); cursor: default; } /* não abre nada */
 .notif-lanc--inativo > b { font-weight: 600; }
