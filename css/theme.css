@@ -307,7 +307,7 @@ input.campo-travado,
    escala pela largura do card via container query; um valor fixo nessa
    densidade "compacta" do tema escuro andava anulando esse escalonamento
    e deixando esses 2 cards com espaço vazio sobrando. */
-.summary-card.balanco, .summary-card.gasto-diario { padding: 0.4rem var(--spacing-md); }
+.summary-card.balanco, .summary-card.gasto-diario, .summary-card.cartao-virou { padding: 0.4rem var(--spacing-md); }
 /* Título do mesmo tamanho que Receita/Despesa (.summary-card h3 acima) —
    tinha um font-size próprio, menor, sem motivo pra ser diferente. */
 .menu-section { padding: 0; }

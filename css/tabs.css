@@ -175,6 +175,7 @@
 .notif-lida[aria-pressed="true"], .notif-devolver { border-color: var(--border-strong); color: var(--text-muted); font-size: .7rem; font-weight: 600; white-space: nowrap; }
 .notif-geral { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .4rem; margin-bottom: .6rem; }
 .notif-geral > button { min-width: 0; padding: .45rem .3rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--primary); font-size: .74rem; font-weight: 600; cursor: pointer; }
+.notif-geral > button:disabled { border-style: dashed; background: none; color: var(--text-muted); opacity: .6; cursor: default; }
 .notif-dia-ler { margin: 0; padding: .1rem .55rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: transparent; color: var(--text); font-size: .68rem; font-weight: 600; line-height: 1.5; white-space: nowrap; cursor: pointer; }
 .notif-dia-ler:hover { border-color: var(--primary); }
 .notif-arquivadas { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: .4rem; }

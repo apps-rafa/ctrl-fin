@@ -442,29 +442,21 @@
 .card-linhas-topo .linha-detalhe i .emo { font-style: normal; }
 
 /* ===== Olhinho (valores escondidos) =====
-   O texto real continua no card (os tamanhos de fonte/rótulos já foram calculados com ele) e só o desenho vira "••••":
-   alternar o olho não muda o layout. Sem selecionar/copiar o número escondido. */
-body.valores-ocultos :is(.v-real, #entradasAtual, #entradasAReceber, #saidasAtual, #saidasAPagar, #totalEntradas, #totalSaidas, #balanco, #gastoDiario, #cvFatura, .summary-card .linha-detalhe i .num, .mini-box b, #saldoContasValor, .sc-linha b) {
+   O texto real continua no lugar dele (.v-real, ver _htmlValor em js/dashboard.js), invisível, e só o desenho vira
+   bolinhas: alternar o olho não muda o layout. Sem selecionar/copiar o número escondido. */
+body.valores-ocultos .v-real {
     position: relative;
     -webkit-text-fill-color: transparent;
     text-shadow: none;
     user-select: none;
 }
-/* Ocupa exatamente a caixa do número, na mesma altura dele e colado ao rótulo que vem antes. Onde o número pode ser curto, só dois pontinhos */
-body.valores-ocultos :is(.v-real, #entradasAtual, #entradasAReceber, #saidasAtual, #saidasAPagar, #totalEntradas, #totalSaidas, #balanco, #gastoDiario, #cvFatura, .summary-card .linha-detalhe i .num, .mini-box b, #saldoContasValor, .sc-linha b)::after {
-    content: var(--pontinhos, '••••');
+/* Fileira de bolinhas do começo ao fim do número: "round" ajusta o espaço para caber sempre um número inteiro delas */
+body.valores-ocultos .v-real::after {
+    content: '';
     position: absolute;
     inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: var(--lado-pontinhos, flex-start);
-    line-height: normal;
-    -webkit-text-fill-color: currentColor;
-    white-space: nowrap;
+    background: radial-gradient(circle, currentColor .19em, transparent calc(.19em + .5px)) 0 calc(50% + .06em) / .56em .56em round no-repeat;
 }
-:is(.anual-tabela, .gh-total) .v-real, #saldoContasValor, .sc-linha b { --lado-pontinhos: flex-end; }
-.mini-box b { --lado-pontinhos: center; }
-.anual-tabela .v-real, #balancoSub .v-real, .linha-detalhe .num { --pontinhos: '••'; }
 
 /* Faixa de limites (js/dashboard.js: atualizarFaixaLimites): o botão de Limites fixo à esquerda e as pílulas numa trilha
    que rola para o lado (arrastando no celular). Cabem 4 no PC e 2 no celular, com a ponta da próxima aparecendo quando
