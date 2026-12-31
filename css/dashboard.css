@@ -444,29 +444,27 @@
 /* ===== Olhinho (valores escondidos) =====
    O texto real continua no card (os tamanhos de fonte/rótulos já foram calculados com ele) e só o desenho vira "••••":
    alternar o olho não muda o layout. Sem selecionar/copiar o número escondido. */
-body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saidasAPagar, #totalEntradas, #totalSaidas, #balanco, #gastoDiario, #cvFatura, .summary-card .linha-detalhe i .num) {
+body.valores-ocultos :is(.v-real, #entradasAtual, #entradasAReceber, #saidasAtual, #saidasAPagar, #totalEntradas, #totalSaidas, #balanco, #gastoDiario, #cvFatura, .summary-card .linha-detalhe i .num, .mini-box b, #saldoContasValor, .sc-linha b) {
     position: relative;
     -webkit-text-fill-color: transparent;
+    text-shadow: none;
     user-select: none;
 }
-body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saidasAPagar, #totalEntradas, #totalSaidas, #balanco, #gastoDiario, #cvFatura, .summary-card .linha-detalhe i .num)::after {
-    content: '••••';
+/* Ocupa exatamente a caixa do número, na mesma altura dele e colado ao rótulo que vem antes. Onde o número pode ser curto, só dois pontinhos */
+body.valores-ocultos :is(.v-real, #entradasAtual, #entradasAReceber, #saidasAtual, #saidasAPagar, #totalEntradas, #totalSaidas, #balanco, #gastoDiario, #cvFatura, .summary-card .linha-detalhe i .num, .mini-box b, #saldoContasValor, .sc-linha b)::after {
+    content: var(--pontinhos, '••••');
     position: absolute;
-    top: 0;
-    right: 0;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: var(--lado-pontinhos, flex-start);
+    line-height: normal;
     -webkit-text-fill-color: currentColor;
     white-space: nowrap;
 }
-body.valores-ocultos :is(#balanco, #gastoDiario, #cvFatura)::after { right: auto; left: 0; }
-/* Receita/Despesa e detalhes: a caixa do valor encolhe para o tamanho do "••••", que fica colado ao rótulo (🟢, ⏭️, ∑)
-   em vez de lá na ponta. O scrollWidth continua o do valor real, então fontes e rótulos não mudam ao alternar o olho.
-   Nos detalhes, só os números viram "••••": os emojis (⚡ pix, 💳 crédito, ⏳ pendentes) continuam. */
-body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saidasAPagar, #totalEntradas, #totalSaidas, .summary-card .linha-detalhe i .num) {
-    display: inline-block;
-    width: 1.65em;
-    overflow: hidden;
-    vertical-align: bottom;
-}
+:is(.anual-tabela, .gh-total) .v-real, #saldoContasValor, .sc-linha b { --lado-pontinhos: flex-end; }
+.mini-box b { --lado-pontinhos: center; }
+.anual-tabela .v-real, #balancoSub .v-real, .linha-detalhe .num { --pontinhos: '••'; }
 
 /* Faixa de limites (js/dashboard.js: atualizarFaixaLimites): o botão de Limites fixo à esquerda e as pílulas numa trilha
    que rola para o lado (arrastando no celular). Cabem 4 no PC e 2 no celular, com a ponta da próxima aparecendo quando
@@ -513,10 +511,12 @@ body.valores-ocultos :is(#entradasAtual, #entradasAReceber, #saidasAtual, #saida
 .lim-pilula:hover { filter: brightness(1.08); }
 .lim-pilula-nome { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: clip; font-weight: 600; }
 .lim-pilula-val { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--pil-cor); }
-.lim-pilula-pct-oc { display: none; }
+.lim-pilula-val { display: inline-grid; justify-items: end; }
+.lim-pilula-val > * { grid-area: 1 / 1; } /* os dois textos dividem o lugar: trocar um pelo outro não muda a largura */
+.lim-pilula-pct-oc { visibility: hidden; }
 /* valores escondidos (olhinho): a pílula que passou mostra a % em vez do quanto passou */
-body.valores-ocultos .lim-pilula-mais { display: none; }
-body.valores-ocultos .lim-pilula-pct-oc { display: inline; }
+body.valores-ocultos .lim-pilula-mais { visibility: hidden; }
+body.valores-ocultos .lim-pilula-pct-oc { visibility: visible; }
 /* mesmo tamanho de texto das Recorrências/Recentes/Próximos (.acoes-topo em theme.css), inclusive ao apertar */
 @container (max-width: 510px) { .lim-pilula { font-size: .66rem; padding: 0 .45rem; gap: .3rem; } }
 /* botão de Limites à esquerda das pílulas (abre a página Limites) */
