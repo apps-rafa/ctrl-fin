@@ -831,6 +831,9 @@
 }
 .revisao-linha-revisar { background: color-mix(in srgb, var(--despesa-text) 8%, transparent); }
 .revisao-linha-revisar select { border-color: var(--despesa-text); }
+/* "Abate de" (Racha, Reembolso, Estorno): embaixo da categoria, na mesma célula */
+.revisao-abate { display: block; margin-top: .25rem; font-size: .7rem; color: var(--text-muted); }
+.revisao-abate select { display: block; margin-top: .1rem; }
 .revisao-desc {
   max-width: 220px;
   white-space: normal;

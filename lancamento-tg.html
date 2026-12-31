@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-UtPmnOcCHCIhS1deqTd4vDrTT1TZlStmCAgQLJNuYFc=' https://telegram.org/js/telegram-web-app.js; img-src 'self' data:; font-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-PZ8WSPssbV9mAc4PqaZ80OVz7LOssIpNAkzdZc1MwIs=' https://telegram.org/js/telegram-web-app.js; img-src 'self' data:; font-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Lançamento</title>
     <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
@@ -104,8 +104,8 @@
           </div>
         </div>
         <div class="categoria-par-item" id="abateGroup" hidden>
-          <label for="categoriaAbatida">Abate de</label>
-          <select id="categoriaAbatida" title="Despesa cujo gasto este valor desconta (limite mensal)"></select>
+          <label for="categoriaAbatida">Abate de <span class="obrig" aria-hidden="true">*</span></label>
+          <select id="categoriaAbatida" aria-required="true" title="Despesa cujo gasto este valor desconta (limite mensal)"></select>
         </div>
       </div>
       <div class="form-group">
@@ -237,7 +237,7 @@
     const atual = abate !== undefined ? (abate || '') : sel.value;
     const nomes = cats.saidas.filter(c => c !== CAT_ESTORNO);
     if (atual && !nomes.includes(atual)) nomes.push(atual);
-    preencherOpcoes(sel, 'Nenhuma', nomes.map(c => ({ texto: c })));
+    preencherOpcoes(sel, 'Selecione...', nomes.map(c => ({ texto: c })));
     sel.value = mostra ? atual : '';
     $('abateGroup').hidden = !mostra;
     $('categoriaPar').classList.toggle('com-abate', mostra);
@@ -430,6 +430,7 @@
     if (!data) { aviso('Informe a data (dd/mm).'); return; }
     if (!(total > 0)) { aviso('Informe um valor maior que zero.'); return; }
     if (!$('categoria').value) { aviso('Escolha a categoria.'); return; }
+    if (podeAbater() && !$('categoriaAbatida').value) { aviso('Preencha o campo obrigatório: Abate de'); $('categoriaAbatida').focus(); return; }
     if (tipo === 'saidas' && !$('metodo').value) { aviso('Escolha a forma de pagamento.'); return; }
     aviso('');
     if (!anoEscolhido && longe(data) && candidatas.length > 1) { 
