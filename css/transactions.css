@@ -858,8 +858,6 @@ details[data-pend] > summary > .mini-btn { white-space: nowrap; }
 details[data-pend] > summary > .mini-btn.so-ico .mb-txt { display: none; }
 .mini-btn .mb-txt { margin-left: .25rem; } /* espaço entre o ✓/lixeira e o texto */
 .barra-pendencias.active { background: color-mix(in srgb, var(--balanco-text, #f5b942) 40%, var(--surface)); box-shadow: inset 0 -3px 0 var(--balanco-text, #f5b942); }
-/* Título da página Pendências */
-.pendencias-titulo { margin: .2rem 0 .4rem; font-size: .85rem; font-weight: 700; color: var(--text); }
 /* Home de cada mês: Duplicatas e A confirmar do mês, só com nenhuma aba aberta (as abas têm as suas) */
 #filaHome { margin: .6rem 0; }
 #filaHome:empty { display: none; }
