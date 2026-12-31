@@ -448,6 +448,8 @@
 .v-real { position: relative; }
 .v-real, .v-real::after { transition: filter .2s ease, opacity .2s ease, -webkit-text-fill-color .2s ease; }
 body .v-real, body .v-real::after { transition-property: filter, opacity, -webkit-text-fill-color !important; } /* passa por cima da lista geral de animations.css */
+/* dentro de um grupo fechado (extrato da Visão anual) a troca é na hora: a animação só andaria ao abrir o grupo, com o valor aparecendo por um instante */
+details:not([open]) > :not(summary) .v-real, details:not([open]) > :not(summary) .v-real::after { transition-property: none !important; }
 .v-real::after {
     content: attr(data-f);
     content: attr(data-f) / ''; /* o leitor de tela não lê o número falso */
