@@ -163,10 +163,9 @@
    primeira linha. O texto corrido começa na mesma altura do texto de dentro da caixa. */
 .notif-topo { display: flex; align-items: center; gap: .45rem; min-height: 1.75rem; }
 .notif-topo > .notif-titulo { flex: 1 1 0; container-type: inline-size; }
-.notif-longo, .notif-curto, .notif-medio, .notif-mini, .notif-dia-arq > span { font-size: inherit !important; }
-.notif-curto, .notif-mini { display: none; }
+.notif-longo, .notif-curto { font-size: inherit !important; }
+.notif-curto { display: none; }
 @container (max-width: 10.5rem) { .notif-longo { display: none; } .notif-curto { display: inline; } }
-@media (max-width: 359px) { .notif-dia-ler > .notif-longo { display: none; } }
 .notif-pe { display: flex; align-items: baseline; gap: .6rem; margin-top: .35rem; padding-left: 1.75rem; }
 .notif-resto { flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; min-width: 0; }
 .notif-parte { display: inline-block; font-size: inherit !important; }
@@ -178,19 +177,7 @@
 .notif-geral { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .4rem; margin-bottom: .6rem; }
 .notif-geral > button { min-width: 0; padding: .45rem .3rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--primary); font-size: .74rem; font-weight: 600; cursor: pointer; }
 .notif-geral > button:disabled { border-style: dashed; background: none; color: var(--text-muted); opacity: .6; cursor: default; }
-.notif-dia-ler { margin: 0; padding: .1rem .55rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: transparent; color: var(--text); font-size: .68rem; font-weight: 600; line-height: 1.5; white-space: nowrap; cursor: pointer; }
-.notif-dia-arq { display: inline-flex; align-items: center; gap: .3rem; }
-.notif-dia-arq > svg { flex: none; }
 .notif-grupo .ico-arquivar, .notif-geral .ico-arquivar { vertical-align: -.2em; }
-@media (max-width: 600px) { /* os dois botões no mesmo dia: o de arquivar fica só com a caixinha, e o outro encurta */
-    .notif-dia-ler + .notif-dia-arq > span, .notif-dia-ler:has(+ .notif-dia-arq) > .notif-longo { display: none; }
-    .notif-dia-ler + .notif-dia-arq { min-height: calc(1.5em + .2rem + 2px); }
-}
-@media (max-width: 359px) {
-    .notif-dia-ler:has(+ .notif-dia-arq) > .notif-medio { display: none; }
-    .notif-dia-ler:has(+ .notif-dia-arq) > .notif-mini { display: inline; }
-}
-.notif-dia-ler:hover { border-color: var(--primary); }
 .notif-problemas { margin: 0 0 .8rem; }
 .notif-problemas-titulo { margin: 0; min-height: 2.1rem; display: flex; align-items: center; font-size: .8rem; font-weight: 700; color: var(--despesa-text); }
 .notif-problemas > .notif-link { font-size: .74rem; }
@@ -205,13 +192,23 @@
 .notif-desfazer { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 1.75rem; padding: 0 .6rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: .74rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .notif-desfazer:hover { border-color: var(--primary); }
 @media (max-width: 600px) { /* celular: só o ícone, para caber ao lado do título */
-    .notif-desfazer { min-width: 2.1rem; padding: 0; }
+    /* alvo de toque de 44px */
+    .notif-desfazer { min-width: 2.75rem; min-height: 2.75rem; padding: 0; }
+    .notif-lida { min-width: 2.75rem; height: 2.75rem; }
+    .notif-filtro, .notif-geral > button, .notif-grupo > summary { min-height: 2.75rem; }
+    .notif-topo { min-height: 2.75rem; }
+    .notif-lancs { gap: .75rem; }
+    button.notif-lanc { position: relative; }
+    button.notif-lanc::after { content: ""; position: absolute; inset: -.45rem 0; }
+    .notif-link[data-notif-mais-itens], .notif-link[data-notif-mais-dia], .notif-link[data-notif-mais-prob], .notif-link[data-notif-mais-arq] { min-height: 2.75rem; padding-right: 1rem; }
     .notif-desfazer > span { display: none; }
     .notif-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .notif-item { padding: .55rem .6rem; }
     .notif-geral > button { font-size: .7rem; }
 }
 .notif-desfeito { display: inline-block; margin-left: .4rem; padding: 0 .4rem; border-radius: 1rem; background: color-mix(in srgb, var(--warning) 22%, transparent); color: var(--text) !important; font-size: .66rem !important; font-weight: 700; line-height: 1.5; }
+.notif-resolvido { background: color-mix(in srgb, var(--success) 22%, transparent); }
+.notif-problema.notif-resolvida { border-left-color: var(--success); }
 .notif-lanc > .notif-desfeito { margin-left: 0; }
 .notif-lanc > * { min-width: 0; font-size: inherit; }
 .notif-lanc > span { color: var(--text-muted); }
