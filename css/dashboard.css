@@ -442,21 +442,30 @@
 .card-linhas-topo .linha-detalhe i .emo { font-style: normal; }
 
 /* ===== Olhinho (valores escondidos) =====
-   O texto real continua no lugar dele (.v-real, ver _htmlValor em js/dashboard.js), invisível, e só o desenho vira
-   bolinhas: alternar o olho não muda o layout. Sem selecionar/copiar o número escondido. */
-body.valores-ocultos .v-real {
-    position: relative;
-    -webkit-text-fill-color: transparent;
-    text-shadow: none;
-    user-select: none;
-}
-/* Fileira de bolinhas do começo ao fim do número: "round" ajusta o espaço para caber sempre um número inteiro delas */
-body.valores-ocultos .v-real::after {
-    content: '';
+   O texto real continua no lugar dele (.v-real, ver _htmlValor em js/dashboard.js), invisível, e por cima aparece borrado
+   um número FALSO (data-f: todos os algarismos viram 8): alternar o olho não muda o layout, e não há o que decifrar no
+   borrão, nem num print ampliado. Sem selecionar/copiar o número escondido. */
+.v-real { position: relative; }
+.v-real, .v-real::after { transition: filter .2s ease, opacity .2s ease, -webkit-text-fill-color .2s ease; }
+body .v-real, body .v-real::after { transition-property: filter, opacity, -webkit-text-fill-color !important; } /* passa por cima da lista geral de animations.css */
+.v-real::after {
+    content: attr(data-f);
+    content: attr(data-f) / ''; /* o leitor de tela não lê o número falso */
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle, currentColor .19em, transparent calc(.19em + .5px)) 0 calc(50% + .06em) / .56em .56em round no-repeat;
+    opacity: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    -webkit-text-fill-color: currentColor;
 }
+body.valores-ocultos .v-real {
+    filter: blur(.24em);
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+body.valores-ocultos .v-real::after { opacity: 1; }
 
 /* Faixa de limites (js/dashboard.js: atualizarFaixaLimites): o botão de Limites fixo à esquerda e as pílulas numa trilha
    que rola para o lado (arrastando no celular). Cabem 4 no PC e 2 no celular, com a ponta da próxima aparecendo quando

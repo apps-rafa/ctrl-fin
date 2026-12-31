@@ -204,3 +204,7 @@ button.notif-lanc { cursor: pointer; }
 button.notif-lanc:hover { border-color: var(--primary); }
 .notif-link { display: inline; padding: 0; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 600; text-decoration: underline; text-align: left; cursor: pointer; }
 .notif-resto > .notif-link { font-size: .74rem; }
+
+/* Tela baixada na 1ª vez em que é aberta: enquanto o CSS dela não chega, só o aviso (ver mudarAba em js/events.js) */
+.tela-baixando > * { display: none; }
+.tela-baixando::before { content: 'Carregando...'; display: block; padding: 2rem 1rem; text-align: center; color: var(--text-muted); }
