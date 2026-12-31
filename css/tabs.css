@@ -153,8 +153,10 @@
 .notif-dia-estado.ok { border-color: var(--border-strong); background: none; color: var(--text-muted); font-weight: 600; }
 .notif-grupo > .notif-link { font-size: .74rem; }
 .notif-item { padding: .6rem .7rem; margin-bottom: .4rem; background: var(--surface-2); border: 1px solid var(--border); border-left-width: 3px; border-radius: var(--radius-sm); min-width: 0; }
-.notif-problema { border-left-color: var(--warning); }
+.notif-problema { border-left-color: var(--danger); }
 .notif-nova { background: color-mix(in srgb, var(--primary) 9%, var(--surface)); }
+.notif-problema.notif-nova { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); border-left-color: var(--danger); }
+.notif-problema.notif-nova .notif-lida { border-color: var(--despesa-text); color: var(--despesa-text); }
 .notif-ajuste.notif-nova { border-left-color: var(--primary); }
 .notif-emoji { flex: none; width: 1.3rem; font-size: .95rem; line-height: 1; text-align: center; }
 /* Card em duas linhas: ícone, título, Desfazer e ✓ Lida; embaixo, texto e lançamentos | hora: debaixo do botão, na altura da
@@ -189,6 +191,9 @@
     .notif-dia-ler:has(+ .notif-dia-arq) > .notif-mini { display: inline; }
 }
 .notif-dia-ler:hover { border-color: var(--primary); }
+.notif-problemas { margin: 0 0 .8rem; }
+.notif-problemas-titulo { margin: 0; min-height: 2.1rem; display: flex; align-items: center; font-size: .8rem; font-weight: 700; color: var(--despesa-text); }
+.notif-problemas > .notif-link { font-size: .74rem; }
 .notif-arquivadas { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: .4rem; }
 .notif-arquivadas > .notif-grupo { margin-left: .6rem; }
 .notif-texto { margin: 0; padding-top: calc(.35rem + 1px); font-size: .76rem; line-height: 1.45; color: var(--text-muted); overflow-wrap: break-word; }
