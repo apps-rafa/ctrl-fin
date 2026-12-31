@@ -1051,6 +1051,10 @@ summary [role="button"] { font-family: Arial; text-align: center; }
   .revisao-tabela--compacta .import-x { width: 1rem; height: 1rem; font-size: .5rem; }
 }
 
+/* Pergunta de "outro banco" embaixo da linha: ocupa a largura toda (no celular a linha é uma grade de 5 colunas) */
+.revisao-tabela .revisao-pergunta td:nth-child(1) { grid-column: 1 / -1; width: auto; white-space: normal; text-align: left; }
+.revisao-pergunta .sugestao-rec { padding: .2rem 0 .4rem; }
+
 /* Bolinha de cor menor, na proporção dos ícones ao lado (ordem: ✏️ 🗑️ ⊘ cor) */
 .item-actions button.cor-swatch { width: .9rem; height: .9rem; margin: 0 .2rem; }
 
