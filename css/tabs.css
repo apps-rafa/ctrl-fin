@@ -161,8 +161,8 @@
    primeira linha. O texto corrido começa na mesma altura do texto de dentro da caixa. */
 .notif-topo { display: flex; align-items: center; gap: .45rem; min-height: 1.75rem; }
 .notif-topo > .notif-titulo { flex: 1 1 0; container-type: inline-size; }
-.notif-longo, .notif-curto { font-size: inherit !important; }
-.notif-curto { display: none; }
+.notif-longo, .notif-curto, .notif-medio, .notif-mini, .notif-dia-arq > span { font-size: inherit !important; }
+.notif-curto, .notif-mini { display: none; }
 @container (max-width: 10.5rem) { .notif-longo { display: none; } .notif-curto { display: inline; } }
 @media (max-width: 359px) { .notif-dia-ler > .notif-longo { display: none; } }
 .notif-pe { display: flex; align-items: baseline; gap: .6rem; margin-top: .35rem; padding-left: 1.75rem; }
@@ -177,6 +177,17 @@
 .notif-geral > button { min-width: 0; padding: .45rem .3rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--primary); font-size: .74rem; font-weight: 600; cursor: pointer; }
 .notif-geral > button:disabled { border-style: dashed; background: none; color: var(--text-muted); opacity: .6; cursor: default; }
 .notif-dia-ler { margin: 0; padding: .1rem .55rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: transparent; color: var(--text); font-size: .68rem; font-weight: 600; line-height: 1.5; white-space: nowrap; cursor: pointer; }
+.notif-dia-arq { display: inline-flex; align-items: center; gap: .3rem; }
+.notif-dia-arq > svg { flex: none; }
+.notif-grupo .ico-arquivar, .notif-geral .ico-arquivar { vertical-align: -.2em; }
+@media (max-width: 600px) { /* os dois botões no mesmo dia: o de arquivar fica só com a caixinha, e o outro encurta */
+    .notif-dia-ler + .notif-dia-arq > span, .notif-dia-ler:has(+ .notif-dia-arq) > .notif-longo { display: none; }
+    .notif-dia-ler + .notif-dia-arq { min-height: calc(1.5em + .2rem + 2px); }
+}
+@media (max-width: 359px) {
+    .notif-dia-ler:has(+ .notif-dia-arq) > .notif-medio { display: none; }
+    .notif-dia-ler:has(+ .notif-dia-arq) > .notif-mini { display: inline; }
+}
 .notif-dia-ler:hover { border-color: var(--primary); }
 .notif-arquivadas { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: .4rem; }
 .notif-texto { margin: 0; padding-top: calc(.35rem + 1px); font-size: .76rem; line-height: 1.45; color: var(--text-muted); overflow-wrap: break-word; }
