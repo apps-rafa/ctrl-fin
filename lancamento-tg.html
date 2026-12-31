@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-PZ8WSPssbV9mAc4PqaZ80OVz7LOssIpNAkzdZc1MwIs=' https://telegram.org/js/telegram-web-app.js; img-src 'self' data:; font-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-uXJjLc0EdFVt2wCRbTpSbG/3tJC4O6LFIGkQhV2JfH8=' https://telegram.org/js/telegram-web-app.js; img-src 'self' data:; font-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Lançamento</title>
     <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
@@ -143,7 +143,7 @@
 
   // Listas vindas do bot (+ o que for criado aqui no "+" e o bot cadastra ao lançar)
   const cats = { entradas: lista('cr'), saidas: lista('cd') };
-  const metodos = lista('mt').map(m => ({ rotulo: m[0], kind: m[1], fech: m[2] || null })); // rótulo, tipo, dia de fechamento
+  const metodos = lista('mt').map(m => ({ rotulo: m[0], kind: m[1] }));
   const novasCats = [];   // {nome, descricao, tipo}
   const novosMetodos = []; // {kind, banco, venc, fech, melhor, rotulo}
 
@@ -162,13 +162,6 @@
   const ehCredito = () => tipo === 'saidas' && !!metodoAtual() && metodoAtual().kind === 'Crédito';
   // Despesa > categoria "Estorno": só cartão de crédito, tem mês da fatura mas não parcelas
   const ehEstorno = () => tipo === 'saidas' && $('categoria').value === CAT_ESTORNO;
-
-  /** Mesma regra do app (competenciaDe): a compra no/depois do dia de fechamento cai no mês seguinte. */
-  function competenciaMes(dia, mes, fech) {
-    let m = mes;
-    if (fech && dia >= fech) m = mes === 12 ? 1 : mes + 1;
-    return String(m).padStart(2, '0');
-  }
 
   /** Refaz as opções de um <select>: `vazio` é o texto da 1ª (valor ""); itens: { texto, desabilitado }. */
   function preencherOpcoes(sel, vazio, itens) {
@@ -206,9 +199,7 @@
     const c = $('competencia');
     if (c.dataset.editado) return;
     const m = /^(\d{2})\/(\d{2})$/.exec($('data').value);
-    if (!m) return;
-    const mt = metodoAtual();
-    c.value = competenciaMes(+m[1], +m[2], mt && mt.kind === 'Crédito' ? mt.fech : null);
+    if (m) c.value = m[2]; // o mês da data, como no app; se a fatura do cartão já fechou, quem passa para a seguinte é o bot, ao salvar
   }
 
   function atualizarCampoParcelas() {
@@ -362,7 +353,7 @@
         }
         const rotulo = banco ? `${kind} ${banco}` : kind;
         if (!metodos.some(m => m.rotulo === rotulo)) {
-          metodos.push({ rotulo, kind, fech: fech >= 1 && fech <= 31 ? fech : null });
+          metodos.push({ rotulo, kind });
           novosMetodos.push({ kind, banco, venc: venc || null, fech: fech || null, melhor: parseInt(o.querySelector('#dlgMetMelhor').value, 10) || null, rotulo });
         }
         preencherMetodos(rotulo);
