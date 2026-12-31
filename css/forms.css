@@ -551,10 +551,9 @@ button:not(.dados-btn):has(> .ico-lixeira:only-child):hover { color: var(--dange
 .form-actions:has(> #editarRecorrenciaEdicao:not([hidden])) > .btn-submit { border: 1px solid transparent; background-origin: border-box; } /* borda como a do vizinho: larguras idênticas */
 @media (max-width: 480px) {
     .form-actions:has(> #editarRecorrenciaEdicao:not([hidden])) { gap: .4rem; }
-    .form-actions:has(> #editarRecorrenciaEdicao:not([hidden])) > :is(.btn-submit, #editarRecorrenciaEdicao) { padding-left: .1rem; padding-right: .1rem; }
-    .form-actions:has(> #editarRecorrenciaEdicao:not([hidden])) > .btn-excluir-lancamento { min-width: 2.2rem; padding: 0 .3rem; }
+    .form-actions:has(> #editarRecorrenciaEdicao:not([hidden])) > :is(.btn-submit, #editarRecorrenciaEdicao) { padding-left: .1rem; padding-right: .1rem; font-size: .75rem; }
 }
-@media (max-width: 380px) { .form-actions:has(> #editarRecorrenciaEdicao:not([hidden])) > :is(.btn-submit, #editarRecorrenciaEdicao) { font-size: .72rem; } }
+@media (max-width: 380px) { .form-actions:has(> #editarRecorrenciaEdicao:not([hidden])) > :is(.btn-submit, #editarRecorrenciaEdicao) { font-size: .7rem; } }
 @media (max-width: 340px) { #editarRecorrenciaEdicao .rec-emoji { display: none; } }
 
 /* Lápis (botão só com o ícone SVG): discreto, acende ao passar o mouse */
@@ -562,11 +561,30 @@ button:has(> .ico-lapis:only-child) { color: var(--text-muted); }
 button:has(> .ico-lapis:only-child):hover { color: var(--primary); }
 .ico-lapis { display: inline-block; vertical-align: -.15em; }
 
-/* Largura máxima: 2 colunas iguais — Data + Mês ref. + Valor ocupam a largura da Categoria; a Forma de pagamento, a da Descrição. */
+/* A mesma grade em todas as linhas do lançamento: duas colunas iguais + a dos ícones (✕, + e lixeira).
+   PC: Despesa | Receita | ✕ · Data, Mês e Valor | Forma de pagamento | + · Categoria e + | Descrição (até o fim) · Salvar | Editar recorrência | lixeira
+   Celular: Despesa | Receita | ✕ · Data e Mês | Valor (até o fim) · os outros campos, um por linha · Salvar | Editar recorrência | lixeira */
+#formTransacao { --vao: .4rem; --icone: 2.1rem; }
+#formTransacao > :is(.form-header, .form-actions:has(> #excluirEdicao:not([hidden]))) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--icone); gap: var(--vao);
+}
+#formTransacao .tipo-selector { grid-column: span 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--vao); padding-left: 0; padding-right: 0; }
+#formTransacao .form-fechar { width: 100%; }
+#formTransacao .campo-com-add { gap: var(--vao); }
+#formTransacao .btn-mini-add { flex: none; width: var(--icone); min-width: 0; }
+#formTransacao > .form-actions > .btn-excluir-lancamento { grid-column: 3; min-width: 0; padding: 0; margin: 0; }
+#formTransacao > .form-actions:has(> #editarRecorrenciaEdicao[hidden]):has(> #excluirEdicao:not([hidden])) > .btn-submit { grid-column: span 2; }
+@media (max-width: 560px) {
+    #linhaPrincipal > #dataValorBloco { --col: calc((100% - var(--icone) - 2 * var(--vao)) / 2); gap: var(--vao); flex-basis: 100%; min-width: 0; }
+    #dataValorBloco:has(> #competenciaGroup:not([hidden])) > #dataGroup { flex: 0 0 calc((var(--col) - var(--vao)) * .47); }
+    #dataValorBloco > #competenciaGroup { flex: 0 0 calc((var(--col) - var(--vao)) * .53); }
+    #competenciaGroup select { padding-left: .3rem; }
+}
 @media (min-width: 561px) {
-    #linhaPrincipal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75rem; }
-    #linhaPrincipal > #dataValorBloco, #linhaPrincipal > #metodoBloco { flex: none; min-width: 0; }
-    #linhaCampos > .form-group { flex: 1 1 0; }
+    #formTransacao { --vao: .6rem; }
+    #formTransacao > :is(#linhaPrincipal, #linhaCampos) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--icone); column-gap: var(--vao); }
+    #linhaPrincipal > #dataValorBloco { min-width: 0; }
+    #linhaPrincipal > #metodoBloco, #linhaCampos > .form-group:last-child { grid-column: span 2; }
 }
 
 /* Categoria + "Abate de" (Racha/Reembolso/Estorno): a Categoria encolhe para metade e o "Abate de" ocupa a outra, no PC e no celular */
