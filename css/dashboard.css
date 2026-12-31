@@ -445,7 +445,8 @@
    O texto real continua no lugar dele (.v-real, ver _htmlValor em js/dashboard.js), invisível, e por cima aparece borrado
    um número FALSO (data-f: todos os algarismos viram 8): alternar o olho não muda o layout, e não há o que decifrar no
    borrão, nem num print ampliado. Sem selecionar/copiar o número escondido. */
-.v-real { position: relative; }
+/* algarismos de largura igual: no iPhone o 1 é mais estreito que o 8, e o número falso ficava mais largo que o real */
+.v-real { position: relative; font-variant-numeric: tabular-nums; }
 .v-real, .v-real::after { transition: filter .2s ease, opacity .2s ease, -webkit-text-fill-color .2s ease; }
 body .v-real, body .v-real::after { transition-property: filter, opacity, -webkit-text-fill-color !important; } /* passa por cima da lista geral de animations.css */
 /* dentro de um grupo fechado (extrato da Visão anual) a troca é na hora: a animação só andaria ao abrir o grupo, com o valor aparecendo por um instante */
@@ -454,7 +455,7 @@ details:not([open]) > :not(summary) .v-real, details:not([open]) > :not(summary)
     content: attr(data-f);
     content: attr(data-f) / ''; /* o leitor de tela não lê o número falso */
     position: absolute;
-    inset: 0;
+    inset: 0 0 0 auto; /* preso à direita: se ainda for mais largo, sobra para a esquerda, que não conta no scrollWidth (senão ajustarFonteParaCaber encolhe o valor à toa) */
     opacity: 0;
     white-space: nowrap;
     pointer-events: none;
