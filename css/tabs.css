@@ -147,8 +147,10 @@
 .notif-grupo[open] > summary::before { content: "▾"; }
 .notif-grupo.grupo-fixo > summary { cursor: default; }
 .notif-grupo.grupo-fixo > summary::before { content: none; }
-.notif-dia-estado { padding: .05rem .45rem; border-radius: 1rem; background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary); font-size: .68rem; font-weight: 700; }
-.notif-dia-estado.ok { padding-left: 0; background: none; color: var(--text-muted); font-weight: 600; }
+/* Colunas iguais em todos os dias: o nome tem a largura de 00/00/00 e o aviso, a de "00 não lidas" */
+.notif-dia-nome { flex: none; min-width: 3.7rem; font-size: inherit; font-variant-numeric: tabular-nums; }
+.notif-dia-estado { flex: none; min-width: 5.3rem; box-sizing: border-box; text-align: center; font-variant-numeric: tabular-nums; padding: .05rem .45rem; border: 1px solid transparent; border-radius: 1rem; background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary); font-size: .68rem; font-weight: 700; }
+.notif-dia-estado.ok { border-color: var(--border-strong); background: none; color: var(--text-muted); font-weight: 600; }
 .notif-grupo > .notif-link { font-size: .74rem; }
 .notif-item { padding: .6rem .7rem; margin-bottom: .4rem; background: var(--surface-2); border: 1px solid var(--border); border-left-width: 3px; border-radius: var(--radius-sm); min-width: 0; }
 .notif-problema { border-left-color: var(--warning); }
@@ -158,7 +160,11 @@
 /* Card em duas linhas: ícone, título, Desfazer e ✓ Lida; embaixo, texto e lançamentos | hora: debaixo do botão, na altura da
    primeira linha. O texto corrido começa na mesma altura do texto de dentro da caixa. */
 .notif-topo { display: flex; align-items: center; gap: .45rem; min-height: 1.75rem; }
-.notif-topo > .notif-titulo { flex: 1 1 auto; }
+.notif-topo > .notif-titulo { flex: 1 1 0; container-type: inline-size; }
+.notif-longo, .notif-curto { font-size: inherit !important; }
+.notif-curto { display: none; }
+@container (max-width: 10.5rem) { .notif-longo { display: none; } .notif-curto { display: inline; } }
+@media (max-width: 359px) { .notif-dia-ler > .notif-longo { display: none; } }
 .notif-pe { display: flex; align-items: baseline; gap: .6rem; margin-top: .35rem; padding-left: 1.75rem; }
 .notif-resto { flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; min-width: 0; }
 .notif-parte { display: inline-block; font-size: inherit !important; }
