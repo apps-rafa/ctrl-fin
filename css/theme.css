@@ -190,7 +190,7 @@ input.campo-travado,
     font-weight: 600;
     line-height: 1;
     padding: 0 0.55rem;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     white-space: nowrap;
 }
 /* Emoji dos badges/botões do cabeçalho: mesmo tamanho sempre, independente
@@ -334,7 +334,7 @@ input.campo-travado,
 .busca-campo .busca-lista::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
 .busca-limpar {
     position: absolute; right: .35rem;
-    width: 1.5rem; height: 1.5rem; padding: 0; border: none; border-radius: 50%;
+    width: 1.5rem; height: 1.5rem; padding: 0; border: none; border-radius: var(--radius-sm);
     background: transparent; color: var(--text-muted); font-size: .8rem; line-height: 1; cursor: pointer;
 }
 .busca-limpar:hover { background: var(--surface-3); color: var(--text); }
@@ -569,7 +569,7 @@ body #pluggyRevisaoLista .rec-grupo .despesa-valor { flex: 0 0 auto; min-width: 
 /* Botões do cabeçalho: todos com a mesma altura; os que mostram só o emoji
    também com a mesma largura (quadrados/redondos iguais). */
 body .header-info > * { height: 1.9rem; }
-body .header-info > #btnTema { width: 1.9rem; padding: 0; border-radius: 999px; }
+body .header-info > #btnTema { width: 1.9rem; padding: 0; border-radius: var(--radius-sm); }
 @media (max-width: 700px) {
     body .header-info > #btnLogout { width: 1.9rem; padding: 0; }
 }
@@ -616,7 +616,7 @@ body .pluggy-origem { margin: .2rem 0 .5rem; }
 /* E-mail do cabeçalho alinhado com a linha do título do app */
 .user-email { position: relative; top: 3px; }
 /* Botão da visão anual: mesma medida do botão de tema */
-body .header-info > #btnAnual { width: 1.9rem; padding: 0; border-radius: 999px; }
+body .header-info > #btnAnual { width: 1.9rem; padding: 0; border-radius: var(--radius-sm); }
 
 /* Visão anual = página única: some tudo (calendário, saldo, dashboard, abas, busca) */
 body.modo-anual .month-bar,
@@ -742,7 +742,7 @@ body .despesa-actions { flex-direction: row; flex-wrap: wrap; justify-content: f
 body .despesa-actions .btn-icon,
 body .despesa-actions .pago-check,
 body .despesa-actions .quitar-check {
-    box-sizing: border-box; height: 26px; border: 1px solid var(--border-strong, #D1D5DB); border-radius: 8px;
+    box-sizing: border-box; height: 26px; border: 1px solid var(--border-strong, #D1D5DB); border-radius: var(--radius-sm);
     background: var(--surface-2); padding: 0; flex: none;
 }
 body .despesa-actions .btn-icon { min-width: 30px; width: 30px; font-size: 13px; }

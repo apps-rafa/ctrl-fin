@@ -14,7 +14,7 @@ const DEMO_CHAVE="ctrlfin_demo",MODO_DEMO=(()=>{try{return sessionStorage.getIte
         #authOverlay h2 { margin: 0 0 .25rem; color: #1F2937; }
         #authOverlay p { margin: 0 0 1.5rem; color: #6B7280; font-size: .9rem; }
         #authOverlay button {
-            width: 100%; padding: .8rem 1rem; border-radius: 8px;
+            width: 100%; padding: .8rem 1rem; border-radius: 12px;
             background: #fff; color: #1F2937; border: 1px solid #D1D5DB;
             font-size: 1rem; font-weight: 600; cursor: pointer;
             display: flex; align-items: center; justify-content: center; gap: .5rem;

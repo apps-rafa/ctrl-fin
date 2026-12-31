@@ -166,20 +166,20 @@
 .notif-lancs--varios { flex: 1 1 100%; }
 .notif-titulo { min-width: 0; line-height: 1.35; font-size: .84rem; overflow-wrap: anywhere; }
 .notif-hora { flex: none; margin-bottom: .45rem; padding-right: calc(.55rem + 1px); text-align: right; white-space: nowrap; font-size: .68rem; line-height: 1.2; color: var(--text-muted); }
-.notif-lida { flex: none; min-width: 3.5rem; height: 1.75rem; padding: 0 .55rem; border: 1px solid var(--primary); border-radius: 1rem; background: transparent; color: var(--primary); font-size: .8rem; font-weight: 700; line-height: 1; cursor: pointer; }
+.notif-lida { flex: none; min-width: 3.5rem; height: 1.75rem; padding: 0 .55rem; border: 1px solid var(--primary); border-radius: var(--radius-sm); background: transparent; color: var(--primary); font-size: .8rem; font-weight: 700; line-height: 1; cursor: pointer; }
 .notif-lida[aria-pressed="true"], .notif-devolver { border-color: var(--border-strong); color: var(--text-muted); font-size: .7rem; font-weight: 600; white-space: nowrap; }
 .notif-geral { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .4rem; margin-bottom: .6rem; }
 .notif-geral > button { min-width: 0; padding: .45rem .3rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--primary); font-size: .74rem; font-weight: 600; cursor: pointer; }
-.notif-dia-ler { margin: 0; padding: .1rem .55rem; border: 1px solid var(--border-strong); border-radius: 1rem; background: transparent; color: var(--text); font-size: .68rem; font-weight: 600; line-height: 1.5; white-space: nowrap; cursor: pointer; }
+.notif-dia-ler { margin: 0; padding: .1rem .55rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: transparent; color: var(--text); font-size: .68rem; font-weight: 600; line-height: 1.5; white-space: nowrap; cursor: pointer; }
 .notif-dia-ler:hover { border-color: var(--primary); }
 .notif-arquivadas { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: .4rem; }
 .notif-texto { margin: 0; font-size: .76rem; line-height: 1.45; color: var(--text-muted); overflow-wrap: break-word; }
 .notif-lancs { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; min-width: 0; max-width: 100%; }
 .notif-lancs > li { margin: 0; padding: 0; }
-.notif-lanc { display: flex; flex-wrap: wrap; gap: 0 .5rem; box-sizing: border-box; padding: .35rem .5rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: .76rem; text-align: left; overflow-wrap: anywhere; }
+.notif-lanc { display: flex; flex-wrap: wrap; gap: 0 .5rem; box-sizing: border-box; padding: .35rem .5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .76rem; text-align: left; overflow-wrap: anywhere; }
 .notif-lancs > li { display: flex; align-items: center; gap: .5rem; min-width: 0; }
 .notif-lancs > li > .notif-lanc { flex: 0 1 auto; min-width: 0; }
-.notif-desfazer { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 1.75rem; padding: 0 .6rem; border: 1px solid var(--border-strong); border-radius: 1rem; background: transparent; color: var(--text); font: inherit; font-size: .74rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.notif-desfazer { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 1.75rem; padding: 0 .6rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: .74rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .notif-desfazer:hover { border-color: var(--primary); }
 @media (max-width: 600px) { /* celular: só o ícone, para caber ao lado do título */
     .notif-desfazer { min-width: 2.1rem; padding: 0; }

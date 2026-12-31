@@ -119,7 +119,7 @@
 .h3-az {
   padding: 0 .5rem;
   border: 1px solid var(--border-strong);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--text-muted);
   font-size: .68rem;
@@ -798,7 +798,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--border-strong, #D1D5DB);
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
   font-size: .62rem;
@@ -1179,7 +1179,7 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 
 .regra-palavras { display: flex; flex-wrap: wrap; gap: .25rem; margin-bottom: .45rem; }
 .regra-palavra { display: inline-flex; align-items: center; gap: .15rem; padding: .08rem .2rem .08rem .5rem; border-radius: 999px; background: var(--surface-3); color: var(--text); font-size: .72rem; }
-.regra-x { border: 0; background: transparent; color: var(--text-muted); cursor: pointer; font-size: .9rem; line-height: 1; padding: 0 .25rem; border-radius: 999px; }
+.regra-x { border: 0; background: transparent; color: var(--text-muted); cursor: pointer; font-size: .9rem; line-height: 1; padding: 0 .25rem; border-radius: var(--radius-sm); }
 .regra-x:hover { color: var(--despesa-text, #ef4444); }
 .regra-nada { font-size: .72rem; color: var(--text-muted); }
 .regra-input { flex: 1 1 11rem; min-width: 0; padding: .3rem .5rem; font-size: .78rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }

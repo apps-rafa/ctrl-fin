@@ -5,11 +5,11 @@
 /* O índice é rolado pra vista ao abrir um assunto: não pode ficar sob o topo fixo + título/busca fixos. */
 .docs-indice { scroll-margin-top: calc(var(--altura-topo, 0px) + 6rem); }
 .docs-topo h2 { margin: 0; font-size: 1.1rem; }
-.docs-fechar { border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); border-radius: 999px; padding: .3rem .8rem; font-size: .75rem; font-weight: 600; cursor: pointer; }
+.docs-fechar { border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); border-radius: var(--radius-sm); padding: .3rem .8rem; font-size: .75rem; font-weight: 600; cursor: pointer; }
 .docs-busca { width: 100%; box-sizing: border-box; padding: .5rem .7rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-size: .85rem; }
 .docs-indice { display: flex; flex-direction: column; gap: 6px; }
 .docs-linha { display: flex; gap: 6px; }
-.docs-chip { flex: 1 1 auto; text-align: center; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: .35rem .5rem; font-size: .74rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.docs-chip { flex: 1 1 auto; text-align: center; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: var(--radius-sm); padding: .35rem .5rem; font-size: .74rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .docs-chip:hover { border-color: var(--primary); color: var(--primary); }
 .docs-chip.active { background: var(--primary); border-color: var(--primary); color: var(--primary-contrast, #fff); }
 .docs-secao { display: flex; flex-direction: column; gap: .5rem; scroll-margin-top: .5rem; }
@@ -26,7 +26,7 @@
 .doc-extra li { margin: .15rem 0; }
 footer.footer a { color: inherit; font-weight: 600; text-decoration: underline; }
 .doc-link { color: var(--primary); font-weight: 600; text-decoration: underline; }
-.doc-detalhes { margin-top: .45rem; padding: .15rem .6rem; border: 1px solid var(--primary); background: transparent; color: var(--primary); border-radius: 999px; font-size: .72rem; font-weight: 700; cursor: pointer; }
+.doc-detalhes { margin-top: .45rem; padding: .15rem .6rem; border: 1px solid var(--primary); background: transparent; color: var(--primary); border-radius: var(--radius-sm); font-size: .72rem; font-weight: 700; cursor: pointer; }
 .doc-detalhes[aria-expanded="true"] { background: var(--primary); color: var(--primary-contrast, #fff); }
 .doc-detalhes-corpo { margin-top: .5rem; padding: .5rem .65rem; border-left: 3px solid var(--primary); background: var(--surface-2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: .78rem; line-height: 1.55; }
 .doc-detalhes-corpo p { margin: .2rem 0 .35rem; color: var(--text); }

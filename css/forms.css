@@ -490,7 +490,7 @@
   height: 2.1rem;
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--primary) 14%, transparent);
   color: var(--primary);
   font-size: 0;

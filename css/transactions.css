@@ -565,7 +565,7 @@
   gap: .35rem;
   padding: .12rem .55rem .12rem .3rem;
   border: 1px solid var(--border-strong, #D1D5DB);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   font-size: .68rem;
   font-weight: 600;
