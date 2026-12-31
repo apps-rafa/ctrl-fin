@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-nKz+O8U7X6u/EYOGlVA9Gfq4ePnmh76DqqxctT65zxo=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-PJzCzjFdFkkAszho7tns0Z9Xhlx+4azpI4zfjwi/nW8=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
     <title>Controle Financeiro</title>
     <link rel="preconnect" href="https://hhmuqgkabknquvhxafmf.supabase.co" crossorigin>
@@ -40,7 +40,7 @@
         <div class="topo">
             <header class="header">
                 <div class="header-content">
-                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 31/12/2026, 01:14">v821</span></span></h1>
+                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 31/12/2026, 01:23">v822</span></span></h1>
                     <div class="header-info">
                         <button id="demoBadge" type="button" class="modo-teste-badge demo-badge" hidden title="Você está na Demo: nada é gravado. Toque para sair"><span class="header-emoji">👀</span><span class="modo-teste-full">Demo · sair</span><span class="modo-teste-curto">Demo</span></button>
                         <span id="userEmail" class="user-email" hidden></span>
@@ -255,11 +255,11 @@
                     <div class="anual-segs">
                         <div class="anual-seg" role="group" aria-label="Agrupar por">
                             <button type="button" data-anual-agrupar="categoria" class="active"><span class="rot-longo">🏷️ Categoria</span><span class="rot-curto">Categoria</span></button>
-                            <button type="button" data-anual-agrupar="metodo" title="Forma de pagamento"><span class="rot-longo">💳 Forma de pgto.</span><span class="rot-curto">Forma</span></button>
+                            <button type="button" data-anual-agrupar="metodo" title="Forma de pagamento"><span class="rot-longo">💳 Forma de pgto.</span><span class="rot-curto">Forma<br>de&nbsp;pgto.</span></button>
                         </div>
                         <div class="anual-seg" role="group" aria-label="Contar cada gasto pelo">
-                            <button type="button" data-anual-base="competencia" class="active" aria-pressed="true" title="Mês da fatura: o que sai do bolso em cada mês (compra no cartão conta no mês da fatura)"><span class="rot-longo">🧾 Mês da fatura</span><span class="rot-curto">Fatura</span></button>
-                            <button type="button" data-anual-base="data" aria-pressed="false" title="Data da compra: o que você gastou em cada mês (compra no cartão conta no dia em que foi feita, como nos limites)"><span class="rot-longo">🛒 Data da compra</span><span class="rot-curto">Compra</span></button>
+                            <button type="button" data-anual-base="competencia" class="active" aria-pressed="true" title="Mês da fatura: o que sai do bolso em cada mês (compra no cartão conta no mês da fatura)"><span class="rot-longo">🧾 Mês da fatura</span><span class="rot-curto">Mês<br>da&nbsp;fatura</span></button>
+                            <button type="button" data-anual-base="data" aria-pressed="false" title="Data da compra: o que você gastou em cada mês (compra no cartão conta no dia em que foi feita, como nos limites)"><span class="rot-longo">🛒 Data da compra</span><span class="rot-curto">Data<br>da&nbsp;compra</span></button>
                         </div>
                     </div>
                     <div id="anualControles"></div>
@@ -539,7 +539,7 @@
 
     <!-- Supabase (banco de dados) -->
     <script src="vendor.supabase.4ec3b7e87b.js"></script>
-    <script>window.__modulos={"docs":"mod.docs.8516e30127.js","anual":"mod.anual.a9db41fc2e.js","dados":"mod.dados.8a4d07bb84.js","pluggy-credenciais":"mod.pluggy-credenciais.51c6059f84.js","pluggy-revisao":"mod.pluggy-revisao.040937bb5a.js","emails-contas":"mod.emails-contas.75f0974bab.js","push":"mod.push.71e039e8b5.js","categorias":"mod.categorias.c80cf0d28f.js","limites":"mod.limites.766996e0d2.js","css:anual":"mod.anual.c3c6474f0a.css","css:docs":"mod.docs.ad422bbcb8.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
+    <script>window.__modulos={"docs":"mod.docs.b3605828ed.js","anual":"mod.anual.a9db41fc2e.js","dados":"mod.dados.8a4d07bb84.js","pluggy-credenciais":"mod.pluggy-credenciais.51c6059f84.js","pluggy-revisao":"mod.pluggy-revisao.040937bb5a.js","emails-contas":"mod.emails-contas.75f0974bab.js","push":"mod.push.71e039e8b5.js","categorias":"mod.categorias.c80cf0d28f.js","limites":"mod.limites.766996e0d2.js","css:anual":"mod.anual.a195d4a90d.css","css:docs":"mod.docs.ad422bbcb8.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
     <script src="app.b3773f29e7.js"></script>
     <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>

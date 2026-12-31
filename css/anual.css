@@ -185,14 +185,14 @@
 .anual-meses.ativo select { color: var(--primary-contrast, #fff); --seta-select: var(--seta-select-cheia); }
 .anual-par select:focus-visible, .anual-par button:focus-visible, .anual-seg button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 
-/* Celular: ano na metade da largura, últimos 12 meses no que sobra e o olho pequeno; os dois seletores numa linha só, com nomes
-   curtos; depois despesas | receitas e mês | comparar */
+/* Celular: ano na metade da largura, últimos 12 meses no que sobra e o olho pequeno; os dois seletores numa linha só, com os
+   nomes em duas linhas de letra menor, na mesma altura; depois despesas | receitas e mês | comparar */
 @media (max-width: 720px) {
   .anual-container { --alt-ctrl: 2.4rem; }
   .anual-barra-topo { grid-template-columns: minmax(0, calc(50% - .25rem)) minmax(0, 1fr) auto; }
   .anual-olho { grid-column: 3; padding: 0; width: 2.4rem; }
   .anual-seg .rot-longo { display: none; }
-  .anual-seg .rot-curto { display: inline; }
+  .anual-seg .rot-curto { display: block; font-size: .69rem; line-height: 1.15; }
   .anual-seg button { padding: 0 .15rem; }
   .anual-filtros, .anual-cards { grid-template-columns: minmax(0, 1fr); }
 }
