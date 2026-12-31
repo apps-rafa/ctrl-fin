@@ -636,7 +636,14 @@ body.modo-anual .faixa-limites,
 body.modo-docs .faixa-limites,
 body.modo-docs .tabs,
 body.modo-docs .busca-global,
-body.modo-docs #resultadoBusca { display: none !important; }
+body.modo-docs #resultadoBusca,
+body.modo-notificacoes .saldo-contas,
+body.modo-notificacoes .saldo-contas-lista,
+body.modo-notificacoes .mini-resumo,
+body.modo-notificacoes .dashboard,
+body.modo-notificacoes .faixa-limites,
+body.modo-notificacoes .acoes-topo,
+body.modo-notificacoes #resultadoBusca { display: none !important; }
 /* ícone aceso quando a página está ativa */
 #btnAnual.active, body.modo-anual #btnAnual { background: var(--primary); color: var(--primary-contrast, #fff); border-color: var(--primary); box-shadow: 0 0 0 2px rgba(129,140,248,.45), 0 0 12px rgba(129,140,248,.55); }
 
@@ -647,12 +654,12 @@ body.modo-docs #resultadoBusca { display: none !important; }
 #duplicatasEntradas:not(:empty), #duplicatasSaidas:not(:empty) { margin-bottom: .8rem; }
 
 /* Visão anual: sem a faixa vazia entre o cabeçalho e o conteúdo */
-body.modo-anual main.main, body.modo-docs main.main { padding-top: 0; }
-body.modo-anual .area-conteudo, body.modo-docs .area-conteudo { border-top: 0; }
+body.modo-anual main.main, body.modo-docs main.main, body.modo-notificacoes main.main { padding-top: 0; }
+body.modo-anual .area-conteudo, body.modo-docs .area-conteudo, body.modo-notificacoes .area-conteudo { border-top: 0; }
 
 /* Menos espaço no topo no desktop (o padding do main é grande) */
 main.main { padding-top: var(--spacing-md); }
-body.modo-anual main.main { padding-top: 0; }
+body.modo-anual main.main, body.modo-notificacoes main.main { padding-top: 0; }
 
 /* Barra de busca alinhada com as colunas do "Lançamento | Próximos" + botão Recentes */
 .busca-global { display: grid; grid-template-columns: 2fr 2fr 150px; gap: var(--spacing-md); align-items: stretch; }
@@ -691,7 +698,7 @@ main.main > * { flex-shrink: 0; }
 /* Ações do topo na MESMA grade de 6 colunas do dashboard:
      linha 1: "+ Lançamento" (6)
      linha 2: Recorrências (2) | Recentes (2) | Próximos (2)
-     linha 3: busca | notificações | lixeira (1/12 cada ícone)
+     linha 3: busca | lixeira (1/12)
    Em tela estreita os rótulos encolhem e, por fim, ficam só os emojis. */
 .acoes-topo { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--spacing-md); margin-bottom: var(--spacing-md); align-items: stretch; --h-linha: var(--h-controle); container-type: inline-size; }
 .acoes-topo > .tabs, .acoes-topo > .busca-global { display: contents; }
@@ -699,8 +706,7 @@ main.main > * { flex-shrink: 0; }
 .acoes-topo [data-tab="recorrencias"] { grid-row: 2; grid-column: 1 / span 4; }
 .acoes-topo .busca-recentes { grid-row: 2; grid-column: 5 / span 4; }
 .acoes-topo [data-tab="proximas"] { grid-row: 2; grid-column: 9 / span 4; }
-.acoes-topo .busca-global .busca-campo { grid-row: 3; grid-column: 1 / span 10; min-width: 0; }
-.acoes-topo [data-tab="notificacoes"] { grid-row: 3; grid-column: 11; position: relative; }
+.acoes-topo .busca-global .busca-campo { grid-row: 3; grid-column: 1 / span 11; min-width: 0; }
 .acoes-topo [data-tab="lixeira"] { grid-row: 3; grid-column: 12; }
 /* Mesmo tamanho de texto em Recorrências, Recentes e Próximos (e em "Criar recorrência"); o "+ Lançamento" é maior (abaixo) */
 .acoes-topo .acao-sec .b-emo { margin-right: .3rem; } /* respiro entre o emoji e o texto */
@@ -709,11 +715,11 @@ main.main > * { flex-shrink: 0; }
 .acoes-topo .busca-recentes.active { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); border-color: var(--primary); color: var(--primary); font-weight: 600; outline: 2px solid var(--primary); outline-offset: -1px; } /* igual ao .tab-btn.active */
 .acoes-topo .busca-campo .busca-lista { height: var(--h-linha); box-sizing: border-box; }
 .acoes-topo .tab-btn-icone { height: var(--h-linha); padding: 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; }
-/* Sino e lixeira: ícone SVG sem contorno; apagada em repouso, acesa quando selecionada */
+/* Lixeira: ícone SVG sem contorno; apagada em repouso, acesa quando selecionada */
 .acoes-topo .tab-btn-icone { background: transparent !important; border: 0 !important; outline: none !important; box-shadow: none !important; color: var(--text-muted); }
 .acoes-topo .tab-btn-icone svg { opacity: .55; }
 .acoes-topo .tab-btn-icone:hover svg { opacity: .85; }
-.acoes-topo .tab-btn-icone.active svg, .acoes-topo .tab-btn-icone:has(.notif-contagem:not([hidden])) svg { opacity: 1; }
+.acoes-topo .tab-btn-icone.active svg { opacity: 1; }
 .acoes-topo .tab-btn-icone.active { color: var(--primary); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--primary) 70%, transparent)); }
 .acoes-topo .tab-btn-icone svg { display: block; flex: none; }
 /* No celular a coluna é estreita: a área de toque ocupa também o vão entre os ícones */
@@ -725,10 +731,9 @@ main.main > * { flex-shrink: 0; }
 .acoes-topo .acao-sec { font-size: var(--fs-acao); }
 /* "+ Lançamento" é a ação principal: texto maior que o dos botões ao lado */
 .acoes-topo .tab-btn[data-tab="adicionar"] { font-size: 1rem; white-space: nowrap; }
-/* Celular: a busca ocupa 2/3 e o sino e a lixeira dividem o último terço, alinhados com os botões da linha de cima */
+/* Celular: a lixeira ganha 1/6 da linha, para a área de toque */
 @container (max-width: 510px) {
-    .acoes-topo .busca-global .busca-campo { grid-column: 1 / span 8; }
-    .acoes-topo [data-tab="notificacoes"] { grid-column: 9 / span 2; }
+    .acoes-topo .busca-global .busca-campo { grid-column: 1 / span 10; }
     .acoes-topo [data-tab="lixeira"] { grid-column: 11 / span 2; }
 }
 @container (max-width: 510px) { .acoes-topo .tab-btn[data-tab="adicionar"] { font-size: .85rem; } .acoes-topo .acao-sec { font-size: .66rem; padding: 0 .35rem; } .acoes-topo .acao-sec .b-emo { margin-right: .2rem; } }

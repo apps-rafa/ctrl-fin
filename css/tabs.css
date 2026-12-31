@@ -132,10 +132,9 @@
 
 /* Notificações: contagem do que falta ler, no canto do sino */
 .notif-contagem {
-    position: absolute; top: 0; left: calc(50% + 2px); min-width: 1rem; height: 1rem; padding: 0 .22rem; box-sizing: border-box;
+    position: absolute; top: -.35rem; left: calc(50% + 4px); min-width: 1rem; height: 1rem; padding: 0 .22rem; box-sizing: border-box;
     border-radius: 1rem; background: #DC2626; color: #fff; font-size: .62rem !important; font-weight: 700; line-height: 1rem; text-align: center;
 }
-.mini-dir .notif-contagem { top: -.3rem; left: calc(50% + 6px); } /* barra compacta: mais solta do sino */
 .notif-contagem[hidden] { display: none; }
 .notif-filtros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; margin-bottom: .6rem; }
 .notif-filtro { min-width: 0; padding: .4rem .2rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-muted); font-size: .76rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
