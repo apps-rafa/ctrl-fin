@@ -870,8 +870,8 @@ body:has(.tab-content.active) #filaHome, body.buscando #filaHome { display: none
 .despesa-item.com-2-selos { min-height: 3.1rem; }
 @media (max-width: 480px) { .conc-selos-col .conc-selo { font-size: .58rem; } }
 /* Recentes: a zebra vai de ponta a ponta da área (cobre o recuo lateral dela); o conteúdo fica no mesmo lugar */
-#resultadoBusca .recentes-lista { margin-inline: -16px; }
-#resultadoBusca .recentes-lista > .despesa-item { padding-left: calc(.8rem + 16px); padding-right: calc(.3rem + 16px); }
+#resultadoBusca .recentes-lista { margin-inline: calc(-1 * var(--pad-main)); }
+#resultadoBusca .recentes-lista > .despesa-item { padding-left: calc(.55rem + var(--pad-main)) !important; padding-right: calc(.3rem + var(--pad-main)); }
 /* 🔁 na descrição: centrado na 1ª linha (não no meio da caixa, que nos Recentes reserva 2 linhas e em textos longos quebra) */
 .despesa-desc > .conc-selo--in { top: calc(.78rem * 1.15 / 2); }
 /* grupo semanal: contorno contínuo (sem o tracejado do cabeçalho) */
