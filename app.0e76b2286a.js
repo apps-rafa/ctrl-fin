@@ -500,7 +500,7 @@ const DEMO_CHAVE="ctrlfin_demo",MODO_DEMO=(()=>{try{return sessionStorage.getIte
           <dt>/ultimos</dt><dd>Os 5 \xFAltimos lan\xE7amentos feitos no app.</dd>
           <dt>/lancamento</dt><dd>Explica como lan\xE7ar por mensagem.</dd>
           <dt>/pgtopadrao</dt><dd>Escolhe a forma de pagamento usada quando a mensagem n\xE3o diz qual (ex.: "gastei 50 no mercado no pix" usa PIX).</dd>
-          <dt>/backup</dt><dd>Manda agora um arquivo de backup dos seus dados (o autom\xE1tico sai todo domingo).</dd>
+          <dt>/backup</dt><dd>Manda agora um arquivo de backup dos seus dados (o autom\xE1tico vai por e-mail, na periodicidade escolhida em Configura\xE7\xF5es &gt; E-mails).</dd>
         </dl>
         <h3 class="dados-selecao-titulo">Lan\xE7ar por mensagem</h3>
         <p class="menu-hint">
