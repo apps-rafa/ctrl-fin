@@ -520,8 +520,6 @@ main.main #docs .docs-fixo {
 }
 main.main #entradas .modo-lista-linha { background: var(--receita-bg); }
 main.main #saidas .modo-lista-linha   { background: var(--despesa-bg); }
-/* Recentes: fundo --surface (o da área da busca, css/theme.css) */
-main.main #resultadoBusca > .recentes-topo { background: var(--surface); }
 
 /* Configurações: sem altura mínima forçada (criava barra de rolagem sem conteúdo) */
 .area-conteudo:has(#menus.active) { min-height: 0; }

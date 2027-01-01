@@ -149,7 +149,7 @@ input.campo-travado,
     background: color-mix(in srgb, var(--primary) 30%, var(--surface));
     color: var(--primary);
     border-color: var(--primary);
-    font-weight: 800;
+    font-weight: 700;
     outline: 2px solid var(--primary);
     outline-offset: -1px;
 }
@@ -158,6 +158,8 @@ input.campo-travado,
     font-weight: 800;
     margin-right: .15rem;
 }
+/* "+ Lançamento": o + é desenho, centrado com o texto em qualquer fonte, e o peso não muda ao abrir (nada se mexe) */
+.tab-btn[data-tab="adicionar"] > .tab-mais, .mini-lancamento > .tab-mais { display: inline-flex; align-items: center; margin-right: .3rem; }
 
 /* ---------- Chips / semanas ---------- */
 
@@ -674,8 +676,8 @@ body.modo-anual main.main, body.modo-notificacoes main.main { padding-top: 0; }
 .busca-ampla-resumo span { flex: 1 1 4rem; min-width: 0; }
 .busca-ampla-resumo .mini-btn { flex: none; margin-left: auto; white-space: nowrap; }
 
-/* Busca/Recentes: fundo neutro mesmo em Despesas/Receitas (não tinge de vermelho/verde) */
-body.buscando:not(.aba-por-cima) .area-conteudo, body.buscando:not(.aba-por-cima) .area-conteudo:has(#saidas.active), body.buscando:not(.aba-por-cima) .area-conteudo:has(#entradas.active) { background: var(--surface); }
+/* Busca/Recentes: o mesmo fundo das outras páginas (Próximos, Recorrências), mesmo em Despesas/Receitas (não tinge de vermelho/verde) */
+body.buscando:not(.aba-por-cima) .area-conteudo, body.buscando:not(.aba-por-cima) .area-conteudo:has(#saidas.active), body.buscando:not(.aba-por-cima) .area-conteudo:has(#entradas.active) { background: transparent; }
 
 /* Aba aberta POR CIMA da busca/Recentes: mostra a aba e guarda o resultado por baixo */
 body.buscando.aba-por-cima .area-conteudo > .tab-content.active { display: block !important; }

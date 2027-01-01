@@ -298,6 +298,7 @@
   font-weight: 700;
   font-size: var(--font-size-sm);
   cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
 }
 .mini-lancamento .tab-mais { color: #FFD54A; font-weight: 800; margin-right: .15rem; }
 /* Recorrências, Recentes, Próximos e lixeira: só ícones, mais largos que altos, para o canto arredondado não virar um "ovo" */

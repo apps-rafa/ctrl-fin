@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-QOsaBc+5lee7gGcGCiX7SXS+j41rrUtKFWfzHEIoC6M=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-95g6RH7DGOHR68AnU7/LfbLabiB5QJ5aTuvsCtuyp6I=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
     <title>Controle Financeiro</title>
     <link rel="preconnect" href="https://hhmuqgkabknquvhxafmf.supabase.co" crossorigin>
@@ -14,7 +14,7 @@
     <!-- CSS - Modular (carregado em ordem de dependência) -->
     <!-- Estes CSS/JS separados são os FONTES (dev e testes). No site publicado, o build (scripts/build.mjs, workflow "Publicar site") junta e minifica
          tudo em app.<hash>.js e app.<hash>.css e reescreve este arquivo; por isso o "?v=" abaixo não precisa mais ser mexido. -->
-    <link rel="stylesheet" href="app.204437b6ef.css">
+    <link rel="stylesheet" href="app.6e4e65e2f3.css">
     <script>
         // Aplica o tema antes de renderizar (evita flash)
         (function () {
@@ -40,7 +40,7 @@
         <div class="topo">
             <header class="header">
                 <div class="header-content">
-                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 01/01/2027, 20:05">v893</span></span></h1>
+                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 01/01/2027, 20:49">v894</span></span></h1>
                     <div class="header-info">
                         <button id="demoBadge" type="button" class="modo-teste-badge demo-badge" hidden title="Você está na Demo: nada é gravado. Toque para sair"><span class="header-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/></svg></span><span class="modo-teste-full">Demo · sair</span><span class="modo-teste-curto">Demo</span></button>
                         <span id="userEmail" class="user-email" hidden></span>
@@ -98,7 +98,7 @@
                     <span class="mini-box gasto-diario"><i class="mini-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i><b id="miniGasto">&nbsp;</b></span>
                 </div>
                 <div class="mini-linha2" hidden>
-                    <button type="button" id="miniLancamento" class="mini-lancamento"><span class="tab-mais">+</span> Lançamento</button>
+                    <button type="button" id="miniLancamento" class="mini-lancamento"><span class="tab-mais"><svg class="ico" viewBox="0 0 24 24" width="1.05em" height="1.05em" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Lançamento</button>
                     <div class="mini-dir">
                         <button type="button" id="miniRecorrencias" class="mini-proximos" title="Recorrências" aria-label="Recorrências"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
                         <button type="button" id="miniRecentes" class="mini-proximos" title="Recentes" aria-label="Recentes"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9A9 9 0 1 1 3 13M3 4v5h5M12 7.5V12l3.5 2"/></svg></button>
@@ -170,7 +170,7 @@
                  cards de Receita/Despesa do dashboard já abrem a aba
                  correspondente ao clicar (abrirAba() em events.js). -->
             <section class="tabs">
-                <button class="tab-btn" data-tab="adicionar"><span class="tab-mais">+</span> Lançamento</button>
+                <button class="tab-btn" data-tab="adicionar"><span class="tab-mais"><svg class="ico" viewBox="0 0 24 24" width="1.05em" height="1.05em" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Lançamento</button>
                 <button class="tab-btn acao-sec" data-tab="recorrencias" title="Recorrências (lançamentos fixos)" aria-label="Recorrências"><span class="b-emo"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><span class="b-txt"> Recorrências</span></button>
                 <button class="tab-btn acao-sec" data-tab="proximas" title="Próximos" aria-label="Próximos"><span class="b-emo"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M5 3L2 6M19 3l3 3"/></svg></span><span class="b-txt"> Próximos</span></button>
             </section>
@@ -234,7 +234,7 @@
 
             <section id="proximas" class="tab-content">
                 <div class="proximas-container">
-                    <div class="pagina-topo busca-ampla-resumo"><b><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M5 3L2 6M19 3l3 3"/></svg>Próximos lançamentos</b><span id="proximosSub"></span><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+                    <div class="pagina-topo busca-ampla-resumo"><b><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M5 3L2 6M19 3l3 3"/></svg>Próximos lançamentos</b><span></span><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
                     <div id="proximasLista" class="transacoes-lista">
                         <!-- Faturas de cartão -->
                     </div>
@@ -551,8 +551,8 @@
 
     <!-- Supabase (banco de dados) -->
     <script src="vendor.supabase.4ec3b7e87b.js"></script>
-    <script>window.__versaoApp="aee7fcabf5";window.__modulos={"docs":"mod.docs.cd241fd9e3.js","anual":"mod.anual.28383d1503.js","dados":"mod.dados.da9941183e.js","pluggy-credenciais":"mod.pluggy-credenciais.9bec04e302.js","pluggy-revisao":"mod.pluggy-revisao.e43c8e873b.js","emails-contas":"mod.emails-contas.a128ebfb21.js","push":"mod.push.a08b476d8d.js","categorias":"mod.categorias.01b19ab769.js","limites":"mod.limites.11729b9da5.js","css:anual":"mod.anual.25cac7e757.css","css:docs":"mod.docs.4f7bdf6155.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
-    <script src="app.963ca3798f.js"></script>
+    <script>window.__versaoApp="407b688fd3";window.__modulos={"docs":"mod.docs.9e17e3ad91.js","anual":"mod.anual.0c4cdf8fba.js","dados":"mod.dados.da9941183e.js","pluggy-credenciais":"mod.pluggy-credenciais.9bec04e302.js","pluggy-revisao":"mod.pluggy-revisao.e43c8e873b.js","emails-contas":"mod.emails-contas.a128ebfb21.js","push":"mod.push.a08b476d8d.js","categorias":"mod.categorias.01b19ab769.js","limites":"mod.limites.11729b9da5.js","css:anual":"mod.anual.25cac7e757.css","css:docs":"mod.docs.4f7bdf6155.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
+    <script src="app.e080b6a956.js"></script>
     <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

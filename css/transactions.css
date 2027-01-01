@@ -804,6 +804,7 @@ body .despesa-item { padding-left: 1.55rem !important; }
    invisível guarda o lugar da seta do grupo, que aqui não existe: a linha não recolhe) */
 .fatura-ja-caiu { display: flex; align-items: center; gap: .5rem; margin: .3rem 0 .3rem 6px; padding: 0 .8rem; font-size: .75rem; font-weight: 600; color: var(--text-muted); }
 .fatura-ja-caiu::before { content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat; margin-right: .35rem; font-size: 1.2rem; line-height: 1; visibility: hidden; }
+.fatura-ja-caiu .subgrupo-contagem { order: 0; font-style: normal; }
 .fatura-ja-caiu b { margin-left: auto; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (max-width: 480px) { .fatura-ja-caiu { gap: .3rem; padding: 0 .65rem; } .fatura-ja-caiu span { font-size: .74rem; } .fatura-ja-caiu b { font-size: .7rem; } }
 
@@ -861,14 +862,12 @@ body:has(.tab-content.active) #filaHome, body.buscando #filaHome { display: none
 .lc-mes { display: flex; align-items: center; gap: .6rem; margin: 0; padding: .5rem var(--pad-main) .3rem; font-size: .7rem; color: var(--text-muted); }
 .lc-mes::before, .lc-mes::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
 #proximas .busca-ampla-btn[data-lc-mais], #resultadoBusca .busca-ampla-btn[data-lc-mais] { margin-top: .6rem; font-size: .72rem; padding: .4rem .7rem; }
-.lc-barra { display: flex; align-items: stretch; gap: .5rem; margin-bottom: .6rem; }
-.lc-barra > .modo-lista { flex: 1; margin: 0; }
-.lc-funil { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2.6rem; padding: 0; border: 1px solid var(--border-strong, var(--border)); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-muted); cursor: pointer; }
-.lc-funil[aria-expanded="true"] { background: var(--surface-3); }
-.lc-funil.ativo { background: var(--primary); border-color: var(--primary); color: var(--primary-contrast, #fff); }
-.lc-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-bottom: .6rem; }
-.lc-campos label { display: grid; gap: .2rem; min-width: 0; font-size: .72rem; font-weight: 600; color: var(--text-muted); }
-.lc-campos select { width: 100%; min-width: 0; padding: .5rem .6rem; border: 1px solid var(--border-strong, var(--border)); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .82rem; font-weight: 400; }
+.lc-tipos { margin-bottom: .5rem; }
+/* cada metade é um rótulo com a lista de opções invisível por cima: tocar abre a lista do aparelho */
+.lc-filtros .modo-btn { position: relative; display: flex; align-items: center; justify-content: center; }
+.lc-filtros .modo-btn > select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; /* menor que isso, o iPhone dá zoom */ }
+.lc-filtros .modo-btn:focus-within { outline: 2px solid currentColor; outline-offset: -4px; }
+.lc-filtros .modo-lista-icone[aria-disabled] { cursor: default; }
 /* 🔁 na descrição: centrado na 1ª linha (não no meio da caixa, que nos Recentes reserva 2 linhas e em textos longos quebra) */
 .despesa-desc > .conc-selo--in { top: calc(.78rem * 1.15 / 2); }
 /* Regra de UI: forma de pagamento (chip) sempre na 1ª linha, ao lado do valor; categoria (chip) sempre na 2ª linha, ao lado da descrição. */
