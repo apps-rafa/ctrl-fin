@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-uXJjLc0EdFVt2wCRbTpSbG/3tJC4O6LFIGkQhV2JfH8=' https://telegram.org/js/telegram-web-app.js; img-src 'self' data:; font-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-c/xXejIcLfjDJiRf7cKuUw4F+4P1o+c3G0EyLVt2XCk=' https://telegram.org/js/telegram-web-app.js; img-src 'self' data:; font-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Lançamento</title>
     <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
@@ -131,7 +131,11 @@
   // Fora do Telegram o objeto existe, mas com platform 'unknown'.
   const tgObj = window.Telegram && window.Telegram.WebApp;
   const tg = tgObj && tgObj.platform && tgObj.platform !== 'unknown' ? tgObj : null;
-  const q = new URLSearchParams(location.search);
+  // Os dados do lançamento vêm depois do "#": essa parte do endereço não é enviada a servidor nenhum. Botão antigo do bot, que os
+  // mandava depois do "?", continua abrindo. O Telegram junta os dele (tgWebApp…) depois do "#", com "&" ou "?": ficam de fora.
+  const doHash = location.hash.slice(1).split(/[?&#]/).filter(p => p && !p.startsWith('tgWebApp')).join('&');
+  const q = new URLSearchParams(doHash || location.search);
+  const SEM_DADOS = 'Os dados deste lançamento não chegaram. Feche esta tela, toque em ❌ Cancelar edição e depois em ✏️ Editar.';
   const $ = id => document.getElementById(id);
   const lista = k => { try { return JSON.parse(q.get(k) || '[]'); } catch (_) { return []; } };
   const CAT_ESTORNO = 'Estorno';
@@ -407,6 +411,7 @@
 
   /** anoEscolhido: a data já com o ano, quando ele foi perguntado. */
   function enviar(anoEscolhido) {
+    if (!q.get('id')) { aviso(SEM_DADOS); return; }
     const digitada = /^(\d{2})\/(\d{2})$/.exec($('data').value);
     const possiveis = digitada && +digitada[1] >= 1 && +digitada[2] >= 1 && +digitada[2] <= 12 ? datasPossiveis(+digitada[1], +digitada[2]) : [];
     let data = anoEscolhido || possiveis[0] || null;
@@ -447,6 +452,7 @@
     else aviso('Abra esta tela pelo botão do bot no Telegram.');
   }
 
+  if (tg && !q.get('id')) aviso(SEM_DADOS);
   if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor('#0F1420'); tg.setBackgroundColor && tg.setBackgroundColor('#0F1420'); }
 })();
 </script>
