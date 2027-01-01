@@ -269,6 +269,10 @@
     white-space: nowrap;
 }
 
+/* Recorrência cujo valor muda todo mês, ainda com o valor do mês passado: "≈" no valor e o selo na linha da descrição */
+.valor-aprox { color: var(--text-muted); font-weight: 700; }
+.selo-previsto { flex: none; align-self: center; font-size: .68rem; font-weight: 700; line-height: 1.3; color: var(--text-muted); border: 1px dashed currentColor; border-radius: 999px; padding: 0 .45rem; white-space: nowrap; }
+
 /* Ícones de editar/excluir menores nas listas */
 .despesa-actions .btn-icon {
     min-width: 18px;
