@@ -2,7 +2,7 @@ let _revisaoPluggyCache={};const _categoriaEscolhidaPluggy={},_descricaoEditadaP
             <b>${e.length}</b> linha${e.length===1?"":"s"} na fila \u2014
             <span class="ok">${p.length} pronta${p.length===1?"":"s"}</span>
             ${m.length?` \xB7 <span class="alerta">${m.length} para revisar</span>`:""}
-            ${o.length?` \xB7 <span class="alerta">${o.length} poss\xEDvel${o.length===1?"":"is"} duplicata${o.length===1?"":"s"}</span>`:""}
+            ${o.length?` \xB7 <span class="alerta">${o.length} ${o.length===1?"poss\xEDvel":"poss\xEDveis"} duplicata${o.length===1?"":"s"}</span>`:""}
         </p>
         <input type="search" id="pluggyRevisaoBusca" class="busca-lista pluggy-revisao-busca"
             placeholder="\u{1F50E} Buscar por descri\xE7\xE3o ou categoria..." autocomplete="off"

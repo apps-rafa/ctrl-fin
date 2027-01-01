@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-yYdZJ7R9fW9+DtfmCJaa+WFAWlrBWqI8ZmWzSukN+P4=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-AiNxw2wRMQiVWL4lrgxyePG67LV90ERC4jq3pmfeKjQ=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
     <title>Controle Financeiro</title>
     <link rel="preconnect" href="https://hhmuqgkabknquvhxafmf.supabase.co" crossorigin>
@@ -14,7 +14,7 @@
     <!-- CSS - Modular (carregado em ordem de dependência) -->
     <!-- Estes CSS/JS separados são os FONTES (dev e testes). No site publicado, o build (scripts/build.mjs, workflow "Publicar site") junta e minifica
          tudo em app.<hash>.js e app.<hash>.css e reescreve este arquivo; por isso o "?v=" abaixo não precisa mais ser mexido. -->
-    <link rel="stylesheet" href="app.708408c50d.css">
+    <link rel="stylesheet" href="app.d29996436a.css">
     <script>
         // Aplica o tema antes de renderizar (evita flash)
         (function () {
@@ -40,7 +40,7 @@
         <div class="topo">
             <header class="header">
                 <div class="header-content">
-                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 01/01/2027, 14:03">v874</span></span></h1>
+                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 01/01/2027, 14:26">v875</span></span></h1>
                     <div class="header-info">
                         <button id="demoBadge" type="button" class="modo-teste-badge demo-badge" hidden title="Você está na Demo: nada é gravado. Toque para sair"><span class="header-emoji">👀</span><span class="modo-teste-full">Demo · sair</span><span class="modo-teste-curto">Demo</span></button>
                         <span id="userEmail" class="user-email" hidden></span>
@@ -203,7 +203,7 @@
                     <div class="modo-lista-linha">
                         <button type="button" class="modo-lista-icone" id="modoSaidasIcone" title="Tirar filtro (ordem cronológica)" aria-label="Tirar filtro"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 4h18v2.5l-7 8V19l-4 2v-6.5l-7-8V4z"/></svg></button>
                         <div class="modo-lista" id="modoSaidas">
-                            <button type="button" class="modo-btn" data-modo="metodo" data-full="💳 Forma de pagamento" data-emoji="💳">💳 Forma de pagamento</button>
+                            <button type="button" class="modo-btn" data-modo="metodo" data-full="💳 Forma de&nbsp;pagamento" data-emoji="💳">💳 Forma de&nbsp;pagamento</button>
                             <button type="button" class="modo-btn" data-modo="categoria" data-full="🏷️ Categoria" data-emoji="🏷️">🏷️ Categoria</button>
                         </div>
                         <button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button>
@@ -538,8 +538,8 @@
 
     <!-- Supabase (banco de dados) -->
     <script src="vendor.supabase.4ec3b7e87b.js"></script>
-    <script>window.__versaoApp="01039e8e15";window.__modulos={"docs":"mod.docs.82c4b20c4c.js","anual":"mod.anual.d62f2dd530.js","dados":"mod.dados.d3979686f0.js","pluggy-credenciais":"mod.pluggy-credenciais.51c6059f84.js","pluggy-revisao":"mod.pluggy-revisao.640b7adccc.js","emails-contas":"mod.emails-contas.324503be5d.js","push":"mod.push.db66120ad9.js","categorias":"mod.categorias.0e69f0e723.js","limites":"mod.limites.357968440b.js","css:anual":"mod.anual.b3bd3d6454.css","css:docs":"mod.docs.ad422bbcb8.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
-    <script src="app.44427631a1.js"></script>
+    <script>window.__versaoApp="b99d51c898";window.__modulos={"docs":"mod.docs.82c4b20c4c.js","anual":"mod.anual.d62f2dd530.js","dados":"mod.dados.0609976102.js","pluggy-credenciais":"mod.pluggy-credenciais.51c6059f84.js","pluggy-revisao":"mod.pluggy-revisao.4f4b609d01.js","emails-contas":"mod.emails-contas.324503be5d.js","push":"mod.push.db66120ad9.js","categorias":"mod.categorias.0e69f0e723.js","limites":"mod.limites.357968440b.js","css:anual":"mod.anual.b3bd3d6454.css","css:docs":"mod.docs.ad422bbcb8.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
+    <script src="app.6c9fe86bb2.js"></script>
     <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
