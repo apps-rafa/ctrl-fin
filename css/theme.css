@@ -525,7 +525,7 @@ body #btnTema, body #btnLogout { height: 1.9rem; min-width: 1.9rem; box-sizing: 
    nele — some o vão em branco e cada card ganha uma linha, que vira letra maior e respiro (o box não muda de
    tamanho). Título + subtítulo e o valor ficam centralizados na altura do card. Em tela mais estreita a 3ª coluna
    não comporta os dois lado a lado. */
-@media (min-width: 720px) {
+@media (min-width: 860px) {
     .dashboard :is(.balanco, .gasto-diario, .cartao-virou).summary-card {
         display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; column-gap: .5rem;
     }
@@ -802,3 +802,6 @@ body .despesa-actions .quitar-check .quitar-ico { display: none; }
     body .despesa-actions .quitar-check .quitar-ico { display: inline-flex; align-items: center; justify-content: center; }
     body .despesa-actions .quitar-check:has(input:checked) { background: var(--primary); border-color: var(--primary); color: #fff; }
 }
+
+/* Teclado: o foco aparece também onde o contorno do navegador foi tirado ou não existe (cards, ícones do topo, + Lançamento) */
+.summary-card[role="button"]:focus-visible, .tab-btn:focus-visible, .acoes-topo .tab-btn-icone:focus-visible { outline: 2px solid var(--primary) !important; outline-offset: 2px; }

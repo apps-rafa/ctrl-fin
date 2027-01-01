@@ -507,6 +507,8 @@
   -webkit-mask: var(--mais) center / contain no-repeat;
   mask: var(--mais) center / contain no-repeat;
 }
+/* Adicionar no topo de uma página (forma de pagamento, conta do banco): tracejado e sem fundo */
+.btn-mini-add[data-met-acao="novo"], #btnConectarPluggy { border-style: dashed; background: transparent; }
 .btn-mini-add:hover { background: var(--primary); border-color: var(--primary); color: var(--primary-contrast); }
 .btn-mini-add:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 

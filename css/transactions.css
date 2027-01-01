@@ -907,8 +907,9 @@ body:has(.tab-content.active) #filaHome, body.buscando #filaHome { display: none
 .selo-dup--original { color: var(--receita-text); }
 .subgrupo-cab .dup-resolver { margin-left: .5rem; order: 1; } /* logo depois do nome (o cabeçalho ordena nome=1, contagem=2, espaço=3, total=4) */
 .despesa-linha2 > .selo-dup { flex: none; align-self: center; }
-/* Com o selo, sem largura para os três é ele que desce: a descrição não é partida no meio da palavra */
+/* Sem largura para a descrição e os chips, são eles (e o selo) que descem: a descrição não é partida no meio da palavra */
 .despesa-linha2:has(> .selo-dup) { flex-wrap: wrap; row-gap: .2rem; }
+@media (max-width: 380px) { .despesa-linha2 { flex-wrap: wrap; row-gap: .2rem; } }
 /* "A confirmar": ✓ e ✗ na 1ª linha, logo depois do último item dela (forma de pagamento, ou o valor se ela estiver escondida) */
 /* Subgrupo aberto: contorno na cor da sua seta (o mesmo anel da fatura/semanal) pra ver onde começa e onde termina; o mês do Anual já tem caixa própria */
 .subgrupo[open]:not([data-mes]) { margin: .35rem 0; padding-bottom: .25rem; }
