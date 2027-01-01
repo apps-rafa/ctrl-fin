@@ -92,6 +92,11 @@
 .desfazer-btn:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
 .desfazer-ok { color: var(--text-muted, #9ca3af); }
 .aviso-simples .desfazer-btn { color: #fff; }
+/* Aviso de versão nova (js/versao.js): fica até a pessoa escolher, com os botões embaixo do texto, na largura toda */
+.aviso-versao { flex-wrap: wrap; gap: .5rem; padding: .6rem .7rem; }
+.aviso-versao .desfazer-texto, .aviso-versao .desfazer-botoes { flex: 1 1 100%; }
+.aviso-versao .desfazer-btn { flex: 1 1 0; justify-content: center; }
+.aviso-versao .desfazer-btn span { display: inline; }
 .desfazer-barra { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--primary, #818cf8); transform-origin: left center; } /* a largura é animada por JS (js/desfazer.js): o CSS do app desliga todo keyframe */
 .aviso-simples .desfazer-barra { background: rgba(255, 255, 255, .75); }
 .despesa-item.desfazendo, .desfazendo-linha, details.desfazendo-grupo, .despesa-item.desfazendo + .sugestao-rec { display: none !important; }
