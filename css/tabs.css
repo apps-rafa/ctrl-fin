@@ -214,6 +214,33 @@
     .notif-item { padding: .55rem .6rem; }
     .notif-geral > button { font-size: .7rem; }
 }
+.hist-linha, .hist-itens > li { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.notif-item.notif-minha { padding: .3rem .5rem; border-left-width: 1px; margin-bottom: .3rem; }
+.hist-linha { min-height: 1.75rem; }
+.hist-texto { flex: 1 1 0; min-width: 0; font-size: .8rem !important; line-height: 1.4; overflow-wrap: anywhere; }
+.hist-texto > * { font-size: inherit !important; }
+.hist-texto > .notif-desfeito { font-size: .66rem !important; }
+.hist-nome { display: inline; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; }
+button.hist-nome { cursor: pointer; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: .18em; }
+button.hist-nome:hover { text-decoration-color: currentColor; }
+.hist-detalhe { color: var(--text-muted); }
+.hist-quando { flex: none; display: inline-flex; align-items: center; gap: .35rem; color: var(--text-muted); font-size: .68rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.hist-quando > time { font-size: inherit; }
+.hist-canal { display: inline-flex; font-size: .85rem; }
+.hist-varios summary { list-style: none; cursor: pointer; }
+.hist-varios summary::-webkit-details-marker { display: none; }
+.hist-seta { display: inline-block; width: .65em; height: .65em; margin-left: .35rem; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat; color: var(--text-muted); }
+.hist-varios details[open] .hist-seta { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
+.hist-itens { list-style: none; margin: .2rem 0 0; padding: 0 0 0 1.8rem; }
+.hist-itens > li { margin: 0; padding: .25rem 0; border-top: 1px solid var(--border); }
+.hist-varios .notif-link { margin-left: 1.8rem; font-size: .74rem; }
+@media (max-width: 600px) {
+    .notif-item.notif-minha { padding: .4rem .5rem; }
+    .hist-quando { flex-direction: column-reverse; gap: .2rem; } /* a hora em cima e o canal embaixo: sobra largura para o texto */
+    .hist-itens > li, .hist-varios .hist-linha { min-height: 2.75rem; }
+    button.hist-nome { position: relative; }
+    button.hist-nome::after { content: ""; position: absolute; inset: -.8rem 0; } /* 44px de toque */
+}
 .notif-desfeito { display: inline-block; margin-left: .4rem; padding: 0 .4rem; border-radius: 1rem; background: color-mix(in srgb, var(--warning) 22%, transparent); color: var(--text) !important; font-size: .66rem !important; font-weight: 700; line-height: 1.5; }
 .notif-resolvido { background: color-mix(in srgb, var(--success) 22%, transparent); }
 .notif-problema.notif-resolvida { border-left-color: var(--success); }
