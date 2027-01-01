@@ -1390,19 +1390,27 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-meta { display: flex; flex-direction: column; gap: .35rem; container-type: inline-size; }
 .lim-meta-linha { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: .5rem; align-items: stretch; }
 .lim-meta-linha > label { align-self: center; flex: none; font-size: .8rem; font-weight: 600; color: var(--text); white-space: nowrap; }
-.lim-meta-linha > .lim-campo { flex: none; } /* tamanho fixo, o mesmo dos campos das categorias: cabe 99.999,99 */
+.lim-meta-linha > .siames { display: flex; }
+/* valor | OK: o campo tem tamanho fixo (o dos campos das categorias: cabe 99.999,99); a caixa toda acende ao digitar */
+.lim-valor-ok { background: var(--input-bg, var(--surface-2, var(--surface))); }
+.lim-valor-ok > .lim-campo { flex: none; align-items: center; background: transparent; }
+.lim-valor-ok:focus-within { --traco: var(--primary); }
+.lim-valor-ok input:focus { outline: none; }
+.lim-salvar-desfazer { --traco: color-mix(in srgb, var(--primary) 55%, var(--border)); }
+.lim-salvar-desfazer > button { flex: 1 1 0; }
 .lim-meta-linha button { margin: 0; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; padding: .4rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .lim-meta-linha button > svg { flex: none; }
 .lim-meta-linha button:hover:not(:disabled) { border-color: var(--text-muted); }
 .lim-meta-linha button:disabled { cursor: not-allowed; }
 /* OK: apagado até o valor digitado ser diferente do que está na simulação */
-.lim-meta-linha .lim-ok:not(:disabled) { border-color: var(--primary); color: var(--primary); }
-.lim-ok:disabled, .lim-desfazer:disabled, .lim-folga:disabled > * { opacity: .4; }
+.lim-meta-linha .lim-ok { background: transparent; }
+.lim-meta-linha .lim-ok:not(:disabled) { background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary); }
+.lim-ok:disabled > *, .lim-desfazer:disabled > *, .lim-folga:disabled > * { opacity: .4; } /* só o texto: o traço entre os botões continua igual */
 /* Salvar: botão comum; roxo cheio só quando há algo a salvar */
-.lim-meta-linha .lim-salvar-topo { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.lim-meta-linha .lim-salvar-topo { background: color-mix(in srgb, var(--primary) 14%, transparent); }
 .lim-meta-linha .lim-salvar-topo--pendente { background: var(--primary); color: #fff; }
 .lim-meta-linha .lim-salvar-topo--pendente:hover:not(:disabled) { filter: brightness(1.1); }
-.lim-salvar-topo:disabled { opacity: .5; }
+.lim-salvar-topo:disabled > * { opacity: .5; }
 .lim-salvar-topo .ico-disquete { margin-right: 0; }
 /* Propor | Aumentar: um contorno só e um traço no meio, porque o segundo continua o primeiro */
 .lim-grupo { display: flex; border: 1px solid color-mix(in srgb, var(--primary) 55%, var(--border)); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--primary) 8%, transparent); overflow: hidden; }
@@ -1414,28 +1422,19 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-folga-etapa:empty { display: none; }
 .lim-txt-curto { display: none; }
 
-/* --- a linha de verdade, depois do gráfico. PC: valor, OK, Salvar e Desfazer em cima; Propor | Aumentar embaixo --- */
+/* --- a linha de verdade, depois do gráfico. PC: valor | OK e Salvar | Desfazer em cima; Propor | Aumentar embaixo --- */
 .lim-meta .lim-meta-linha { flex-wrap: wrap; }
-.lim-meta .lim-meta-linha > .lim-ok { flex: 1 1 0; }
-/* Salvar + Desfazer ocupam a metade direita (a de Aumentar); o valor e o OK, a esquerda (a de Propor) */
-.lim-meta .lim-desfazer, .lim-meta .lim-salvar-topo { flex: 0 0 calc((50% - .75rem) / 2); }
+.lim-meta .lim-valor-ok { flex: 1 1 0; }
+.lim-meta .lim-ok { flex: 1 1 0; }
+/* Salvar | Desfazer ocupa a metade direita (a de Aumentar); o valor | OK, a esquerda (a de Propor) */
+.lim-meta .lim-salvar-desfazer { flex: 0 0 calc(50% - .25rem); }
 .lim-meta .lim-grupo { flex: 1 1 100%; }
-/* celular: valor, OK (só o ícone) e Desfazer em cima; Propor | Aumentar e Salvar embaixo. Em grade: Salvar e Desfazer
-   na mesma coluna; o grupo embaixo do valor + OK. A coluna da direita encolhe (até o texto) se o valor precisar */
+/* celular: um par por linha, na ordem de uso: valor | OK, Propor | Aumentar, Salvar | Desfazer */
 @container (max-width: 560px) {
     .lim-folga-longo { display: none; }
-    .lim-meta .lim-meta-linha { display: grid; grid-template-columns: max-content max-content minmax(2.1rem, 1fr) minmax(max-content, calc((100% - 1rem) / 3)); }
-    .lim-meta .lim-meta-linha > .lim-ok { padding-inline: .3rem; }
-    .lim-meta .lim-ok .lim-btn-txt { display: none; }
-    .lim-meta .lim-desfazer { order: 1; }
-    .lim-meta .lim-grupo { order: 2; grid-column: span 3; min-width: 0; }
-    .lim-meta .lim-salvar-topo { order: 3; }
+    .lim-meta .lim-grupo { order: 1; }
+    .lim-meta .lim-salvar-desfazer { order: 2; flex: 1 1 100%; }
 }
-@container (max-width: 380px) { .lim-meta .lim-grupo button, .lim-meta .lim-desfazer { padding-inline: .3rem; font-size: .78rem; } }
-/* estreito: Salvar perde o ícone; no mais estreito, Salvar e Desfazer ficam só com o ícone */
-@container (max-width: 345px) { .lim-meta .lim-meta-linha { column-gap: .4rem; } }
-@container (min-width: 326px) and (max-width: 340px) { .lim-meta .lim-salvar-topo > svg { display: none; } }
-@container (max-width: 325px) { .lim-meta .lim-salvar-topo .lim-btn-txt, .lim-meta .lim-desfazer .lim-btn-txt { display: none; } .lim-meta .lim-meta-linha > .lim-ok, .lim-meta .lim-salvar-topo { min-width: 2.1rem; padding-inline: .3rem; } }
 
 /* --- a cópia na barra fixa: por cima do conteúdo, logo embaixo do título (não empurra a página ao aparecer) --- */
 .lim-meta-linha--barra { display: none; }
@@ -1443,13 +1442,14 @@ button.lim-nome:hover { color: var(--primary); }
     display: flex; position: absolute; top: 100%; left: 0; right: 0; padding: 0 var(--pad-main) .45rem; /* a barra vai de ponta a ponta da tela: o mesmo recuo do título */
     background: var(--bg-gradient) fixed; border-bottom: 1px solid var(--border);
 }
-.lim-meta-linha--barra > button { flex: 1 1 0; }
-/* a mesma ordem em qualquer largura: ... OK, Propor | Aumentar, Salvar, Desfazer */
+/* a mesma ordem em qualquer largura: valor | OK, Propor | Aumentar, Salvar | Desfazer */
+.lim-meta-linha--barra .lim-valor-ok { flex: 1 1 auto; }
+.lim-meta-linha--barra .lim-ok { flex: 1 1 2rem; }
 .lim-meta-linha--barra .lim-grupo { flex: 2 1 0; order: 1; }
-.lim-meta-linha--barra .lim-salvar-topo { order: 2; }
-.lim-meta-linha--barra .lim-desfazer { order: 3; }
+.lim-meta-linha--barra .lim-salvar-desfazer { flex: 2 1 0; order: 2; }
 @container (min-width: 720px) {
     .lim-meta-linha--barra .lim-grupo { flex: 3 1 auto; }
+    .lim-meta-linha--barra .lim-salvar-desfazer { flex: 2 1 auto; }
     .lim-meta-linha--barra button { padding-inline: .5rem; }
 }
 /* celular, tablet estreito: só com o ícone, dividindo o que sobra da linha */
@@ -1472,7 +1472,7 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-meta-msg--alerta { color: #F59E0B; }
 .lim-meta-msg--erro { color: #F87171; }
 .lim-corte { font-size: .68rem; color: #F59E0B; }
-.lim-meta-linha > .lim-campo { grid-area: auto; } /* o .lim-campo das linhas tem lugar fixo na grade delas */
+.lim-meta-linha .lim-campo { grid-area: auto; } /* o .lim-campo das linhas tem lugar fixo na grade delas */
 /* gasto | chip de % | barra: larguras fixas, para os chips ficarem alinhados dentro de cada grupo */
 .lim-gasto { flex: none; width: 10.6ch; white-space: nowrap; font-size: .82rem; font-variant-numeric: tabular-nums; color: var(--text); } /* cabe R$ 99.999,99 */
 .lim-uso > .cat-uso-mini { width: 3.3rem; box-sizing: border-box; text-align: center; }

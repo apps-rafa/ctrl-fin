@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-nXdjwTdmDg2qF5KP+OJMKIxw5cNqwd/NOHtaKN1RCFU=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-4+A4pZb5eQ8YjghEqMlmEYKdyP9jC2DCzVswXeEjR1Q=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
     <title>Controle Financeiro</title>
     <link rel="preconnect" href="https://hhmuqgkabknquvhxafmf.supabase.co" crossorigin>
@@ -14,7 +14,7 @@
     <!-- CSS - Modular (carregado em ordem de dependência) -->
     <!-- Estes CSS/JS separados são os FONTES (dev e testes). No site publicado, o build (scripts/build.mjs, workflow "Publicar site") junta e minifica
          tudo em app.<hash>.js e app.<hash>.css e reescreve este arquivo; por isso o "?v=" abaixo não precisa mais ser mexido. -->
-    <link rel="stylesheet" href="app.086021497b.css">
+    <link rel="stylesheet" href="app.9950e1afee.css">
     <script>
         // Aplica o tema antes de renderizar (evita flash)
         (function () {
@@ -40,12 +40,14 @@
         <div class="topo">
             <header class="header">
                 <div class="header-content">
-                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 01/01/2027, 16:22">v883</span></span></h1>
+                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 01/01/2027, 16:44">v884</span></span></h1>
                     <div class="header-info">
                         <button id="demoBadge" type="button" class="modo-teste-badge demo-badge" hidden title="Você está na Demo: nada é gravado. Toque para sair"><span class="header-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/></svg></span><span class="modo-teste-full">Demo · sair</span><span class="modo-teste-curto">Demo</span></button>
                         <span id="userEmail" class="user-email" hidden></span>
-                        <button id="btnAnual" type="button" class="month-btn month-btn--tema-header" data-tab="anual" title="Visão anual" aria-label="Visão anual"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l4-5 4 3 6-7"/></svg></button>
-                        <button id="btnTema" type="button" class="month-btn month-btn--tema-header" title="Alternar tema claro/escuro"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg></button>
+                        <div class="header-par siames">
+                            <button id="btnAnual" type="button" class="month-btn month-btn--tema-header" data-tab="anual" title="Visão anual" aria-label="Visão anual"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l4-5 4 3 6-7"/></svg></button>
+                            <button id="btnTema" type="button" class="month-btn month-btn--tema-header" title="Alternar tema claro/escuro"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg></button>
+                        </div>
                         <button id="btnLogout" class="month-btn" hidden title="Sair"><span class="header-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h5M9 12h12M17 8l4 4-4 4"/></svg></span><span class="sair-texto">Sair</span></button>
                     </div>
                 </div>
@@ -61,7 +63,7 @@
                     <button type="button" class="seta-lateral seta-dir" id="mesesSetaDir" title="Próximos meses">▲</button>
                     <span class="ano-atual" id="anoAtualLabel"></span>
                 </div>
-                <div class="month-bar-acoes">
+                <div class="month-bar-acoes siames">
                     <button id="btnOlhoValores" type="button" class="month-btn month-btn--tema" title="Mostrar/esconder valores do dashboard"></button>
                     <button id="btnNotificacoes" type="button" class="month-btn month-btn--tema month-btn--sino" data-tab="notificacoes" aria-pressed="false" title="Notificações" aria-label="Notificações"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="notif-contagem" data-notif-contagem hidden></span></button>
                     <button id="btnConfig" class="month-btn month-btn--config" data-tab="menus"
@@ -185,7 +187,7 @@
                 <div class="transacoes-container">
                     <div class="modo-lista-linha">
                         <button type="button" class="modo-lista-icone" id="modoEntradasIcone" title="Tirar filtro (ordem cronológica)" aria-label="Tirar filtro"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 4h18v2.5l-7 8V19l-4 2v-6.5l-7-8V4z"/></svg></button>
-                        <div class="modo-lista" id="modoEntradas">
+                        <div class="modo-lista siames" id="modoEntradas">
                             <button type="button" class="modo-btn" data-modo="categoria" data-full="Categoria" data-icone="etiqueta"><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.3"/></svg>Categoria</button>
                         </div>
                         <button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -202,7 +204,7 @@
                 <div class="transacoes-container">
                     <div class="modo-lista-linha">
                         <button type="button" class="modo-lista-icone" id="modoSaidasIcone" title="Tirar filtro (ordem cronológica)" aria-label="Tirar filtro"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 4h18v2.5l-7 8V19l-4 2v-6.5l-7-8V4z"/></svg></button>
-                        <div class="modo-lista" id="modoSaidas">
+                        <div class="modo-lista siames" id="modoSaidas">
                             <button type="button" class="modo-btn" data-modo="metodo" data-full="Forma de&nbsp;pagamento" data-icone="cartao"><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Forma de&nbsp;pagamento</button>
                             <button type="button" class="modo-btn" data-modo="categoria" data-full="Categoria" data-icone="etiqueta"><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.3"/></svg>Categoria</button>
                         </div>
@@ -305,7 +307,7 @@
             <section id="adicionar" class="tab-content">
                 <form id="formTransacao" class="form-transacao" novalidate>
                     <div class="form-header">
-                        <div class="tipo-selector">
+                        <div class="tipo-selector siames">
                             <button type="button" class="tipo-btn active" data-tipo="saidas">
                                 <svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--despesa-text)" d="M12 4l8 8h-5v8h-6v-8H4z"/></svg><span class="tipo-label">Despesa</span>
                             </button>
@@ -413,14 +415,16 @@
             <!-- Tab: Recorrências (lançamentos fixos) -->
             <section id="recorrencias" class="tab-content">
                 <div id="recAcoesTopo" class="rec-acoes-topo">
-                    <button type="button" id="recBtnCriar" class="rec-btn-criar"><span class="tab-mais">+</span> Criar recorrência</button>
-                    <button type="button" id="recBtnGerar" class="rec-btn-criar" title="Escolher quais recorrências lançar no mês selecionado"><span class="tab-mais"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></span> Gerar recorrências</button>
+                    <div class="rec-acoes-par siames">
+                        <button type="button" id="recBtnCriar" class="rec-btn-criar"><span class="tab-mais">+</span> Criar recorrência</button>
+                        <button type="button" id="recBtnGerar" class="rec-btn-criar" title="Escolher quais recorrências lançar no mês selecionado"><span class="tab-mais"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></span> Gerar recorrências</button>
+                    </div>
                     <button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                 </div>
 
                 <form id="recForm" class="form-transacao rec-form" hidden novalidate>
                     <div class="form-header">
-                        <div class="tipo-selector">
+                        <div class="tipo-selector siames">
                             <button type="button" class="tipo-btn active" data-tipo="saidas">
                                 <svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--despesa-text)" d="M12 4l8 8h-5v8h-6v-8H4z"/></svg><span class="tipo-label">Despesa</span>
                             </button>
@@ -538,8 +542,8 @@
 
     <!-- Supabase (banco de dados) -->
     <script src="vendor.supabase.4ec3b7e87b.js"></script>
-    <script>window.__versaoApp="27c36bf87d";window.__modulos={"docs":"mod.docs.c19dff7a48.js","anual":"mod.anual.1f390ab5fe.js","dados":"mod.dados.fc103defe7.js","pluggy-credenciais":"mod.pluggy-credenciais.9bec04e302.js","pluggy-revisao":"mod.pluggy-revisao.e43c8e873b.js","emails-contas":"mod.emails-contas.a128ebfb21.js","push":"mod.push.a08b476d8d.js","categorias":"mod.categorias.1c45a28278.js","limites":"mod.limites.6d3cb095b9.js","css:anual":"mod.anual.b3bd3d6454.css","css:docs":"mod.docs.4f7bdf6155.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
-    <script src="app.c2051cd6dd.js"></script>
+    <script>window.__versaoApp="68fe76241f";window.__modulos={"docs":"mod.docs.ee1949f5a3.js","anual":"mod.anual.28383d1503.js","dados":"mod.dados.fc103defe7.js","pluggy-credenciais":"mod.pluggy-credenciais.9bec04e302.js","pluggy-revisao":"mod.pluggy-revisao.e43c8e873b.js","emails-contas":"mod.emails-contas.a128ebfb21.js","push":"mod.push.a08b476d8d.js","categorias":"mod.categorias.01b19ab769.js","limites":"mod.limites.11729b9da5.js","css:anual":"mod.anual.912d873179.css","css:docs":"mod.docs.4f7bdf6155.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
+    <script src="app.02c09ce0d8.js"></script>
     <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

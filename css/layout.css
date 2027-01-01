@@ -197,12 +197,10 @@ header.header {
    Gasto diário / Próximos, 150px) — mesma largura, começando na mesma
    borda esquerda. Só faz sentido acima de 480px: abaixo disso o
    dashboard já não tem uma 3ª coluna de 150px (vira grade 2x2). */
-.month-bar-acoes {
+.month-bar-acoes.siames {
     flex: 0 0 auto;
     margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: .4rem;
+    display: flex; /* siameses, mas a engrenagem com texto fica mais larga que os outros */
 }
 .month-bar-acoes { height: 1.9rem; }
 @media (min-width: 481px) {
@@ -266,10 +264,9 @@ header.header {
     .month-btn--config .cfg-label-curto { display: none; }
 }
 @media (max-width: 480px) {
-    /* Celular: olho, sino e engrenagem, três ícones do mesmo tamanho (o toque ocupa também o vão entre eles) */
-    .month-bar-acoes { gap: .3rem; }
-    .month-bar .month-btn { position: relative; flex: none; width: 2rem; }
-    .month-bar .month-btn::after { content: ""; position: absolute; inset: -7px -.15rem; }
+    /* Celular: olho, sino e engrenagem, três ícones do mesmo tamanho (o toque passa um pouco da altura) */
+    .month-bar .month-btn { position: relative; flex: none; width: 2.2rem; }
+    .month-bar .month-btn::after { content: ""; position: absolute; inset: -7px 0; }
     .month-btn--config .cfg-label-full,
     .month-btn--config .cfg-label-curto { display: none; }
     .month-bar .month-btn, .month-bar .month-btn--tema, .month-bar .month-btn--config { gap: 0; padding: 0; }
@@ -277,12 +274,11 @@ header.header {
 .month-bar .month-btn {
     background: var(--surface-2);
     color: var(--text);
-    border: 1px solid var(--border-strong);
 }
 .month-bar .month-btn:hover { background: var(--surface-3); }
 
 /* Sino: a contagem fica no canto (css/tabs.css) */
-.month-bar .month-btn--sino { position: relative; overflow: visible; }
+.month-bar .month-btn--sino { position: relative; overflow: visible; z-index: 1; } /* acima da engrenagem: a contagem passa da borda */
 .month-bar .month-btn--sino svg { display: block; width: 1.05rem; height: 1.05rem; }
 
 /* Estado "ligado": Notificações ou Configurações abertas */
@@ -291,7 +287,6 @@ header.header {
 .month-bar .month-btn--config[aria-pressed="true"] {
     background: var(--primary);
     color: #fff;
-    border-color: var(--primary);
 }
 
 .header-content {

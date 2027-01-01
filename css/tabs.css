@@ -136,9 +136,9 @@
     border-radius: 1rem; background: #DC2626; color: #fff; font-size: .62rem !important; font-weight: 700; line-height: 1rem; text-align: center;
 }
 .notif-contagem[hidden] { display: none; }
-.notif-filtros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; margin-bottom: .6rem; }
-.notif-filtro { min-width: 0; padding: .4rem .2rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-muted); font-size: .76rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
-.notif-filtro.active { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); border-color: var(--primary); color: var(--primary); }
+.notif-filtros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: .6rem; }
+.notif-filtro { min-width: 0; padding: .4rem .2rem; background: transparent; color: var(--text-muted); font-size: .76rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.notif-filtro.active { background: var(--primary); color: var(--primary-contrast, #fff); }
 .notif-grupo { margin: 0 0 .5rem; }
 .notif-grupo > summary { display: flex; align-items: center; gap: .45rem; min-height: 2.1rem; font-size: .8rem; font-weight: 700; color: var(--text); list-style: none; cursor: pointer; }
 .notif-grupo > summary::-webkit-details-marker { display: none; }
@@ -202,7 +202,15 @@
     button.notif-lanc::after { content: ""; position: absolute; inset: -.45rem 0; }
     .notif-link[data-notif-mais-itens], .notif-link[data-notif-mais-dia], .notif-link[data-notif-mais-prob], .notif-link[data-notif-mais-arq] { min-height: 2.75rem; padding-right: 1rem; }
     .notif-desfazer > span { display: none; }
-    .notif-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* 2 + 2 numa caixa só, com os traços em cruz */
+    .notif-filtros.siames { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .notif-filtros.siames.siames > :nth-child(3) { border-left: 0; }
+    .notif-filtros.siames.siames > :nth-child(n+3) { border-top: 1px solid var(--traco); }
+    .notif-filtros.siames.siames > * { --r: calc(var(--radius-sm) - 1px); }
+    .notif-filtros.siames.siames > :nth-child(1) { border-radius: var(--r) 0 0 0; }
+    .notif-filtros.siames.siames > :nth-child(2) { border-radius: 0 var(--r) 0 0; }
+    .notif-filtros.siames.siames > :nth-child(3) { border-radius: 0 0 0 var(--r); }
+    .notif-filtros.siames.siames > :nth-child(4) { border-radius: 0 0 var(--r) 0; }
     .notif-item { padding: .55rem .6rem; }
     .notif-geral > button { font-size: .7rem; }
 }

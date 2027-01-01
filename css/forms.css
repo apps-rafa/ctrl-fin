@@ -33,31 +33,21 @@
 
 /* Seletor de tipo: ao lado do título, dividindo o espaço que sobrar */
 .tipo-selector {
-    display: flex;
     flex: 1 1 auto;
-    min-width: 0;
-    gap: 0.35rem;
-    background: var(--surface-3);
-    padding: 0.25rem;
-    border-radius: var(--radius-sm);
+    height: 2rem; /* a mesma do ✕ ao lado */
 }
 
 .tipo-btn {
-    flex: 1;
-    min-width: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.3rem;
     padding: 0.4rem 0.3rem;
     font-size: 0.78rem;
-    background: var(--surface-2);
-    color: var(--text-muted);
-    border: 2px solid var(--border);
-    border-radius: var(--radius-xs);
+    background: transparent;
     font-weight: var(--font-weight-semibold);
     cursor: pointer;
-    transition: all var(--transition-normal);
+    transition: background var(--transition-normal);
     text-align: center;
     white-space: normal;
     line-height: 1.15;
@@ -69,14 +59,10 @@
 .tipo-btn[data-tipo="saidas"]   { color: var(--despesa-text); }
 
 .tipo-btn[data-tipo="entradas"].active {
-    background: var(--receita-bg);
-    color: var(--receita-text);
-    border-color: var(--receita-border);
+    background: color-mix(in srgb, var(--receita-text) 24%, var(--surface));
 }
 .tipo-btn[data-tipo="saidas"].active {
-    background: var(--despesa-bg);
-    color: var(--despesa-text);
-    border-color: var(--despesa-border);
+    background: color-mix(in srgb, var(--despesa-text) 24%, var(--surface));
 }
 
 /* Linhas do formulário */
@@ -406,8 +392,17 @@
     .tipo-label { display: none; }
 }
 /* Despesa/Receita com a mesma altura do ✕ ao lado (2rem): a linha fica alinhada */
-.form-header > .tipo-selector { box-sizing: border-box; height: 2rem; padding: 0.15rem; align-self: flex-start; }
-.form-header > .tipo-selector > .tipo-btn { height: 100%; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
+.form-header > .tipo-selector { align-self: flex-start; }
+.tipo-selector > .tipo-btn { padding-top: 0; padding-bottom: 0; }
+
+/* Botões "siameses": um contorno só e um traço entre eles (como na visão anual). Fica aqui porque o mini app do Telegram também usa.
+   As pontas são arredondadas botão a botão, sem cortar o que passa da caixa (a contagem do sino). --traco é a cor do contorno. */
+.siames { --traco: var(--border-strong, var(--border)); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; min-width: 0; padding: 0; box-sizing: border-box; border: 1px solid var(--traco); border-radius: var(--radius-sm); background: var(--surface); }
+.siames.siames > * { box-sizing: border-box; min-width: 0; margin: 0; border: 0; border-radius: 0; }
+.siames.siames > * + * { border-left: 1px solid var(--traco); }
+.siames.siames > :first-child { border-top-left-radius: calc(var(--radius-sm) - 1px); border-bottom-left-radius: calc(var(--radius-sm) - 1px); }
+.siames.siames > :last-child { border-top-right-radius: calc(var(--radius-sm) - 1px); border-bottom-right-radius: calc(var(--radius-sm) - 1px); }
+.siames.siames > :focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 
 [hidden] { display: none !important; }
 
@@ -570,7 +565,8 @@ button:has(> .ico-lapis:only-child):hover { color: var(--primary); }
 #formTransacao > :is(.form-header, .form-actions:has(> #excluirEdicao:not([hidden]))) {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--icone); gap: var(--vao);
 }
-#formTransacao .tipo-selector { grid-column: span 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--vao); padding-left: 0; padding-right: 0; }
+#formTransacao .tipo-selector { grid-column: span 2; } /* o traço do meio cai no centro do vão dos campos de baixo */
+#formTransacao > .form-header:not(:has(> .form-fechar)) > .tipo-selector { grid-column: 1 / -1; } /* mini app: sem ✕, vai até a borda */
 #formTransacao .form-fechar { width: 100%; }
 #formTransacao .campo-com-add { gap: var(--vao); }
 #formTransacao .btn-mini-add { flex: none; width: var(--icone); min-width: 0; }

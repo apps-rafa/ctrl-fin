@@ -145,7 +145,7 @@
 @container (min-width: 95px) { .gh-barra .seg-txt.t1 { display: none; } .gh-barra .seg-txt.t2 { display: inline; } }
 @container (min-width: 190px) { .gh-barra .seg-txt.t2 { display: none; } .gh-barra .seg-txt.t3 { display: inline; } }
 /* + / − / ↺ do zoom, à direita, acima do gráfico */
-.gh-zoom { display: flex; justify-content: flex-end; gap: .3rem; margin-bottom: .45rem; }
+.gh-zoom { width: max-content; margin: 0 0 .45rem auto; }
 .gh-zoom .anual-toggle { min-width: 2rem; padding: .15rem .5rem; font-weight: 700; }
 .gh-zoom .anual-toggle:disabled { opacity: .4; cursor: default; }
 /* Extrato do filtro: cada mês é um quadro com contorno, e a seta dele é branca (as cores ficam para categoria/forma, dentro) */
