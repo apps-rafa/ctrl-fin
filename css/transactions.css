@@ -758,6 +758,37 @@ body .despesa-item { padding-left: 1.55rem !important; }
 /* Fatura: na linha do filtro de categoria, à direita, "fatura fechada" e "paga" (caixinha ou cadeado) */
 .fatura-barra .fv-lado { flex: none; display: flex; align-items: center; gap: .35rem; margin-left: auto; }
 .fatura-barra .fv-check { box-sizing: border-box; height: 1.7rem; font-size: .68rem !important; }
+/* Conferência com o banco, ao lado do filtro (js/conferencia-fatura.js). Sem espaço: primeiro "Categoria" vira só o ícone, depois "fatura
+   fechada" vira "fechada"; se nem assim couber, duas fileiras, cada uma dividida por igual. */
+.subgrupo:has(> .fatura-barra > .conf-fatura) { container: fatura / inline-size; }
+.conf-fatura { flex: none; box-sizing: border-box; height: 1.7rem; min-height: 0; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; font-size: .68rem; font-weight: 600; line-height: 1; white-space: nowrap; }
+.conf-ok { color: var(--receita-text); }
+.conf-ok .ico-rot { margin: 0; }
+.conf-btn { padding: 0 .55rem; border: 1px solid var(--balanco-border); border-radius: var(--radius-sm); background: var(--balanco-bg); color: var(--balanco-text); font-family: inherit; cursor: pointer; }
+.conf-btn--aguarda { border-color: var(--border-strong, #D1D5DB); background: var(--surface-2); color: var(--text-muted); }
+.conf-btn.active { border-color: var(--balanco-text); background: var(--balanco-text); color: var(--surface); }
+.conf-btn--aguarda.active { border-color: var(--text-muted); background: var(--text-muted); }
+.conf-aviso { margin: 0; padding: .1rem .8rem .35rem; font-size: .72rem; line-height: 1.4; color: var(--text-muted); }
+.conf-secao > .cat-subtitulo { margin: .45rem 0 .1rem; padding: 0 .8rem; }
+@media (max-width: 480px) { .conf-aviso, .conf-secao > .cat-subtitulo { padding-inline: .65rem; } }
+@container fatura (max-width: 360px) { .fatura-barra > .conf-fatura ~ .fv-lado .fv-longo { display: none; } }
+@container fatura (max-width: 410px) { .fatura-barra > :is(.conf-btn--difere, .conf-btn--aguarda) ~ .fv-lado .fv-longo { display: none; } }
+@container fatura (max-width: 312px) {
+    .fatura-barra:has(> .subgrupo-organizador ~ .conf-fatura) { flex-wrap: wrap; gap: .35rem; }
+    .fatura-barra:has(> .subgrupo-organizador ~ .conf-fatura) > :is(.subgrupo-organizador, .conf-fatura) { flex: 1 1 40%; }
+    .fatura-barra:has(> .subgrupo-organizador ~ .conf-fatura) > .subgrupo-organizador > .subgrupo-modo-btn { flex: 1; justify-content: center; }
+    .fatura-barra:has(> .subgrupo-organizador ~ .conf-fatura) > .fv-lado { flex: 1 0 100%; }
+    .fatura-barra:has(> .subgrupo-organizador ~ .conf-fatura) > .fv-lado > .fv-check { flex: 1 1 0; justify-content: center; }
+    .fatura-barra:has(> .subgrupo-organizador ~ .conf-fatura) > .fv-lado .fv-longo { display: inline; }
+}
+@container fatura (max-width: 362px) {
+    .fatura-barra:has(> .subgrupo-organizador ~ :is(.conf-btn--difere, .conf-btn--aguarda)) { flex-wrap: wrap; gap: .35rem; }
+    .fatura-barra:has(> .subgrupo-organizador ~ :is(.conf-btn--difere, .conf-btn--aguarda)) > :is(.subgrupo-organizador, .conf-fatura) { flex: 1 1 40%; }
+    .fatura-barra:has(> .subgrupo-organizador ~ :is(.conf-btn--difere, .conf-btn--aguarda)) > .subgrupo-organizador > .subgrupo-modo-btn { flex: 1; justify-content: center; }
+    .fatura-barra:has(> .subgrupo-organizador ~ :is(.conf-btn--difere, .conf-btn--aguarda)) > .fv-lado { flex: 1 0 100%; }
+    .fatura-barra:has(> .subgrupo-organizador ~ :is(.conf-btn--difere, .conf-btn--aguarda)) > .fv-lado > .fv-check { flex: 1 1 0; justify-content: center; }
+    .fatura-barra:has(> .subgrupo-organizador ~ :is(.conf-btn--difere, .conf-btn--aguarda)) > .fv-lado .fv-longo { display: inline; }
+}
 /* "Carregar mais" alinhado ao conteúdo dos lançamentos, não às bordas do grupo */
 .rec-grupo-itens .lista-mais-btn, .subgrupo .lista-mais-btn { width: calc(100% - 1.6rem); box-sizing: border-box; margin-left: .8rem; margin-right: .8rem; }
 
