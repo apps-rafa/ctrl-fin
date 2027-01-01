@@ -551,9 +551,9 @@ body .rec-grupo--vazio { padding-left: .8rem; padding-right: .8rem; }
     body .rec-grupo > summary, body .subgrupo-cab, body .rec-grupo--vazio { padding-left: .65rem; padding-right: .65rem; }
 }
 
-/* Grupos colados (como em Próximos) em Despesas/Receitas também */
+/* Grupos de fora: cada um com o seu contorno, com folga entre eles (como as linhas de Limites) */
 body .rec-grupo { margin-bottom: 0; }
-body .rec-grupo + .rec-grupo { margin-top: -1px; }
+body .rec-grupo + .rec-grupo, .fatura-itens > .fatura-item + .fatura-item { margin-top: .35rem; }
 
 /* Valor mais perto da data (dia da semana ocupa só o que precisa) */
 /* (largura FIXA em em: "QUA" e "SEG" têm larguras diferentes — com min-width o valor ia tremendo de linha em linha) */
