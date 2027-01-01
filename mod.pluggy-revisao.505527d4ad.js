@@ -9,7 +9,7 @@ let _revisaoPluggyCache={};const _categoriaEscolhidaPluggy={},_descricaoEditadaP
             aria-label="Buscar nesta p\xE1gina" value="${escAttrRevisao(_pluggyRevisaoBusca)}">`,_htmlGruposPorContaPluggy(n,c,o,r,y),y("pluggy-prontas","\u2713 Prontas",i),`<div class="revisao-acoes">
             <button type="button" class="btn-submit" id="btnImportarProntasPluggy"
                 title="${g?`As ${g} linha(s) com X ser\xE3o descartadas da fila.`:""}">
-                Importar ${p.length} lan\xE7amento${p.length===1?"":"s"}
+                ${icone("baixar","ico-rot")}Importar ${p.length} lan\xE7amento${p.length===1?"":"s"}
             </button>
         </div>
         <div id="pluggyImportProgresso" class="revisao-progresso" hidden></div>`].join(""),_ligarRevisaoPluggy(a)}function gerarHTMLImportadaPluggy(a){const t=_ignoradasPluggy.has(a.id),e=estadoApp.menus&&(a.tipo==="entradas"?estadoApp.menus.categoriasReceita:estadoApp.menus.categoriasDespesa)||[],r=_categoriaAoVivoPluggy(a),s=e.map(i=>`<option value="${escaparHtml(i)}" ${i===r?"selected":""}>${escaparHtml(i)}</option>`).join(""),n=_comoLancamentoPluggy(a),c=precisaAbate(n),o=c?(estadoApp.menus&&estadoApp.menus.categoriasDespesa||[]).filter(i=>i!==CATEGORIA_ESTORNO).map(i=>`<option value="${escaparHtml(i)}" ${i===n.categoriaAbatida?"selected":""}>${escaparHtml(i)}</option>`).join(""):"";return htmlLinhaRevisao({atributos:`data-importada-id="${a.id}"${a.parcelas_total>1?` title="Parcela ${a.parcela_num}/${a.parcelas_total} \u2014 entra como parcelamento"`:""}`,ignorada:t,revisar:!_prontaPluggy(a),chaveX:a.id,dataISO:a.data,valor:a.valor,celulasMeio:`<td>

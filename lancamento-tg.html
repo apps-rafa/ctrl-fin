@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-FYRYvNdliXWf87kC6nYeNiPxpzaOs9VIVOx01+egKho=' https://telegram.org/js/telegram-web-app.js; img-src 'self' data:; font-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-DgLIl6uECmOBv3rKrySOLtfAqH6SkGqab3i9dmPRKPs=' https://telegram.org/js/telegram-web-app.js; img-src 'self' data:; font-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Lançamento</title>
     <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
@@ -121,7 +121,7 @@
 
     <div id="erro" class="erro-form"></div>
     <div class="form-actions">
-      <button type="submit" class="btn-submit">Criar lançamento</button>
+      <button type="submit" class="btn-submit"><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg><span>Criar lançamento</span></button>
     </div>
   </form>
 </section>
@@ -143,7 +143,7 @@
   // ocorrência de recorrência "a confirmar" (o=1) = confirmar; rascunho = criar
   const jaLancado = /^t\d+(m\d+)?$/.test(q.get('id') || '');
   const editando = jaLancado || q.get('o') === '1';
-  document.querySelector('.btn-submit').textContent = jaLancado ? 'Salvar lançamento' : editando ? 'Confirmar lançamento' : 'Criar lançamento';
+  document.querySelector('.btn-submit span').textContent = jaLancado ? 'Salvar lançamento' : editando ? 'Confirmar lançamento' : 'Criar lançamento';
 
   // Listas vindas do bot (+ o que for criado aqui no "+" e o bot cadastra ao lançar)
   const cats = { entradas: lista('cr'), saidas: lista('cd') };
@@ -304,8 +304,8 @@
     ov.innerHTML = `<div class="dialogo"><h3>${titulo}</h3><div class="dialogo-corpo">${corpoHTML}</div><div class="dialogo-acoes"></div></div>`;
     const fechar = () => ov.remove();
     const acoes = ov.querySelector('.dialogo-acoes');
-    const bC = document.createElement('button'); bC.type = 'button'; bC.className = 'btn-cancelar'; bC.textContent = 'Cancelar'; bC.onclick = fechar;
-    const bA = document.createElement('button'); bA.type = 'button'; bA.className = 'btn-add'; bA.textContent = 'Adicionar';
+    const bC = document.createElement('button'); bC.type = 'button'; bC.className = 'btn-cancelar'; bC.innerHTML = `<svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Cancelar`; bC.onclick = fechar;
+    const bA = document.createElement('button'); bA.type = 'button'; bA.className = 'btn-add'; bA.innerHTML = `<svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar`;
     bA.onclick = () => { if (aoAdicionar(ov) !== true) fechar(); };
     acoes.append(bC, bA);
     ov.addEventListener('click', e => { if (e.target === ov) fechar(); });

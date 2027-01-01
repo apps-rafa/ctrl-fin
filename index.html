@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-b1ImW5If8Jm6d69dNx4D4ujhf/gY5gv4phdUTRGoRPM=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-1jfsBj2znk+YlmRC9CCc+ftOJ5g1tg1umxeB9GJa0zs=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
     <title>Controle Financeiro</title>
     <link rel="preconnect" href="https://hhmuqgkabknquvhxafmf.supabase.co" crossorigin>
@@ -14,7 +14,7 @@
     <!-- CSS - Modular (carregado em ordem de dependência) -->
     <!-- Estes CSS/JS separados são os FONTES (dev e testes). No site publicado, o build (scripts/build.mjs, workflow "Publicar site") junta e minifica
          tudo em app.<hash>.js e app.<hash>.css e reescreve este arquivo; por isso o "?v=" abaixo não precisa mais ser mexido. -->
-    <link rel="stylesheet" href="app.40113ef398.css">
+    <link rel="stylesheet" href="app.2c12c849db.css">
     <script>
         // Aplica o tema antes de renderizar (evita flash)
         (function () {
@@ -40,7 +40,7 @@
         <div class="topo">
             <header class="header">
                 <div class="header-content">
-                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 01/01/2027, 15:42">v880</span></span></h1>
+                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 01/01/2027, 16:06">v881</span></span></h1>
                     <div class="header-info">
                         <button id="demoBadge" type="button" class="modo-teste-badge demo-badge" hidden title="Você está na Demo: nada é gravado. Toque para sair"><span class="header-emoji">👀</span><span class="modo-teste-full">Demo · sair</span><span class="modo-teste-curto">Demo</span></button>
                         <span id="userEmail" class="user-email" hidden></span>
@@ -403,7 +403,7 @@
                     </div>
 
                     <div class="form-actions">
-                        <button type="submit" class="btn-submit">Adicionar</button>
+                        <button type="submit" class="btn-submit"><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button>
                         <button type="button" id="editarRecorrenciaEdicao" class="btn-cancelar" hidden title="Editar a recorrência deste lançamento"><span class="rec-emoji">🔁 </span>Editar recorrência</button>
                         <button type="button" id="excluirEdicao" class="btn-cancelar btn-excluir-lancamento" hidden title="Apagar este lançamento" aria-label="Apagar este lançamento"><svg class="ico-lixeira" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
                     </div>
@@ -538,8 +538,8 @@
 
     <!-- Supabase (banco de dados) -->
     <script src="vendor.supabase.4ec3b7e87b.js"></script>
-    <script>window.__versaoApp="052d4d3c36";window.__modulos={"docs":"mod.docs.c60fe66884.js","anual":"mod.anual.d62f2dd530.js","dados":"mod.dados.0609976102.js","pluggy-credenciais":"mod.pluggy-credenciais.51c6059f84.js","pluggy-revisao":"mod.pluggy-revisao.4f4b609d01.js","emails-contas":"mod.emails-contas.324503be5d.js","push":"mod.push.e2286a6877.js","categorias":"mod.categorias.0e69f0e723.js","limites":"mod.limites.357968440b.js","css:anual":"mod.anual.b3bd3d6454.css","css:docs":"mod.docs.ad422bbcb8.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
-    <script src="app.fac06b90e6.js"></script>
+    <script>window.__versaoApp="944f0d5cb5";window.__modulos={"docs":"mod.docs.9b25a51102.js","anual":"mod.anual.491d3bdd5d.js","dados":"mod.dados.00752079cc.js","pluggy-credenciais":"mod.pluggy-credenciais.4a366ad222.js","pluggy-revisao":"mod.pluggy-revisao.505527d4ad.js","emails-contas":"mod.emails-contas.f93f4cefba.js","push":"mod.push.d985119bd6.js","categorias":"mod.categorias.0e69f0e723.js","limites":"mod.limites.79c4ce9368.js","css:anual":"mod.anual.b3bd3d6454.css","css:docs":"mod.docs.ad422bbcb8.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
+    <script src="app.75dfccbad7.js"></script>
     <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
