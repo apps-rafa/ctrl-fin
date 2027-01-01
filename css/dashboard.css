@@ -394,8 +394,8 @@
 
 /* Vários saldos: a faixa vira toggle (▸/▾) e a lista descortina embaixo */
 .saldo-contas--toggle { cursor: pointer; user-select: none; }
-.saldo-contas--toggle .sc-rot::after { content: ' ▸'; opacity: .6; font-size: 1.2rem; line-height: 0; vertical-align: -.1em; }
-.saldo-contas--toggle[aria-expanded="true"] .sc-rot::after { content: ' ▾'; }
+.saldo-contas--toggle .sc-rot::after { content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat; opacity: .6; font-size: 1.2rem; margin-left: .35rem; vertical-align: -.08em; }
+.saldo-contas--toggle[aria-expanded="true"] .sc-rot::after { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
 .saldo-contas-lista {
     padding: .15rem var(--pad-main) .35rem;
     background: var(--surface);

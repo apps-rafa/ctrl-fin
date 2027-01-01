@@ -622,6 +622,20 @@ button:has(> .ico-lapis:only-child):hover { color: var(--primary); }
 /* Ícones SVG (js/icones.js): alinhados ao texto; "ico-rot" é o que vem antes de um rótulo */
 .ico { flex: none; display: inline-block; vertical-align: -.2em; }
 .ico-rot { margin-right: .35em; }
+:root {
+    --seta-fechada: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4l8 8-8 8'/%3E%3C/svg%3E");
+    --seta-aberta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8l8 8 8-8'/%3E%3C/svg%3E");
+}
+/* Cor pelo sentido: verde em receita e no que deu certo, vermelho em despesa e erro, âmbar em aviso e pendência. Em botão e faixa colorida, a do texto */
+.ico-feito, .ico-receita, .entradas .ico-feito { color: var(--receita-text); }
+.ico-despesa, .ico-erro, .cor-erro, .saidas .ico-feito { color: var(--despesa-text); }
+.ico-alerta, .cor-aviso, .ico-aConfirmar, .ico-ampulheta { color: var(--balanco-text); }
+:is(button, .barra-pendencias, .summary-card .linha-detalhe, .pendente-badge, .lim-fora-chip, .aviso-simples) .ico { color: inherit; }
+.sec-seta .ico, .lim-seta .ico { width: .75em; height: .75em; stroke-width: 3; vertical-align: -.05em; }
+.lim-seta--vazia .ico { color: var(--cor-lim, var(--text-muted)); opacity: .35; }
+/* Lupa nos campos de busca (o placeholder não aceita desenho) */
+.busca-lista, .docs-busca { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237C8798' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20.5 20.5L16 16'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: .6rem center; background-size: 1.05rem; }
+input.busca-lista, input.docs-busca { padding-left: 2rem; }
 .sem-icones .ico { display: none; }
 .sem-icones.dialogo-acoes--pilha .ico { display: inline-block; } /* um botão por linha: sempre cabe */
 @media (max-width: 520px) { .sem-icones.dialogo-acoes--tres .ico { display: inline-block; } }

@@ -28,12 +28,12 @@
 }
 .fatura-item > summary::-webkit-details-marker { display: none; }
 .fatura-item > summary::before {
-    content: "▸";
+    content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat;
     font-size: 1.2rem;
     line-height: 1;
     color: var(--cor-cartao, var(--text-muted));
 }
-.fatura-item[open] > summary::before { content: "▾"; }
+.fatura-item[open] > summary::before { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
 .fatura-nome { flex: none; min-width: 0; font-weight: var(--font-weight-semibold); overflow-wrap: break-word; }
 .fatura-espaco { flex: 1; }
 .fatura-total { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -305,12 +305,12 @@
 }
 .rec-grupo > summary::-webkit-details-marker { display: none; }
 .rec-grupo > summary::before {
-    content: "▸";
+    content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat;
     font-size: 1.2rem;
     line-height: 1;
     color: var(--cor-rec, var(--text-muted));
 }
-.rec-grupo[open] > summary::before { content: "▾"; }
+.rec-grupo[open] > summary::before { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
 /* Nome encolhe pro próprio conteúdo (não empurra mais tudo depois pra
    ponta direita) — o toggle "Ordenar por criação" vem logo em seguida, os
    dois colados à esquerda ao lado um do outro; quem empurra o resto
@@ -349,7 +349,7 @@
    invisível, só pra o nome começar na mesma coluna dos grupos que
    colapsam, em vez de ficar mais pra esquerda que os outros. */
 .rec-grupo--vazio::before {
-    content: "▸";
+    content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat;
     font-size: 1.2rem;
     line-height: 1;
     visibility: hidden;
@@ -436,7 +436,7 @@
    colado à esquerda — por isso o nome ganha flex:1 e empurra só o total
    pra direita, sem precisar de space-between no pai. */
 .subgrupo-cab::before {
-    content: '▸';
+    content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat;
     margin-right: .35rem;
     font-size: 1.2rem;
     line-height: 1;
@@ -446,7 +446,7 @@
     color: var(--cor-rec, var(--text-muted));
 }
 /* Glifo troca (▸/▾) em vez de girar — sem animação nem "pisca" no hover. */
-.subgrupo[open] > .subgrupo-cab::before { content: '▾'; }
+.subgrupo[open] > .subgrupo-cab::before { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
 .subgrupo:not([open]) > .subgrupo-cab { border-bottom: 1px dashed var(--border); }
 .subgrupo[open] > .subgrupo-cab { border-bottom: 1px dashed var(--border); margin-bottom: .3rem; }
 /* Único subgrupo do grupo (só uma forma de pagamento): cabeçalho fixo, sem seta nem recolher (ver _subgrupoUnico) */
@@ -798,7 +798,7 @@ body .despesa-item { padding-left: 1.55rem !important; }
 /* Quanto já bateu no cartão, logo abaixo do "A cair" (só quando ele existe): nome e valor nas mesmas colunas dos dele (a seta
    invisível guarda o lugar da seta do grupo, que aqui não existe: a linha não recolhe) */
 .fatura-ja-caiu { display: flex; align-items: center; gap: .5rem; margin: .3rem 0; padding: 0 .8rem; font-size: .75rem; font-weight: 600; color: var(--text-muted); }
-.fatura-ja-caiu::before { content: '▸'; margin-right: .35rem; font-size: 1.2rem; line-height: 1; visibility: hidden; }
+.fatura-ja-caiu::before { content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat; margin-right: .35rem; font-size: 1.2rem; line-height: 1; visibility: hidden; }
 .fatura-ja-caiu b { margin-left: auto; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 @media (max-width: 480px) { .fatura-ja-caiu { gap: .3rem; padding: 0 .65rem; } .fatura-ja-caiu span { font-size: .74rem; } .fatura-ja-caiu b { font-size: .7rem; } }
 

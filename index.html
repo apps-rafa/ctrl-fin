@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-yOSYnM5QHFwjgcYH9//HLkklyRq1B4fDFU2Ea1GabSw=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-nXdjwTdmDg2qF5KP+OJMKIxw5cNqwd/NOHtaKN1RCFU=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
     <title>Controle Financeiro</title>
     <link rel="preconnect" href="https://hhmuqgkabknquvhxafmf.supabase.co" crossorigin>
@@ -14,7 +14,7 @@
     <!-- CSS - Modular (carregado em ordem de dependência) -->
     <!-- Estes CSS/JS separados são os FONTES (dev e testes). No site publicado, o build (scripts/build.mjs, workflow "Publicar site") junta e minifica
          tudo em app.<hash>.js e app.<hash>.css e reescreve este arquivo; por isso o "?v=" abaixo não precisa mais ser mexido. -->
-    <link rel="stylesheet" href="app.d4938c75ba.css">
+    <link rel="stylesheet" href="app.086021497b.css">
     <script>
         // Aplica o tema antes de renderizar (evita flash)
         (function () {
@@ -40,13 +40,13 @@
         <div class="topo">
             <header class="header">
                 <div class="header-content">
-                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 01/01/2027, 16:15">v882</span></span></h1>
+                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 01/01/2027, 16:22">v883</span></span></h1>
                     <div class="header-info">
-                        <button id="demoBadge" type="button" class="modo-teste-badge demo-badge" hidden title="Você está na Demo: nada é gravado. Toque para sair"><span class="header-emoji">👀</span><span class="modo-teste-full">Demo · sair</span><span class="modo-teste-curto">Demo</span></button>
+                        <button id="demoBadge" type="button" class="modo-teste-badge demo-badge" hidden title="Você está na Demo: nada é gravado. Toque para sair"><span class="header-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/></svg></span><span class="modo-teste-full">Demo · sair</span><span class="modo-teste-curto">Demo</span></button>
                         <span id="userEmail" class="user-email" hidden></span>
-                        <button id="btnAnual" type="button" class="month-btn month-btn--tema-header" data-tab="anual" title="Visão anual" aria-label="Visão anual">📈</button>
-                        <button id="btnTema" type="button" class="month-btn month-btn--tema-header" title="Alternar tema claro/escuro">🌙</button>
-                        <button id="btnLogout" class="month-btn" hidden title="Sair"><span class="header-emoji">🚪</span><span class="sair-texto">Sair</span></button>
+                        <button id="btnAnual" type="button" class="month-btn month-btn--tema-header" data-tab="anual" title="Visão anual" aria-label="Visão anual"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l4-5 4 3 6-7"/></svg></button>
+                        <button id="btnTema" type="button" class="month-btn month-btn--tema-header" title="Alternar tema claro/escuro"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg></button>
+                        <button id="btnLogout" class="month-btn" hidden title="Sair"><span class="header-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h5M9 12h12M17 8l4 4-4 4"/></svg></span><span class="sair-texto">Sair</span></button>
                     </div>
                 </div>
             </header>
@@ -73,14 +73,14 @@
             </div>
 
             <!-- Problema do banco que só a pessoa resolve: faixa vermelha acima das Pendências; leva ao Open Finance (js/pluggy.js) -->
-            <button type="button" id="barraBanco" class="barra-pendencias barra-banco" hidden><span aria-hidden="true">⚠️</span><span id="barraBancoTxt"></span><span class="bp-seta" aria-hidden="true">›</span></button>
+            <button type="button" id="barraBanco" class="barra-pendencias barra-banco" hidden><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L2.5 20h19zM12 10v4M12 17v.1"/></svg></span><span id="barraBancoTxt"></span><span class="bp-seta" aria-hidden="true">›</span></button>
 
             <!-- Pendências: extensão da barra de meses, colada e fixa (o .topo é sticky); só aparece quando há algo a resolver -->
-            <button type="button" id="barraPendencias" class="barra-pendencias" data-tab="pendencias" hidden><span aria-hidden="true">📥</span><span id="barraPendenciasTxt"></span><span class="bp-seta" aria-hidden="true">›</span></button>
+            <button type="button" id="barraPendencias" class="barra-pendencias" data-tab="pendencias" hidden><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-9h12l3 9v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 13h5l1.5 3h5l1.5-3h5"/></svg></span><span id="barraPendenciasTxt"></span><span class="bp-seta" aria-hidden="true">›</span></button>
 
             <!-- Saldo real das contas bancárias (Open Finance): fora do dashboard, logo abaixo do calendário -->
             <div class="saldo-contas" id="saldoContas" hidden title="Saldo atual das contas bancárias conectadas (Open Finance)">
-                <span class="sc-rot">🏦 Saldo em contas <em class="sc-hoje">hoje</em></span>
+                <span class="sc-rot"><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6zM5 10v7M10 10v7M14 10v7M19 10v7M3 20h18"/></svg>Saldo em contas <em class="sc-hoje">hoje</em></span>
                 <b class="sc-val" id="saldoContasValor">&nbsp;</b>
             </div>
             <div class="saldo-contas-lista" id="saldoContasLista" hidden></div>
@@ -89,14 +89,14 @@
             <div class="mini-resumo" id="miniResumo" hidden>
                 <span class="mini-box entradas"><i><svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--receita-text)" d="M12 20l-8-8h5V4h6v8h5z"/></svg></i><b id="miniEntradas">&nbsp;</b></span>
                 <span class="mini-box saidas"><i><svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--despesa-text)" d="M12 4l8 8h-5v8h-6v-8H4z"/></svg></i><b id="miniSaidas">&nbsp;</b></span>
-                <span class="mini-box balanco"><i class="mini-emoji">📊</i><b id="miniBalanco">&nbsp;</b></span>
-                <span class="mini-box gasto-diario"><i class="mini-emoji">📅</i><b id="miniGasto">&nbsp;</b></span>
+                <span class="mini-box balanco"><i class="mini-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5M3 20h18"/></svg></i><b id="miniBalanco">&nbsp;</b></span>
+                <span class="mini-box gasto-diario"><i class="mini-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i><b id="miniGasto">&nbsp;</b></span>
                 <div class="mini-linha2" hidden>
                     <button type="button" id="miniLancamento" class="mini-lancamento"><span class="tab-mais">+</span> Lançamento</button>
                     <div class="mini-dir">
-                        <button type="button" id="miniRecorrencias" class="mini-proximos" title="Recorrências" aria-label="Recorrências">🔁</button>
-                        <button type="button" id="miniRecentes" class="mini-proximos" title="Recentes" aria-label="Recentes">🕓</button>
-                        <button type="button" id="miniProximos" class="mini-proximos" title="Próximos" aria-label="Próximos">⏰</button>
+                        <button type="button" id="miniRecorrencias" class="mini-proximos" title="Recorrências" aria-label="Recorrências"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
+                        <button type="button" id="miniRecentes" class="mini-proximos" title="Recentes" aria-label="Recentes"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9A9 9 0 1 1 3 13M3 4v5h5M12 7.5V12l3.5 2"/></svg></button>
+                        <button type="button" id="miniProximos" class="mini-proximos" title="Próximos" aria-label="Próximos"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M5 3L2 6M19 3l3 3"/></svg></button>
                         <button type="button" id="miniLixeira" class="mini-proximos" title="Lixeira" aria-label="Lixeira"><svg class="ico-lixeira" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
                     </div>
                 </div>
@@ -111,9 +111,9 @@
                     <h3><svg class="seta-icone" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="var(--receita-text)" d="M12 20l-8-8h5V4h6v8h5z"/></svg> <span class="card-titulo-txt">Receita</span></h3>
                     <div class="card-linhas">
                         <div class="card-linhas-topo">
-                            <span class="linha"><i data-rot="recebido" data-emo="🟢">recebido</i><b id="entradasAtual">&nbsp;</b></span>
+                            <span class="linha"><i data-rot="recebido" data-ico="feito">recebido</i><b id="entradasAtual">&nbsp;</b></span>
                             <span class="linha linha-detalhe vazio"><i>&nbsp;</i></span>
-                            <span class="linha"><i data-rot="a receber" data-emo="⏭️">a receber</i><b id="entradasAReceber">&nbsp;</b></span>
+                            <span class="linha"><i data-rot="a receber" data-ico="porVir">a receber</i><b id="entradasAReceber">&nbsp;</b></span>
                             <span class="linha linha-detalhe vazio"><i>&nbsp;</i></span>
                         </div>
                         <span class="linha-sep" aria-hidden="true"></span>
@@ -124,9 +124,9 @@
                     <h3><svg class="seta-icone" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="var(--despesa-text)" d="M12 4l8 8h-5v8h-6v-8H4z"/></svg> <span class="card-titulo-txt">Despesa</span></h3>
                     <div class="card-linhas">
                         <div class="card-linhas-topo">
-                            <span class="linha"><i data-rot="pago" data-emo="🔴">pago</i><b id="saidasAtual">&nbsp;</b></span>
+                            <span class="linha"><i data-rot="pago" data-ico="feito">pago</i><b id="saidasAtual">&nbsp;</b></span>
                             <span class="linha linha-detalhe vazio" id="saidasPagoDetalheLinha"><i id="saidasPagoDetalhe">&nbsp;</i></span>
-                            <span class="linha"><i data-rot="a pagar" data-emo="⏭️">a pagar</i><b id="saidasAPagar">&nbsp;</b></span>
+                            <span class="linha"><i data-rot="a pagar" data-ico="porVir">a pagar</i><b id="saidasAPagar">&nbsp;</b></span>
                             <span class="linha linha-detalhe vazio" id="saidasDetalheLinha"><i id="saidasDetalhe">&nbsp;</i></span>
                         </div>
                         <span class="linha-sep" aria-hidden="true"></span>
@@ -134,18 +134,18 @@
                     </div>
                 </div>
                 <div class="summary-card balanco">
-                    <h3><span class="card-emoji">📊</span> Balanço</h3>
+                    <h3><span class="card-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5M3 20h18"/></svg></span> Balanço</h3>
                     <p class="amount" id="balanco">&nbsp;</p>
                     <p class="sub" id="balancoSub"></p>
                 </div>
                 <div class="summary-card gasto-diario">
-                    <h3><span class="card-emoji">📅</span> Gasto diário</h3>
+                    <h3><span class="card-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span> Gasto diário</h3>
                     <p class="amount" id="gastoDiario">&nbsp;</p>
                     <p class="sub" id="gastoDiarioSub"></p>
                 </div>
                 <!-- Cartão virou: compras no crédito depois do fechamento (fatura do mês seguinte), já descontadas do gasto diário -->
                 <div class="summary-card cartao-virou" id="cartaoVirou" role="button" tabindex="0" hidden>
-                    <h3><span class="card-emoji">💳</span> Cartão virou</h3>
+                    <h3><span class="card-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span> Cartão virou</h3>
                     <p class="amount" id="cvFatura">&nbsp;</p>
                     <p class="sub">na próxima fatura</p>
                 </div>
@@ -160,16 +160,16 @@
                  correspondente ao clicar (abrirAba() em events.js). -->
             <section class="tabs">
                 <button class="tab-btn" data-tab="adicionar"><span class="tab-mais">+</span> Lançamento</button>
-                <button class="tab-btn acao-sec" data-tab="recorrencias" title="Recorrências (lançamentos fixos)" aria-label="Recorrências"><span class="b-emo">🔁</span><span class="b-txt"> Recorrências</span></button>
-                <button class="tab-btn acao-sec" data-tab="proximas" title="Próximos" aria-label="Próximos"><span class="b-emo">⏰</span><span class="b-txt"> Próximos</span></button>
+                <button class="tab-btn acao-sec" data-tab="recorrencias" title="Recorrências (lançamentos fixos)" aria-label="Recorrências"><span class="b-emo"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><span class="b-txt"> Recorrências</span></button>
+                <button class="tab-btn acao-sec" data-tab="proximas" title="Próximos" aria-label="Próximos"><span class="b-emo"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M5 3L2 6M19 3l3 3"/></svg></span><span class="b-txt"> Próximos</span></button>
             </section>
 
             <!-- Busca universal: procura em Receitas, Despesas e Próximos, de qualquer tela -->
             <section class="busca-global">
-                <button type="button" id="btnRecentes" class="busca-recentes acao-sec" title="Ver os últimos lançamentos criados" aria-label="Recentes"><span class="b-emo">🕓</span><span class="b-txt"> Recentes</span></button>
+                <button type="button" id="btnRecentes" class="busca-recentes acao-sec" title="Ver os últimos lançamentos criados" aria-label="Recentes"><span class="b-emo"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9A9 9 0 1 1 3 13M3 4v5h5M12 7.5V12l3.5 2"/></svg></span><span class="b-txt"> Recentes</span></button>
                 <div class="busca-campo">
-                    <input type="search" id="buscaGlobal" name="busca-global" aria-label="Buscar em todo o app" class="busca-lista" placeholder="🔎 Buscar..." autocomplete="off">
-                    <button type="button" id="buscaLimpar" class="busca-limpar" aria-label="Limpar busca" hidden>✕</button>
+                    <input type="search" id="buscaGlobal" name="busca-global" aria-label="Buscar em todo o app" class="busca-lista" placeholder="Buscar..." autocomplete="off">
+                    <button type="button" id="buscaLimpar" class="busca-limpar" aria-label="Limpar busca" hidden><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                 </div>
                 <button class="tab-btn tab-btn-icone" data-tab="lixeira" title="Lixeira (excluídos nos últimos 30 dias)" aria-label="Lixeira"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
             </section>
@@ -186,9 +186,9 @@
                     <div class="modo-lista-linha">
                         <button type="button" class="modo-lista-icone" id="modoEntradasIcone" title="Tirar filtro (ordem cronológica)" aria-label="Tirar filtro"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 4h18v2.5l-7 8V19l-4 2v-6.5l-7-8V4z"/></svg></button>
                         <div class="modo-lista" id="modoEntradas">
-                            <button type="button" class="modo-btn" data-modo="categoria" data-full="🏷️ Categoria" data-emoji="🏷️">🏷️ Categoria</button>
+                            <button type="button" class="modo-btn" data-modo="categoria" data-full="Categoria" data-icone="etiqueta"><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.3"/></svg>Categoria</button>
                         </div>
-                        <button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button>
+                        <button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                     </div>
                     <div id="duplicatasEntradas"></div>
                     <div id="entradasLista" class="transacoes-lista">
@@ -203,10 +203,10 @@
                     <div class="modo-lista-linha">
                         <button type="button" class="modo-lista-icone" id="modoSaidasIcone" title="Tirar filtro (ordem cronológica)" aria-label="Tirar filtro"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 4h18v2.5l-7 8V19l-4 2v-6.5l-7-8V4z"/></svg></button>
                         <div class="modo-lista" id="modoSaidas">
-                            <button type="button" class="modo-btn" data-modo="metodo" data-full="💳 Forma de&nbsp;pagamento" data-emoji="💳">💳 Forma de&nbsp;pagamento</button>
-                            <button type="button" class="modo-btn" data-modo="categoria" data-full="🏷️ Categoria" data-emoji="🏷️">🏷️ Categoria</button>
+                            <button type="button" class="modo-btn" data-modo="metodo" data-full="Forma de&nbsp;pagamento" data-icone="cartao"><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Forma de&nbsp;pagamento</button>
+                            <button type="button" class="modo-btn" data-modo="categoria" data-full="Categoria" data-icone="etiqueta"><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.3"/></svg>Categoria</button>
                         </div>
-                        <button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button>
+                        <button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                     </div>
                     <div id="duplicatasSaidas"></div>
                     <div id="saidasLista" class="transacoes-lista">
@@ -223,7 +223,7 @@
 
             <section id="proximas" class="tab-content">
                 <div class="proximas-container">
-                    <div class="pagina-topo busca-ampla-resumo"><b>⏰ Próximos lançamentos</b><span id="proximosSub"></span><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button></div>
+                    <div class="pagina-topo busca-ampla-resumo"><b><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M5 3L2 6M19 3l3 3"/></svg>Próximos lançamentos</b><span id="proximosSub"></span><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
                     <div id="proximasLista" class="transacoes-lista">
                         <!-- Faturas de cartão -->
                     </div>
@@ -233,7 +233,7 @@
             <!-- Tab: Pendências (duplicatas e rascunhos de recorrências), por mês como em Próximos -->
             <section id="pendencias" class="tab-content">
                 <div class="proximas-container">
-                    <div class="pagina-topo busca-ampla-resumo"><b>📥 Pendências</b><span></span><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button></div>
+                    <div class="pagina-topo busca-ampla-resumo"><b><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-9h12l3 9v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 13h5l1.5 3h5l1.5-3h5"/></svg>Pendências</b><span></span><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
                     <div id="pendenciasLista" class="transacoes-lista"></div>
                 </div>
             </section>
@@ -244,25 +244,25 @@
                     <div class="anual-topo" id="anualTopo">
                     <div class="anual-barra-topo">
                         <div class="anual-ano">
-                            <button type="button" class="seta-lateral" data-anual-ano="-1" title="Ano anterior" aria-label="Ano anterior">◂</button>
+                            <button type="button" class="seta-lateral" data-anual-ano="-1" title="Ano anterior" aria-label="Ano anterior"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
                             <b id="anualAno"></b>
-                            <button type="button" class="seta-lateral" data-anual-ano="1" title="Próximo ano" aria-label="Próximo ano">▸</button>
+                            <button type="button" class="seta-lateral" data-anual-ano="1" title="Próximo ano" aria-label="Próximo ano"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
                         </div>
                         <button type="button" class="anual-toggle anual-doze" data-anual-doze aria-pressed="false" title="Contar nos totais todos os meses até hoje, e não só os do ano">Últimos 12&nbsp;meses</button>
                         <button type="button" class="anual-toggle anual-olho" data-anual-olho></button>
                     </div>
                     <div class="anual-segs">
                         <div class="anual-seg" role="group" aria-label="Agrupar por">
-                            <button type="button" data-anual-agrupar="categoria" class="active"><span class="rot-longo">🏷️ Categoria</span><span class="rot-curto">Categoria</span></button>
-                            <button type="button" data-anual-agrupar="metodo" title="Forma de pagamento"><span class="rot-longo">💳 Forma de pgto.</span><span class="rot-curto">Forma<br>de&nbsp;pgto.</span></button>
+                            <button type="button" data-anual-agrupar="categoria" class="active"><span class="rot-longo"><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.3"/></svg>Categoria</span><span class="rot-curto">Categoria</span></button>
+                            <button type="button" data-anual-agrupar="metodo" title="Forma de pagamento"><span class="rot-longo"><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Forma de pgto.</span><span class="rot-curto">Forma<br>de&nbsp;pgto.</span></button>
                         </div>
                         <div class="anual-seg" role="group" aria-label="Contar cada gasto pelo">
-                            <button type="button" data-anual-base="competencia" class="active" aria-pressed="true" title="Mês da fatura: o que sai do bolso em cada mês (compra no cartão conta no mês da fatura)"><span class="rot-longo">🧾 Mês da fatura</span><span class="rot-curto">Mês<br>da&nbsp;fatura</span></button>
-                            <button type="button" data-anual-base="data" aria-pressed="false" title="Data da compra: o que você gastou em cada mês (compra no cartão conta no dia em que foi feita, como nos limites)"><span class="rot-longo">🛒 Data da compra</span><span class="rot-curto">Data<br>da&nbsp;compra</span></button>
+                            <button type="button" data-anual-base="competencia" class="active" aria-pressed="true" title="Mês da fatura: o que sai do bolso em cada mês (compra no cartão conta no mês da fatura)"><span class="rot-longo"><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18l2.5-1.7L10 21l2-1.7L14 21l2.5-1.7L19 21V3zM9 8h6M9 12h6"/></svg>Mês da fatura</span><span class="rot-curto">Mês<br>da&nbsp;fatura</span></button>
+                            <button type="button" data-anual-base="data" aria-pressed="false" title="Data da compra: o que você gastou em cada mês (compra no cartão conta no dia em que foi feita, como nos limites)"><span class="rot-longo"><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.5 12h11L21 7H6"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Data da compra</span><span class="rot-curto">Data<br>da&nbsp;compra</span></button>
                         </div>
                     </div>
                     <div id="anualControles"></div>
-                    <button type="button" class="anual-recolher" data-anual-recolher>▴ Recolher</button>
+                    <button type="button" class="anual-recolher" data-anual-recolher><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>Recolher</button>
                     </div>
                     <div class="anual-resumo" id="anualResumo"></div>
                     <div id="anualConteudo"></div>
@@ -275,10 +275,10 @@
                     <!-- Título + busca: fixos ao rolar (sticky, ver css/layout.css) -->
                     <div class="docs-fixo">
                         <div class="docs-topo">
-                            <h2>📖 Documentação</h2>
-                            <button type="button" id="docsFechar" class="docs-fechar">✕ Fechar</button>
+                            <h2><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg>Documentação</h2>
+                            <button type="button" id="docsFechar" class="docs-fechar"><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Fechar</button>
                         </div>
-                        <input type="search" id="docsBusca" class="docs-busca" placeholder="🔎 Buscar na documentação..." autocomplete="off" aria-label="Buscar na documentação">
+                        <input type="search" id="docsBusca" class="docs-busca" placeholder="Buscar na documentação..." autocomplete="off" aria-label="Buscar na documentação">
                     </div>
                     <div id="docsIndice" class="docs-indice" aria-label="Assuntos"></div>
                     <div id="docsConteudo"></div>
@@ -288,7 +288,7 @@
             <!-- Tab: Notificações (o que o sistema fez sozinho e os problemas que encontrou) -->
             <section id="notificacoes" class="tab-content">
                 <div class="proximas-container">
-                    <div class="pagina-topo busca-ampla-resumo"><b><svg class="ico-sino" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg> Notificações</b><span></span><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button></div>
+                    <div class="pagina-topo busca-ampla-resumo"><b><svg class="ico-sino" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg> Notificações</b><span></span><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
                     <div id="notificacoesLista"></div>
                 </div>
             </section>
@@ -296,7 +296,7 @@
             <!-- Tab: Lixeira (lançamentos excluídos nos últimos 30 dias) -->
             <section id="lixeira" class="tab-content">
                 <div class="proximas-container">
-                    <div class="pagina-topo busca-ampla-resumo"><b><svg class="ico-lixeira" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg> Lixeira</b><span>somem de&nbsp;vez após 30&nbsp;dias</span><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button></div>
+                    <div class="pagina-topo busca-ampla-resumo"><b><svg class="ico-lixeira" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg> Lixeira</b><span>somem de&nbsp;vez após 30&nbsp;dias</span><button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
                     <div id="lixeiraLista" class="transacoes-lista"></div>
                 </div>
             </section>
@@ -313,7 +313,7 @@
                                 <svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--receita-text)" d="M12 20l-8-8h5V4h6v8h5z"/></svg><span class="tipo-label">Receita</span>
                             </button>
                         </div>
-                        <button type="button" id="fecharFormulario" class="form-fechar" aria-label="Fechar" title="Fechar">✕</button>
+                        <button type="button" id="fecharFormulario" class="form-fechar" aria-label="Fechar" title="Fechar"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                     </div>
 
                     <input type="hidden" id="tipoTransacao" value="saidas">
@@ -404,7 +404,7 @@
 
                     <div class="form-actions">
                         <button type="submit" class="btn-submit"><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button>
-                        <button type="button" id="editarRecorrenciaEdicao" class="btn-cancelar" hidden title="Editar a recorrência deste lançamento"><span class="rec-emoji">🔁 </span>Editar recorrência</button>
+                        <button type="button" id="editarRecorrenciaEdicao" class="btn-cancelar" hidden title="Editar a recorrência deste lançamento"><span class="rec-emoji"><svg class="ico ico-rot" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></span>Editar recorrência</button>
                         <button type="button" id="excluirEdicao" class="btn-cancelar btn-excluir-lancamento" hidden title="Apagar este lançamento" aria-label="Apagar este lançamento"><svg class="ico-lixeira" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
                     </div>
                 </form>
@@ -414,8 +414,8 @@
             <section id="recorrencias" class="tab-content">
                 <div id="recAcoesTopo" class="rec-acoes-topo">
                     <button type="button" id="recBtnCriar" class="rec-btn-criar"><span class="tab-mais">+</span> Criar recorrência</button>
-                    <button type="button" id="recBtnGerar" class="rec-btn-criar" title="Escolher quais recorrências lançar no mês selecionado"><span class="tab-mais">⟳</span> Gerar recorrências</button>
-                    <button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar">✕</button>
+                    <button type="button" id="recBtnGerar" class="rec-btn-criar" title="Escolher quais recorrências lançar no mês selecionado"><span class="tab-mais"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></span> Gerar recorrências</button>
+                    <button type="button" class="form-fechar pagina-fechar" data-fechar-pagina aria-label="Fechar" title="Fechar"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                 </div>
 
                 <form id="recForm" class="form-transacao rec-form" hidden novalidate>
@@ -428,7 +428,7 @@
                                 <svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--receita-text)" d="M12 20l-8-8h5V4h6v8h5z"/></svg><span class="tipo-label">Receita</span>
                             </button>
                         </div>
-                        <button type="button" id="recFechar" class="form-fechar" aria-label="Fechar" title="Fechar">✕</button>
+                        <button type="button" id="recFechar" class="form-fechar" aria-label="Fechar" title="Fechar"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                     </div>
                     <input type="hidden" id="recTipo" value="saidas">
 
@@ -514,7 +514,7 @@
                     <div id="recErro"></div>
                     <div class="form-actions">
                         <button type="submit" class="btn-submit rec-btn-salvar"><svg class="ico-disquete" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg>Salvar</button>
-                        <button type="button" id="recCancelar" class="btn-cancelar rec-btn-cancelar" title="Cancelar" aria-label="Cancelar"><span>Cancelar</span><span class="rec-cancel-x">✕</span></button>
+                        <button type="button" id="recCancelar" class="btn-cancelar rec-btn-cancelar" title="Cancelar" aria-label="Cancelar"><span>Cancelar</span><span class="rec-cancel-x"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>
                     </div>
                 </form>
 
@@ -538,8 +538,8 @@
 
     <!-- Supabase (banco de dados) -->
     <script src="vendor.supabase.4ec3b7e87b.js"></script>
-    <script>window.__versaoApp="25799973cf";window.__modulos={"docs":"mod.docs.67dbec42f4.js","anual":"mod.anual.491d3bdd5d.js","dados":"mod.dados.00752079cc.js","pluggy-credenciais":"mod.pluggy-credenciais.4a366ad222.js","pluggy-revisao":"mod.pluggy-revisao.505527d4ad.js","emails-contas":"mod.emails-contas.f93f4cefba.js","push":"mod.push.d985119bd6.js","categorias":"mod.categorias.0e69f0e723.js","limites":"mod.limites.79c4ce9368.js","css:anual":"mod.anual.b3bd3d6454.css","css:docs":"mod.docs.ad422bbcb8.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
-    <script src="app.933d2d7c66.js"></script>
+    <script>window.__versaoApp="27c36bf87d";window.__modulos={"docs":"mod.docs.c19dff7a48.js","anual":"mod.anual.1f390ab5fe.js","dados":"mod.dados.fc103defe7.js","pluggy-credenciais":"mod.pluggy-credenciais.9bec04e302.js","pluggy-revisao":"mod.pluggy-revisao.e43c8e873b.js","emails-contas":"mod.emails-contas.a128ebfb21.js","push":"mod.push.a08b476d8d.js","categorias":"mod.categorias.1c45a28278.js","limites":"mod.limites.6d3cb095b9.js","css:anual":"mod.anual.b3bd3d6454.css","css:docs":"mod.docs.4f7bdf6155.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
+    <script src="app.c2051cd6dd.js"></script>
     <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

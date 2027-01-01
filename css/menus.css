@@ -410,12 +410,12 @@
 .fer-grupo[open] > summary { border-bottom: 1px solid var(--border); }
 .fer-grupo > summary::-webkit-details-marker { display: none; }
 .fer-grupo > summary::before {
-  content: "▸";
+  content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat;
   font-size: 1.2rem;
   line-height: 1;
   color: var(--text-muted);
 }
-.fer-grupo[open] > summary::before { content: "▾"; }
+.fer-grupo[open] > summary::before { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
 .fer-grupo-nome { flex: 1; }
 .fer-grupo-contagem {
   font-size: .72rem;
@@ -504,13 +504,12 @@
 }
 .pluggy-contas-grupo-titulo::-webkit-details-marker { display: none; }
 .pluggy-contas-grupo-titulo::before {
-  content: '▸';
-  display: inline-block;
+  content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat;
   margin-right: .3rem;
   font-size: 1.2rem;
   line-height: 1;
 }
-.pluggy-contas-grupo[open] > .pluggy-contas-grupo-titulo::before { content: '▾'; }
+.pluggy-contas-grupo[open] > .pluggy-contas-grupo-titulo::before { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
 
 /* "Buscar lançamentos de um mês": mês/ano, contas e o botão Sincronizar. */
 .pluggy-toolbar {
@@ -725,13 +724,12 @@
    (a regra global *:hover::before{transform:none!important} de
    animations.css desfazia a rotação no hover e a seta "piscava"). */
 .revisao-grupo-titulo::before {
-  content: '▸';
-  display: inline-block;
+  content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat;
   margin-right: .35rem;
   font-size: 1.2rem;
   line-height: 1;
 }
-.revisao-grupo[open] > .revisao-grupo-titulo::before { content: '▾'; }
+.revisao-grupo[open] > .revisao-grupo-titulo::before { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
 .revisao-tabela-wrap {
   max-height: 420px;
   overflow: auto;
@@ -1147,8 +1145,8 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .eml-grupo { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); margin-bottom: .8rem; }
 .eml-grupo > summary { list-style: none; cursor: pointer; padding: .45rem .6rem; font-size: .88rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: .35rem; }
 .eml-grupo > summary::-webkit-details-marker { display: none; }
-.eml-grupo > summary::before { content: "▸"; color: var(--text-muted); }
-.eml-grupo[open] > summary::before { content: "▾"; }
+.eml-grupo > summary::before { content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat; font-size: 1.2rem; color: var(--text-muted); }
+.eml-grupo[open] > summary::before { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
 .eml-grupo[open] > summary { border-bottom: 1px solid var(--border); }
 .eml-grupo > .eml-lista { padding: .4rem; margin: 0; }
 .eml-grupo > .eml-passos { margin: .5rem .6rem .6rem 1.8rem; }

@@ -6,7 +6,7 @@
 .docs-indice { scroll-margin-top: calc(var(--altura-topo, 0px) + 6rem); }
 .docs-topo h2 { margin: 0; font-size: 1.1rem; }
 .docs-fechar { border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); border-radius: var(--radius-sm); padding: .3rem .8rem; font-size: .75rem; font-weight: 600; cursor: pointer; }
-.docs-busca { width: 100%; box-sizing: border-box; padding: .5rem .7rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-size: .85rem; }
+.docs-busca { width: 100%; box-sizing: border-box; padding: .5rem .7rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background-color: var(--surface); color: var(--text); font-size: .85rem; }
 .docs-indice { display: flex; flex-direction: column; gap: 6px; }
 .docs-linha { display: flex; gap: 6px; }
 .docs-chip { flex: 1 1 auto; text-align: center; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: var(--radius-sm); padding: .35rem .5rem; font-size: .74rem; font-weight: 600; white-space: nowrap; cursor: pointer; }

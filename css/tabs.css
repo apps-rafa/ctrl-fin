@@ -142,8 +142,8 @@
 .notif-grupo { margin: 0 0 .5rem; }
 .notif-grupo > summary { display: flex; align-items: center; gap: .45rem; min-height: 2.1rem; font-size: .8rem; font-weight: 700; color: var(--text); list-style: none; cursor: pointer; }
 .notif-grupo > summary::-webkit-details-marker { display: none; }
-.notif-grupo > summary::before { content: "▸"; flex: none; width: .8rem; color: var(--text-muted); }
-.notif-grupo[open] > summary::before { content: "▾"; }
+.notif-grupo > summary::before { content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat; font-size: 1.2rem; color: var(--text-muted); }
+.notif-grupo[open] > summary::before { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
 .notif-grupo.grupo-fixo > summary { cursor: default; }
 .notif-grupo.grupo-fixo > summary::before { content: none; }
 /* Colunas iguais em todos os dias: o nome tem a largura de 00/00/00 e o aviso, a de "00 não lidas" */
