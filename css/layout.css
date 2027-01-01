@@ -104,13 +104,13 @@ header.header {
     padding: .5rem .35rem;
     border-radius: var(--radius);
     color: var(--text);
-    opacity: .45;
+    opacity: .68; /* menos que isso, o texto pequeno fica abaixo de 4,5:1 de contraste no tema claro */
     font-size: .7rem;
     font-weight: var(--font-weight-bold);
     white-space: nowrap;
     cursor: pointer;
 }
-.mes-btn:hover { opacity: .75; background: var(--surface-2); }
+.mes-btn:hover { opacity: .85; background: var(--surface-2); }
 /* Rótulo numérico ("9" em vez de "SET"): usado só quando nem o tricode
    cabe mais — cada mês precisa de bem menos largura horizontal. */
 .mes-btn.numerico { padding-left: .2rem; padding-right: .2rem; }
