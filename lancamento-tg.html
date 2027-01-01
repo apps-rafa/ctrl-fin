@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-c/xXejIcLfjDJiRf7cKuUw4F+4P1o+c3G0EyLVt2XCk=' https://telegram.org/js/telegram-web-app.js; img-src 'self' data:; font-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-FYRYvNdliXWf87kC6nYeNiPxpzaOs9VIVOx01+egKho=' https://telegram.org/js/telegram-web-app.js; img-src 'self' data:; font-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Lançamento</title>
     <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
@@ -47,7 +47,7 @@
     <div class="form-row" id="linhaPrincipal">
       <div id="dataValorBloco">
         <div class="form-group" id="dataGroup">
-          <label for="data">Data</label>
+          <label for="data">Data<span id="dataObrig" class="obrig" aria-hidden="true" hidden> *</span></label>
           <input type="text" id="data" inputmode="numeric" placeholder="dd/mm" maxlength="5" autocomplete="off" title="Deixe em branco se ainda não sabe a data (vale só o mês de referência)">
         </div>
           <div class="form-group campo-mini" id="competenciaGroup">
@@ -63,7 +63,7 @@
           </div>
         <div id="valorTotalWrap">
           <div class="form-group" id="valorGroup">
-            <label for="valor">Valor</label>
+            <label for="valor">Valor <span class="obrig" aria-hidden="true">*</span></label>
             <input type="text" id="valor" inputmode="decimal" autocomplete="off" placeholder="0,00">
           </div>
           <div class="form-group" id="valorTotalGroup" hidden>
@@ -74,7 +74,7 @@
       </div>
       <div id="metodoBloco">
         <div class="form-group" id="metodoGroup">
-          <label for="metodo">Forma de pagamento</label>
+          <label for="metodo">Forma de pagamento<span id="metodoObrig" class="obrig" aria-hidden="true"> *</span></label>
           <div class="campo-com-add">
             <select id="metodo"></select>
             <button type="button" id="btnNovoMetodo" class="btn-mini-add" title="Nova forma de pagamento">+</button>
@@ -97,7 +97,7 @@
       <!-- Racha/Reembolso/Estorno: a Categoria fica com metade e "Abate de" ocupa a outra metade (como no app) -->
       <div class="form-group categoria-par" id="categoriaPar">
         <div class="categoria-par-item">
-          <label for="categoria">Categoria</label>
+          <label for="categoria">Categoria <span class="obrig" aria-hidden="true">*</span></label>
           <div class="campo-com-add">
             <select id="categoria"></select>
             <button type="button" id="btnNovaCategoria" class="btn-mini-add" title="Nova categoria">+</button>
@@ -219,6 +219,16 @@
     $('valorTotalGroup').hidden = !(parc && n > 1);
     $('valorTotal').value = fmt(totalDaCompra(n));
     recalcularCompetencia();
+    atualizarObrigatorios();
+  }
+
+  /** A data só é obrigatória na compra parcelada; a forma de pagamento, só na despesa. */
+  function atualizarObrigatorios() {
+    const parc = ehCredito() && !ehEstorno() && parcelasNumero() > 1;
+    $('dataObrig').hidden = !parc;
+    $('metodoObrig').hidden = tipo !== 'saidas';
+    $('data').setAttribute('aria-required', String(parc));
+    $('metodo').setAttribute('aria-required', String(tipo === 'saidas'));
   }
 
   /** "Abate de" (Racha/Reembolso/Estorno: as categorias de despesa) e "Não conta no limite" (só despesa), como no app. */
@@ -280,7 +290,7 @@
   });
   $('valor').addEventListener('input', () => { $('valorTotal').value = fmt(totalDaCompra(parcelasNumero())); });
   $('parcelas').addEventListener('focus', () => { $('parcelas').value = parcelasNumero() > 1 ? String(parcelasNumero()) : ''; });
-  $('parcelas').addEventListener('input', () => { $('parcelas').value = $('parcelas').value.replace(/\D/g, '').slice(0, 2); $('valorTotal').value = fmt(totalDaCompra(parcelasNumero())); $('valorTotalGroup').hidden = !(ehCredito() && parcelasNumero() > 1); });
+  $('parcelas').addEventListener('input', () => { $('parcelas').value = $('parcelas').value.replace(/\D/g, '').slice(0, 2); $('valorTotal').value = fmt(totalDaCompra(parcelasNumero())); $('valorTotalGroup').hidden = !(ehCredito() && parcelasNumero() > 1); atualizarObrigatorios(); });
   $('parcelas').addEventListener('blur', atualizarCampoParcelas);
   document.querySelectorAll('[data-stepper="parcelas"]').forEach(b => b.addEventListener('click', () => {
     $('parcelas').value = Math.min(48, Math.max(1, parcelasNumero() + Number(b.dataset.dir)));
@@ -304,16 +314,32 @@
     return ov;
   }
   const aviso = t => { $('erro').textContent = t; };
+  /** `campos` = [id, nome na tela, falta?]. Avisa quais faltam, marca cada um e devolve true (mesmas frases do app). */
+  function faltando(campos) {
+    const vazios = campos.filter(c => c[2]);
+    if (!vazios.length) return false;
+    const nomes = vazios.map(c => c[1]);
+    aviso(nomes.length > 1 ? `Preencha os campos obrigatórios: ${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}` : `Preencha o campo obrigatório: ${nomes[0]}`);
+    vazios.forEach(c => {
+      const el = $(c[0]);
+      el.classList.add('campo-invalido');
+      const limpar = () => el.classList.remove('campo-invalido');
+      el.addEventListener('input', limpar, { once: true });
+      el.addEventListener('change', limpar, { once: true });
+    });
+    $(vazios[0][0]).focus();
+    return true;
+  }
 
   $('btnNovaCategoria').addEventListener('click', () => {
     const rotulo = tipo === 'entradas' ? 'receita' : 'despesa';
     dialogo({
       titulo: `Nova categoria de ${rotulo}`,
-      corpoHTML: `<div class="campo"><label for="dlgCatNome">Nome</label><input type="text" id="dlgCatNome" placeholder="Ex: Mercado" autocomplete="off"></div>
-        <div class="campo"><label for="dlgCatDesc">Descrição <span class="opt">(opcional)</span></label><input type="text" id="dlgCatDesc" autocomplete="off"></div>`,
+      corpoHTML: `<div class="campo"><label for="dlgCatNome">Nome <span class="obrig" aria-hidden="true">*</span></label><input type="text" id="dlgCatNome" placeholder="Ex: Mercado" autocomplete="off"></div>
+        <div class="campo"><label for="dlgCatDesc">Descrição</label><input type="text" id="dlgCatDesc" autocomplete="off"></div>`,
       aoAdicionar: ov => {
         const nome = ov.querySelector('#dlgCatNome').value.trim();
-        if (!nome) { aviso('Informe o nome'); return true; }
+        if (faltando([['dlgCatNome', 'Nome', !nome]])) return true;
         if (!cats[tipo].some(c => c.toLowerCase() === nome.toLowerCase())) {
           cats[tipo].push(nome);
           cats[tipo].sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -331,23 +357,23 @@
   $('btnNovoMetodo').addEventListener('click', () => {
     const ov = dialogo({
       titulo: 'Nova forma de pagamento',
-      corpoHTML: `<div class="campo"><label for="dlgMetKind">Tipo</label>
+      corpoHTML: `<div class="campo"><label for="dlgMetKind">Tipo <span class="obrig" aria-hidden="true">*</span></label>
           <select id="dlgMetKind"><option value="">Selecione...</option><option value="PIX">PIX</option><option value="Crédito">Crédito</option></select></div>
-        <div class="campo"><label for="dlgMetBanco">Banco <span class="opt" id="dlgMetBancoOpt">(opcional)</span></label>
+        <div class="campo"><label for="dlgMetBanco">Banco<span class="obrig" aria-hidden="true" id="dlgMetBancoObrig" hidden> *</span></label>
           <input type="text" id="dlgMetBanco" placeholder="Ex: Nubank" autocomplete="off"></div>
-        <div class="campo" id="dlgMetVencWrap" hidden><label for="dlgMetVenc">Vencimento (dia)</label>
+        <div class="campo" id="dlgMetVencWrap" hidden><label for="dlgMetVenc">Vencimento (dia) <span class="obrig" aria-hidden="true">*</span></label>
           <input type="text" id="dlgMetVenc" inputmode="numeric" maxlength="2"></div>
         <div id="dlgMetCartao" hidden>
-          <div class="campo"><label for="dlgMetFech">Fechamento (dia) <span class="opt">(opcional)</span></label>
+          <div class="campo"><label for="dlgMetFech">Fechamento (dia)</label>
             <input type="text" id="dlgMetFech" inputmode="numeric" maxlength="2"></div>
-          <div class="campo"><label for="dlgMetMelhor">Melhor dia <span class="opt">(opcional)</span></label>
+          <div class="campo"><label for="dlgMetMelhor">Melhor dia</label>
             <input type="text" id="dlgMetMelhor" inputmode="numeric" maxlength="2"></div>
         </div>`,
       aoAdicionar: o => {
         const kind = o.querySelector('#dlgMetKind').value;
         const banco = o.querySelector('#dlgMetBanco').value.trim();
-        if (!kind) { aviso('Escolha o tipo'); return true; }
-        if (kind === 'Crédito' && !banco) { aviso('Informe o banco'); return true; }
+        const cred = kind === 'Crédito';
+        if (faltando([['dlgMetKind', 'Tipo', !kind], ['dlgMetBanco', 'Banco', cred && !banco], ['dlgMetVenc', 'Vencimento', cred && !o.querySelector('#dlgMetVenc').value.trim()]])) return true;
         const venc = parseInt(o.querySelector('#dlgMetVenc').value, 10);
         const fechTxt = o.querySelector('#dlgMetFech').value.trim();
         const fech = parseInt(fechTxt, 10);
@@ -371,7 +397,7 @@
       const cred = kindSel.value === 'Crédito';
       ov.querySelector('#dlgMetVencWrap').hidden = !cred;
       ov.querySelector('#dlgMetCartao').hidden = !cred;
-      ov.querySelector('#dlgMetBancoOpt').hidden = cred;
+      ov.querySelector('#dlgMetBancoObrig').hidden = !cred;
     });
   });
 
@@ -423,11 +449,8 @@
     const dataIndefinida = !possiveis.length && n === 1;
     const candidatas = dataIndefinida ? datasPossiveis(0, +$('competencia').value) : possiveis;
     if (dataIndefinida && !anoEscolhido) data = candidatas[0];
-    if (!data) { aviso('Informe a data (dd/mm).'); return; }
-    if (!(total > 0)) { aviso('Informe um valor maior que zero.'); return; }
-    if (!$('categoria').value) { aviso('Escolha a categoria.'); return; }
-    if (podeAbater() && !$('categoriaAbatida').value) { aviso('Preencha o campo obrigatório: Abate de'); $('categoriaAbatida').focus(); return; }
-    if (tipo === 'saidas' && !$('metodo').value) { aviso('Escolha a forma de pagamento.'); return; }
+    if (faltando([['data', 'Data', !data], ['valor', 'Valor', !(total > 0)], ['categoria', 'Categoria', !$('categoria').value],
+      ['categoriaAbatida', 'Abate de', podeAbater() && !$('categoriaAbatida').value], ['metodo', 'Forma de pagamento', tipo === 'saidas' && !$('metodo').value]])) return;
     aviso('');
     if (!anoEscolhido && longe(data) && candidatas.length > 1) { 
       const oQue = dataIndefinida ? `O mês de ${new Date(2020, $('competencia').value - 1).toLocaleDateString('pt-BR', { month: 'long' })}` : `A data ${$('data').value}`;

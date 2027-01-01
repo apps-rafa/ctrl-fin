@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-mKxOORZCqnAIn18+1k2TMSsw8khP/C44YW4KNuOz9DY=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-OPlSzU+I/7mtaorrox0RSlk33Xb0P5nEZNo27X/muT8=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
     <title>Controle Financeiro</title>
     <link rel="preconnect" href="https://hhmuqgkabknquvhxafmf.supabase.co" crossorigin>
@@ -40,7 +40,7 @@
         <div class="topo">
             <header class="header">
                 <div class="header-content">
-                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 01/01/2027, 13:48">v871</span></span></h1>
+                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 01/01/2027, 13:54">v872</span></span></h1>
                     <div class="header-info">
                         <button id="demoBadge" type="button" class="modo-teste-badge demo-badge" hidden title="Você está na Demo: nada é gravado. Toque para sair"><span class="header-emoji">👀</span><span class="modo-teste-full">Demo · sair</span><span class="modo-teste-curto">Demo</span></button>
                         <span id="userEmail" class="user-email" hidden></span>
@@ -303,7 +303,7 @@
 
             <!-- Tab: Adicionar Lançamento -->
             <section id="adicionar" class="tab-content">
-                <form id="formTransacao" class="form-transacao">
+                <form id="formTransacao" class="form-transacao" novalidate>
                     <div class="form-header">
                         <div class="tipo-selector">
                             <button type="button" class="tipo-btn active" data-tipo="saidas">
@@ -324,7 +324,7 @@
                     <div class="form-row" id="linhaPrincipal">
                         <div id="dataValorBloco">
                             <div class="form-group" id="dataGroup">
-                                <label for="data">Data</label>
+                                <label for="data">Data<span id="dataObrig" class="obrig" aria-hidden="true" hidden> *</span></label>
                                 <input type="text" id="data" inputmode="numeric" placeholder="dd/mm" maxlength="5" autocomplete="off" title="Deixe em branco se ainda não sabe a data (vale só o mês de referência)">
                             </div>
                         <div class="form-group campo-mini" id="competenciaGroup" hidden>
@@ -340,7 +340,7 @@
                         </div>
                             <div id="valorTotalWrap">
                                 <div class="form-group" id="valorGroup">
-                                    <label for="valor">Valor</label>
+                                    <label for="valor">Valor <span class="obrig" aria-hidden="true">*</span></label>
                                     <input type="text" id="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
                                 </div>
                                 <div class="form-group" id="valorTotalGroup" hidden>
@@ -351,7 +351,7 @@
                         </div>
                         <div id="metodoBloco">
                             <div class="form-group" id="metodoGroup">
-                                <label for="metodo">Forma de pagamento</label>
+                                <label for="metodo">Forma de pagamento<span id="metodoObrig" class="obrig" aria-hidden="true"> *</span></label>
                                 <div class="campo-com-add">
                                     <select id="metodo" required>
                                         <option value="">Selecione...</option>
@@ -377,7 +377,7 @@
                         <!-- Racha/Reembolso/Estorno: a Categoria fica com metade e "Abate de" ocupa a outra metade (ver atualizarCampoAbate) -->
                         <div class="form-group categoria-par" id="categoriaPar">
                             <div class="categoria-par-item">
-                                <label for="categoria">Categoria</label>
+                                <label for="categoria">Categoria <span class="obrig" aria-hidden="true">*</span></label>
                                 <div class="campo-com-add">
                                     <select id="categoria" required>
                                         <option value="">Selecione...</option>
@@ -538,8 +538,8 @@
 
     <!-- Supabase (banco de dados) -->
     <script src="vendor.supabase.4ec3b7e87b.js"></script>
-    <script>window.__modulos={"docs":"mod.docs.8173665082.js","anual":"mod.anual.d62f2dd530.js","dados":"mod.dados.d3979686f0.js","pluggy-credenciais":"mod.pluggy-credenciais.51c6059f84.js","pluggy-revisao":"mod.pluggy-revisao.640b7adccc.js","emails-contas":"mod.emails-contas.75f0974bab.js","push":"mod.push.db66120ad9.js","categorias":"mod.categorias.0e69f0e723.js","limites":"mod.limites.357968440b.js","css:anual":"mod.anual.b3bd3d6454.css","css:docs":"mod.docs.ad422bbcb8.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
-    <script src="app.6316d4ba9d.js"></script>
+    <script>window.__modulos={"docs":"mod.docs.5cc0783751.js","anual":"mod.anual.d62f2dd530.js","dados":"mod.dados.d3979686f0.js","pluggy-credenciais":"mod.pluggy-credenciais.51c6059f84.js","pluggy-revisao":"mod.pluggy-revisao.640b7adccc.js","emails-contas":"mod.emails-contas.324503be5d.js","push":"mod.push.db66120ad9.js","categorias":"mod.categorias.0e69f0e723.js","limites":"mod.limites.357968440b.js","css:anual":"mod.anual.b3bd3d6454.css","css:docs":"mod.docs.ad422bbcb8.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
+    <script src="app.3e31eac038.js"></script>
     <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
