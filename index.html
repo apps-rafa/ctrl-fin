@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-4+A4pZb5eQ8YjghEqMlmEYKdyP9jC2DCzVswXeEjR1Q=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-uSYpBFsdvqhFIuvwSW6Oy8X+OBCBrQrBFo0YrmZrOHo=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
     <title>Controle Financeiro</title>
     <link rel="preconnect" href="https://hhmuqgkabknquvhxafmf.supabase.co" crossorigin>
@@ -14,7 +14,7 @@
     <!-- CSS - Modular (carregado em ordem de dependência) -->
     <!-- Estes CSS/JS separados são os FONTES (dev e testes). No site publicado, o build (scripts/build.mjs, workflow "Publicar site") junta e minifica
          tudo em app.<hash>.js e app.<hash>.css e reescreve este arquivo; por isso o "?v=" abaixo não precisa mais ser mexido. -->
-    <link rel="stylesheet" href="app.9950e1afee.css">
+    <link rel="stylesheet" href="app.afd501891d.css">
     <script>
         // Aplica o tema antes de renderizar (evita flash)
         (function () {
@@ -40,7 +40,7 @@
         <div class="topo">
             <header class="header">
                 <div class="header-content">
-                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 01/01/2027, 16:44">v884</span></span></h1>
+                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 01/01/2027, 18:18">v885</span></span></h1>
                     <div class="header-info">
                         <button id="demoBadge" type="button" class="modo-teste-badge demo-badge" hidden title="Você está na Demo: nada é gravado. Toque para sair"><span class="header-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/></svg></span><span class="modo-teste-full">Demo · sair</span><span class="modo-teste-curto">Demo</span></button>
                         <span id="userEmail" class="user-email" hidden></span>
@@ -89,10 +89,14 @@
 
             <!-- Resumo compacto: aparece ao rolar para além do dashboard -->
             <div class="mini-resumo" id="miniResumo" hidden>
-                <span class="mini-box entradas"><i><svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--receita-text)" d="M12 20l-8-8h5V4h6v8h5z"/></svg></i><b id="miniEntradas">&nbsp;</b></span>
-                <span class="mini-box saidas"><i><svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--despesa-text)" d="M12 4l8 8h-5v8h-6v-8H4z"/></svg></i><b id="miniSaidas">&nbsp;</b></span>
-                <span class="mini-box balanco"><i class="mini-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5M3 20h18"/></svg></i><b id="miniBalanco">&nbsp;</b></span>
-                <span class="mini-box gasto-diario"><i class="mini-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i><b id="miniGasto">&nbsp;</b></span>
+                <div class="mini-par siames">
+                    <span class="mini-box entradas"><i><svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--receita-text)" d="M12 20l-8-8h5V4h6v8h5z"/></svg></i><b id="miniEntradas">&nbsp;</b></span>
+                    <span class="mini-box saidas"><i><svg class="seta-icone" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="var(--despesa-text)" d="M12 4l8 8h-5v8h-6v-8H4z"/></svg></i><b id="miniSaidas">&nbsp;</b></span>
+                </div>
+                <div class="mini-par siames">
+                    <span class="mini-box balanco"><i class="mini-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5M3 20h18"/></svg></i><b id="miniBalanco">&nbsp;</b></span>
+                    <span class="mini-box gasto-diario"><i class="mini-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i><b id="miniGasto">&nbsp;</b></span>
+                </div>
                 <div class="mini-linha2" hidden>
                     <button type="button" id="miniLancamento" class="mini-lancamento"><span class="tab-mais">+</span> Lançamento</button>
                     <div class="mini-dir">
@@ -109,47 +113,52 @@
         <main class="main">
             <!-- Dashboard Summary -->
             <section class="dashboard">
-                <div class="summary-card entradas" data-tab="entradas" role="button" tabindex="0">
-                    <h3><svg class="seta-icone" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="var(--receita-text)" d="M12 20l-8-8h5V4h6v8h5z"/></svg> <span class="card-titulo-txt">Receita</span></h3>
-                    <div class="card-linhas">
-                        <div class="card-linhas-topo">
-                            <span class="linha"><i data-rot="recebido" data-ico="feito">recebido</i><b id="entradasAtual">&nbsp;</b></span>
-                            <span class="linha linha-detalhe vazio"><i>&nbsp;</i></span>
-                            <span class="linha"><i data-rot="a receber" data-ico="porVir">a receber</i><b id="entradasAReceber">&nbsp;</b></span>
-                            <span class="linha linha-detalhe vazio"><i>&nbsp;</i></span>
+                <div class="dash-par">
+                    <div class="summary-card entradas" data-tab="entradas" role="button" tabindex="0">
+                        <h3><svg class="seta-icone" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="var(--receita-text)" d="M12 20l-8-8h5V4h6v8h5z"/></svg> <span class="card-titulo-txt">Receita</span></h3>
+                        <div class="card-linhas">
+                            <div class="card-linhas-topo">
+                                <span class="linha"><i data-rot="recebido" data-ico="feito">recebido</i><b id="entradasAtual">&nbsp;</b></span>
+                                <span class="linha linha-detalhe vazio"><i>&nbsp;</i></span>
+                                <span class="linha"><i data-rot="a receber" data-ico="porVir">a receber</i><b id="entradasAReceber">&nbsp;</b></span>
+                                <span class="linha linha-detalhe vazio"><i>&nbsp;</i></span>
+                            </div>
+                            <span class="linha-sep" aria-hidden="true"></span>
+                            <span class="linha total"><i class="rot-total">total</i><b class="amount" id="totalEntradas">&nbsp;</b></span>
                         </div>
-                        <span class="linha-sep" aria-hidden="true"></span>
-                        <span class="linha total"><i class="rot-total">total</i><b class="amount" id="totalEntradas">&nbsp;</b></span>
+                    </div>
+                    <div class="summary-card saidas" data-tab="saidas" role="button" tabindex="0">
+                        <h3><svg class="seta-icone" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="var(--despesa-text)" d="M12 4l8 8h-5v8h-6v-8H4z"/></svg> <span class="card-titulo-txt">Despesa</span></h3>
+                        <div class="card-linhas">
+                            <div class="card-linhas-topo">
+                                <span class="linha"><i data-rot="pago" data-ico="feito">pago</i><b id="saidasAtual">&nbsp;</b></span>
+                                <span class="linha linha-detalhe vazio" id="saidasPagoDetalheLinha"><i id="saidasPagoDetalhe">&nbsp;</i></span>
+                                <span class="linha"><i data-rot="a pagar" data-ico="porVir">a pagar</i><b id="saidasAPagar">&nbsp;</b></span>
+                                <span class="linha linha-detalhe vazio" id="saidasDetalheLinha"><i id="saidasDetalhe">&nbsp;</i></span>
+                            </div>
+                            <span class="linha-sep" aria-hidden="true"></span>
+                            <span class="linha total"><i class="rot-total">total</i><b class="amount" id="totalSaidas">&nbsp;</b></span>
+                        </div>
                     </div>
                 </div>
-                <div class="summary-card saidas" data-tab="saidas" role="button" tabindex="0">
-                    <h3><svg class="seta-icone" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="var(--despesa-text)" d="M12 4l8 8h-5v8h-6v-8H4z"/></svg> <span class="card-titulo-txt">Despesa</span></h3>
-                    <div class="card-linhas">
-                        <div class="card-linhas-topo">
-                            <span class="linha"><i data-rot="pago" data-ico="feito">pago</i><b id="saidasAtual">&nbsp;</b></span>
-                            <span class="linha linha-detalhe vazio" id="saidasPagoDetalheLinha"><i id="saidasPagoDetalhe">&nbsp;</i></span>
-                            <span class="linha"><i data-rot="a pagar" data-ico="porVir">a pagar</i><b id="saidasAPagar">&nbsp;</b></span>
-                            <span class="linha linha-detalhe vazio" id="saidasDetalheLinha"><i id="saidasDetalhe">&nbsp;</i></span>
-                        </div>
-                        <span class="linha-sep" aria-hidden="true"></span>
-                        <span class="linha total"><i class="rot-total">total</i><b class="amount" id="totalSaidas">&nbsp;</b></span>
+                <div class="dash-resultado">
+                    <div class="summary-card balanco">
+                        <h3><span class="card-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5M3 20h18"/></svg></span> Balanço</h3>
+                        <p class="amount" id="balanco">&nbsp;</p>
+                        <p class="sub" id="balancoSub"></p>
                     </div>
-                </div>
-                <div class="summary-card balanco">
-                    <h3><span class="card-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5M3 20h18"/></svg></span> Balanço</h3>
-                    <p class="amount" id="balanco">&nbsp;</p>
-                    <p class="sub" id="balancoSub"></p>
-                </div>
-                <div class="summary-card gasto-diario">
-                    <h3><span class="card-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span> Gasto diário</h3>
-                    <p class="amount" id="gastoDiario">&nbsp;</p>
-                    <p class="sub" id="gastoDiarioSub"></p>
-                </div>
-                <!-- Cartão virou: compras no crédito depois do fechamento (fatura do mês seguinte), já descontadas do gasto diário -->
-                <div class="summary-card cartao-virou" id="cartaoVirou" role="button" tabindex="0" hidden>
-                    <h3><span class="card-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span> Cartão virou</h3>
-                    <p class="amount" id="cvFatura">&nbsp;</p>
-                    <p class="sub">na próxima fatura</p>
+                    <div class="summary-card gasto-diario">
+                        <h3><span class="card-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span> Gasto diário</h3>
+                        <p class="amount" id="gastoDiario">&nbsp;</p>
+                        <p class="sub" id="gastoDiarioSub"></p>
+                    </div>
+                    <!-- Cartão virou: compras no crédito depois do fechamento (fatura do mês seguinte), já descontadas do gasto diário -->
+                    <div class="summary-card cartao-virou" id="cartaoVirou" role="button" tabindex="0" hidden>
+                        <h3><span class="card-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span> Cartão virou</h3>
+                        <p class="amount" id="cvFatura">&nbsp;</p>
+                        <p class="sub">na próxima fatura</p>
+                        <span class="card-abre" aria-hidden="true">›</span>
+                    </div>
                 </div>
             </section>
 
@@ -542,7 +551,7 @@
 
     <!-- Supabase (banco de dados) -->
     <script src="vendor.supabase.4ec3b7e87b.js"></script>
-    <script>window.__versaoApp="68fe76241f";window.__modulos={"docs":"mod.docs.ee1949f5a3.js","anual":"mod.anual.28383d1503.js","dados":"mod.dados.fc103defe7.js","pluggy-credenciais":"mod.pluggy-credenciais.9bec04e302.js","pluggy-revisao":"mod.pluggy-revisao.e43c8e873b.js","emails-contas":"mod.emails-contas.a128ebfb21.js","push":"mod.push.a08b476d8d.js","categorias":"mod.categorias.01b19ab769.js","limites":"mod.limites.11729b9da5.js","css:anual":"mod.anual.912d873179.css","css:docs":"mod.docs.4f7bdf6155.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
+    <script>window.__versaoApp="8ce157604d";window.__modulos={"docs":"mod.docs.d5d2186dec.js","anual":"mod.anual.28383d1503.js","dados":"mod.dados.fc103defe7.js","pluggy-credenciais":"mod.pluggy-credenciais.9bec04e302.js","pluggy-revisao":"mod.pluggy-revisao.e43c8e873b.js","emails-contas":"mod.emails-contas.a128ebfb21.js","push":"mod.push.a08b476d8d.js","categorias":"mod.categorias.01b19ab769.js","limites":"mod.limites.11729b9da5.js","css:anual":"mod.anual.912d873179.css","css:docs":"mod.docs.4f7bdf6155.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
     <script src="app.02c09ce0d8.js"></script>
     <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>

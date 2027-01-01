@@ -501,7 +501,6 @@ body #btnLogout { height: 1.9rem; min-width: 1.9rem; box-sizing: border-box; dis
    subtítulo) para sobrar respiro e entrelinha sem ficarem apertados. A altura do bloco é travada na da versão mais alta
    (_igualarAlturaDashboard, js/dashboard.js), então trocar de mês não faz a página "sambar". */
 @media (min-width: 481px) {
-    .dashboard.com-cartao { row-gap: .5rem; }
     .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card { padding-top: .4rem; padding-bottom: .4rem; gap: .15rem; }
     .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card h3 { font-size: .62rem; line-height: 1.2; }
     .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card .amount { line-height: 1.1; }
@@ -692,6 +691,10 @@ main.main > * { flex-shrink: 0; }
 .mini-box i { flex: 0 1 auto; min-width: 0; overflow: hidden; font-size: .58rem; }
 .mini-box .seta-icone { width: .62rem; height: .62rem; }
 .mini-box b { flex: none; }
+@media (max-width: 340px) { /* "R$ 12.345,67" com folga dos dois lados */
+    .mini-box b { font-size: .54rem; }
+    .mini-box .seta-icone { width: .5rem; height: .5rem; }
+}
 
 /* Ações do topo na MESMA grade de 6 colunas do dashboard:
      linha 1: "+ Lançamento" (6)

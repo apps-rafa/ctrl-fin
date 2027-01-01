@@ -3,27 +3,35 @@
  * Cards de entradas, saídas e balanço
  */
 
-/* Padrão: Receita e Despesa lado a lado numa 3ª coluna só pra Balanço/Gasto
-   diário (empilhados) — as 4 caixas na mesma "linha". Só aperta pro 2x2
-   (abaixo) quando o espaço realmente não dá — a maioria das larguras já
-   cabe as 3 colunas sem espremer os cards. Posição por linha/coluna
-   numérica (não por grid-template-areas nomeada): trocar a contagem de
-   colunas por media query com áreas nomeadas cria colunas/linhas
-   implícitas extras pra "acomodar" nomes órfãos de uma resolução que não
-   existem na outra, bagunçando a grade inteira. */
+/* Dois blocos "siameses" (cards colados, um traço entre eles): .dash-par = Receita | Despesa e .dash-resultado = Balanço, Gasto
+   diário e, em alguns meses, Cartão virou. PC/tablet: o par ocupa 4 das 6 colunas (o mesmo molde dos botões do topo, ver
+   .acoes-topo) e o resultado as outras 2, empilhado. Celular: um bloco embaixo do outro, com os cards lado a lado. */
 .dashboard {
     display: grid;
-    /* 6 colunas: Receita 2, Despesa 2, Balanço/Gasto diário 2 (o mesmo molde dos botões do topo, ver .acoes-topo) */
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    /* 2 linhas iguais: Balanço e Gasto diário (empilhados na 3ª coluna) ficam com a mesma altura — a do maior */
-    grid-template-rows: 1fr 1fr;
     gap: var(--spacing-md);
     margin-bottom: var(--spacing-xl);
 }
-.summary-card.entradas     { grid-column: 1 / span 2; grid-row: 1 / span 2; }
-.summary-card.saidas       { grid-column: 3 / span 2; grid-row: 1 / span 2; }
-.summary-card.balanco      { grid-column: 5 / span 2; grid-row: 1; }
-.summary-card.gasto-diario { grid-column: 5 / span 2; grid-row: 2; }
+.dash-par, .dash-resultado { display: grid; min-width: 0; }
+.dash-par { grid-column: span 4; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dash-resultado { grid-column: span 2; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; } /* linhas iguais: a altura do maior */
+/* Só as pontas do bloco são arredondadas; a borda do vizinho faz o traço do meio */
+.summary-card.entradas { border-radius: var(--radius) 0 0 var(--radius); border-right-width: 0; }
+.summary-card.saidas { border-radius: 0 var(--radius) var(--radius) 0; }
+.dash-resultado > .summary-card { border-radius: 0; }
+.dash-resultado > .summary-card + .summary-card { margin-top: -2px; } /* bordas sobrepostas (não removidas): um traço só e o conteúdo dos três alinhado */
+.dash-resultado > .balanco { border-radius: var(--radius) var(--radius) 0 0; }
+.dash-resultado > .cartao-virou, .dashboard:not(.com-cartao) .gasto-diario { border-radius: 0 0 var(--radius) var(--radius); }
+@media (max-width: 480px) {
+    .dash-par, .dash-resultado { grid-column: 1 / -1; }
+    .dash-resultado { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+    .dash-resultado > .summary-card + .summary-card { margin-top: 0; margin-left: -2px; }
+    .dash-resultado > .balanco { border-radius: var(--radius) 0 0 var(--radius); }
+    .dash-resultado > .cartao-virou, .dashboard:not(.com-cartao) .gasto-diario { border-radius: 0 var(--radius) var(--radius) 0; }
+}
+/* "›" do Cartão virou: o único dos três que se toca (abre o mês da fatura) */
+.card-abre { position: absolute; right: .45rem; top: 50%; transform: translateY(-50%); font-size: 1.2rem; line-height: 1; color: var(--text-muted); }
+#cvFatura { margin-right: .6rem; } /* o valor encolhe antes de encostar na seta */
 /* Alinhado no topo (não centralizado) — com o valor logo abaixo do
    título nos 2, "Balanço" e "Gasto diário" ficam com o número na mesma
    altura; centralizar bagunçava isso, já que só "Gasto diário" tem uma
@@ -45,19 +53,6 @@
     margin-bottom: 0;
 }
 
-/* Espaço realmente apertado (mobile estreito): volta pro 2x2 empilhado. */
-@media (max-width: 480px) {
-    .dashboard {
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: auto; /* aqui cada linha tem cards diferentes (Receita|Despesa, Balanço|Gasto): altura própria */
-    }
-    .summary-card.entradas     { grid-column: 1; grid-row: 1; }
-    .summary-card.saidas       { grid-column: 2; grid-row: 1; }
-    .summary-card.balanco      { grid-column: 1; grid-row: 2; }
-    .summary-card.gasto-diario { grid-column: 2; grid-row: 2; }
-}
-
-/* Grade 2x2: Receitas | Despesas ; Balanço | Gasto diário */
 .summary-card.entradas,
 .summary-card.saidas {
     cursor: pointer;   /* abre a aba correspondente */
@@ -259,12 +254,6 @@
 .summary-card.cartao-virou { display: flex; flex-direction: column; gap: .3rem; cursor: pointer; } /* abre o mês da fatura em Despesas */
 .summary-card.cartao-virou h3 { margin-bottom: 0; }
 .summary-card.cartao-virou[hidden] { display: none; }
-.dashboard.com-cartao { grid-template-rows: 1fr 1fr 1fr; }
-.dashboard.com-cartao .summary-card.entradas { grid-column: 1 / span 2; grid-row: 1 / span 3; }
-.dashboard.com-cartao .summary-card.saidas { grid-column: 3 / span 2; grid-row: 1 / span 3; }
-.dashboard.com-cartao .summary-card.balanco { grid-column: 5 / span 2; grid-row: 1; }
-.dashboard.com-cartao .summary-card.gasto-diario { grid-column: 5 / span 2; grid-row: 2; }
-.dashboard.com-cartao .summary-card.cartao-virou { grid-column: 5 / span 2; grid-row: 3; }
 @media (min-width: 481px) {
     /* Empilhados: cada um dos 3 cards um pouco mais baixo (menos respiro e valor menor) */
     .dashboard.com-cartao :is(.balanco, .gasto-diario, .cartao-virou).summary-card { padding-top: .25rem; padding-bottom: .25rem; gap: .1rem; }
@@ -275,18 +264,6 @@
     .dashboard.com-cartao :is(.entradas, .saidas) .card-linhas { flex: 1 1 auto; display: flex; flex-direction: column; }
     .dashboard.com-cartao :is(.entradas, .saidas) .card-linhas-topo { flex: 1 1 auto; justify-content: space-around; }
 }
-@media (max-width: 480px) {
-    /* O bloco mobile acima deixa .dashboard com 2 colunas; aqui os cards
-       usam as 6 colunas do molde "com cartão" — sem restaurar as 6, o grid
-       criava colunas implícitas e o Despesa/Balanço vazavam pra direita. */
-    .dashboard.com-cartao { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: auto auto; }
-    .dashboard.com-cartao .summary-card.entradas { grid-column: 1 / span 3; grid-row: 1; }
-    .dashboard.com-cartao .summary-card.saidas { grid-column: 4 / span 3; grid-row: 1; }
-    .dashboard.com-cartao .summary-card.balanco { grid-column: 1 / span 2; grid-row: 2; }
-    .dashboard.com-cartao .summary-card.gasto-diario { grid-column: 3 / span 2; grid-row: 2; }
-    .dashboard.com-cartao .summary-card.cartao-virou { grid-column: 5 / span 2; grid-row: 2; }
-}
-
 /* ============ Resumo compacto fixo (aparece ao rolar) ============ */
 /* Grid de 4 colunas — mesma proporção do dashboard (4 summary-cards em
    cima, "+ Lançamento" ocupando 3 colunas + "Próximos" na 4ª embaixo). */
@@ -363,13 +340,14 @@
 @media (max-width: 360px) {
   .mini-box b { font-size: .56rem; }
 }
-.mini-box.entradas { background: var(--receita-bg); color: var(--receita-text); border-color: var(--receita-border); }
-.mini-box.saidas   { background: var(--despesa-bg); color: var(--despesa-text); border-color: var(--despesa-border); }
+/* Receita | Despesa e Balanço | Gasto diário: dois pares colados (.siames), alinhados com a linha de baixo */
+.mini-par { grid-column: span 2; }
+.mini-box.entradas { background: var(--receita-bg); color: var(--receita-text); }
+.mini-box.saidas   { background: var(--despesa-bg); color: var(--despesa-text); }
 /* Selecionada (aba aberta): mesmo destaque dos ícones 🔁/🕓/⏰, na cor da própria caixa */
-.mini-box.entradas.active { border-color: var(--receita-text); outline: 2px solid var(--receita-text); outline-offset: -1px; }
-.mini-box.saidas.active   { border-color: var(--despesa-text); outline: 2px solid var(--despesa-text); outline-offset: -1px; }
-.mini-box.balanco  { background: var(--surface); color: var(--text); border-color: var(--border); }
-.mini-box.gasto-diario { background: var(--surface); color: var(--text); border-color: var(--border); }
+.mini-box.entradas.active { outline: 2px solid var(--receita-text); outline-offset: -2px; }
+.mini-box.saidas.active   { outline: 2px solid var(--despesa-text); outline-offset: -2px; }
+.mini-box.balanco, .mini-box.gasto-diario { background: var(--surface); color: var(--text); }
 
 /* Swipe horizontal troca de mês (ver events.js); vertical continua rolando */
 .dashboard { touch-action: pan-y; }
@@ -429,7 +407,6 @@
 /* Menu flutuante (mini-resumo): sem emoji e com fonte menor quando a tela é muito estreita */
 @media (max-width: 340px) {
     .mini-box .mini-emoji { display: none; }
-    .mini-box b { font-size: .5rem; }
 }
 
 /* Rótulos viraram emoji (🟢 / ⏭️): tamanho legível, independente da escala do card */
