@@ -711,12 +711,14 @@
 
 /* Chip de método (Crédito Bradesco, PIX Mercado Pago...): encolhe em telas
    estreitas em vez de estourar/cortar a linha do lançamento. */
-.chip .met-tier-media, .chip .met-tier-curto { display: none; }
+.chip .met-tier-media, .chip .met-tier-curto, .chip .met-tier-minimo { display: none; }
 /* Qual versão do nome aparece é decidido por item em _ajustarBadgesQuebrados (data-met-tier): a mais completa que não quebra a linha. */
 .despesa-item[data-met-tier="media"] .chip .met-tier-full,
-.despesa-item[data-met-tier="curto"] .chip .met-tier-full { display: none; }
+.despesa-item[data-met-tier="curto"] .chip .met-tier-full,
+.despesa-item[data-met-tier="minimo"] .chip .met-tier-full { display: none; }
 .despesa-item[data-met-tier="media"] .chip .met-tier-media,
-.despesa-item[data-met-tier="curto"] .chip .met-tier-curto { display: inline; }
+.despesa-item[data-met-tier="curto"] .chip .met-tier-curto,
+.despesa-item[data-met-tier="minimo"] .chip .met-tier-minimo { display: inline; }
 
 /* Conferência da fatura do cartão com a do banco (Open Finance) */
 
