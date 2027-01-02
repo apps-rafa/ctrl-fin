@@ -469,6 +469,9 @@ body.valores-ocultos .v-real::after { opacity: 1; }
 /* todas do tamanho da maior (as colunas 1fr de uma grade max-content se igualam pela maior); poucas dividem a largura toda */
 .faixa-pilulas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; flex: none; width: max-content; min-width: 100%; }
 .faixa-pilulas > .lim-pilula { scroll-snap-align: start; }
+/* as pontas acompanham os cantos arredondados do grupo */
+.faixa-pilulas > .lim-pilula:first-child { border-bottom-left-radius: calc(var(--radius) - 1px); }
+.faixa-pilulas > .lim-pilula:last-child { border-bottom-right-radius: calc(var(--radius) - 1px); }
 /* ponta com mais pílulas escondidas: esmaece, como dica de que dá para rolar */
 .faixa-trilha.tem-dir { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent); }
 .faixa-trilha.tem-esq { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 1.5rem), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 1.5rem), transparent); }

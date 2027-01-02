@@ -469,8 +469,10 @@
 }
 
 /* Select com botão "+" ao lado (criar categoria/método no lançamento) */
-.campo-com-add { display: flex; gap: .4rem; align-items: stretch; }
+.campo-com-add { display: flex; align-items: stretch; }
 .campo-com-add select { flex: 1; min-width: 0; }
+.campo-com-add.campo-com-add > select { border-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.campo-com-add.campo-com-add > .btn-mini-add { align-self: stretch; height: auto; border-color: var(--border-strong, var(--border)); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 /* Botão "+" de todo o app: UM só estilo (quadrado arredondado, tom suave da
    cor primária, cheio ao passar o mouse). O sinal é um SVG em máscara, no
    centro exato; o texto "+" fica escondido (font-size: 0), só pra leitores
@@ -503,7 +505,7 @@
   mask: var(--mais) center / contain no-repeat;
 }
 /* Adicionar no topo de uma página (forma de pagamento, conta do banco): tracejado e sem fundo */
-.btn-mini-add[data-met-acao="novo"], #btnConectarPluggy { border-style: dashed; background: transparent; }
+#btnConectarPluggy:not(:hover) { border-style: dashed; background: transparent; }
 .btn-mini-add:hover { background: var(--primary); border-color: var(--primary); color: var(--primary-contrast); }
 .btn-mini-add:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
@@ -568,7 +570,6 @@ button:has(> .ico-lapis:only-child):hover { color: var(--primary); }
 #formTransacao .tipo-selector { grid-column: span 2; } /* o traço do meio cai no centro do vão dos campos de baixo */
 #formTransacao > .form-header:not(:has(> .form-fechar)) > .tipo-selector { grid-column: 1 / -1; } /* mini app: sem ✕, vai até a borda */
 #formTransacao .form-fechar { width: 100%; }
-#formTransacao .campo-com-add { gap: var(--vao); }
 #formTransacao .btn-mini-add { flex: none; width: var(--icone); min-width: 0; }
 #formTransacao > .form-actions > .btn-excluir-lancamento { grid-column: 3; min-width: 0; padding: 0; margin: 0; }
 #formTransacao > .form-actions:has(> #editarRecorrenciaEdicao[hidden]):has(> #excluirEdicao:not([hidden])) > .btn-submit { grid-column: span 2; }

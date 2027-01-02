@@ -241,3 +241,14 @@ main.main #anual .anual-topo { position: sticky; top: var(--altura-topo, 0px); z
 
 /* Celular bem estreito: "Despesas: nenhuma" cabe inteiro ao lado do outro menu */
 @media (max-width: 350px) { .anual-par select { padding-left: .4rem; font-size: .7rem; } .anual-doze { font-size: .7rem; } }
+
+/* Colunas fixas (--dig: algarismos do maior número da página, --cols: meses): a tabela não se mexe ao trocar o filtro */
+.anual-tabela-ano .anual-tabela { --nome: 8.5rem; --celula: calc(var(--dig) * 1ch + .44rem); table-layout: fixed; min-width: calc(var(--nome) + var(--cols) * var(--celula) + var(--celula) + .5ch); }
+.anual-tabela-ano .col-nome { width: var(--nome); }
+.anual-tabela-ano .col-total { width: calc(var(--celula) + .5ch); }
+.anual-tabela-ano .anual-tabela .anual-nome { min-width: 0; max-width: none; }
+@media (max-width: 720px) { .anual-tabela-ano .anual-tabela { --nome: 6.4rem; --celula: calc(var(--dig) * 1.04ch + .82rem); } }
+
+/* Meses dentro do grupo do filtro: todos da mesma cor, então o traço lateral é um só, o do grupo */
+.anual-extrato .subgrupo[data-mes] { border-left: 0; --n: 1; }
+.anual-extrato .subgrupo[data-mes] .subgrupo { --n: 2; }

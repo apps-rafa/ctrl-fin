@@ -162,7 +162,6 @@
    número (32px aqui, 26px no mobile, 1.35rem nas 2 colunas...) e ficava
    irregular ao alternar de lista. */
 .item-actions .btn-icon,
-.item-actions .cor-swatch,
 .item-actions button {
   width: 1.35rem;
   height: 1.35rem;
@@ -242,27 +241,6 @@
   gap: 4px;
 }
 
-/* Botão-amostra de cor do chip */
-.cor-swatch {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  /* Só um contorno fino (era borda de 2px + anel de sombra por fora — os
-     dois juntos faziam essa bolinha parecer bem maior/mais "pesada" que os
-     ícones ✏️/⊘/🗑️ do lado, com a MESMA caixa de 22px). */
-  border: 1px solid var(--border-strong);
-  cursor: pointer;
-  padding: 0;
-  flex: none;
-}
-
-/* Grade de cores no diálogo */
-.cor-grade {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: .4rem;
-  margin-bottom: .8rem;
-}
 .cor-opcao {
   aspect-ratio: 1;
   border-radius: 50%;
@@ -274,15 +252,6 @@
   border-color: var(--text);
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text);
 }
-#dlgCorLivre {
-  width: 100%;
-  height: 2.4rem;
-  padding: 2px;
-  cursor: pointer;
-}
-.cor-aleatoria { width: 100%; margin-top: .5rem; height: 2.2rem; border: 1px solid var(--border-strong, #D1D5DB); border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: .8rem; font-weight: 600; cursor: pointer; }
-.cor-aleatoria:hover { border-color: var(--primary); color: var(--primary); }
-
 .btn-icon {
   background: none;
   border: none;
@@ -298,9 +267,7 @@
   height: 32px;
 }
 
-.btn-icon:hover {
-  background: #e9ecef;
-}
+.btn-icon:hover { background: var(--surface-3); }
 
 .btn-icon.btn-warning {
   color: #ffc107;
@@ -387,6 +354,10 @@
   gap: .4rem;
   margin: .2rem 0 .5rem;
 }
+.siames-campo { display: inline-flex; }
+.siames-campo > * { height: 2.25rem; }
+.siames-campo > :first-child { border-right: 0; border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.siames-campo > :last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 #feriadosAno { font-weight: 700; min-width: 3ch; text-align: center; }
 
 /* Grupos colapsáveis (Nacionais / Estaduais / Municipais) */
@@ -458,22 +429,6 @@
   color: #DC2626;
   font-weight: 700;
 }
-.item-edit {
-  display: flex;
-  flex-direction: column;
-  gap: .5rem;
-  width: 100%;
-}
-.item-edit input {
-  width: 100%;
-  padding: .4rem .6rem;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  font-size: .9rem;
-}
-.item-edit-acoes { display: flex; gap: .4rem; }
-.item-edit-acoes .btn-add { flex: 1; padding: .4rem .8rem; }
-
 /* ============ Pluggy (Configurações > Open Finance) ============ */
 .menu-section[data-sub="of"] {
   --pluggy-toolbar-h: 2.5rem;
@@ -486,31 +441,6 @@
    sem classe própria, o <h3> caía no margin padrão do navegador (1em).
    Reaproveitável se outro título "seco" (sem classe) aparecer aqui. */
 .dados-selecao-titulo { margin: 0 0 .4rem; font-size: .95rem; }
-
-/* Grupos "Conectadas"/"Desconectadas" dentro da lista de contas — igual
-   collapsible ao .revisao-grupo (duplicatas do Open Finance), com
-   "Conectadas" aberto e "Desconectadas" fechado por padrão. */
-.pluggy-contas-grupo + .pluggy-contas-grupo { margin-top: .8rem; }
-.pluggy-contas-grupo-titulo {
-  font-size: .72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .03em;
-  color: var(--text-muted);
-  margin: 0 0 .3rem;
-  padding: .2rem 0;
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
-}
-.pluggy-contas-grupo-titulo::-webkit-details-marker { display: none; }
-.pluggy-contas-grupo-titulo::before {
-  content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat;
-  margin-right: .3rem;
-  font-size: 1.2rem;
-  line-height: 1;
-}
-.pluggy-contas-grupo[open] > .pluggy-contas-grupo-titulo::before { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
 
 /* "Buscar lançamentos de um mês": mês/ano, contas e o botão Sincronizar. */
 .pluggy-toolbar {
@@ -544,53 +474,19 @@
   font-weight: 600;
   cursor: pointer;
 }
-.pluggy-conta-sync:hover { color: var(--text); }
+.pluggy-conta-sync:not(.active):hover { color: var(--text); }
 .pluggy-conta-sync.active {
   background: var(--primary);
   border-color: var(--primary);
   color: #fff;
 }
-.pluggy-toolbar-item,
-.pluggy-toolbar-btns {
-  flex: 1 1 0;
-}
-.pluggy-sync-periodo { min-width: 10rem; gap: .3rem; padding: 0 .5rem; }
-.pluggy-toolbar-btns { min-width: 13rem; display: flex; gap: .6rem; }
-.pluggy-toolbar-btns .pluggy-toolbar-btn { flex: 1 1 0; min-width: 0; }
-.pluggy-toolbar-item {
-  box-sizing: border-box;
-  height: var(--pluggy-toolbar-h);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .4rem;
-  padding: 0 .75rem;
-  border: 1px solid var(--border-strong, #D1D5DB);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  overflow: hidden;
-}
-/* "Buscar desde": select de mês (tricódigo) + ano com setinhas — mesma
-   altura/fonte "de valor" dos outros campos da toolbar (--pluggy-toolbar-fs). */
-.pluggy-sync-mes {
-  box-sizing: border-box;
-  height: calc(var(--pluggy-toolbar-h) - .9rem);
-  padding: 0 .15rem;
-  border: 1px solid var(--border-strong, #D1D5DB);
-  border-radius: var(--radius-xs);
-  background: var(--surface-2);
-  font-size: var(--pluggy-toolbar-fs);
-  font-weight: 700;
-  color: var(--text);
-}
-.pluggy-sync-mes:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
-.pluggy-sync-ano-valor {
-  font-size: var(--pluggy-toolbar-fs);
-  font-weight: 700;
-  color: var(--text);
-  min-width: 2.3rem;
-  text-align: center;
-}
+.pluggy-toolbar-btns { flex: 1 1 100%; min-width: 0; display: flex; gap: .6rem; }
+/* Mês por extenso (o campo tem a largura do maior nome) e ◀ ano ▶, juntos e centralizados, sem caixa em volta */
+.pluggy-sync-periodo { flex: 1 1 100%; min-width: 0; display: flex; align-items: center; justify-content: center; gap: .35rem; }
+.pluggy-sync-periodo > .pluggy-sync-mes { flex: none; width: auto; height: 2.2rem; margin: 0; padding: 0 .3rem; border: 0; background-color: transparent; box-shadow: none; color: var(--text); text-align: right; cursor: pointer; }
+.pluggy-sync-mes > option { background: var(--surface); color: var(--text); }
+.pluggy-sync-mes:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; border-radius: var(--radius-xs); }
+.pluggy-sync-ano-valor { min-width: 2.3rem; color: var(--text); text-align: center; }
 .pluggy-toolbar-btn {
   box-sizing: border-box;
   height: var(--pluggy-toolbar-h);
@@ -608,9 +504,9 @@
   align-items: center;
   justify-content: space-between;
   gap: .6rem;
-  flex-wrap: wrap;
 }
-.pluggy-telegram-status .item-descricao { margin: 0; }
+.pluggy-telegram-status .item-descricao { flex: 1 1 auto; min-width: 0; margin: 0; }
+.pluggy-telegram-status .mini-btn { flex: none; }
 /* 3 botões (Abrir no Telegram / Já vinculei / Gerar outro código): tentam
    caber numa linha só, dividindo o espaço igualmente, e só quebram quando
    o espaço aperta de verdade (puro flex-wrap, se ajusta sozinho pra
@@ -663,7 +559,7 @@
   font-size: .78rem;
   padding: .3rem .5rem;
   border: 1px solid var(--border-strong, #D1D5DB);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--text);
 }
@@ -672,49 +568,27 @@
 .revisao-resumo .ok { color: var(--receita-text); font-weight: 700; }
 .revisao-resumo .alerta { color: var(--despesa-text); font-weight: 700; }
 
-/* Cada grupo ganha um contorno próprio — antes só o <summary> (título)
-   tinha qualquer estilo; o corpo (tabela/nota) ficava "solto", sem nada
-   delimitando onde um grupo acaba e o próximo começa. */
-.revisao-grupo {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  padding: 0 .7rem .7rem;
-  margin: .7rem 0;
+/* Grupos de Configurações e de Notificações: o mesmo desenho dos grupos das listas (.rec-grupo): colados, com o traço e a tinta do
+   título na cor de cada um (--cor-grupo), a contagem ao lado e os itens zebrados, sem caixa */
+:is(.revisao-grupo, .eml-grupo, .pluggy-contas-grupo, .notif-grupo) { min-width: 0; max-width: 100%; margin: 0; border-left: 3px solid var(--cor-grupo, var(--primary)); overflow-wrap: anywhere; }
+:is(.revisao-grupo, .eml-grupo, .pluggy-contas-grupo, .notif-grupo) > summary {
+  position: relative; display: flex; align-items: center; gap: .45rem; box-sizing: border-box; min-height: 2.5rem; margin: 0; padding: .45rem .7rem .45rem 31px;
+  font-size: .8rem; font-weight: 600; color: var(--text); list-style: none; cursor: pointer; user-select: none; -webkit-user-select: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cor-grupo, var(--primary)) 18%, transparent) 74%, transparent);
 }
-.revisao-grupo-titulo {
-  font-size: .8rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  margin: 0 -.7rem;
-  padding: .55rem .7rem;
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
+:is(.revisao-grupo, .eml-grupo, .pluggy-contas-grupo, .notif-grupo) > summary::-webkit-details-marker { display: none; }
+:is(.revisao-grupo, .eml-grupo, .pluggy-contas-grupo, .notif-grupo) > summary::before {
+  content: ""; position: absolute; left: 18px; top: 50%; translate: -50% -50%; width: .72rem; height: .72rem; background: var(--cor-grupo, var(--primary));
+  -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat;
 }
-.revisao-grupo[open] > .revisao-grupo-titulo { margin-bottom: .3rem; border-bottom: 1px solid var(--border); }
-/* Grupo dentro de grupo (subgrupos Despesas/Receitas): sem sobra de
-   preenchimento — cada nível a mais tirava ~1,4rem de largura da tabela. */
-.revisao-grupo .revisao-grupo { padding: 0 .25rem .25rem; margin: .35rem 0; }
-.revisao-grupo .revisao-grupo > .revisao-grupo-titulo { margin: 0 -.25rem; padding: .4rem .5rem; }
-.revisao-grupo .revisao-grupo[open] > .revisao-grupo-titulo { margin-bottom: 0; }
-@media (max-width: 600px) {
-  .revisao-grupo { padding: 0 .35rem .35rem; margin: .5rem 0; }
-  .revisao-grupo-titulo { margin: 0 -.35rem; padding: .45rem .5rem; }
-  .revisao-grupo .revisao-grupo { padding: 0 .15rem .15rem; margin: .3rem 0; }
-  .revisao-grupo .revisao-grupo > .revisao-grupo-titulo { margin: 0 -.15rem; padding: .35rem .45rem; }
-}
-.revisao-grupo-titulo::-webkit-details-marker { display: none; }
-/* Seta troca de glifo (▸ fechado / ▾ aberto) — sem rotação nem transição
-   (a regra global *:hover::before{transform:none!important} de
-   animations.css desfazia a rotação no hover e a seta "piscava"). */
-.revisao-grupo-titulo::before {
-  content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat;
-  margin-right: .35rem;
-  font-size: 1.2rem;
-  line-height: 1;
-}
-.revisao-grupo[open] > .revisao-grupo-titulo::before { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
+:is(.revisao-grupo, .eml-grupo, .pluggy-contas-grupo, .notif-grupo)[open] > summary::before { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
+.revisao-grupo .revisao-grupo > summary { min-height: 2.2rem; padding-left: 28px; font-size: .75rem; }
+.revisao-grupo .revisao-grupo > summary::before { left: 15px; }
+.grupo-n { flex: none; box-sizing: border-box; min-width: 1.5em; padding: .05rem .4rem; border-radius: 999px; background: var(--surface-3); color: var(--text-muted); font-size: .68rem; font-weight: 700; text-align: center; }
+:is(.eml-lista > .eml-item, .pluggy-contas-grupo > .menu-item, .notif-grupo > .notif-item):nth-of-type(even) { background: linear-gradient(90deg, color-mix(in srgb, var(--text) 7%, transparent) 78%, transparent); }
+#pluggyBuscaMes { margin-top: .8rem; }
+#pluggyBuscaMes > :not(summary, #pluggyDescartadasLista) { margin-left: .7rem; margin-right: .7rem; }
+#pluggyBuscaMes > .menu-hint { margin-top: .6rem; }
 .revisao-tabela-wrap {
   max-height: 420px;
   overflow: auto;
@@ -829,7 +703,7 @@
   max-width: 100%;
   font-size: .8rem;
   color: var(--text-muted);
-  margin: .4rem 0;
+  margin: .4rem .7rem;
 }
 
 .revisao-acoes {
@@ -850,38 +724,19 @@
 .revisao-progresso { font-size: .8rem; color: var(--text-muted); margin-top: .5rem; }
 
 /* ============ Dados (backup / apagar) ============ */
-.dados-incluir { margin-bottom: .5rem; }
-/* Não selecionado: bem apagado (cinza, baixa opacidade). Selecionado: chip
-   com destaque (cor primária) + "✓" antes do texto. */
-.dados-incluir .modo-btn,
-.dados-meses .modo-btn {
-  opacity: .55;
-  color: var(--text-muted);
+/* As escolhas (e os meses) formam uma grade colada, como os outros botões siameses: --c por linha; a última linha incompleta estica. O ✓ tem
+   lugar reservado dos dois lados do texto: marcar não move nada */
+.dados-grade { --c: 4; display: flex; flex-wrap: wrap; gap: 1px; padding: 0; overflow: hidden; border: 1px solid var(--border-strong, var(--border)); border-radius: var(--radius-sm); background: var(--border-strong, var(--border)); }
+.dados-grade > .modo-btn {
+  flex: 1 1 calc((100% - (var(--c) - 1) * 1px) / var(--c) - .5px); min-width: 0; max-width: none; box-sizing: border-box; min-height: 2.5rem; margin: 0; padding: 0 .4rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: .3rem; border: 0; border-radius: 0; background: var(--surface); color: var(--text-muted); font-size: .74rem; white-space: nowrap;
 }
-.dados-incluir .modo-btn .dados-incluir-check,
-.dados-meses .modo-btn .dados-incluir-check { display: none; }
-.dados-incluir .modo-btn.active,
-.dados-meses .modo-btn.active {
-  opacity: 1;
-  background: var(--primary);
-  color: var(--primary-contrast);
-  font-weight: var(--font-weight-semibold);
-}
-.dados-incluir .modo-btn.active .dados-incluir-check,
-.dados-meses .modo-btn.active .dados-incluir-check { display: inline; }
-/* Lista de meses (toggle "Lançamentos") — quantidade variável, então
-   precisa quebrar linha (diferente da linha fixa de 4 toggles acima,
-   que sempre cabe numa linha só por causa do nowrap). */
-.dados-meses {
-  flex-wrap: wrap;
-  margin-bottom: .8rem;
-}
-/* colunas iguais (--cols-meses vem de _distribuirMesesDados); a última linha incompleta estica */
-.dados-meses .modo-btn {
-  flex: 1 1 calc((100% - (var(--cols-meses, 4) - 1) * .3rem) / var(--cols-meses, 4));
-  max-width: none;
-  white-space: nowrap;
-}
+.dados-grade > .modo-btn.active { background: var(--primary); color: var(--primary-contrast); font-weight: var(--font-weight-semibold); }
+.dados-grade .dados-incluir-check, .dados-grade > .modo-btn::after { content: ""; flex: none; display: inline-flex; width: 1.1em; }
+.dados-grade > :not(.active) > .dados-incluir-check { visibility: hidden; }
+.dados-grade > .empty-text { flex: 1 1 100%; margin: 0; padding: .7rem; background: var(--surface); }
+.dados-meses { --c: var(--cols-meses, 5); margin-bottom: .8rem; }
+@media (max-width: 600px) { .dados-grade { --c: 2; } .dados-grade > .modo-btn { min-height: 2.75rem; } }
 /* "Selecionar todos" / "Desmarcar todos": toggle de largura inteira acima dos meses */
 .dados-todos {
   display: block;
@@ -898,11 +753,11 @@
   cursor: pointer;
 }
 .dados-todos.active { border-style: solid; border-color: var(--primary); color: var(--primary); }
-#dadosContagem { margin: 0 0 .8rem; }
+#dadosContagem { margin: .5rem 0 .6rem; }
 .dados-acoes {
   display: flex;
   gap: .7rem;
-  margin-top: .8rem;
+  margin: 0 0 .8rem;
 }
 .dados-acoes button:disabled {
   opacity: .4;
@@ -932,18 +787,12 @@
 .dados-acoes .dados-btn-perigo:hover:not(:disabled) { color: var(--despesa-text); border-color: var(--despesa-text); }
 .dados-acoes .dados-btn { gap: .3rem; }
 .dados-acoes .dados-btn .db-txt { min-width: 0; }
-/* Celular: o texto quebra em duas linhas ("Importar / backup") em vez de vazar da caixa; todas as caixas
-   (inclusive a do Apagar, de uma linha só) mantêm a mesma altura */
-@media (max-width: 480px) {
+/* Celular: ícone em cima e o texto embaixo, os quatro numa linha, com a mesma altura */
+@media (max-width: 600px) {
   .dados-acoes { gap: .4rem; }
-  .dados-acoes .dados-btn { height: 3rem; padding: 0 .3rem; font-size: .68rem; gap: .25rem; }
-  .dados-acoes .dados-btn .db-txt { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; }
-  .dados-acoes .dados-btn .db-txt > span { white-space: nowrap; }
-}
-/* Celular estreito: os 4 não cabem numa linha, vão 2 + 2 */
-@media (max-width: 380px) {
-  .dados-acoes { flex-wrap: wrap; }
-  .dados-acoes .dados-btn { flex: 1 1 calc(50% - .2rem); }
+  .dados-acoes .dados-btn { flex-direction: column; gap: .3rem; height: 4.1rem; padding: .4rem .2rem; font-size: .68rem; line-height: 1.15; }
+  .dados-acoes .dados-btn :is(.db-emo, svg) { margin: 0; font-size: 1.15rem; }
+  .dados-acoes .dados-btn .db-txt { display: flex; flex-direction: column; align-items: center; }
 }
 
 /* <span role="button"> dentro de <summary> (ver events.js): reproduz o padrão
@@ -951,13 +800,6 @@
    regular) pra não mudar a aparência ao trocar a tag. */
 summary [role="button"] { font-family: Arial; text-align: center; }
 .subgrupo-modo-icone[role="button"] { font-size: 13.3333px; font-weight: 400; }
-/* Tabela do subgrupo vai de borda a borda (anula o padding do subgrupo) — o
-   vermelho das linhas a revisar preenche 100% da largura. */
-.revisao-grupo .revisao-grupo > .revisao-tabela-wrap--solta { margin: 0 -.25rem; }
-@media (max-width: 600px) {
-  .revisao-grupo .revisao-grupo > .revisao-tabela-wrap--solta { margin: 0 -.15rem; }
-}
-
 /* Contas Pluggy: conexão caída ou vencendo */
 .pluggy-conexao-problema { color: var(--text); font-weight: 600; }
 .pluggy-renovar { width: 100%; margin: .4rem 0 .2rem; }
@@ -981,13 +823,6 @@ summary [role="button"] { font-family: Arial; text-align: center; }
    dentro de caderno". Só o grupo de fora tem caixa; subgrupos (Despesas/
    Receitas) e tabelas ficam sem contorno nem linhas de divisão. ---- */
 #pluggyRevisaoLista, #pluggyRevisaoLista > * { min-width: 0; max-width: 100%; }
-.revisao-grupo { min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
-.revisao-grupo-titulo { white-space: normal; }
-.revisao-grupo[open] > .revisao-grupo-titulo { border-bottom: 0; }
-.revisao-grupo .revisao-grupo {
-  border: 0; background: transparent; border-radius: 0; padding: 0; margin: .2rem 0;
-}
-.revisao-grupo .revisao-grupo > .revisao-grupo-titulo { margin: 0; padding: .35rem 0; }
 .revisao-tabela-wrap--solta { overflow-x: visible; }
 .revisao-tabela th { position: static; background: transparent; border-bottom: 0; }
 .revisao-tabela td { border-bottom: 0; }
@@ -1046,12 +881,6 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .revisao-tabela .revisao-pergunta td:nth-child(1) { grid-column: 1 / -1; width: auto; white-space: normal; text-align: left; }
 .revisao-pergunta .sugestao-rec { padding: .2rem 0 .4rem; }
 
-/* Bolinha de cor menor, na proporção dos ícones ao lado (ordem: ✏️ 🗑️ ⊘ cor) */
-.item-actions button.cor-swatch { width: .9rem; height: .9rem; margin: 0 .2rem; }
-
-/* Respiro entre as contas conectadas/desconectadas do Open Finance */
-.pluggy-contas-grupo > .menu-item + .menu-item { margin-top: .6rem; }
-.pluggy-contas-grupo > .pluggy-contas-grupo-titulo + .menu-item { margin-top: .4rem; }
 
 /* Botão "Dados cadastrais" (credencial própria da Pluggy), embaixo do título
    "Pluggy" na sub-aba Open Finance, + status ao lado — ver
@@ -1098,14 +927,16 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 
 /* Open Finance: "Saldo em contas" na linha abaixo de "Dados cadastrais"; as contas conectadas (e o + que conecta uma nova) num grupo com borda fina */
 .pluggy-saldo-linha { margin: .4rem 0 .6rem; }
-.pluggy-contas-caixa { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .45rem .6rem .5rem; margin: .5rem 0 .8rem; }
-.pluggy-contas-cab { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .3rem; }
+.pluggy-contas-caixa { margin: .5rem 0 .8rem; }
+.pluggy-contas-cab { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .5rem; }
+#pluggyContasList { gap: 0; max-height: none; padding: 0; }
+.pluggy-contas-grupo > .menu-item.menu-item { padding: .55rem .5rem .55rem 31px; border: 0; border-radius: 0; background-color: transparent; box-shadow: none; }
 .pluggy-contas-cab-tit { font-size: .8rem; font-weight: 700; color: var(--text); }
 /* "Saldo em contas": sempre com cara de botão (como "Dados cadastrais"); ligado = destacado */
 #btnSaldoContas.ligado { border-color: var(--primary); color: var(--text); background: color-mix(in srgb, var(--primary) 22%, transparent); }
 
 /* Configurações > E-mails (js/emails-contas.js) */
-.eml-linha { display: flex; gap: .5rem; align-items: flex-end; margin-bottom: .8rem; }
+.eml-linha { display: flex; align-items: flex-end; margin-bottom: .8rem; }
 .eml-linha .form-group input { line-height: 1.2; }
 .eml-linha .form-group, .eml-form .form-group { margin-bottom: 0; }
 .eml-form label .opt { font-weight: 400; opacity: .8; }
@@ -1118,7 +949,7 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .eml-cadastro { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .85rem; font-weight: 400; color: var(--text); cursor: pointer; }
 .eml-linha:has(+ .eml-hint), .eml-backup:has(+ .eml-hint) { margin-bottom: .3rem; }
 .eml-hint { margin: 0 0 .9rem; }
-.eml-linha .eml-salvo { flex: 0 0 auto; align-self: center; font-size: .8rem; color: var(--text-muted); white-space: nowrap; }
+.eml-linha .eml-salvo { flex: 0 0 auto; margin-left: .6rem; align-self: center; font-size: .8rem; color: var(--text-muted); white-space: nowrap; }
 .eml-linha .eml-salvo:empty { display: none; }
 /* Salvar: disquete + texto; sem espaço (celular), só o disquete */
 @media (max-width: 480px) {
@@ -1127,20 +958,17 @@ summary [role="button"] { font-family: Arial; text-align: center; }
     .eml-btn-salvar .ico-disquete { display: block; margin-right: 0; }
 }
 /* Grupos recolhíveis (vínculos e passo a passo de instalação), fechados por padrão */
-.eml-grupo { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); margin-bottom: .8rem; }
-.eml-grupo > summary { list-style: none; cursor: pointer; padding: .45rem .6rem; font-size: .88rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: .35rem; }
-.eml-grupo > summary::-webkit-details-marker { display: none; }
-.eml-grupo > summary::before { content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat; font-size: 1.2rem; color: var(--text-muted); }
-.eml-grupo[open] > summary::before { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
-.eml-grupo[open] > summary { border-bottom: 1px solid var(--border); }
-.eml-grupo > .eml-lista { padding: .4rem; margin: 0; }
 .eml-grupo > .eml-passos { margin: .5rem .6rem .6rem 1.8rem; }
-.eml-grupo-n { font-size: .7rem; font-weight: 600; color: var(--text-muted); }
-.eml-ver-mais { margin: 0; text-align: center; }
+.eml-lista > .eml-ver-mais { width: calc(100% - 2.5rem); margin: .4rem .6rem .5rem 1.9rem; text-align: center; }
+.eml-grupo { margin-bottom: .8rem; }
 .eml-backup { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
 .eml-backup label { margin: 0; }
 .eml-backup select { width: auto; flex: 0 0 auto; }
 .eml-linha input[readonly] { opacity: .75; }
+/* Seu Gmail e Seu nome: o campo e o Salvar colados */
+.eml-linha { --r: var(--radius-sm); }
+.eml-linha .form-group input { border-right: 0; border-radius: var(--r) 0 0 var(--r); }
+.eml-linha .eml-btn.eml-btn { margin: 0; border-radius: 0 var(--r) var(--r) 0; }
 .eml-segredo { margin-top: .35rem; }
 /* Campo do tamanho do segredo e os botões com o menor tamanho possível; no celular o segredo quebra em duas linhas (todo
    à vista) e os botões ficam só com o ícone */
@@ -1160,12 +988,10 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .eml-acoes > button { flex: 1 1 0; }
 @media (min-width: 701px) { .eml-form { grid-template-columns: 1fr 1fr 1.2fr; } .eml-form .eml-campo-rec { grid-column: auto; } }
 @media (max-width: 480px) { .eml-form { grid-template-columns: 1fr; } }
-.eml-rec-linha { display: flex; gap: .35rem; }
-.eml-rec-linha select { flex: 1 1 auto; min-width: 0; }
 .eml-item .item-actions { display: flex; gap: .2rem; flex: 0 0 auto; }
-.eml-lista { display: flex; flex-direction: column; gap: .35rem; margin-bottom: .8rem; }
-.eml-item { display: flex; align-items: center; gap: .4rem; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .4rem .55rem; }
-.eml-item--editando { border-color: var(--primary); }
+.eml-lista { display: flex; flex-direction: column; }
+.eml-item { display: flex; align-items: center; gap: .4rem; padding: .45rem .5rem .45rem 31px; }
+.eml-item--editando { box-shadow: inset 0 0 0 1px var(--primary); }
 .eml-item-txt { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .eml-termos { font-weight: 600; color: var(--text); font-size: .88rem; }
 .eml-e { color: var(--text-muted); font-weight: 400; }
@@ -1200,7 +1026,17 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 :is(.cat-lista, :where(#metodosList), .fer-grupo .menu-list) > .menu-item:nth-of-type(even) { background: linear-gradient(90deg, color-mix(in srgb, var(--text) 7%, transparent) 78%, transparent); }
 :is(:where(#metodosList), .fer-grupo .menu-list) > .menu-item > .item-actions { align-self: stretch; gap: 0; margin: -.3rem 0 -.3rem auto; }
 :is(:where(#metodosList), .fer-grupo .menu-list) .item-actions > :is(.btn-icon, .import-x) { width: 40px; min-width: 40px; height: auto; border: 0; border-radius: 0; background: none; font-size: 1rem; }
-#metodosList .item-actions > .cor-swatch { flex: none; align-self: center; width: 18px; height: 18px; margin: 0 11px; border-radius: 50%; }
+#metodosLista > .menu-list { margin-top: .55rem; }
+#metodosList .item-actions > .btn-danger { color: var(--despesa-text); }
+#metodosList .item-actions > .btn-icon:disabled { opacity: .35; color: var(--text-muted); cursor: not-allowed; }
+/* Página da forma de pagamento: tudo numa linha, com o banco ocupando o que sobra */
+.met-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .6rem; }
+.met-campos > :is(.form-group, .campo) { min-width: 0; margin: 0; }
+.met-campos--cartao { grid-template-columns: minmax(0, 1fr) 7rem 7rem; }
+.met-campos--cartao input[inputmode="numeric"] { text-align: center; }
+.met-salvar { width: 100%; margin: .2rem 0 0; }
+.rot-curto { display: none; }
+@media (max-width: 480px) { .met-campos--cartao { grid-template-columns: minmax(0, 1fr) 4.2rem 4.2rem; } :is(.met-campos, .cat-acoes) .rot-longo { display: none; } :is(.met-campos, .cat-acoes) .rot-curto { display: inline; } }
 #metodosList > .menu-item.ativo .item-status { display: none; }
 .cat-ver-mais { margin: 0; text-align: center; }
 /* subtítulo discreto antes das inativas (que ficam sempre no fim) */
@@ -1210,7 +1046,6 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 :is(.cat-linha, .met-linha) .item-ordem { flex-direction: column; align-items: center; justify-content: center; gap: 0; }
 :is(.cat-linha, .met-linha) .btn-icon.btn-mini-seta { width: 24px; min-width: 24px; height: 17px; min-height: 0; border: 0; background: none; font-size: 12px; }
 .met-linha { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.met-linha:has(.item-edit) { user-select: auto; -webkit-user-select: auto; }
 .cat-alca { display: flex; align-items: center; justify-content: center; width: 14px; height: 15px; color: var(--text-muted); cursor: grab; touch-action: none; }
 .cat-alca:hover { color: var(--text); }
 .menu-item.menu-item.menu-item.cat-arrastando { position: relative; z-index: 5; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); transform: scale(1.015); background: var(--surface-2, var(--surface)); }

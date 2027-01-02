@@ -77,7 +77,6 @@ h1, h2, h3, h4, label, .item-nome, .amount { color: var(--text); }
 .form-group textarea,
 .dialogo-corpo input,
 .dialogo-corpo select,
-.item-edit input,
 .busca-lista,
 .sugestoes {
     background-color: var(--surface-2);
@@ -520,9 +519,9 @@ body #btnLogout { height: 1.9rem; min-width: 1.9rem; box-sizing: border-box; dis
 }
 
 /* Revisão Pluggy: espaçamento uniforme entre os grupos */
-#pluggyRevisaoLista { display: flex; flex-direction: column; gap: .5rem; }
-#pluggyRevisaoLista > * { margin: 0; }
-#pluggyRevisaoLista > .revisao-grupo, #pluggyRevisaoLista > .rec-grupo { margin: 0; }
+#pluggyRevisaoLista { display: flex; flex-direction: column; }
+#pluggyRevisaoLista > :not(.revisao-grupo) { margin: 0 0 .5rem; }
+#pluggyRevisaoLista > .revisao-grupo + :not(.revisao-grupo) { margin-top: .5rem; }
 #pluggyRevisaoLista .revisao-acoes { margin-top: 0; }
 
 /* Cabeçalhos de grupo/subgrupo com o mesmo recuo horizontal dos lançamentos:
@@ -555,9 +554,7 @@ body .header-info > .header-par { --traco: rgba(255, 255, 255, 0.25); gap: 0; pa
 
 /* Revisão Pluggy: grupos com a mesma fonte/peso (título e subgrupos), histórico
    sem a faixa colorida; botão Importar em 100%; botões da barra em 50/50. */
-body .revisao-grupo > .revisao-grupo-titulo,
 body .rec-grupo > summary { font-size: .8rem; font-weight: 600; color: var(--text); }
-body .revisao-grupo .revisao-grupo > .revisao-grupo-titulo,
 body .subgrupo-cab { font-size: .75rem; font-weight: 600; color: var(--text); }
 body #pluggyRevisaoLista .revisao-acoes .btn-submit { width: 100%; flex: 1 1 100%; }
 
@@ -570,7 +567,6 @@ body .pluggy-conta-sync { flex: 1 1 calc(50% - .25rem); min-width: 0; height: va
 /* Barra do Pluggy: mesma fonte e peso em todos os elementos */
 body .pluggy-toolbar .pluggy-sync-mes,
 body .pluggy-toolbar .pluggy-sync-ano-valor,
-body .pluggy-toolbar .pluggy-sync-ano-seta,
 body .pluggy-toolbar .pluggy-conta-sync,
 body .pluggy-toolbar .pluggy-toolbar-btn { font-size: .78rem; font-weight: 600; }
 

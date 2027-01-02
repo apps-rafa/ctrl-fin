@@ -139,18 +139,14 @@
 .notif-filtros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: .6rem; }
 .notif-filtro { min-width: 0; padding: .4rem .2rem; background: transparent; color: var(--text-muted); font-size: .76rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .notif-filtro.active { background: var(--primary); color: var(--primary-contrast, #fff); }
-.notif-grupo { margin: 0 0 .5rem; }
-.notif-grupo > summary { display: flex; align-items: center; gap: .45rem; min-height: 2.1rem; font-size: .8rem; font-weight: 700; color: var(--text); list-style: none; cursor: pointer; }
-.notif-grupo > summary::-webkit-details-marker { display: none; }
-.notif-grupo > summary::before { content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat; font-size: 1.2rem; color: var(--text-muted); }
-.notif-grupo[open] > summary::before { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
-.notif-grupo.grupo-fixo > summary { cursor: default; }
+.notif-grupo.grupo-fixo > summary { cursor: default; padding-left: .7rem; }
 .notif-grupo.grupo-fixo > summary::before { content: none; }
 /* Colunas iguais em todos os dias: o nome tem a largura de 00/00/00 e o aviso, a de "00 não lidas" */
 .notif-dia-nome { flex: none; min-width: 3.7rem; font-size: inherit; font-variant-numeric: tabular-nums; }
 .notif-dia-estado { flex: none; min-width: 5.3rem; box-sizing: border-box; text-align: center; font-variant-numeric: tabular-nums; padding: .05rem .45rem; border: 1px solid transparent; border-radius: 1rem; background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary); font-size: .68rem; font-weight: 700; }
 .notif-dia-estado.ok { border-color: var(--border-strong); background: none; color: var(--text-muted); font-weight: 600; }
-.notif-grupo > .notif-link { font-size: .74rem; }
+.notif-grupo > .notif-link { margin-left: 2rem; font-size: .74rem; }
+.notif-grupo > .notif-item.notif-item { margin: 0; padding: .6rem .7rem .6rem 9px; border: 0; border-radius: 0; background-color: transparent; }
 .notif-item { padding: .6rem .7rem; margin-bottom: .4rem; background: var(--surface-2); border: 1px solid var(--border); border-left-width: 3px; border-radius: var(--radius-sm); min-width: 0; }
 .notif-problema { border-left-color: var(--danger); }
 .notif-nova { background: color-mix(in srgb, var(--primary) 9%, var(--surface)); }
@@ -180,8 +176,7 @@
 .notif-problemas { margin: 0 0 .8rem; }
 .notif-problemas-titulo { margin: 0; min-height: 2.1rem; display: flex; align-items: center; font-size: .8rem; font-weight: 700; color: var(--despesa-text); }
 .notif-problemas > .notif-link { font-size: .74rem; }
-.notif-arquivadas { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: .4rem; }
-.notif-arquivadas > .notif-grupo { margin-left: .6rem; }
+.notif-arquivadas { --cor-grupo: var(--text-muted); margin-top: 1rem; }
 .notif-texto { margin: 0; padding-top: calc(.35rem + 1px); font-size: .76rem; line-height: 1.45; color: var(--text-muted); overflow-wrap: break-word; }
 .notif-lancs { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; min-width: 0; max-width: 100%; }
 .notif-lancs > li { margin: 0; padding: 0; }

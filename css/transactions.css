@@ -288,8 +288,10 @@
 .rec-grupo { border-left: 3px solid var(--cor-rec, var(--primary)); overflow: hidden; }
 /* Zebra e títulos esmaecem para a direita; lista sem o traço lateral (Próximos e Recentes por data) esmaece dos dois lados */
 body .zebra { --z: color-mix(in srgb, var(--text) 7%, transparent); }
-body .despesa-item.zebra { background: linear-gradient(90deg, transparent, var(--z) 9%, var(--z) 91%, transparent); }
-body :is(.rec-grupo, .subgrupo, .fatura-item) .despesa-item.zebra, body :is(.lim-linha, .lim-lanc).zebra { background: linear-gradient(90deg, var(--z) 78%, transparent); }
+/* só a imagem do fundo: a cor fica livre para o passar do mouse, que acende a linha inteira (--z some) */
+body .zebra:hover { --z: transparent; }
+body .despesa-item.zebra { background-image: linear-gradient(90deg, transparent, var(--z) 9%, var(--z) 91%, transparent); }
+body :is(.rec-grupo, .subgrupo, .fatura-item) .despesa-item.zebra, body :is(.lim-linha, .lim-lanc).zebra { background-image: linear-gradient(90deg, var(--z) 78%, transparent); }
 body :is(.rec-grupo > summary, .rec-grupo--vazio, .subgrupo-cab, .fatura-item > summary) { background: linear-gradient(90deg, color-mix(in srgb, var(--cor-rec, var(--cor-cartao, var(--primary))) 18%, transparent) 74%, transparent); }
 
 /* Coluna única dos grupos: setas, funil e ícones dos lançamentos centrados em --ic; datas, nomes e textos começam em --tx. As duas medidas
@@ -563,10 +565,9 @@ body :is(.rec-grupo, .subgrupo, .parcela-a-cair, .fatura-item, .lista-corrida) .
   text-decoration: line-through;
   opacity: .55;
 }
-/* "2/6" e Quitar andam juntos: no celular, numa linha só deles, com a forma de pagamento (.quebra-parcela). A área do toque é a altura toda da linha */
+/* "2/6" e Quitar andam juntos, depois da forma de pagamento: no celular, numa linha só deles (.quebra-parcela). A área do toque é a altura toda da linha */
 .parcela-quitar { display: inline-flex; align-items: center; gap: .25rem; white-space: nowrap; }
 .parcela-quitar .quitar-check { gap: .3rem; margin: -.55rem 0; padding: .55rem .5rem .55rem .2rem; border: 0; background: none; font-size: .72rem; }
-.parcela-quitar .quitar-check:has(input:checked) { background: none; }
 .quebra-parcela { display: none; }
 @media (max-width: 480px) { .quebra-parcela { display: block; flex-basis: 100%; height: 0; } }
 /* Checkbox "Pago"/"Recebido" e "quitar": uma pílula com caixinha arredondada; marcado, ela acende na cor da marca (como os botões ligados) */
@@ -596,7 +597,6 @@ body :is(.rec-grupo, .subgrupo, .parcela-a-cair, .fatura-item, .lista-corrida) .
 .evidencia-banco dd { margin: 0; min-width: 0; text-align: right; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .dialogo .fech-resumo { margin: .2rem 0 0; font-size: .85rem; }
 .quitar-check:hover, .pago-check:hover { border-color: var(--primary); color: var(--text); }
-.quitar-check:has(input:checked), .pago-check:has(input:checked) { border-color: var(--primary); color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); }
 .quitar-check input[type="checkbox"], .pago-check input[type="checkbox"] {
   -webkit-appearance: none;
   appearance: none;
@@ -616,12 +616,13 @@ body :is(.rec-grupo, .subgrupo, .parcela-a-cair, .fatura-item, .lista-corrida) .
 /* O ✓ é um desenho SVG (sempre na orientação certa, em qualquer navegador); aparece fraquinho no hover e firme quando marcado */
 .quitar-check input[type="checkbox"]::after, .pago-check input[type="checkbox"]::after {
   content: '';
-  width: 100%;
-  height: 100%;
+  width: .85rem;
+  height: .85rem;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.6l2.9 2.9 6-7' fill='none' stroke='%234F46E5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
   opacity: 0;
 }
 .quitar-check input[type="checkbox"]:hover::after, .pago-check input[type="checkbox"]:hover::after { opacity: .45; }
+/* Marcado: só a caixinha acende (o texto e o fundo continuam iguais) */
 .quitar-check input[type="checkbox"]:checked, .pago-check input[type="checkbox"]:checked {
   background: var(--primary);
   border-color: var(--primary);
