@@ -1090,6 +1090,9 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .cat-uso--passou { --uso-cor: #DC2626; }
 .cat-uso--passou .cat-uso-txt { color: #F87171; }
 .cat-uso-mini { flex: none; font-size: .68rem; font-weight: 700; padding: .1rem .4rem; border-radius: 99px; color: var(--uso-cor); border: 1px solid var(--uso-cor); }
+.cat-uso--sem { --uso-cor: var(--text-muted); } /* sem limite: chip e barra desativados, em 0% */
+.cat-uso-mini.cat-uso--sem { border-color: transparent; background: color-mix(in srgb, var(--text-muted) 18%, transparent); }
+.cat-uso-barra.cat-uso--sem { background: color-mix(in srgb, var(--text-muted) 30%, transparent); }
 .cat-uso-mini.cat-uso--passou { background: #DC2626; color: #fff; }
 @media (max-width: 480px) { .cat-limite-campo { flex: 1 1 100%; } }
 .cat-limite-desde { font-weight: 400; font-size: .7rem; color: var(--text-muted); margin-left: .3rem; }
@@ -1136,13 +1139,6 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 /* celular: bolinha, nome, sugestão | campo (menor) em cima; gasto, % e barra embaixo, na largura toda */
 @media (max-width: 600px) {
   .lim-linha { grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: "nome campo" "uso uso"; row-gap: .4rem; column-gap: .5rem; }
-  /* sem limite (campo vazio): nome e gasto colados à esquerda; sugestão e campo centrados na altura dos dois. Digitou
-     um valor, a linha perde a classe e volta ao layout de cima (js/limites.js, _limDigitou) */
-  .lim-linha--sem { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "nome sug campo" "uso sug campo"; row-gap: .15rem; }
-  .lim-linha--sem .lim-nome-col { display: contents; }
-  .lim-linha--sem .lim-nome { justify-self: start; }
-  .lim-linha--sem .lim-sug-col { grid-area: sug; margin-left: 0; }
-  .lim-linha--sem .lim-sug-col, .lim-linha--sem .lim-campo { align-self: center; }
 }
 .lim-nota { margin: 0; font-size: .7rem; color: var(--text-muted); }
 .ico-limite { width: 1.2em; height: 1.2em; vertical-align: -.25em; flex: none; }
