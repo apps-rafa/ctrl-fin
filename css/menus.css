@@ -223,21 +223,6 @@
   word-break: break-word;
 }
 
-.item-status {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: #d4edda;
-  color: #155724;
-  white-space: nowrap;
-}
-
-.menu-item.inativo .item-status {
-  background: #f8d7da;
-  color: #721c24;
-}
-
 .item-actions {
   display: flex;
   align-items: center;
@@ -332,7 +317,6 @@
     gap: 0.35rem;
   }
   .menu-item .item-info { flex: 1 1 auto; min-width: 0; }
-  .menu-item .item-status { display: none; }        /* dim + borda já indicam ativo/inativo */
   .menu-item .item-actions { margin-left: auto; flex: 0 0 auto; gap: 2px; }
   /* Tamanho dos ícones de ação já vem de ".item-actions .btn-icon" (regra
      única, mesmo valor em qualquer largura) — não precisa de um número à

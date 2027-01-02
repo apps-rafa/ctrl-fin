@@ -2,7 +2,7 @@ const _catEstado={tipo:"saidas",qtd:{saidas:5,entradas:5},pagina:null,gasto:null
         <div class="tipo-selector siames cat-tipo-sel">
             <button type="button" class="tipo-btn${a==="saidas"?" active":""}" data-tipo="saidas" ${t}="saidas" aria-pressed="${a==="saidas"}">${_CAT_SETA_DESPESA}<span class="tipo-label">Despesa</span></button>
             <button type="button" class="tipo-btn${a==="entradas"?" active":""}" data-tipo="entradas" ${t}="entradas" aria-pressed="${a==="entradas"}">${_CAT_SETA_RECEITA}<span class="tipo-label">Receita</span></button>
-        </div>`}function _catHtmlLinha(a,t,e,i){const n=a.status!=="Ativo",o=n&&a.desativadoEm?` desde ${diaDesativado(a).split("-").reverse().join("/")}`:"",s=(a.palavrasChave||[]).length,r=[a.descricao,s?`${s} palavra${s===1?"":"s"}-chave`:"sem palavras-chave"].filter(Boolean).map(_catEsc).join(" \xB7 "),c=i?`
+        </div>`}function _catHtmlLinha(a,t,e,i){const n=a.status!=="Ativo",o=n?a.desativadoEm?` (inativa desde ${diaDesativado(a).split("-").reverse().join("/")})`:" (inativa)":"",s=(a.palavrasChave||[]).length,r=[a.descricao,s?`${s} palavra${s===1?"":"s"}-chave`:"sem palavras-chave"].filter(Boolean).map(_catEsc).join(" \xB7 "),c=i?`
         <div class="item-ordem">
             <button type="button" class="btn-icon btn-mini-seta" data-cat-mover="-1" data-id="${a.linha}" title="Mover para cima" aria-label="Mover ${_catEsc(a.nome)} para cima" ${t===0?"disabled":""}>\u25B2</button>
             <span class="cat-alca" data-cat-alca title="Segure e arraste para mudar a ordem" aria-hidden="true">${ALCA_ARRASTAR}</span>
@@ -10,13 +10,12 @@ const _catEstado={tipo:"saidas",qtd:{saidas:5,entradas:5},pagina:null,gasto:null
         </div>`:"";return`
         <div class="menu-item cat-linha ${n?"inativo":"ativo"}" data-id="${a.linha}" style="--cor-item:${corDoItemMenu(a)}">
             ${c}
-            <button type="button" class="cat-linha-abrir" data-cat-abrir="${a.linha}" title="Abrir ${_catEsc(a.nome)}">
+            <button type="button" class="cat-linha-abrir" data-cat-abrir="${a.linha}" title="Abrir ${_catEsc(a.nome)}${o}">
                 <span class="item-info">
                     <span class="item-nome">${_catEsc(a.nome)}</span>
                     <span class="item-descricao">${r}</span>
                 </span>
                 ${!n&&_catLimiteHoje(a)?_catHtmlUsoMini(a):""}
-                ${n?`<span class="item-status" title="Inativa${o}">${icone("fechar","ico-rot")}Inativa</span>`:""}
                 <span class="cat-linha-ir" aria-hidden="true">\u203A</span>
             </button>
         </div>`}function _catHtmlLista(){const a=_catEstado.tipo,t=_catDoTipo(a),e=t.filter(l=>l.status==="Ativo"),i=t.filter(l=>l.status!=="Ativo"),n=[...e,...i],o=Math.max(5,_catEstado.qtd[a]),s=n.slice(0,o),r=n.length-s.length,c=a==="entradas"?"receita":"despesa",d=s.map((l,u)=>(u===e.length?'<p class="cat-subtitulo">Inativas</p>':"")+(l.status==="Ativo"?_catHtmlLinha(l,u,e.length,!0):_catHtmlLinha(l,0,0,!1))).join("");return`
