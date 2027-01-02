@@ -288,9 +288,9 @@
 .rec-grupo { border-left: 3px solid var(--cor-rec, var(--primary)); overflow: hidden; }
 /* Zebra e títulos esmaecem para a direita; lista sem o traço lateral (Próximos e Recentes por data) esmaece dos dois lados */
 body .zebra { --z: color-mix(in srgb, var(--text) 7%, transparent); }
-body .despesa-item.zebra { background: linear-gradient(90deg, transparent, var(--z) 22%, var(--z) 78%, transparent); }
-body :is(.rec-grupo, .subgrupo, .fatura-item) .despesa-item.zebra, body :is(.lim-linha, .lim-lanc).zebra { background: linear-gradient(90deg, var(--z) 45%, transparent); }
-body :is(.rec-grupo > summary, .rec-grupo--vazio, .subgrupo-cab, .fatura-item > summary) { background: linear-gradient(90deg, color-mix(in srgb, var(--cor-rec, var(--cor-cartao, var(--primary))) 18%, transparent) 40%, transparent); }
+body .despesa-item.zebra { background: linear-gradient(90deg, transparent, var(--z) 9%, var(--z) 91%, transparent); }
+body :is(.rec-grupo, .subgrupo, .fatura-item) .despesa-item.zebra, body :is(.lim-linha, .lim-lanc).zebra { background: linear-gradient(90deg, var(--z) 78%, transparent); }
+body :is(.rec-grupo > summary, .rec-grupo--vazio, .subgrupo-cab, .fatura-item > summary) { background: linear-gradient(90deg, color-mix(in srgb, var(--cor-rec, var(--cor-cartao, var(--primary))) 18%, transparent) 74%, transparent); }
 
 /* Coluna única dos grupos: setas, funil e ícones dos lançamentos centrados em --ic; datas, nomes e textos começam em --tx. As duas medidas
    partem do traço de fora; --n é quantos traços de 3px já se acumularam (cabem 4), descontados para tudo ficar no mesmo lugar. */
@@ -563,6 +563,12 @@ body :is(.rec-grupo, .subgrupo, .parcela-a-cair, .fatura-item, .lista-corrida) .
   text-decoration: line-through;
   opacity: .55;
 }
+/* "2/6" e Quitar andam juntos: no celular, numa linha só deles, com a forma de pagamento (.quebra-parcela). A área do toque é a altura toda da linha */
+.parcela-quitar { display: inline-flex; align-items: center; gap: .25rem; white-space: nowrap; }
+.parcela-quitar .quitar-check { gap: .3rem; margin: -.55rem 0; padding: .55rem .5rem .55rem .2rem; border: 0; background: none; font-size: .72rem; }
+.parcela-quitar .quitar-check:has(input:checked) { background: none; }
+.quebra-parcela { display: none; }
+@media (max-width: 480px) { .quebra-parcela { display: block; flex-basis: 100%; height: 0; } }
 /* Checkbox "Pago"/"Recebido" e "quitar": uma pílula com caixinha arredondada; marcado, ela acende na cor da marca (como os botões ligados) */
 .quitar-check, .pago-check {
   display: inline-flex;
@@ -709,6 +715,9 @@ body :is(.rec-grupo, .subgrupo, .parcela-a-cair, .fatura-item, .lista-corrida) .
 .rec-grupo-contagem, .subgrupo-contagem { order: 2; }
 .rec-grupo-espaco, .subgrupo-espaco { order: 3; }
 .rec-grupo-total, .subgrupo-total { order: 4; }
+/* Busca: meses, contagens e totais em colunas. --lm é a largura do mês mais largo (_alinharMesesBusca, js/busca.js); a contagem vai até "99+" */
+.busca-mes > summary .rec-grupo-nome { width: var(--lm, auto); }
+#resultadoBusca .busca-contagem { box-sizing: border-box; width: 2.9em; flex: none; padding-inline: 0; text-align: center; font-variant-numeric: tabular-nums; }
 
 /* "Ordem de criação" e o filtro na barra do grupo: mesma altura */
 .grupo-barra { align-items: stretch; }

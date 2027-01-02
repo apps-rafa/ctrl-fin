@@ -713,20 +713,20 @@ main.main > * { flex-shrink: 0; }
 @container (max-width: 296px) { .acoes-topo .acao-sec .b-txt { display: none; } .acoes-topo .acao-sec .b-emo { display: inline; margin-right: 0; } .acoes-topo .acao-sec { font-size: 1rem; padding: 0 .3rem; } }
 body.modo-anual .acoes-topo { display: none; }
 
-/* Botões do lançamento (Pago/Recebido, Quitar, ✓, ✏️, 🗑️): parte da linha, na altura inteira dela, colados e sem contorno. Larguras fixas:
+/* Botões do lançamento (Pago/Recebido, ✓, ✏️, 🗑️): parte da linha, na altura inteira dela, colados e sem contorno. Larguras fixas:
    quem falta não desloca os outros, e a área do toque é a coluna toda. */
-body .despesa-item:has(> .despesa-actions > :is(.btn-icon, .pago-check, .quitar-check)) { align-items: stretch; padding-block: 0; padding-right: 0; }
+body .despesa-item:has(> .despesa-actions > :is(.btn-icon, .pago-check)) { align-items: stretch; padding-block: 0; padding-right: 0; }
 body .despesa-item > .despesa-conteudo { align-self: center; }
-body .despesa-item:has(> .despesa-actions > :is(.btn-icon, .pago-check, .quitar-check)) > .despesa-conteudo { padding-block: .3rem; }
+body .despesa-item:has(> .despesa-actions > :is(.btn-icon, .pago-check)) > .despesa-conteudo { padding-block: .3rem; }
 body .despesa-actions { flex-direction: row; flex-wrap: nowrap; justify-content: flex-end; align-items: stretch; gap: 0; margin-left: auto; }
-body .despesa-actions :is(.btn-icon, .pago-check, .quitar-check), body .despesa-actions button.btn-icon:has(> .ico-lixeira:only-child) {
+body .despesa-actions :is(.btn-icon, .pago-check), body .despesa-actions button.btn-icon:has(> .ico-lixeira:only-child) {
     box-sizing: border-box; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .25rem; width: 40px; min-width: 40px; height: auto; min-height: 0; padding: 0;
     border: 0 !important; border-radius: 0; background: transparent !important; box-shadow: none; font-size: 15px;
 }
 body .despesa-actions .btn-icon.armed { width: auto; padding: 0 .5rem; font-size: .7rem; }
 body .despesa-actions button.btn-icon:has(> .ico-lixeira:only-child) { color: #dc3545; }
-@media (hover: hover) { body .despesa-actions :is(.btn-icon, .pago-check, .quitar-check):hover, body .despesa-actions button.btn-icon:has(> .ico-lixeira:only-child):hover { background: color-mix(in srgb, currentColor 14%, transparent) !important; } }
-body .despesa-actions :is(.btn-icon, .pago-check, .quitar-check):is(:focus-visible, :has(:focus-visible)) { outline: 2px solid var(--primary); outline-offset: -3px; }
+@media (hover: hover) { body .despesa-actions :is(.btn-icon, .pago-check):hover, body .despesa-actions button.btn-icon:has(> .ico-lixeira:only-child):hover { background: color-mix(in srgb, currentColor 14%, transparent) !important; } }
+body .despesa-actions :is(.btn-icon, .pago-check):is(:focus-visible, :has(:focus-visible)) { outline: 2px solid var(--primary); outline-offset: -3px; }
 @media (max-width: 480px), (pointer: coarse) { body .rec-grupo { margin-left: -.95rem; margin-right: -.95rem; } }
 
 /* Pago/Recebido: só um ✓ verde, como o do "a confirmar". A caixinha some; o input continua dentro do label, invisível por cima.
@@ -741,17 +741,6 @@ body .despesa-actions .btn-icon.btn-confirmar-check { color: #16A34A; }
 /* Chips (categoria, forma de pagamento): texto centralizado na vertical (não apoiado na base) */
 .chip { display: inline-flex; align-items: center; line-height: 1; }
 body .chip { padding: .08rem .42rem .15rem; line-height: 1; } /* um pouco mais embaixo: compensa o espaço que a fonte reserva acima das letras */
-
-/* Quitar: texto quando há espaço; no celular vira o ícone ⏩ (SVG). Marcado, enche na cor da marca com o ícone branco. */
-body .despesa-actions .quitar-check { width: 4.6rem; font-size: .68rem; }
-body .despesa-actions .quitar-check .quitar-ico { display: none; }
-@media (max-width: 480px) {
-    body .despesa-actions .quitar-check { position: relative; width: 40px; color: var(--primary); }
-    body .despesa-actions .quitar-check input[type="checkbox"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; border: 0; }
-    body .despesa-actions .quitar-check .quitar-txt { display: none; }
-    body .despesa-actions .quitar-check .quitar-ico { display: inline-flex; align-items: center; justify-content: center; }
-    body .despesa-actions .quitar-check:has(input:checked) { background: var(--primary) !important; color: #fff; }
-}
 
 /* Teclado: o foco aparece também onde o contorno do navegador foi tirado ou não existe (cards, ícones do topo, + Lançamento) */
 .summary-card[role="button"]:focus-visible, .tab-btn:focus-visible, .acoes-topo .tab-btn-icone:focus-visible { outline: 2px solid var(--primary) !important; outline-offset: 2px; }

@@ -449,17 +449,25 @@ body.valores-ocultos .v-real {
 }
 body.valores-ocultos .v-real::after { opacity: 1; }
 
-/* Faixa de limites (js/dashboard.js: atualizarFaixaLimites): o botão de Limites fixo à esquerda e as pílulas numa trilha
-   que rola para o lado (arrastando no celular), todas do tamanho da maior; poucas pílulas dividem a largura por igual. container-type: a fonte acompanha a das Recorrências (theme.css). */
-.faixa-limites { display: flex; gap: .4rem; margin: 0 0 var(--spacing-md); height: var(--h-controle); container-type: inline-size; }
-.faixa-limites > *, .faixa-trilha > * { box-sizing: border-box; height: 100%; } /* pílulas e o botão de Limites: mesma altura do "+ Lançamento" e da busca */
+/* Limites (js/dashboard.js: atualizarFaixaLimites): um grupo que se toca por inteiro, com o título e, embaixo, uma faixa única de categorias
+   que rola para o lado (arrastando no celular), todas do tamanho da maior; poucas dividem a largura por igual. container-type: a fonte acompanha a das Recorrências (theme.css). */
+.faixa-limites {
+    display: flex; flex-direction: column; gap: .45rem; box-sizing: border-box; margin: 0 0 var(--spacing-md); padding-top: .5rem; overflow: hidden; container-type: inline-size; cursor: pointer;
+    border: 1px solid var(--border-strong, var(--border)); border-radius: var(--radius); background: var(--surface);
+}
+.faixa-limites:hover, body:has(#limites.active) .faixa-limites { border-color: var(--text-muted); } /* página Limites aberta: fica selecionado */
+.lim-faixa-titulo { display: flex; align-items: center; gap: .4rem; width: 100%; padding: 0 .6rem; border: 0; background: none; color: var(--text); font: inherit; font-size: .82rem; font-weight: 600; text-align: left; cursor: pointer; }
+.lim-faixa-titulo > .ico-limite { font-size: 1rem; }
+.lim-faixa-abre { margin-left: auto; color: var(--text-muted); }
+.faixa-limites :is(.lim-faixa-titulo, .lim-pilula):focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.faixa-trilha > * { box-sizing: border-box; height: 100%; }
 .faixa-trilha {
-    flex: 1 1 0; min-width: 0; display: flex; gap: .4rem; overflow-x: auto; overflow-y: hidden;
+    flex: none; width: 100%; box-sizing: border-box; height: var(--h-controle); display: flex; overflow-x: auto; overflow-y: hidden; border-top: 1px solid var(--border);
     scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
 .faixa-trilha::-webkit-scrollbar { display: none; }
 /* todas do tamanho da maior (as colunas 1fr de uma grade max-content se igualam pela maior); poucas dividem a largura toda */
-.faixa-pilulas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .4rem; flex: none; width: max-content; min-width: 100%; }
+.faixa-pilulas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; flex: none; width: max-content; min-width: 100%; }
 .faixa-pilulas > .lim-pilula { scroll-snap-align: start; }
 /* ponta com mais pílulas escondidas: esmaece, como dica de que dá para rolar */
 .faixa-trilha.tem-dir { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent); }
@@ -468,27 +476,25 @@ body.valores-ocultos .v-real::after { opacity: 1; }
 .faixa-limites[hidden] { display: none; }
 /* carregando o gasto do mês: o lugar fica reservado (pílulas de antes apagadas, ou um esboço do mesmo tamanho) */
 .faixa-limites.faixa-carregando > * { opacity: .45; pointer-events: none; transition: opacity .15s; }
-.lim-pilula--esboco { cursor: default; background: var(--surface-2, var(--surface)); border-color: var(--border); border-left-color: var(--border); animation: faixa-pulsa 1.2s ease-in-out infinite; }
+.lim-pilula--esboco { cursor: default; background: var(--surface-2, var(--surface)); border-left-color: var(--border); animation: faixa-pulsa 1.2s ease-in-out infinite; }
 @keyframes faixa-pulsa { 50% { opacity: .25; } }
 /* mês sem limites: encolhe em vez de sumir de uma vez */
-.faixa-limites.faixa-saindo { overflow: hidden; height: 0 !important; margin-bottom: 0; opacity: 0; transition: height .2s ease, margin-bottom .2s ease, opacity .15s ease; }
+.faixa-limites.faixa-saindo { overflow: hidden; height: 0 !important; margin-bottom: 0; padding-top: 0; border-width: 0; opacity: 0; transition: height .2s ease, margin-bottom .2s ease, opacity .15s ease; }
 @media (prefers-reduced-motion: reduce) { .lim-pilula--esboco { animation: none; } .faixa-limites.faixa-saindo { transition: none; } }
-/* Pílula neutra (fundo e contorno dos cards), com o traço lateral na cor da categoria, como os grupos das listas
+/* Pílula sem contorno, com o traço lateral na cor da categoria, como os grupos das listas
    (.rec-grupo). O status (verde/amarelo/vermelho) fica só no que mede: a % e a barrinha na base, que enche até a % usada.
-   A que passou do limite ganha contorno e fundo vermelhos, para chamar atenção. */
+   A que passou do limite ganha fundo vermelho, para chamar atenção. */
 .lim-pilula {
     --pil-cor: #22C55E;
     flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .4rem;
-    padding: 0 .65rem; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: .8rem; line-height: 1.2;
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--pil-cat, var(--border));
+    padding: 0 .65rem; cursor: pointer; font: inherit; font-size: .8rem; line-height: 1.2;
+    border: 0; border-left: 3px solid var(--pil-cat, var(--border));
     color: var(--text);
     background: linear-gradient(var(--pil-cor), var(--pil-cor)) left bottom / var(--pil-pct, 0%) 2px no-repeat, var(--surface);
 }
 .lim-pilula--alerta { --pil-cor: #F59E0B; }
 .lim-pilula--passou {
     --pil-cor: #EF4444;
-    border-color: color-mix(in srgb, var(--pil-cor) 60%, transparent); border-left-color: var(--pil-cat, var(--pil-cor));
     background: linear-gradient(var(--pil-cor), var(--pil-cor)) left bottom / 100% 2px no-repeat, color-mix(in srgb, var(--pil-cor) 14%, var(--surface));
 }
 .lim-pilula:hover { filter: brightness(1.08); }
@@ -506,13 +512,4 @@ body.valores-ocultos .lim-pilula-pct-oc { visibility: visible; }
     .lim-pilula { flex-direction: column; align-items: flex-start; justify-content: center; gap: .05rem; padding: 0 .5rem; font-size: .66rem; line-height: 1.15; }
     .lim-pilula-nome { font-size: .6rem; font-weight: 500; }
     .lim-pilula-val { justify-items: start; }
-    .lim-faixa-txt { display: none; }
 }
-/* botão de Limites à esquerda das pílulas (abre a página Limites) */
-.lim-faixa-icone {
-    flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 .6rem; border-radius: var(--radius-sm); cursor: pointer;
-    border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-size: 1rem;
-}
-.lim-faixa-txt { margin-left: .4rem; font-size: .8rem; font-weight: 600; }
-.lim-faixa-icone:hover,
-body:has(#limites.active) .lim-faixa-icone { color: var(--text); border-color: var(--text-muted); } /* página Limites aberta: fica selecionado */

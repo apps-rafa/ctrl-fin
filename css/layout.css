@@ -21,7 +21,6 @@
     max-width: 837px;
     margin: 0 auto;
     background: white;
-    box-shadow: var(--shadow-lg);
 }
 
 /* Topo fixo: header + barra de mês grudam no topo ao rolar */
@@ -75,7 +74,7 @@ header.header {
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 3px;
 }
 .meses-lista {
     display: flex;
@@ -136,62 +135,27 @@ header.header {
     height: 5px;
 }
 
-/* Ano: à direita dos meses, na mesma linha — fixo no vigente, sem setas */
-.ano-atual {
-    flex: none;
-    font-size: .68rem;
-    font-weight: var(--font-weight-bold);
-    color: var(--text-muted);
-    margin-left: .1rem;
-    padding-left: .3rem;
-    border-left: 1px solid var(--border);
-}
+/* Ano: à direita dos meses, na mesma linha e do mesmo tamanho deles — fixo no vigente, sem setas */
+.ano-atual { flex: none; margin-left: .15rem; font-size: .7rem; font-weight: var(--font-weight-bold); line-height: 1; color: var(--text-muted); }
 
-/* Setas laterais — mesmo desenho e o mesmo glifo (▲) das setinhas de
-   reordenar em Configurações (.btn-mini-seta): aqui só giram pro lado via
-   transform, então ficam com o traço idêntico, sem depender de um
-   caractere "‹ ›" que pode renderizar mais fino/fora de proporção. */
+/* ◀ ▶ (setaMes, js/icones.js) e a casinha: só o desenho, sem contorno. A área do toque é maior que ele. */
 .seta-lateral {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 20px;
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    font-size: 12px;
-    line-height: 1;
-    background: var(--surface-2);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    color: var(--text-muted);
-    cursor: pointer;
+    flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; min-width: 26px; height: 28px; padding: 0;
+    background: none; border: 0; color: var(--text); opacity: .75; cursor: pointer;
 }
-.seta-lateral.seta-esq { transform: rotate(-90deg); }
-.seta-lateral.seta-dir { transform: rotate(90deg); }
-.seta-lateral.btn-home { display: inline-flex; align-items: center; justify-content: center; }
-/* Setas ◀ ▶ um pouco menores; a casinha (início) um pouco maior */
-.seta-lateral.seta-esq, .seta-lateral.seta-dir { min-width: 17px; width: 17px; height: 17px; font-size: 9px; }
-.seta-lateral.btn-home { min-width: 24px; width: 24px; height: 24px; }
-/* animations.css zera qualquer transform em :hover/:active/:focus (regra
-   global, !important, pra evitar "pulos" de outros botões) — sem essas
-   linhas aqui (mais específicas, então vencem mesmo com !important dos
-   dois lados), a seta desgirava e parecia trocar de direção ao passar
-   o mouse. */
-.seta-lateral.seta-esq:hover, .seta-lateral.seta-esq:active, .seta-lateral.seta-esq:focus {
-    transform: rotate(-90deg) !important;
-}
-.seta-lateral.seta-dir:hover, .seta-lateral.seta-dir:active, .seta-lateral.seta-dir:focus {
-    transform: rotate(90deg) !important;
-}
-/* Só opacidade — discreta em repouso, destaca no hover. */
-.seta-lateral { opacity: .55; }
-.seta-lateral:hover:not(:disabled) { opacity: 1; }
+.seta-mes { width: 15px; height: 15px; fill: currentColor; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.seta-lateral:hover:not(:disabled), .seta-lateral.btn-home { opacity: 1; }
 .seta-lateral:disabled { opacity: .25; cursor: default; }
 .seta-lateral[hidden] { display: none; }
-/* Casinha (início): na cor do olho e da engrenagem, sem o apagado das setas */
-.seta-lateral.btn-home { color: var(--text); opacity: 1; }
+
+/* Computador: o cabeçalho, as faixas e a linha acima da lista somem dentro da margem lateral, sem as beiradas da coluna */
+@media (min-width: 900px) {
+    header.header, .month-bar, .barra-pendencias, .saldo-contas, .saldo-contas-lista {
+        --some: linear-gradient(90deg, transparent, #000 var(--pad-main), #000 calc(100% - var(--pad-main)), transparent);
+        -webkit-mask: var(--some); mask: var(--some);
+    }
+    .area-conteudo { border-image: linear-gradient(90deg, transparent, var(--border) var(--pad-main), var(--border) calc(100% - var(--pad-main)), transparent) 1; }
+}
 
 /* Tema + Configurações alinhados com a 3ª coluna do dashboard (Balanço /
    Gasto diário / Próximos, 150px) — mesma largura, começando na mesma

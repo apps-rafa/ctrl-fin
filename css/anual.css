@@ -184,7 +184,8 @@
 /* Faixa do ano: cabeçalho do bloco, com fundo levemente na cor do app, de ponta a ponta, e o ano sem caixa, como título */
 .anual-barra-topo { --cor-traco: color-mix(in srgb, var(--primary) 50%, var(--border)); padding: .35rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--primary) 14%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 35%, var(--border)); }
 .anual-ano { border: 0; background: none; font-size: 1.15rem; }
-.anual-ano .seta-lateral { opacity: 1; background: transparent; border-color: var(--cor-traco); color: var(--text); }
+.anual-ano .seta-lateral { width: 2.4rem; height: 100%; }
+.anual-ano .seta-mes { width: 20px; height: 20px; }
 .anual-barra-topo .anual-toggle:not(.active) { background: transparent; border-color: var(--cor-traco); color: var(--text); }
 /* Computador: as mesmas quatro colunas das linhas de baixo (--quarto); a 3ª se divide entre o botão e o olho */
 @media (min-width: 721px) {

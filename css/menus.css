@@ -390,24 +390,22 @@
 #feriadosAno { font-weight: 700; min-width: 3ch; text-align: center; }
 
 /* Grupos colapsáveis (Nacionais / Estaduais / Municipais) */
-.fer-grupo {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  margin-bottom: .4rem;
-}
+/* Colados, com o traço e a tinta do título na cor de cada um, como os grupos das listas (.rec-grupo) */
+.fer-grupo { border-left: 3px solid var(--cor-fer, var(--primary)); }
+.fer-grupo[data-fer-cat="estadual"] { --cor-fer: #14b8a6; }
+.fer-grupo[data-fer-cat="municipal"] { --cor-fer: #f59e0b; }
 .fer-grupo > summary {
   list-style: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: .5rem;
-  padding: .5rem .6rem;
+  padding: .55rem .6rem;
   font-size: 13px;
   font-weight: 700;
   color: var(--text);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cor-fer, var(--primary)) 18%, transparent) 74%, transparent);
 }
-.fer-grupo[open] > summary { border-bottom: 1px solid var(--border); }
 .fer-grupo > summary::-webkit-details-marker { display: none; }
 .fer-grupo > summary::before {
   content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat;
@@ -425,7 +423,10 @@
   border-radius: 999px;
   padding: .05rem .45rem;
 }
-.fer-grupo .menu-list { margin: 0; padding: .4rem; max-height: 300px; }
+.fer-grupo .menu-list { margin: 0; overflow: visible; }
+.fer-grupo .menu-list > .menu-item.menu-item { border-left: 0; padding-left: 1.9rem; }
+.fer-grupo .menu-list > .cat-ver-mais { width: calc(100% - 2.5rem); margin: .4rem .6rem .5rem 1.9rem; }
+.fer-grupo .menu-list > .empty-text { margin: 0; padding: .6rem 1.9rem; }
 /* Padronizado pra ter a mesma cara/altura em qualquer lugar do app que usa
    essa classe — inclusive um <select> (ex.: #feriadosUf), que sem
    appearance:none renderia com o "chrome" nativo do navegador, mais alto
@@ -583,22 +584,6 @@
   color: var(--text);
 }
 .pluggy-sync-mes:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
-.pluggy-sync-ano-seta {
-  box-sizing: border-box;
-  height: calc(var(--pluggy-toolbar-h) - .9rem);
-  width: 1.4rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 1px solid var(--border-strong, #D1D5DB);
-  border-radius: var(--radius-xs);
-  background: var(--surface-2);
-  color: var(--text-muted);
-  font-size: var(--pluggy-toolbar-fs);
-  cursor: pointer;
-}
-.pluggy-sync-ano-seta:hover { color: var(--text); background: var(--surface-3); }
 .pluggy-sync-ano-valor {
   font-size: var(--pluggy-toolbar-fs);
   font-weight: 700;
@@ -1208,16 +1193,27 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 }
 .btn-tracejado:hover { border-color: var(--primary); color: var(--primary); }
 .btn-tracejado--leve { font-weight: 600; color: var(--text-muted); }
-.cat-lista { display: flex; flex-direction: column; gap: .4rem; }
+.cat-lista { display: flex; flex-direction: column; }
+/* Categorias, formas de pagamento e feriados: linhas zebradas, sem caixa, como as listas de lançamentos. O traço é da cor do item (--cor-item) */
+:is(.cat-lista, :where(#metodosList), .fer-grupo .menu-list) { gap: 0; max-height: none; }
+:is(.cat-lista, :where(#metodosList), .fer-grupo .menu-list) > .menu-item { min-height: 48px; box-sizing: border-box; padding: .3rem 0 .3rem .45rem; border: 0; border-left: 3px solid var(--cor-item, var(--border)); border-radius: 0; background: none; box-shadow: none; }
+:is(.cat-lista, :where(#metodosList), .fer-grupo .menu-list) > .menu-item:nth-of-type(even) { background: linear-gradient(90deg, color-mix(in srgb, var(--text) 7%, transparent) 78%, transparent); }
+:is(:where(#metodosList), .fer-grupo .menu-list) > .menu-item > .item-actions { align-self: stretch; gap: 0; margin: -.3rem 0 -.3rem auto; }
+:is(:where(#metodosList), .fer-grupo .menu-list) .item-actions > :is(.btn-icon, .import-x) { width: 40px; min-width: 40px; height: auto; border: 0; border-radius: 0; background: none; font-size: 1rem; }
+#metodosList .item-actions > .cor-swatch { flex: none; align-self: center; width: 18px; height: 18px; margin: 0 11px; border-radius: 50%; }
+#metodosList > .menu-item.ativo .item-status { display: none; }
 .cat-ver-mais { margin: 0; text-align: center; }
 /* subtítulo discreto antes das inativas (que ficam sempre no fim) */
 .cat-subtitulo { margin: .35rem 0 0; font-size: .68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
-.cat-linha { padding: .3rem .45rem; gap: .45rem; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.cat-linha { gap: .45rem; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 /* ▲ em cima, alça de arrastar no meio, ▼ embaixo */
-.cat-linha .item-ordem { flex-direction: column; align-items: center; gap: 1px; }
+:is(.cat-linha, .met-linha) .item-ordem { flex-direction: column; align-items: center; justify-content: center; gap: 0; }
+:is(.cat-linha, .met-linha) .btn-icon.btn-mini-seta { width: 24px; min-width: 24px; height: 17px; min-height: 0; border: 0; background: none; font-size: 12px; }
+.met-linha { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.met-linha:has(.item-edit) { user-select: auto; -webkit-user-select: auto; }
 .cat-alca { display: flex; align-items: center; justify-content: center; width: 14px; height: 15px; color: var(--text-muted); cursor: grab; touch-action: none; }
 .cat-alca:hover { color: var(--text); }
-.cat-linha.cat-arrastando { position: relative; z-index: 5; border-color: var(--primary); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); transform: scale(1.015); background: var(--surface-2, var(--surface)); }
+.menu-item.menu-item.menu-item.cat-arrastando { position: relative; z-index: 5; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); transform: scale(1.015); background: var(--surface-2, var(--surface)); }
 .cat-arrastando-body, .cat-arrastando-body * { cursor: grabbing !important; }
 .cat-linha-abrir {
   flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: .55rem;
@@ -1226,7 +1222,6 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .cat-linha-abrir .item-info { display: flex; flex-direction: column; }
 .cat-linha-abrir .item-nome { color: var(--text); }
 .cat-linha-abrir .item-descricao { color: var(--text-muted); }
-.cat-linha-cor { flex: none; width: .95rem; height: .95rem; border-radius: 50%; box-shadow: 0 0 0 1px var(--border-strong, var(--border)); }
 .cat-linha-ir { flex: none; color: var(--text-muted); font-size: 1.2rem; line-height: 1; }
 .cat-linha-abrir:hover .cat-linha-ir { color: var(--primary); }
 

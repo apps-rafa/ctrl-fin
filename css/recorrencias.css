@@ -136,7 +136,8 @@
 /* Mês da janela de Gerar recorrências: seta, mês, seta */
 .rec-ger-mes { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .8rem; }
 .rec-ger-mes strong { flex: 1; text-align: center; font-size: 1rem; color: var(--text); }
-.rec-ger-mes .seta-lateral { flex: none; width: 44px; min-width: 44px; height: 44px; font-size: .9rem; opacity: 1; }
+.rec-ger-mes .seta-lateral { width: 44px; height: 44px; }
+.rec-ger-mes .seta-mes { width: 20px; height: 20px; }
 .rec-ger-mes button:disabled { opacity: .4; }
 .rec-ger { display: flex; flex-direction: column; gap: .8rem; }
 /* Mesmo visual dos grupos das listas: contorno só no de fora; no de dentro (semanais), a faixa do título; traço à esquerda nos dois */
