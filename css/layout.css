@@ -109,7 +109,9 @@ header.header {
     white-space: nowrap;
     cursor: pointer;
 }
-.mes-btn:hover { opacity: .85; background: var(--surface-2); }
+.mes-btn:hover:not(:disabled) { opacity: .85; background: var(--surface-2); }
+/* Antes do primeiro lançamento: à vista, mas cinza e sem clique */
+.mes-btn:disabled { color: var(--text-muted); opacity: .6; cursor: default; }
 /* Rótulo numérico ("9" em vez de "SET"): usado só quando nem o tricode
    cabe mais — cada mês precisa de bem menos largura horizontal. */
 .mes-btn.numerico { padding-left: .2rem; padding-right: .2rem; }
