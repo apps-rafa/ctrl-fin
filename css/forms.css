@@ -518,6 +518,8 @@
   mask: var(--mais) center / contain no-repeat;
 }
 /* Adicionar no topo de uma página (forma de pagamento, conta do banco): tracejado e sem fundo */
+#btnConectarPluggy { width: auto; gap: .4rem; padding: 0 .7rem; font-size: .78rem; font-weight: 700; line-height: 1; white-space: nowrap; }
+#btnConectarPluggy::before { width: .8rem; height: .8rem; }
 #btnConectarPluggy:not(:hover) { border-style: dashed; background: transparent; }
 .btn-mini-add:hover { background: var(--primary); border-color: var(--primary); color: var(--primary-contrast); }
 .btn-mini-add:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
