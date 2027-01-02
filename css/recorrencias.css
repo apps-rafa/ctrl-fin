@@ -139,25 +139,20 @@
 .rec-ger-mes .seta-lateral { width: 44px; height: 44px; }
 .rec-ger-mes .seta-mes { width: 20px; height: 20px; }
 .rec-ger-mes button:disabled { opacity: .4; }
-.rec-ger { display: flex; flex-direction: column; gap: .8rem; }
-/* Os grupos e as linhas são os das listas do app (.rec-grupo, .subgrupo, .despesa-item). As caixas ficam numa coluna só, à direita. */
+/* Os grupos e as linhas são os das listas do app (.rec-grupo, .subgrupo, .despesa-item), sem recolher: a caixa fica na coluna da seta. */
+.rec-ger { --tx: 44px; --ic: 20px; display: flex; flex-direction: column; gap: .5rem; }
 body .rec-ger .rec-grupo { margin-inline: 0; } /* na janela não há margem de página para invadir */
-.rec-ger .rec-ger-item { display: block; }
+.rec-ger .rec-ger-item { position: relative; display: block; }
 .rec-ger .rec-ger-item[hidden] { display: none; }
-.rec-esc-linha { cursor: pointer; }
-.rec-ger :is(.rec-grupo > summary, .subgrupo-cab) { padding-block: 0; padding-right: 0; min-height: 2.3rem; }
-.rec-ger :is(.rec-grupo > summary, .subgrupo-cab):not(:has(.rec-ger-todas)) { padding-right: .8rem; }
+.rec-ger-cab { position: relative; display: flex; align-items: center; gap: .5rem; min-height: 2.4rem; padding: 0 .8rem 0 var(--tx-aqui); font-size: .8rem; font-weight: 600; color: var(--text); background: linear-gradient(90deg, color-mix(in srgb, var(--cor-rec) 18%, transparent) 74%, transparent); }
+.subgrupo > .rec-ger-cab { min-height: 2.2rem; font-size: .78rem; }
+:is(label.rec-ger-cab, .rec-esc-linha) { cursor: pointer; }
 .rec-ger .rec-ger-total { white-space: nowrap; }
-.rec-ger :is(.rec-ger-todas, .rec-esc-caixa).pago-check { flex: none; order: 5; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; align-self: stretch; width: 40px; min-width: 40px; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; }
-body .rec-ger :is(.rec-ger-todas, .rec-esc-caixa).pago-check:has(input) { background: transparent !important; } /* sem o verde de "pago" */
-body .rec-ger .rec-esc-caixa.pago-check input[type="checkbox"] { position: relative; inset: auto; width: 18px; height: 18px; opacity: 1; border: 1.5px solid var(--border-strong); }
-.rec-esc-linha:has(input:not(:checked)) .despesa-conteudo { opacity: .6; }
+.rec-ger :is(.rec-ger-cab, .rec-esc-linha) > input[type="checkbox"] { position: absolute; z-index: 2; left: var(--ic-aqui); top: 50%; translate: -50% -50%; box-sizing: border-box; width: 20px; min-width: 20px; height: 20px; min-height: 20px; margin: 0; padding: 0; }
+.rec-esc-linha:has(input:not(:checked)) .despesa-conteudo { opacity: .65; }
 .rec-ger .despesa-linha2 { flex-wrap: wrap; row-gap: .2rem; }
 /* título com só parte das caixas marcadas: um traço no lugar do ✓ */
-.rec-ger-todas input[type="checkbox"]:indeterminate { background: linear-gradient(#fff, #fff) center / .55rem 2px no-repeat var(--primary); border-color: var(--primary); }
-.rec-ger-todas input[type="checkbox"]:indeterminate::after { opacity: 0; }
-.rec-ger-ja { flex: none; display: inline-block; padding: 0 .4rem; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--text-muted); font-size: .66rem; line-height: 1.5; white-space: nowrap; }
-.rec-ger .busca-ampla-btn { width: calc(100% - 1.6rem); margin: .3rem .8rem .6rem; padding: .4rem .7rem; font-size: .72rem; text-align: center; }
+.rec-ger-cab > input[type="checkbox"]:indeterminate { background: linear-gradient(#fff, #fff) center / .55rem 2px no-repeat var(--primary); border-color: var(--primary); }
+.rec-ger-cab > input[type="checkbox"]:indeterminate::after { opacity: 0; }
+.rec-ger-ja { font-size: .72rem; color: var(--text-muted); white-space: nowrap; }
 .rec-girando { display: inline-block; font-weight: 800; }
-.dialogo .rec-esc-sub { margin: 1rem 0 .5rem; font-size: .95rem; font-weight: 700; color: var(--text); }
-.rec-esc-sub .ico { color: var(--receita-text); }

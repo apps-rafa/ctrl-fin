@@ -144,30 +144,31 @@
 .notif-dia-nome { flex: none; min-width: 3.7rem; font-size: inherit; font-variant-numeric: tabular-nums; }
 .notif-dia-estado { flex: none; min-width: 5.3rem; box-sizing: border-box; text-align: center; font-variant-numeric: tabular-nums; padding: .05rem .45rem; border: 1px solid transparent; border-radius: 1rem; background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary); font-size: .68rem; font-weight: 700; }
 .notif-dia-estado.ok { border-color: var(--border-strong); background: none; color: var(--text-muted); font-weight: 600; }
-.notif-grupo > .notif-link { margin-left: 2rem; font-size: .74rem; }
 .notif-grupo > .notif-item.notif-item { margin: 0; padding: .6rem .7rem .6rem 9px; border: 0; border-radius: 0; background-color: transparent; }
 .notif-item { padding: .6rem .7rem; margin-bottom: .4rem; background: var(--surface-2); border: 1px solid var(--border); border-left-width: 3px; border-radius: var(--radius-sm); min-width: 0; }
 .notif-problema { border-left-color: var(--danger); }
 .notif-nova { background: color-mix(in srgb, var(--primary) 9%, var(--surface)); }
 .notif-problema.notif-nova { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); border-left-color: var(--danger); }
-.notif-problema.notif-nova .notif-lida { border-color: var(--despesa-text); color: var(--despesa-text); }
 .notif-ajuste.notif-nova { border-left-color: var(--primary); }
 .notif-emoji { flex: none; width: 1.3rem; font-size: .95rem; line-height: 1; text-align: center; }
-/* Card em duas linhas: ícone, título, Desfazer e ✓ Lida; embaixo, texto e lançamentos | hora: debaixo do botão, na altura da
-   primeira linha. O texto corrido começa na mesma altura do texto de dentro da caixa. */
+/* Duas colunas: à esquerda, ícone, título e Desfazer, com o texto, os lançamentos e os botões embaixo; à direita, só o envelope com a hora. */
+.notif-item:not(.notif-minha).notif-item { display: grid; grid-template-columns: minmax(0, 1fr) 3.7rem; padding-block: 0; padding-right: 0; }
+.notif-corpo { min-width: 0; padding: .6rem 0; }
 .notif-topo { display: flex; align-items: center; gap: .45rem; min-height: 1.75rem; }
 .notif-topo > .notif-titulo { flex: 1 1 0; container-type: inline-size; }
 .notif-longo, .notif-curto { font-size: inherit !important; }
 .notif-curto { display: none; }
 @container (max-width: 10.5rem) { .notif-longo { display: none; } .notif-curto { display: inline; } }
-.notif-pe { display: flex; align-items: baseline; gap: .6rem; margin-top: .35rem; padding-left: 1.75rem; }
+.notif-pe { display: flex; align-items: baseline; gap: .6rem; margin-top: 0; padding-left: 1.75rem; }
 .notif-resto { flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; min-width: 0; }
 .notif-parte { display: inline-block; font-size: inherit !important; }
 .pagina-topo .ico-sino, .pagina-topo .ico-lixeira { margin-right: .2rem; vertical-align: -.2em; }
 .notif-titulo { min-width: 0; line-height: 1.35; font-size: .84rem; overflow-wrap: anywhere; }
-.notif-hora { flex: none; padding-right: calc(.55rem + 1px); text-align: right; white-space: nowrap; font-size: .68rem; line-height: 1.2; color: var(--text-muted); }
-.notif-lida { flex: none; min-width: 3.5rem; height: 1.75rem; padding: 0 .55rem; border: 1px solid var(--primary); border-radius: var(--radius-sm); background: transparent; color: var(--primary); font-size: .8rem; font-weight: 700; line-height: 1; cursor: pointer; }
-.notif-lida[aria-pressed="true"], .notif-devolver { border-color: var(--border-strong); color: var(--text-muted); font-size: .7rem; font-weight: 600; white-space: nowrap; }
+.notif-hora { font-size: .66rem; font-weight: 400; line-height: 1.25; white-space: nowrap; color: var(--text-muted); }
+.notif-lida { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; padding: .3rem 0; border: 0; background: transparent; color: var(--primary); font: inherit; line-height: 1.25; cursor: pointer; }
+.notif-lida > .ico { width: 23px; height: 23px; }
+.notif-lida > b { font-size: .62rem; font-weight: 600; }
+:is(.notif-lida[aria-pressed="true"], .notif-lida[data-notif-devolver]) { color: var(--text-muted); }
 .notif-geral { margin-bottom: .6rem; }
 .notif-geral:empty { display: none; }
 .notif-geral > button { padding: .45rem .3rem; background: transparent; color: var(--primary); font-size: .74rem; font-weight: 600; cursor: pointer; }
@@ -184,30 +185,28 @@
 .notif-lancs.em-duas .notif-lanc { flex-flow: column; } /* uma não coube numa linha: todas em duas, e a caixa acompanha o texto (_ajustarCaixasNotif) */
 .notif-lancs > li.siames { grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); max-width: 100%; align-items: stretch; gap: 0; }
 .notif-lancs > li.siames > * { align-self: stretch; align-content: center; }
-.notif-acoes { flex: none; grid-auto-columns: auto; }
 .notif-desfazer { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 1.75rem; padding: 0 .6rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: .74rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .notif-desfazer:hover { border-color: var(--primary); }
 @media (max-width: 600px) { /* celular: só o ícone, para caber ao lado do título */
     /* alvo de toque de 44px */
     .notif-desfazer.notif-desfazer.notif-desfazer { min-width: 2.75rem; padding: 0; }
     /* baixos à vista (1.75rem), mas o toque pega 44px de altura */
-    .notif-desfazer, .notif-lida { position: relative; }
-    .notif-desfazer::after, .notif-lida::after { content: ""; position: absolute; inset: calc(-.5rem - 1px) 0; }
+    .notif-desfazer { position: relative; }
+    .notif-desfazer::after { content: ""; position: absolute; inset: calc(-.5rem - 1px) 0; }
     .notif-filtro, .notif-geral > button, .notif-grupo > summary { min-height: 2.75rem; }
     .notif-lancs { gap: .75rem; }
     button.notif-lanc { position: relative; }
     button.notif-lanc::after { content: ""; position: absolute; inset: -.45rem 0; }
-    .notif-link[data-notif-mais-itens], .notif-link[data-notif-mais-dia], .notif-link[data-notif-mais-prob], .notif-link[data-notif-mais-arq] { min-height: 2.75rem; padding-right: 1rem; }
     .notif-desfazer > span { display: none; }
     /* 2 + 2 numa caixa só, com os traços em cruz */
-    :is(.notif-filtros, .notif-decisao[data-n="4"]).siames { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    :is(.notif-filtros, .notif-decisao[data-n="4"]).siames.siames > :nth-child(3) { border-left: 0; }
-    :is(.notif-filtros, .notif-decisao[data-n="4"]).siames.siames > :nth-child(n+3) { border-top: 1px solid var(--traco); }
-    :is(.notif-filtros, .notif-decisao[data-n="4"]).siames.siames > * { --r: calc(var(--radius-sm) - 1px); }
-    :is(.notif-filtros, .notif-decisao[data-n="4"]).siames.siames > :nth-child(1) { border-radius: var(--r) 0 0 0; }
-    :is(.notif-filtros, .notif-decisao[data-n="4"]).siames.siames > :nth-child(2) { border-radius: 0 var(--r) 0 0; }
-    :is(.notif-filtros, .notif-decisao[data-n="4"]).siames.siames > :nth-child(3) { border-radius: 0 0 0 var(--r); }
-    :is(.notif-filtros, .notif-decisao[data-n="4"]).siames.siames > :nth-child(4) { border-radius: 0 0 var(--r) 0; }
+    .notif-filtros.siames { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .notif-filtros.siames.siames > :nth-child(3) { border-left: 0; }
+    .notif-filtros.siames.siames > :nth-child(n+3) { border-top: 1px solid var(--traco); }
+    .notif-filtros.siames.siames > * { --r: calc(var(--radius-sm) - 1px); }
+    .notif-filtros.siames.siames > :nth-child(1) { border-radius: var(--r) 0 0 0; }
+    .notif-filtros.siames.siames > :nth-child(2) { border-radius: 0 var(--r) 0 0; }
+    .notif-filtros.siames.siames > :nth-child(3) { border-radius: 0 0 0 var(--r); }
+    .notif-filtros.siames.siames > :nth-child(4) { border-radius: 0 0 var(--r) 0; }
     .notif-item { padding: .55rem .6rem; }
     .notif-geral > button { font-size: .7rem; }
 }
@@ -227,10 +226,10 @@ button.hist-nome:hover { text-decoration-color: currentColor; }
 .hist-varios summary { list-style: none; cursor: pointer; }
 .hist-varios summary::-webkit-details-marker { display: none; }
 .hist-seta { display: inline-block; width: .65em; height: .65em; margin-left: .35rem; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat; color: var(--text-muted); }
-.hist-varios details[open] .hist-seta { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
+.hist-varios details[open] .hist-seta { rotate: 90deg; }
 .hist-itens { list-style: none; margin: .2rem 0 0; padding: 0 0 0 1.8rem; }
 .hist-itens > li { margin: 0; padding: .25rem 0; border-top: 1px solid var(--border); }
-.hist-varios .notif-link { margin-left: 1.8rem; font-size: .74rem; }
+.hist-varios .ver-mais-btn { margin-left: 1.8rem; }
 @media (max-width: 600px) {
     .notif-item.notif-minha { padding: .4rem .5rem; }
     .hist-quando { flex-direction: column-reverse; gap: .2rem; } /* a hora em cima e o canal embaixo: sobra largura para o texto */
@@ -244,7 +243,7 @@ button.hist-nome:hover { text-decoration-color: currentColor; }
 .notif-lanc > .notif-desfeito { margin-left: 0; }
 .notif-lanc > * { min-width: 0; font-size: inherit; }
 /* Decisão da conferência com o banco: os botões dividem a largura do texto do aviso (no celular, até a borda) */
-.notif-decisao { margin: .55rem calc(3.5rem + .45rem) 0 1.75rem; } /* do começo do texto até o botão de lida */
+.notif-decisao { margin: .55rem 0 0 1.75rem; } /* do começo do texto até a coluna do envelope */
 .notif-decisao > button, .notif-corrigir { min-width: 0; min-height: 2rem; padding: .35rem .3rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .76rem; font-weight: 600; line-height: 1.25; cursor: pointer; }
 .notif-decisao > button:hover, .notif-corrigir:hover { border-color: var(--primary); }
 .notif-decisao > .primaria { border-color: var(--primary); color: var(--primary); font-weight: 700; }
@@ -253,9 +252,14 @@ button.hist-nome:hover { text-decoration-color: currentColor; }
 .notif-opcao { margin: .15rem 0 0; font-size: .76rem; font-weight: 700; }
 .notif-igual { font-weight: 700; padding-left: .5rem !important; }
 @media (max-width: 600px) {
-    .notif-decisao { margin-right: 0; }
     .notif-decisao > button, .notif-corrigir { min-height: 2.75rem; }
 }
+/* com 3 ou 4 botões, o ícone em cima e o texto embaixo, sempre numa linha só */
+.notif-decisao:is([data-n="3"], [data-n="4"]) > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .22rem; min-height: 3.1rem; padding: .35rem .1rem; font-size: .68rem; white-space: nowrap; }
+.notif-decisao:is([data-n="3"], [data-n="4"]) > button > .ico { width: 18px; height: 18px; margin: 0; }
+@media (max-width: 360px) { .notif-decisao[data-n="4"] { margin-left: 0; } .notif-decisao[data-n="4"] > button { font-size: .64rem; } }
+/* vazio: o texto na mesma altura em todas as abas, com o grupo Arquivadas sempre no mesmo lugar */
+.notif-vazio { box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-height: 5rem; margin: 0; }
 .notif-lanc > span { color: var(--text-muted); }
 .notif-lanc--inativo { border: 1px dashed var(--border-strong); background: transparent; color: var(--text-muted); cursor: default; } /* não abre nada */
 .notif-lanc--inativo > b { font-weight: 600; }

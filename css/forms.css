@@ -636,7 +636,6 @@ button:not(.notif-decisao > *, .notif-corrigir, .dialogo-acoes > *):has(> .ico-l
 .ico-rot { margin-right: .35em; }
 :root {
     --seta-fechada: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4l8 8-8 8'/%3E%3C/svg%3E");
-    --seta-aberta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8l8 8 8-8'/%3E%3C/svg%3E");
 }
 /* Cor pelo sentido: verde em receita e no que deu certo, vermelho em despesa e erro, âmbar em aviso e pendência. Em botão e faixa colorida, a do texto */
 .ico-feito, .ico-receita, .entradas .ico-feito { color: var(--receita-text); }
@@ -652,3 +651,13 @@ input.busca-lista, input.docs-busca { padding-left: 2rem; }
 .sem-icones.dialogo-acoes--pilha .ico { display: inline-block; } /* um botão por linha: sempre cabe */
 @media (max-width: 520px) { .sem-icones.dialogo-acoes--tres .ico { display: inline-block; } }
 @media (max-width: 480px) { .anual-doze .ico { display: none; } } /* no celular o ícone quebrava o texto em duas linhas */
+
+/* Já conferido com o banco: o campo mostra o que tem, com um cadeado por cima que explica e destrava */
+.campo-conciliado { position: relative; }
+.campo-conciliado :is(input, select) { background: var(--surface-3) !important; color: var(--text-muted); }
+.campo-conciliado .campo-com-add select { border-radius: var(--radius-sm) !important; border-right: 1px solid var(--border-strong, var(--border)) !important; }
+.campo-conciliado :is(.btn-mini-add, .stepper-v) { display: none; }
+.campo-cadeado { position: absolute; inset: auto 0 0; display: flex; align-items: center; justify-content: flex-end; padding: 0 .4rem; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); cursor: pointer; }
+.campo-cadeado svg { width: .85rem; height: .85rem; }
+/* tela muito estreita: a data ocupa o campo todo; o cadeado sobe para o lado do rótulo */
+@media (max-width: 360px) { #dataGroup > .campo-cadeado svg { position: absolute; right: .1rem; bottom: calc(100% + .5rem); } }

@@ -207,7 +207,7 @@
 /* Linha "Ver mais 5 de X" dos blocos da tabela: o botão fica à vista mesmo com a tabela rolada para o lado */
 .anual-tabela-wrap { container-type: inline-size; }
 .anual-tabela tr.mais td { padding: .35rem 0; text-align: left; cursor: default; }
-.anual-tabela .anual-ver-mais { position: sticky; left: .4rem; width: calc(100cqw - .8rem); margin: 0; text-align: center; }
+.anual-tabela .anual-ver-mais { position: sticky; left: .4rem; margin: 0; }
 
 /* ---- Barras fixas (ver _atualizarFixosAnual) ---- */
 .anual-topo { display: flex; flex-direction: column; gap: .7rem; }

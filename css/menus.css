@@ -369,7 +369,6 @@
 .fer-grupo[data-fer-cat="municipal"] { --cor-grupo: #f59e0b; }
 .fer-grupo .menu-list { margin: 0; overflow: visible; }
 .fer-grupo .menu-list > .menu-item.menu-item { border-left: 0; padding-left: 1.9rem; }
-.fer-grupo .menu-list > .cat-ver-mais { width: calc(100% - 2.5rem); margin: .4rem .6rem .5rem 1.9rem; }
 .fer-grupo .menu-list > .empty-text { margin: 0; padding: .6rem 1.9rem; }
 /* Padronizado pra ter a mesma cara/altura em qualquer lugar do app que usa
    essa classe — inclusive um <select> (ex.: #feriadosUf), que sem
@@ -545,7 +544,7 @@
   content: ""; position: absolute; left: 18px; top: 50%; translate: -50% -50%; width: .72rem; height: .72rem; background: var(--cor-grupo, var(--primary));
   -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat;
 }
-:is(.revisao-grupo, .eml-grupo, .pluggy-contas-grupo, .notif-grupo, .fer-grupo)[open] > summary::before { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
+:is(.revisao-grupo, .eml-grupo, .pluggy-contas-grupo, .notif-grupo, .fer-grupo)[open] > summary::before { rotate: 90deg; }
 .revisao-grupo .revisao-grupo > summary { min-height: 2.2rem; padding-left: 28px; font-size: .75rem; }
 .revisao-grupo .revisao-grupo > summary::before { left: 15px; }
 .grupo-n { flex: none; box-sizing: border-box; min-width: 1.5em; padding: .05rem .4rem; border-radius: 999px; background: var(--surface-3); color: var(--text-muted); font-size: .68rem; font-weight: 700; text-align: center; }
@@ -918,7 +917,6 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 }
 /* Grupos recolhíveis (vínculos e passo a passo de instalação), fechados por padrão */
 .eml-grupo > .eml-passos { margin: .5rem .6rem .6rem 1.8rem; }
-.eml-lista > .eml-ver-mais { width: calc(100% - 2.5rem); margin: .4rem .6rem .5rem 1.9rem; text-align: center; }
 .eml-grupo { margin-bottom: .8rem; }
 .eml-backup { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
 .eml-backup label { margin: 0; }
@@ -969,7 +967,7 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .regra-input { flex: 1 1 11rem; min-width: 0; padding: .3rem .5rem; font-size: .78rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
 
 /* ---------- Configurações > Categorias (js/categorias.js) ---------- */
-.cat-secao > * + *, .cat-secao > .busca-ampla-btn.cat-ver-mais { margin-top: .55rem; }
+.cat-secao > * + *, .cat-secao > .ver-mais-btn { margin-top: .55rem; }
 .cat-secao > .cat-tipo-sel { flex: none; }
 /* "+ Nova categoria" e "A→Z": botões de ação sob o seletor, dividindo 100% da largura por igual */
 .cat-acoes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .4rem; }
@@ -1000,7 +998,6 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .met-salvar { width: 100%; margin: .2rem 0 0; }
 .rot-curto { display: none; }
 @media (max-width: 480px) { .met-campos--cartao { grid-template-columns: minmax(0, 1fr) 4.2rem 4.2rem; } :is(.met-campos, .cat-acoes) .rot-longo { display: none; } :is(.met-campos, .cat-acoes) .rot-curto { display: inline; } }
-.cat-ver-mais { margin: 0; text-align: center; }
 /* subtítulo discreto antes das inativas (que ficam sempre no fim) */
 .cat-subtitulo { margin: .35rem 0 0; font-size: .68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
 .cat-linha { gap: .45rem; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -1156,7 +1153,7 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-seta--vazia { color: transparent; -webkit-text-stroke: 1px var(--cor-lim, var(--text-muted)); } /* sem lançamentos: só o contorno */
 .lim-linha--vazia { cursor: default; }
 .lim-lancs { margin: 0; border-left: 3px solid var(--cor-lim, var(--border)); display: flex; flex-direction: column; gap: .35rem; }
-.lim-lancs .busca-ampla-btn { align-self: stretch; }
+.lim-lancs .ver-mais-btn { align-self: flex-start; }
 .lim-base { margin: .35rem 0 0; font-size: .68rem; color: var(--text-muted); }
 /* Sugestão de limite (mediana dos meses anteriores): embaixo do nome; tocar preenche o campo */
 /* bolinha, nome e sugestão na mesma linha (quebra se não couber); a bolinha fica na altura do nome */

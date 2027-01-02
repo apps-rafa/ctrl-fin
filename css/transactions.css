@@ -30,7 +30,7 @@
     line-height: 1;
     color: var(--cor-cartao, var(--text-muted));
 }
-.fatura-item[open] > summary::before { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
+.fatura-item[open] > summary::before { rotate: 90deg; }
 .fatura-nome { flex: none; min-width: 0; font-weight: var(--font-weight-semibold); overflow-wrap: break-word; }
 .fatura-espaco { flex: 1; }
 .fatura-total { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -330,7 +330,10 @@ body :is(.rec-grupo, .subgrupo, .parcela-a-cair, .fatura-item, .lista-corrida) .
     line-height: 1;
     color: var(--cor-rec, var(--text-muted));
 }
-.rec-grupo[open] > summary::before { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
+/* A mesma seta gira ao abrir e fechar, em todos os grupos do app */
+:is(.rec-grupo > summary, .fatura-item > summary, .subgrupo-cab, .revisao-grupo > summary, .eml-grupo > summary, .pluggy-contas-grupo > summary, .notif-grupo > summary, .fer-grupo > summary)::before, .hist-seta, .saldo-contas--toggle .sc-rot::after { transition: rotate .2s ease; }
+@media (prefers-reduced-motion: reduce) { :is(.rec-grupo > summary, .fatura-item > summary, .subgrupo-cab, .revisao-grupo > summary, .eml-grupo > summary, .pluggy-contas-grupo > summary, .notif-grupo > summary, .fer-grupo > summary)::before, .hist-seta, .saldo-contas--toggle .sc-rot::after { transition: none; } }
+.rec-grupo[open] > summary::before { rotate: 90deg; }
 /* Nome encolhe pro próprio conteúdo (não empurra mais tudo depois pra
    ponta direita) — o toggle "Ordenar por criação" vem logo em seguida, os
    dois colados à esquerda ao lado um do outro; quem empurra o resto
@@ -444,7 +447,7 @@ body :is(.rec-grupo, .subgrupo, .parcela-a-cair, .fatura-item, .lista-corrida) .
     color: var(--cor-rec, var(--text-muted));
 }
 /* Glifo troca (▸/▾) em vez de girar — sem animação nem "pisca" no hover. */
-.subgrupo[open] > .subgrupo-cab::before { -webkit-mask-image: var(--seta-aberta); mask-image: var(--seta-aberta); }
+.subgrupo[open] > .subgrupo-cab::before { rotate: 90deg; }
 /* Único subgrupo do grupo (só uma forma de pagamento): cabeçalho fixo, sem seta nem recolher (ver _subgrupoUnico) */
 .subgrupo--unico > .subgrupo-cab { cursor: default; }
 .subgrupo--unico > .subgrupo-cab::before { content: none; }
@@ -756,7 +759,17 @@ body .despesa-item { padding-left: 1.55rem !important; }
 
 /* Grupos com 5 itens por vez */
 .despesa-item[hidden] { display: none !important; }
-.lista-mais-btn { margin: .4rem 0; }
+
+/* "Carregar mais 5 de 8", em todas as listas: do tamanho do texto e sem fundo. Dentro de um grupo, sai do traço dele, na mesma cor */
+.ver-mais-btn { display: block; width: fit-content; max-width: 100%; box-sizing: border-box; margin: .45rem 0 .55rem; padding: .35rem .8rem; border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: .72rem; font-weight: 600; line-height: 1.4; text-align: center; cursor: pointer; }
+.ver-mais-btn:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+.lista-corrida + .ver-mais-btn { margin-left: var(--tx); } /* na coluna da data */
+@media (max-width: 480px), (pointer: coarse) { .lista-corrida + .ver-mais-btn { margin-left: calc(var(--tx) - .95rem); } }
+:is(.rec-grupo, .rec-grupo-itens, .subgrupo, .fatura-item:not([data-pend^="mes:"]), .fatura-itens, .notif-grupo, .eml-lista, .fer-grupo .menu-list) > .ver-mais-btn { margin-left: 0; border-left: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+:is(.rec-grupo, .rec-grupo-itens, .subgrupo) > .ver-mais-btn { border-color: var(--cor-rec, var(--primary)); }
+:is(.fatura-item, .fatura-itens) > .ver-mais-btn { border-color: var(--cor-cartao, var(--primary)); }
+:is(.notif-grupo, .eml-lista, .fer-grupo .menu-list) > .ver-mais-btn { border-color: var(--cor-grupo, var(--primary)); }
+@media (max-width: 600px) { .ver-mais-btn { position: relative; } .ver-mais-btn::after { content: ""; position: absolute; inset: -.5rem 0; } } /* 44px de toque */
 
 /* Título do grupo (Próximos e Pendências) um pouco maior no computador */
 @media (min-width: 601px) {
@@ -802,8 +815,6 @@ body .grupo-barra { display: flex; align-items: center; gap: .6rem; min-height: 
 /* "Fatura" com a mesma letra de "Fechada" e "Paga" */
 .fatura-cab .despesa-linha2 > .despesa-desc { font-size: .72rem; font-weight: 600; font-style: normal; }
 .conc-selo--app { color: var(--balanco-text); opacity: 1; }
-/* "Carregar mais" alinhado ao conteúdo dos lançamentos, não às bordas do grupo */
-.rec-grupo-itens .lista-mais-btn, .subgrupo .lista-mais-btn { width: calc(100% - 1.6rem); box-sizing: border-box; margin-left: .8rem; margin-right: .8rem; }
 
 .grupo-barra > .subgrupo-organizador.siames { display: flex; flex: 0 1 auto; align-self: stretch; height: auto; border: 0; background: transparent; }
 .grupo-barra > .subgrupo-organizador.siames > * + * { border-left: 0; }
@@ -811,10 +822,6 @@ body .grupo-barra { display: flex; align-items: center; gap: .6rem; min-height: 
 .grupo-barra .subgrupo-modo-btn.subgrupo-modo-btn { padding: 0 .6rem 0 0; }
 .grupo-barra .subgrupo-modo-btn.active { background: transparent; color: var(--primary); }
 .grupo-barra > .subgrupo-organizador .subgrupo-modo-btn .ico-rot { margin-right: 4.9px; }
-
-/* "Carregar mais 5 · restam X": texto menor, "restam" na mesma linha e do mesmo tamanho (só a cor muda) */
-.lista-mais-btn, .busca-ampla-btn[data-mais-grupo], .busca-ampla-btn[data-lixeira-mais], .busca-ampla-btn[data-notif-mais] { font-size: .72rem !important; padding: .4rem .7rem; }
-.lista-mais-btn small, .busca-ampla-btn[data-mais-grupo] small { display: inline; margin: 0 0 0 .4rem; font-size: inherit !important; font-weight: 400; color: var(--text-muted); }
 
 /* Quanto já bateu no cartão, logo abaixo do "A cair" (só quando ele existe): ícone, nome e valor nas mesmas colunas dos dele */
 .fatura-ja-caiu { display: flex; align-items: center; gap: .5rem; margin: .3rem 0; padding: 0 .8rem 0 var(--tx-aqui); font-size: .75rem; font-weight: 600; color: var(--text-muted); }
@@ -873,7 +880,6 @@ body:has(.tab-content.active) #filaHome, body.buscando #filaHome { display: none
 @media (max-width: 480px), (pointer: coarse) { .lista-corrida { margin-inline: -.95rem; } }
 .lc-mes { display: flex; align-items: center; gap: .6rem; margin: 0; padding: .5rem .8rem .3rem; font-size: .7rem; color: var(--text-muted); }
 .lc-mes::before, .lc-mes::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
-#proximas .busca-ampla-btn[data-lc-mais], #resultadoBusca .busca-ampla-btn[data-lc-mais] { margin-top: .6rem; font-size: .72rem; padding: .4rem .7rem; }
 /* Título e filtros na mesma altura nas duas páginas. O título inteiro com a data ao lado; sem espaço, só "Recentes" */
 .lc-topo.lc-topo { flex-wrap: nowrap; gap: .3rem; margin-bottom: .5rem; container: topo / inline-size; }
 .lc-topo.lc-topo > span { flex: 1 1 0; }
