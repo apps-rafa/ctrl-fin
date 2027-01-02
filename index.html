@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-pMAlZ8v3i0sZw0y1HTD/b+14G1zelT6EXmFYTtc2a4o=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhmuqgkabknquvhxafmf.supabase.co wss://hhmuqgkabknquvhxafmf.supabase.co https://date.nager.at https://api.pluggy.ai; img-src 'self' data:; font-src 'self'; frame-src https://connect.pluggy.ai; worker-src 'self'; script-src 'self' 'sha256-Rnum2837kGMT7xLJHPxKXVUIex+IuBKBGm7QGQgfKqE=' 'sha256-1QHUHGbueHYjzK+qC54c/IbiLFTKLipY5g0Yvk40ZlM=' 'sha256-wzcR/JGe4G0SkODglklZkG3NZUlMVIsIMIbLWYBdTcw='">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
     <title>Controle Financeiro</title>
     <link rel="preconnect" href="https://hhmuqgkabknquvhxafmf.supabase.co" crossorigin>
@@ -14,7 +14,7 @@
     <!-- CSS - Modular (carregado em ordem de dependência) -->
     <!-- Estes CSS/JS separados são os FONTES (dev e testes). No site publicado, o build (scripts/build.mjs, workflow "Publicar site") junta e minifica
          tudo em app.<hash>.js e app.<hash>.css e reescreve este arquivo; por isso o "?v=" abaixo não precisa mais ser mexido. -->
-    <link rel="stylesheet" href="app.2fbe948b7c.css">
+    <link rel="stylesheet" href="app.73dd6c02e7.css">
     <script>
         // Aplica o tema antes de renderizar (evita flash)
         (function () {
@@ -40,7 +40,7 @@
         <div class="topo">
             <header class="header">
                 <div class="header-content">
-                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 02/01/2027, 14:29">v914</span></span></h1>
+                    <h1><span class="app-inicio" id="tituloInicio" role="button" tabindex="0" title="Início: mês atual, tudo fechado"><img class="app-logo" src="img/logo-header.svg" alt="" width="318" height="282"><span class="app-titulo-full">Controle Financeiro</span><span class="app-titulo-media">Ctrl Financeiro</span><span class="app-titulo-curto">Ctrl Fin</span><span class="app-versao" title="Versão de 02/01/2027, 14:42">v915</span></span></h1>
                     <div class="header-info">
                         <span id="demoBadge" class="modo-teste-badge demo-badge" hidden title="Você está na Demo: nada é gravado"><span class="header-emoji"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/></svg></span><span class="modo-teste-texto">Demo</span></span>
                         <span id="userEmail" class="user-email" hidden></span>
@@ -179,8 +179,17 @@
             <section class="busca-global">
                 <button type="button" id="btnRecentes" class="busca-recentes acao-sec" title="Ver o que foi pago, recebido ou comprado por último" aria-label="Recentes"><span class="b-emo"><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9A9 9 0 1 1 3 13M3 4v5h5M12 7.5V12l3.5 2"/></svg></span><span class="b-txt"> Recentes</span></button>
                 <div class="busca-campo">
-                    <input type="search" id="buscaGlobal" name="busca-global" aria-label="Buscar em todo o app" class="busca-lista" placeholder="Buscar..." autocomplete="off">
+                    <div class="busca-lista busca-caixa">
+                        <div class="busca-trilho">
+                            <span id="buscaChips" class="busca-chips"></span>
+                            <input type="search" id="buscaGlobal" name="busca-global" aria-label="Buscar em todo o app" class="busca-texto" placeholder="Buscar..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="buscaOpcoes">
+                        </div>
+                    </div>
                     <button type="button" id="buscaLimpar" class="busca-limpar" aria-label="Limpar busca" hidden><svg class="ico" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                    <div id="buscaSugestoes" class="busca-sugestoes" hidden>
+                        <div id="buscaOpcoes" role="listbox" aria-label="Categorias e formas de pagamento"></div>
+                        <button type="button" id="buscaMais" class="ver-mais-btn" hidden></button>
+                    </div>
                 </div>
                 <button class="tab-btn tab-btn-icone" data-tab="lixeira" title="Lixeira (excluídos nos últimos 30 dias)" aria-label="Lixeira"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
             </section>
@@ -555,8 +564,8 @@
 
     <!-- Supabase (banco de dados) -->
     <script src="vendor.supabase.4ec3b7e87b.js"></script>
-    <script>window.__versaoApp="c06cc30f1e";window.__modulos={"docs":"mod.docs.096ae8ae13.js","anual":"mod.anual.4703ac421b.js","dados":"mod.dados.81c5ea303a.js","pluggy-credenciais":"mod.pluggy-credenciais.2fb3326aea.js","pluggy-revisao":"mod.pluggy-revisao.8d878dd6b0.js","emails-contas":"mod.emails-contas.b74ccc0ae5.js","push":"mod.push.cc20f55b61.js","categorias":"mod.categorias.dc7927160f.js","limites":"mod.limites.a2778c490e.js","css:anual":"mod.anual.e763e32b2b.css","css:docs":"mod.docs.4f7bdf6155.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
-    <script src="app.d4ec615d10.js"></script>
+    <script>window.__versaoApp="2867403658";window.__modulos={"docs":"mod.docs.f67f1e1ffd.js","anual":"mod.anual.4703ac421b.js","dados":"mod.dados.81c5ea303a.js","pluggy-credenciais":"mod.pluggy-credenciais.2fb3326aea.js","pluggy-revisao":"mod.pluggy-revisao.8d878dd6b0.js","emails-contas":"mod.emails-contas.b74ccc0ae5.js","push":"mod.push.cc20f55b61.js","categorias":"mod.categorias.dc7927160f.js","limites":"mod.limites.a2778c490e.js","css:anual":"mod.anual.e763e32b2b.css","css:docs":"mod.docs.4f7bdf6155.css","pluggy-sdk":"vendor.pluggy.6c3079c79b.js"};</script>
+    <script src="app.d0240f694d.js"></script>
     <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

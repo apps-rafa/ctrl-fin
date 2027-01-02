@@ -325,8 +325,33 @@ input.campo-travado,
 
 /* Busca com "✕" à direita (aparece só com texto) */
 .busca-campo { position: relative; }
-.busca-campo .busca-lista { padding-right: 2rem; }
-.busca-campo .busca-lista::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+.busca-caixa { display: flex; align-items: stretch; padding: 0 2rem; cursor: text; }
+.busca-caixa:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, .1); }
+/* Chips e texto na mesma linha: o que não cabe rola de lado, sem passar por cima da lupa nem do "×" */
+.busca-trilho { display: flex; align-items: center; flex: 1; min-width: 0; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: .4rem; }
+.busca-trilho::-webkit-scrollbar { display: none; }
+.busca-chips { display: flex; flex: none; gap: .3rem; }
+.busca-chips:not(:empty) { margin-right: .45rem; }
+.busca-trilho .busca-texto { flex: 1 0 7.5rem; align-self: stretch; width: 0; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; outline: none; box-shadow: none; background: transparent; color: var(--text); font: inherit; }
+.busca-texto::placeholder { color: var(--text-muted); }
+.busca-campo .busca-chip { flex: none; gap: .1rem; height: 1.75rem; padding: 0 0 0 .6rem; font-size: .74rem; white-space: nowrap; }
+.busca-chip small { font-size: .62rem; font-weight: 500; }
+.busca-chip button { display: inline-flex; align-items: center; justify-content: center; width: 1.85rem; height: 100%; padding: 0; border: 0; border-radius: 999px; background: transparent; color: inherit; font-size: .68rem; cursor: pointer; }
+.busca-chip button .ico { stroke-width: 3; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .6)); }
+.busca-chip button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+@media (hover: hover) { .busca-chip button:hover { background: rgba(0, 0, 0, .25); } }
+/* Sugestões: por cima dos resultados (e das barras fixas das páginas), por baixo do cabeçalho */
+.acoes-topo:has(.busca-sugestoes:not([hidden])) { position: relative; z-index: 30; }
+.busca-sugestoes { position: absolute; z-index: 30; top: calc(100% + .3rem); left: 0; right: 0; max-height: min(60vh, 20rem); overflow-y: auto; box-sizing: border-box; padding: .3rem; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); }
+.busca-sugestoes[hidden] { display: none; }
+.busca-opcao { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .5rem; min-height: 2.75rem; box-sizing: border-box; padding: .3rem .5rem; border-radius: .5rem; cursor: pointer; }
+.busca-opcao .chip { padding: .25rem .6rem; font-size: .76rem; line-height: 1.2; }
+.busca-opcao small { margin-left: auto; color: var(--text-muted); font-size: .7rem; }
+.busca-opcao[aria-selected="true"] { background: var(--surface-3); box-shadow: inset 0 0 0 2px var(--primary); }
+@media (hover: hover) { .busca-opcao:hover { background: var(--surface-3); } }
+.busca-sugestoes .ver-mais-btn { margin: .3rem 0 0; min-height: 2.75rem; }
+.busca-sugestoes .ver-mais-btn[hidden] { display: none; }
+.busca-campo .busca-texto::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
 .busca-limpar {
     position: absolute; right: .35rem;
     width: 1.5rem; height: 1.5rem; padding: 0; border: none; border-radius: var(--radius-sm);
