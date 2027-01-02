@@ -18,7 +18,7 @@
 /* Fixa (sticky) ao rolar: ver "Barras fixas das páginas" em css/layout.css. */
 /* Todo botão tem o mesmo desenho: emoji em cima, rótulo numa linha só embaixo.
    As linhas preenchem 100% da largura e quebrar nunca deixa 1 botão sozinho:
-   7 itens + ✕ numa linha só; até 700px, 4 em cima e 3 + ✕ embaixo. */
+   7 itens + ✕ numa linha só; até 700px, 4 + ✕ em cima e 3 embaixo (Open Finance, o nome maior, na linha mais larga). */
 .subtabs-itens {
   --vao: 0.35rem;
   --larg-fechar: 2rem;
@@ -28,12 +28,15 @@
   gap: var(--vao);
 }
 .subtabs-itens > .subtab { flex: 1 1 0; }
-/* ✕ de fechar as Configurações: tamanho padrão do ✕, centralizado na altura da linha dele */
+/* ✕ de fechar as Configurações: no mesmo lugar do ✕ das outras páginas (no fim da 1ª linha) e no meio da altura das abas: a fileira
+   sobe a diferença entre a altura delas e a do ✕ (2rem) */
+.subtabs-itens > .subtab { box-sizing: border-box; height: var(--alt-aba); }
 .subtabs-itens > .subtabs-fechar { flex: 0 0 var(--larg-fechar); align-self: center; }
 @media (max-width: 700px) {
   .subtabs-itens { flex-wrap: wrap; }
-  .subtabs-itens > .subtab { flex-basis: calc((100% - 3 * var(--vao)) / 4 - 1px); }
-  .subtabs-itens > .subtab:nth-child(n+5) { flex-basis: calc((100% - var(--larg-fechar) - 3 * var(--vao)) / 3 - 1px); }
+  .subtabs-itens > .subtab { flex-basis: calc((100% - var(--larg-fechar) - 4 * var(--vao)) / 4 - 1px); }
+  .subtabs-itens > .subtabs-fechar { order: 1; }
+  .subtabs-itens > .subtab:is([data-sub="of"], [data-sub="emails"], [data-sub="dados"]) { order: 2; flex-basis: calc((100% - 2 * var(--vao)) / 3 - 1px); }
 }
 
 /* "Formas de pgto." vira "Pgtos." quando deixa de caber na coluna */
@@ -716,7 +719,8 @@
   cursor: pointer;
 }
 .dados-todos.active { border-style: solid; border-color: var(--primary); color: var(--primary); }
-#dadosContagem { margin: .5rem 0 .6rem; }
+.dados-incluir { margin-bottom: .6rem; }
+#dadosContagem { margin: 0 0 .8rem; }
 .dados-acoes {
   display: flex;
   gap: .7rem;
@@ -845,18 +849,11 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .revisao-pergunta .sugestao-rec { padding: .2rem 0 .4rem; }
 
 
-/* Botão "Dados cadastrais" (credencial própria da Pluggy), embaixo do título
-   "Pluggy" na sub-aba Open Finance, + status ao lado — ver
-   js/pluggy-credenciais.js. Toggle: troca #pluggyConteudoNormal por
+/* Botão "Dados cadastrais" (credencial própria da Pluggy), ao lado do título
+   "Pluggy" na sub-aba Open Finance — ver js/pluggy-credenciais.js. Toggle: troca #pluggyConteudoNormal por
    #pluggyCredPainel no lugar (mesmo botão fecha de novo), fica "aceso"
    (.active) igual outras sub-abas de Configurações enquanto aberto. */
-.pluggy-cred-aviso {
-  display: flex;
-  align-items: center;
-  gap: .6rem;
-  flex-wrap: wrap;
-  margin-bottom: .6rem;
-}
+.titulo-acao--par { flex-wrap: wrap; }
 #btnPluggyCred.active {
   background: var(--primary);
   border-color: var(--primary);
@@ -888,8 +885,7 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .pluggy-revisao-busca { display: block; box-sizing: border-box; margin-bottom: .6rem; }
 .pluggy-busca-oculta { display: none !important; }
 
-/* Open Finance: "Saldo em contas" na linha abaixo de "Dados cadastrais"; as contas conectadas (e o + que conecta uma nova) num grupo com borda fina */
-.pluggy-saldo-linha { margin: .4rem 0 .6rem; }
+/* Open Finance: as contas conectadas (e o + que conecta uma nova) num grupo com borda fina */
 .pluggy-contas-caixa { margin: .5rem 0 .8rem; }
 .pluggy-contas-cab { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .5rem; }
 #pluggyContasList { gap: 0; max-height: none; padding: 0; }
@@ -933,6 +929,8 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .eml-linha .form-group input { border-right: 0; border-radius: var(--r) 0 0 var(--r); }
 .eml-linha .eml-btn.eml-btn { margin: 0; border-radius: 0 var(--r) var(--r) 0; }
 .eml-segredo { margin-top: .35rem; }
+.eml-segredo--botao { display: inline; }
+.eml-segredo-gerar.eml-segredo-gerar { display: inline-flex; align-items: center; width: auto; margin: .1rem 0 .1rem .15rem; padding: .3rem .7rem; font-size: .78rem; line-height: 1.2; vertical-align: middle; white-space: nowrap; }
 /* Campo do tamanho do segredo e os botões com o menor tamanho possível; no celular o segredo quebra em duas linhas (todo
    à vista) e os botões ficam só com o ícone */
 .eml-segredo-linha { display: flex; gap: .5rem; align-items: stretch; }
@@ -951,11 +949,13 @@ summary [role="button"] { font-family: Arial; text-align: center; }
 .eml-acoes > button { flex: 1 1 0; }
 @media (min-width: 701px) { .eml-form { grid-template-columns: 1fr 1fr 1.2fr; } .eml-form .eml-campo-rec { grid-column: auto; } }
 @media (max-width: 480px) { .eml-form { grid-template-columns: 1fr; } }
-.eml-item .item-actions { display: flex; gap: .2rem; flex: 0 0 auto; }
+.eml-item .item-actions { display: flex; gap: 0; flex: 0 0 auto; align-self: stretch; }
+.eml-item .item-actions > .btn-icon.btn-icon { width: 40px; min-width: 40px; height: auto; border: 0; border-radius: 0; background: none; font-size: 1rem; }
 .eml-lista { display: flex; flex-direction: column; }
-.eml-item { display: flex; align-items: center; gap: .4rem; padding: .45rem .5rem .45rem 31px; }
+.eml-item .item-actions > .btn-danger.btn-danger.btn-danger { color: var(--despesa-text); }
+.eml-item { display: flex; align-items: center; min-height: 48px; padding: 0 0 0 31px; }
 .eml-item--editando { box-shadow: inset 0 0 0 1px var(--primary); }
-.eml-item-txt { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.eml-item-txt { flex: 1 1 auto; min-width: 0; padding: .45rem .5rem .45rem 0; overflow-wrap: anywhere; }
 .eml-termos { font-weight: 600; color: var(--text); font-size: .88rem; }
 .eml-e { color: var(--text-muted); font-weight: 400; }
 .eml-rec { color: var(--text-muted); font-size: .8rem; }

@@ -144,7 +144,9 @@ header.header {
     background: none; border: 0; color: var(--text); opacity: .75; cursor: pointer;
 }
 .seta-mes { width: 15px; height: 15px; fill: currentColor; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
-.seta-lateral:hover:not(:disabled), .seta-lateral.btn-home { opacity: 1; }
+.seta-lateral:hover:not(:disabled) { opacity: 1; }
+/* No início (mês atual, nenhuma página aberta) a casinha fica acesa, como a lixeira na página dela */
+.seta-lateral.btn-home.active { opacity: 1; color: var(--primary); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--primary) 70%, transparent)); }
 .seta-lateral:disabled { opacity: .25; cursor: default; }
 .seta-lateral[hidden] { display: none; }
 
@@ -322,14 +324,11 @@ header.header {
 
 /* Badge/botões da direita encolhem em 2 níveis, junto com o título, pra
    nunca quebrar a linha do header (spans montados no HTML). */
-.header-info .modo-teste-curto { display: none; }
 @media (max-width: 700px) {
-    .header-info .modo-teste-full { display: none; }
-    .header-info .modo-teste-curto { display: inline; }
     #btnLogout .sair-texto { display: none; }
 }
+@media (max-width: 379px) { .header-info .modo-teste-texto { display: none; } }
 @media (max-width: 560px) {
-    .header-info .modo-teste-curto { display: none; }
     .header-info { flex: 0 1 auto; min-width: 0; }
     .header-info > * { flex-shrink: 0; }
     .header-info > .user-email { flex-shrink: 1; min-width: 0; }
@@ -479,6 +478,7 @@ main.main #docs .docs-fixo {
     padding-left: var(--pad-main);
     padding-right: var(--pad-main);
 }
+main.main .menus-gerenciamento .subtabs { --alt-aba: 3rem; margin-top: calc(-.4rem - (var(--alt-aba) - 2rem) / 2); } /* ✕ na altura do das outras páginas */
 .lista-topo > .modo-lista-linha { margin-bottom: 0; }
 main.main :is(#entradas, #saidas) .lista-topo { padding-bottom: 10px; } /* o mesmo espaço acima e abaixo da barra de proporção (.cron-barra) */
 .lista-topo > .pagina-topo b, .lista-topo > .pagina-topo b > span { color: var(--text); }

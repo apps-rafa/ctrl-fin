@@ -22,9 +22,9 @@ const _catEstado={tipo:"saidas",qtd:{saidas:5,entradas:5},pagina:null,gasto:null
         </div>`}function _catHtmlLista(){const a=_catEstado.tipo,t=_catDoTipo(a),e=t.filter(l=>l.status==="Ativo"),i=t.filter(l=>l.status!=="Ativo"),n=[...e,...i],o=Math.max(5,_catEstado.qtd[a]),s=n.slice(0,o),r=n.length-s.length,c=a==="entradas"?"receita":"despesa",d=s.map((l,u)=>(u===e.length?'<p class="cat-subtitulo">Inativas</p>':"")+(l.status==="Ativo"?_catHtmlLinha(l,u,e.length,!0):_catHtmlLinha(l,0,0,!1))).join("");return`
         ${_catHtmlSeletorTipo(a,"data-cat-tipo")}
         <div class="cat-acoes">
-            <button type="button" class="btn-tracejado" data-cat-nova><span class="tab-mais">+</span> Nova categoria</button>
             <button type="button" class="btn-tracejado btn-tracejado--leve" data-cat-az title="Ordenar as categorias de ${c} de A a Z">A\u2192Z</button>
             ${_catEstado.tipo==="saidas"?'<button type="button" class="btn-tracejado btn-tracejado--leve" data-cat-limites title="Todos os limites mensais, comparados com a receita do m\xEAs">'+ICONE_LIMITE+" Limites</button>":""}
+            <button type="button" class="btn-tracejado" data-cat-nova><span class="tab-mais">+</span> Nova categoria</button>
         </div>
         <div class="cat-lista">
             ${d||`<p class="empty-text">Nenhuma categoria de ${c}.</p>`}

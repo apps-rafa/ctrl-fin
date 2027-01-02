@@ -576,13 +576,13 @@ button:not(.notif-decisao > *, .notif-corrigir):has(> .ico-lapis:only-child):hov
 /* A mesma grade em todas as linhas do lançamento: duas colunas iguais + a dos ícones (✕, + e lixeira).
    PC: Despesa | Receita | ✕ · Data, Mês e Valor | Forma de pagamento | + · Categoria e + | Descrição (até o fim) · Salvar | Editar recorrência | lixeira
    Celular: Despesa | Receita | ✕ · Data e Mês | Valor (até o fim) · os outros campos, um por linha · Salvar | Editar recorrência | lixeira */
-#formTransacao { --vao: .4rem; --icone: 2.1rem; }
+#formTransacao { --vao: .4rem; --icone: 2rem; }
 #formTransacao > :is(.form-header, .form-actions:has(> #excluirEdicao:not([hidden]))) {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--icone); gap: var(--vao);
 }
 #formTransacao .tipo-selector { grid-column: span 2; } /* o traço do meio cai no centro do vão dos campos de baixo */
 #formTransacao > .form-header:not(:has(> .form-fechar)) > .tipo-selector { grid-column: 1 / -1; } /* mini app: sem ✕, vai até a borda */
-#formTransacao .form-fechar { width: 100%; }
+#formTransacao .form-fechar { width: 100%; } /* --icone é a largura do ✕ das páginas: mesmo tamanho e lugar */
 #formTransacao .btn-mini-add { flex: none; width: var(--icone); min-width: 0; }
 #formTransacao > .form-actions > .btn-excluir-lancamento { grid-column: 3; min-width: 0; padding: 0; margin: 0; }
 #formTransacao > .form-actions:has(> #editarRecorrenciaEdicao[hidden]):has(> #excluirEdicao:not([hidden])) > .btn-submit { grid-column: span 2; }

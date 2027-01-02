@@ -485,24 +485,25 @@ body.valores-ocultos .v-real::after { opacity: 1; }
 .faixa-limites.faixa-saindo { overflow: hidden; height: 0 !important; margin-bottom: 0; padding-top: 0; border-width: 0; opacity: 0; transition: height .2s ease, margin-bottom .2s ease, opacity .15s ease; }
 @media (prefers-reduced-motion: reduce) { .lim-pilula--esboco { animation: none; } .faixa-limites.faixa-saindo { transition: none; } }
 /* Pílula sem contorno, com o traço lateral na cor da categoria, como os grupos das listas
-   (.rec-grupo). O status (verde/amarelo/vermelho) fica só no que mede: a % e a barrinha na base, que enche até a % usada.
-   A que passou do limite ganha fundo vermelho, para chamar atenção. */
+   (.rec-grupo). O status (verde/amarelo/vermelho) fica só no que mede: a % e o fundo em cor suave, que enche a pílula até a % usada (a que passou do limite fica
+   cheia, em vermelho). */
 .lim-pilula {
     --pil-cor: #22C55E;
     flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .4rem;
     padding: 0 .65rem; cursor: pointer; font: inherit; font-size: .8rem; line-height: 1.2;
     border: 0; border-left: 3px solid var(--pil-cat, var(--border));
     color: var(--text);
-    background: linear-gradient(var(--pil-cor), var(--pil-cor)) left bottom / var(--pil-pct, 0%) 2px no-repeat, var(--surface);
+    --pil-cheio: color-mix(in srgb, var(--pil-cor) 26%, transparent);
+    background: linear-gradient(var(--pil-cheio), var(--pil-cheio)) left / var(--pil-pct, 0%) 100% no-repeat, var(--surface);
 }
 .lim-pilula--alerta { --pil-cor: #F59E0B; }
 .lim-pilula--passou {
     --pil-cor: #EF4444;
-    background: linear-gradient(var(--pil-cor), var(--pil-cor)) left bottom / 100% 2px no-repeat, color-mix(in srgb, var(--pil-cor) 14%, var(--surface));
+    --pil-pct: 100% !important;
 }
 .lim-pilula:hover { filter: brightness(1.08); }
 .lim-pilula-nome { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: clip; font-weight: 600; }
-.lim-pilula-val { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--pil-cor); }
+.lim-pilula-val { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--pil-cor) 62%, var(--text)); }
 .lim-pilula-val { display: inline-grid; justify-items: end; }
 .lim-pilula-val > * { grid-area: 1 / 1; } /* os dois textos dividem o lugar: trocar um pelo outro não muda a largura */
 .lim-pilula-pct-oc { visibility: hidden; }

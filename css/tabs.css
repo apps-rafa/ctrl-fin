@@ -180,8 +180,9 @@
 .notif-lancs > li { margin: 0; padding: 0; }
 .notif-lanc { display: flex; flex-wrap: wrap; gap: 0 .5rem; box-sizing: border-box; padding: .35rem .5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .76rem; line-height: 1.45; text-align: left; overflow-wrap: anywhere; }
 .notif-lancs > li { display: flex; align-items: center; gap: .5rem; min-width: 0; }
-.notif-lancs > li > .notif-lanc { flex: 0 1 auto; min-width: 0; }
-.notif-lancs > li.siames { justify-self: start; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); max-width: 100%; align-items: stretch; gap: 0; }
+.notif-lancs > li > .notif-lanc { flex: 1 1 auto; min-width: 0; } /* todas da largura da maior: o Desfazer fica sempre na mesma coluna */
+.notif-lancs.em-duas .notif-lanc { flex-flow: column; } /* uma não coube numa linha: todas em duas, e a caixa acompanha o texto (_ajustarCaixasNotif) */
+.notif-lancs > li.siames { grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); max-width: 100%; align-items: stretch; gap: 0; }
 .notif-lancs > li.siames > * { align-self: stretch; align-content: center; }
 .notif-acoes { flex: none; grid-auto-columns: auto; }
 .notif-desfazer { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 1.75rem; padding: 0 .6rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: .74rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
@@ -242,8 +243,8 @@ button.hist-nome:hover { text-decoration-color: currentColor; }
 .notif-problema.notif-resolvida { border-left-color: var(--success); }
 .notif-lanc > .notif-desfeito { margin-left: 0; }
 .notif-lanc > * { min-width: 0; font-size: inherit; }
-/* Decisão da conferência com o banco: os botões dividem a largura toda do aviso */
-.notif-decisao { margin-top: .55rem; }
+/* Decisão da conferência com o banco: os botões dividem a largura do texto do aviso (no celular, até a borda) */
+.notif-decisao { margin: .55rem calc(3.5rem + .45rem) 0 1.75rem; } /* do começo do texto até o botão de lida */
 .notif-decisao > button, .notif-corrigir { min-width: 0; min-height: 2rem; padding: .35rem .3rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .76rem; font-weight: 600; line-height: 1.25; cursor: pointer; }
 .notif-decisao > button:hover, .notif-corrigir:hover { border-color: var(--primary); }
 .notif-decisao > .primaria { border-color: var(--primary); color: var(--primary); font-weight: 700; }
@@ -252,10 +253,11 @@ button.hist-nome:hover { text-decoration-color: currentColor; }
 .notif-opcao { margin: .15rem 0 0; font-size: .76rem; font-weight: 700; }
 .notif-igual { font-weight: 700; padding-left: .5rem !important; }
 @media (max-width: 600px) {
+    .notif-decisao { margin-right: 0; }
     .notif-decisao > button, .notif-corrigir { min-height: 2.75rem; }
 }
 .notif-lanc > span { color: var(--text-muted); }
-.notif-lanc--inativo { border-style: dashed; background: transparent; color: var(--text-muted); cursor: default; } /* não abre nada */
+.notif-lanc--inativo { border: 1px dashed var(--border-strong); background: transparent; color: var(--text-muted); cursor: default; } /* não abre nada */
 .notif-lanc--inativo > b { font-weight: 600; }
 button.notif-lanc { cursor: pointer; }
 button.notif-lanc:hover { border-color: var(--primary); }

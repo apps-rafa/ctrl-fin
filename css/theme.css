@@ -272,12 +272,9 @@ input.campo-travado,
 .modo-teste-badge {
     background: var(--warning);
     color: #1F2937;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
 }
-/* Demo (nada é gravado): toque para sair */
-.demo-badge { background: #22D3EE; border: 0; cursor: pointer; font: inherit; }
-.demo-badge:hover { filter: brightness(1.08); }
+/* Demo (nada é gravado): só avisa; quem sai é o botão Sair, ao lado */
+.demo-badge { background: #22D3EE; border: 0; }
 
 .btn-perigo {
     background: var(--danger);
@@ -548,7 +545,7 @@ body .header-info > .header-par { --traco: rgba(255, 255, 255, 0.25); gap: 0; pa
 @media (max-width: 700px) {
     body .header-info > #btnLogout { width: 1.9rem; padding: 0; }
 }
-@media (max-width: 560px) {
+@media (max-width: 379px) {
     body .header-info > .modo-teste-badge { width: 1.9rem; padding: 0; }
 }
 
