@@ -22,7 +22,6 @@
     align-items: center;
     gap: .5rem;
     padding: .5rem .7rem;
-    background: color-mix(in srgb, var(--cor-cartao, var(--primary)) 15%, transparent);
 }
 .fatura-item > summary::-webkit-details-marker { display: none; }
 .fatura-item > summary::before {
@@ -287,9 +286,25 @@
 /* ---- Grupos recolhíveis ---- */
 /* Sem caixa, contorno ou vão entre eles: só o traço esquerdo e uma tinta leve no título, na cor do grupo. Linhas zebradas (_zebrar, js/ui.js) */
 .rec-grupo { border-left: 3px solid var(--cor-rec, var(--primary)); overflow: hidden; }
-.rec-grupo > summary, .rec-grupo--vazio { background: color-mix(in srgb, var(--cor-rec, var(--primary)) 15%, transparent); }
-body .zebra { background: color-mix(in srgb, var(--text) 6%, transparent); }
-body :is(.rec-grupo > summary, .rec-grupo--vazio, .subgrupo-cab, .fatura-item > summary).zebra { background: color-mix(in srgb, var(--cor-rec, var(--cor-cartao, var(--primary))) 15%, transparent); }
+/* Zebra e títulos esmaecem para a direita; lista sem o traço lateral (Próximos e Recentes por data) esmaece dos dois lados */
+body .zebra { --z: color-mix(in srgb, var(--text) 7%, transparent); }
+body .despesa-item.zebra { background: linear-gradient(90deg, transparent, var(--z) 22%, var(--z) 78%, transparent); }
+body :is(.rec-grupo, .subgrupo, .fatura-item) .despesa-item.zebra, body :is(.lim-linha, .lim-lanc).zebra { background: linear-gradient(90deg, var(--z) 45%, transparent); }
+body :is(.rec-grupo > summary, .rec-grupo--vazio, .subgrupo-cab, .fatura-item > summary) { background: linear-gradient(90deg, color-mix(in srgb, var(--cor-rec, var(--cor-cartao, var(--primary))) 18%, transparent) 40%, transparent); }
+
+/* Coluna única dos grupos: setas, funil e ícones dos lançamentos centrados em --ic; datas, nomes e textos começam em --tx. As duas medidas
+   partem do traço de fora; --n é quantos traços de 3px já se acumularam (cabem 4), descontados para tudo ficar no mesmo lugar. */
+:root { --ic: 21px; --tx: 34px; --n: 0; --ic-aqui: calc(var(--ic) - var(--n) * 3px); --tx-aqui: calc(var(--tx) - var(--n) * 3px); }
+#recorrencias { --tx: 40px; } /* o play/stop é maior que os outros ícones */
+:is(.rec-grupo, .subgrupo, .parcela-a-cair, .fatura-item) { --n: 1; }
+.fatura-item[data-pend^="mes:"] { --n: 0; }
+:is(.rec-grupo, .subgrupo, .fatura-item:not([data-pend^="mes:"])) :is(.rec-grupo, .subgrupo, .parcela-a-cair, .fatura-item) { --n: 2; }
+:is(.rec-grupo, .subgrupo, .fatura-item:not([data-pend^="mes:"])) :is(.rec-grupo, .subgrupo, .fatura-item) :is(.subgrupo, .parcela-a-cair, .fatura-item) { --n: 3; }
+:is(.rec-grupo, .subgrupo, .fatura-item:not([data-pend^="mes:"])) :is(.rec-grupo, .subgrupo, .fatura-item) :is(.subgrupo, .fatura-item) :is(.subgrupo, .parcela-a-cair, .fatura-item) { --n: 4; }
+:is(.rec-grupo, .subgrupo, .parcela-a-cair, .fatura-item, .lista-corrida) { --ic-aqui: calc(var(--ic) - var(--n) * 3px); --tx-aqui: calc(var(--tx) - var(--n) * 3px); }
+body :is(.rec-grupo > summary, .rec-grupo--vazio, .subgrupo-cab, .fatura-item > summary) { position: relative; padding-left: var(--tx-aqui); }
+body :is(.rec-grupo > summary, .subgrupo-cab, .fatura-item > summary)::before { position: absolute; left: var(--ic-aqui); top: 50%; translate: -50% -50%; margin: 0; }
+body :is(.rec-grupo, .subgrupo, .parcela-a-cair, .fatura-item, .lista-corrida) .despesa-item { padding-left: var(--tx-aqui) !important; }
 /* ▲ despesa | ▼ receita, no lugar do sinal. Só o contorno no que ainda não aconteceu (a pagar, a receber, a confirmar e Próximos, com as compras da fatura em aberto) */
 .tri { flex: none; width: .72em; height: .72em; margin-right: .35em; vertical-align: -.02em; overflow: visible; fill: currentColor; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
 .tri--saida { color: var(--despesa-text); }
@@ -347,16 +362,6 @@ body :is(.rec-grupo > summary, .rec-grupo--vazio, .subgrupo-cab, .fatura-item > 
     opacity: .65;
     cursor: default;
 }
-/* Sem <details>/<summary> aqui — não tem nada pra abrir — mas reserva o
-   mesmo espaço da setinha ▸ dos grupos vizinhos (mesmo font-size/gap),
-   invisível, só pra o nome começar na mesma coluna dos grupos que
-   colapsam, em vez de ficar mais pra esquerda que os outros. */
-.rec-grupo--vazio::before {
-    content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat;
-    font-size: 1.2rem;
-    line-height: 1;
-    visibility: hidden;
-}
 .rec-grupo-itens {
     display: flex;
     flex-direction: column;
@@ -406,15 +411,13 @@ body :is(.rec-grupo > summary, .rec-grupo--vazio, .subgrupo-cab, .fatura-item > 
 }
 
 /* Grupo dentro de grupo (categoria, forma de pagamento, fatura, semanal, mês...), em qualquer nível: sem contorno, só a faixa
-   no título e o traço esquerdo na cor dele, ao longo do grupo todo. Recuo de 3px + traço de 3px: os traços ficam lado a lado
-   e cada nível anda 6px. */
-.subgrupo { position: relative; margin: 0 0 0 3px; border-left: 3px solid var(--cor-rec, var(--primary)); }
+   no título e o traço esquerdo na cor dele, ao longo do grupo todo. Os traços ficam colados um no outro: cada nível anda 3px. */
+.subgrupo { position: relative; margin: 0; border-left: 3px solid var(--cor-rec, var(--primary)); }
 .subgrupo-cab {
     display: flex;
     align-items: center;
     gap: .5rem;
     padding: .35rem .1rem;
-    background: color-mix(in srgb, var(--cor-rec, var(--primary)) 15%, transparent);
     font-size: .75rem;
     font-weight: var(--font-weight-semibold);
     /* Mesma cor do cabeçalho do grupo de fora (.rec-grupo > summary,
@@ -431,7 +434,6 @@ body :is(.rec-grupo > summary, .rec-grupo--vazio, .subgrupo-cab, .fatura-item > 
    pra direita, sem precisar de space-between no pai. */
 .subgrupo-cab::before {
     content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat;
-    margin-right: .35rem;
     font-size: 1.2rem;
     line-height: 1;
     /* Mesma cor da categoria/forma de pagamento do subgrupo (--cor-rec vem
@@ -473,7 +475,7 @@ body :is(.rec-grupo > summary, .rec-grupo--vazio, .subgrupo-cab, .fatura-item > 
     border-radius: 999px;
     overflow: hidden;
     background: var(--surface-3);
-    margin-bottom: .8rem;
+    margin-bottom: 10px;
 }
 .cron-barra-seg {
     border: none;
@@ -574,15 +576,14 @@ body :is(.rec-grupo > summary, .rec-grupo--vazio, .subgrupo-cab, .fatura-item > 
   font-weight: 600;
   line-height: 1;
   color: var(--text-muted);
-  text-transform: lowercase;
   white-space: nowrap;
   cursor: pointer;
 }
 /* checkbox centrado com o texto (o respiro da linha não empurra o texto para baixo) */
 .quitar-check input[type="checkbox"], .pago-check input[type="checkbox"] { align-self: center; vertical-align: middle; }
 /* Confirmada pelo banco: cadeado no lugar da caixinha, na cor de marcada; o toque abre a evidência */
-.fatura-barra .fv-travada { font-family: inherit; min-height: 0; border-color: var(--primary); color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); }
-.fv-travada .ico-cadeado { flex: none; }
+.fv-travada { font-family: inherit; min-height: 0; color: var(--primary); }
+.fv-travada .ico-cadeado { flex: none; width: 1rem; }
 .evidencia-banco { margin: 0; display: flex; flex-direction: column; gap: .4rem; font-size: .88rem; }
 .evidencia-banco > div { display: flex; justify-content: space-between; gap: 1rem; }
 .evidencia-banco dt { flex: none; color: var(--text-muted); }
@@ -730,6 +731,7 @@ body :is(.rec-grupo > summary, .rec-grupo--vazio, .subgrupo-cab, .fatura-item > 
 .despesa-item { position: relative; }
 /* margem esquerda de TODAS as linhas: cabe o selo (ver .conc-selo--in), com a mesma distância do traço do grupo e da data */
 body .despesa-item { padding-left: 1.55rem !important; }
+:is(.rec-grupo, .subgrupo, .parcela-a-cair, .fatura-item, .lista-corrida) .conc-selo.conc-selo--in { left: calc(var(--ic) - var(--tx)); }
 
 /* Busca em todos os meses */
 .busca-ampla-btn { display: block; width: 100%; box-sizing: border-box; margin: 0 0 .6rem; padding: .55rem .7rem; background: var(--surface); border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--radius-sm); color: var(--text); font-size: .8rem; font-weight: 600; cursor: pointer; text-align: left; }
@@ -753,11 +755,17 @@ body .despesa-item { padding-left: 1.55rem !important; }
 .fatura-contagem { flex: none; font-size: .72rem; font-weight: 700; color: var(--text-muted); background: var(--surface-3); border-radius: 999px; padding: .05rem .45rem; }
 @media (max-width: 600px) { .fatura-contagem { font-size: .6rem; padding: .02rem .32rem; } }
 
-/* Fatura: na linha do filtro de categoria, à direita, "fatura fechada" e "paga" (caixinha ou cadeado) */
-.fatura-barra .fv-lado { flex: none; display: flex; align-items: center; gap: .35rem; margin-left: auto; }
-.fatura-barra .fv-check { box-sizing: border-box; height: 1.7rem; font-size: .68rem !important; }
-/* Conferência com o banco, ao lado do filtro (js/conferencia-fatura.js). Sem espaço: primeiro "Categoria" vira só o ícone, depois "fatura
-   fechada" vira "fechada"; se nem assim couber, duas fileiras, cada uma dividida por igual. */
+/* Fatura em aberto ou paga: a linha dela é como a de um lançamento, com "Paga" no lugar dos botões */
+.fatura-cab.fatura-cab { align-items: stretch; gap: .4rem; padding-block: 0; padding-right: 0; font-weight: 400; }
+.fatura-cab > .despesa-conteudo { align-self: center; padding-block: .3rem; }
+.fatura-cab .despesa-linha2 { align-items: center; }
+.fatura-cab .subgrupo-contagem { order: 0; font-style: normal; }
+/* "Paga" e "Fatura fechada": o texto e, depois dele, a caixinha (ou o cadeado), na coluna da lixeira dos lançamentos */
+.fv-check.fv-check { flex: none; align-self: stretch; box-sizing: border-box; gap: .45rem; margin-left: auto; padding: 0 12px 0 .6rem; border: 0; border-radius: 0; background: transparent; font-size: .72rem; }
+.fv-check .fv-curto { display: none; }
+/* Linha do filtro: o funil na coluna dos ícones, sem contornos; "Fatura fechada" à direita. Sem espaço: primeiro "Categoria" vira só o
+   ícone (_ajustarLabelsFiltro), depois "Fatura fechada" vira "Fechada" */
+body .grupo-barra { display: flex; align-items: center; gap: .6rem; min-height: 2.1rem; padding: 0; }
 .subgrupo:has(> .fatura-barra > .conf-fatura) { container: fatura / inline-size; }
 .conf-fatura { flex: none; box-sizing: border-box; height: 1.7rem; min-height: 0; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; font-size: .68rem; font-weight: 600; line-height: 1; white-space: nowrap; }
 .conf-ok { color: var(--receita-text); }
@@ -766,56 +774,40 @@ body .despesa-item { padding-left: 1.55rem !important; }
 .conf-btn--aguarda { border-color: var(--border-strong, #D1D5DB); background: var(--surface-2); color: var(--text-muted); }
 .conf-btn.active { border-color: var(--balanco-text); background: var(--balanco-text); color: var(--surface); }
 .conf-btn--aguarda.active { border-color: var(--text-muted); background: var(--text-muted); }
-.conf-aviso { margin: 0; padding: .1rem .8rem .35rem; font-size: .72rem; line-height: 1.4; color: var(--text-muted); }
-.conf-secao > .cat-subtitulo { margin: .45rem 0 .1rem; padding: 0 .8rem; }
-@media (max-width: 480px) { .conf-aviso, .conf-secao > .cat-subtitulo { padding-inline: .65rem; } }
-@container fatura (max-width: 360px) { .fatura-barra > .conf-fatura ~ .fv-lado .fv-longo { display: none; } }
-@container fatura (max-width: 410px) { .fatura-barra > :is(.conf-btn--difere, .conf-btn--aguarda) ~ .fv-lado .fv-longo { display: none; } }
-@container fatura (max-width: 312px) {
-    .fatura-barra:has(> .subgrupo-organizador ~ .conf-fatura) { flex-wrap: wrap; gap: .35rem; }
-    .fatura-barra:has(> .subgrupo-organizador ~ .conf-fatura) > :is(.subgrupo-organizador, .conf-fatura) { flex: 1 1 40%; }
-    .fatura-barra:has(> .subgrupo-organizador ~ .conf-fatura) > .subgrupo-organizador > .subgrupo-modo-btn { flex: 1; justify-content: center; }
-    .fatura-barra:has(> .subgrupo-organizador ~ .conf-fatura) > .fv-lado { flex: 1 0 100%; }
-    .fatura-barra:has(> .subgrupo-organizador ~ .conf-fatura) > .fv-lado > .fv-check { flex: 1 1 0; justify-content: center; }
-    .fatura-barra:has(> .subgrupo-organizador ~ .conf-fatura) > .fv-lado .fv-longo { display: inline; }
-}
-@container fatura (max-width: 362px) {
-    .fatura-barra:has(> .subgrupo-organizador ~ :is(.conf-btn--difere, .conf-btn--aguarda)) { flex-wrap: wrap; gap: .35rem; }
-    .fatura-barra:has(> .subgrupo-organizador ~ :is(.conf-btn--difere, .conf-btn--aguarda)) > :is(.subgrupo-organizador, .conf-fatura) { flex: 1 1 40%; }
-    .fatura-barra:has(> .subgrupo-organizador ~ :is(.conf-btn--difere, .conf-btn--aguarda)) > .subgrupo-organizador > .subgrupo-modo-btn { flex: 1; justify-content: center; }
-    .fatura-barra:has(> .subgrupo-organizador ~ :is(.conf-btn--difere, .conf-btn--aguarda)) > .fv-lado { flex: 1 0 100%; }
-    .fatura-barra:has(> .subgrupo-organizador ~ :is(.conf-btn--difere, .conf-btn--aguarda)) > .fv-lado > .fv-check { flex: 1 1 0; justify-content: center; }
-    .fatura-barra:has(> .subgrupo-organizador ~ :is(.conf-btn--difere, .conf-btn--aguarda)) > .fv-lado .fv-longo { display: inline; }
-}
+.conf-aviso { margin: 0; padding: .1rem .8rem .35rem var(--tx-aqui); font-size: .72rem; line-height: 1.4; color: var(--text-muted); }
+.conf-secao > .cat-subtitulo { margin: .45rem 0 .1rem; padding: 0 .8rem 0 var(--tx-aqui); }
+@container fatura (max-width: 330px) { .fatura-barra > .conf-fatura ~ .fv-check .fv-longo { display: none; } .fatura-barra > .conf-fatura ~ .fv-check .fv-curto { display: inline; } }
 /* "Carregar mais" alinhado ao conteúdo dos lançamentos, não às bordas do grupo */
 .rec-grupo-itens .lista-mais-btn, .subgrupo .lista-mais-btn { width: calc(100% - 1.6rem); box-sizing: border-box; margin-left: .8rem; margin-right: .8rem; }
 
-.subgrupo > .grupo-barra { padding: .35rem .8rem; }
-@media (max-width: 480px) { .subgrupo > .grupo-barra { padding-inline: .65rem; } }
-.grupo-barra > .subgrupo-organizador { box-sizing: border-box; height: 1.7rem; }
+.grupo-barra > .subgrupo-organizador.siames { display: flex; flex: 0 1 auto; align-self: stretch; height: auto; border: 0; background: transparent; }
+.grupo-barra > .subgrupo-organizador.siames > * + * { border-left: 0; }
+.grupo-barra .subgrupo-modo-icone.subgrupo-modo-icone { width: calc(2 * var(--ic-aqui)); margin-right: calc(var(--tx-aqui) - 2 * var(--ic-aqui)); padding: 0; }
+.grupo-barra .subgrupo-modo-btn.subgrupo-modo-btn { padding: 0 .6rem 0 0; }
+.grupo-barra .subgrupo-modo-btn.active { background: transparent; color: var(--primary); }
+.grupo-barra > .subgrupo-organizador .subgrupo-modo-btn .ico-rot { margin-right: 4.9px; }
 
 /* "Carregar mais 5 · restam X": texto menor, "restam" na mesma linha e do mesmo tamanho (só a cor muda) */
 .lista-mais-btn, .busca-ampla-btn[data-mais-grupo], .busca-ampla-btn[data-lixeira-mais], .busca-ampla-btn[data-notif-mais] { font-size: .72rem !important; padding: .4rem .7rem; }
 .lista-mais-btn small, .busca-ampla-btn[data-mais-grupo] small { display: inline; margin: 0 0 0 .4rem; font-size: inherit !important; font-weight: 400; color: var(--text-muted); }
 
-/* Quanto já bateu no cartão, logo abaixo do "A cair" (só quando ele existe): nome e valor nas mesmas colunas dos dele (a seta
-   invisível guarda o lugar da seta do grupo, que aqui não existe: a linha não recolhe) */
-.fatura-ja-caiu { display: flex; align-items: center; gap: .5rem; margin: .3rem 0 .3rem 6px; padding: 0 .8rem; font-size: .75rem; font-weight: 600; color: var(--text-muted); }
-.fatura-ja-caiu::before { content: ""; display: inline-block; flex: none; width: .65em; height: .65em; background: currentColor; -webkit-mask: var(--seta-fechada) center / contain no-repeat; mask: var(--seta-fechada) center / contain no-repeat; margin-right: .35rem; font-size: 1.2rem; line-height: 1; visibility: hidden; }
+/* Quanto já bateu no cartão, logo abaixo do "A cair" (só quando ele existe): ícone, nome e valor nas mesmas colunas dos dele */
+.fatura-ja-caiu { display: flex; align-items: center; gap: .5rem; margin: .3rem 0; padding: 0 .8rem 0 var(--tx-aqui); font-size: .75rem; font-weight: 600; color: var(--text-muted); }
 .fatura-ja-caiu .subgrupo-contagem { order: 0; font-style: normal; }
 .fatura-ja-caiu b { margin-left: auto; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
-@media (max-width: 480px) { .fatura-ja-caiu { gap: .3rem; padding: 0 .65rem; } .fatura-ja-caiu span { font-size: .74rem; } .fatura-ja-caiu b { font-size: .7rem; } }
+@media (max-width: 480px) { .fatura-ja-caiu { gap: .3rem; padding-right: .65rem; } .fatura-ja-caiu span { font-size: .74rem; } .fatura-ja-caiu b { font-size: .7rem; } }
 
 /* A cair (já conta na fatura, mas o dia ainda não chegou): traço tracejado e texto mais apagado = previsto */
 .subgrupo--a-cair, .parcela-a-cair { --cor-rec: var(--text-muted); border-left-style: dashed; }
-.parcela-a-cair { margin: 0 0 0 3px; border-left: 3px dashed var(--cor-rec); }
+.parcela-a-cair { margin: 0; border-left: 3px dashed var(--cor-rec); }
 .subgrupo--a-cair > .subgrupo-cab { color: var(--text-muted); }
 .subgrupo--a-cair .despesa-conteudo, .parcela-a-cair .despesa-conteudo { opacity: .72; }
 .a-cair-selo { font-size: .7rem; font-style: normal; color: var(--text-muted); white-space: nowrap; }
 
 /* Próximos: o grupo do MÊS (Novembro/2026) não tem borda nenhuma; só Receitas e Despesas dentro dele mantêm a sua */
 .fatura-item[data-pend^="mes:"] { border: 0 !important; container-type: inline-size; }
-.fatura-item[data-pend^="mes:"] > summary { padding-left: .2rem; padding-right: .2rem; background: transparent; }
+.fatura-item[data-pend^="mes:"] { --cor-cartao: var(--text); }
+.fatura-item[data-pend^="mes:"] > summary { padding-right: .2rem; }
 .fatura-nome .mes-med, .fatura-nome .mes-num { display: none; }
 @container (max-width: 300px) { .fatura-nome .mes-longo { display: none; } .fatura-nome .mes-med { display: inline; } }
 @container (max-width: 210px) { .fatura-nome .mes-med { display: none; } .fatura-nome .mes-num { display: inline; } }
@@ -854,19 +846,26 @@ details[data-pend] > summary > .mini-btn.so-ico .mb-txt { display: none; }
 body:has(.tab-content.active) #filaHome, body.buscando #filaHome { display: none; }
 /* Próximos e Recentes: lista corrida, com a mesma largura e a mesma zebra dos grupos */
 @media (max-width: 480px), (pointer: coarse) { .lista-corrida { margin-inline: -.95rem; } }
-.lc-linha > .subgrupo { margin-left: 0; }
 .lc-mes { display: flex; align-items: center; gap: .6rem; margin: 0; padding: .5rem .8rem .3rem; font-size: .7rem; color: var(--text-muted); }
 .lc-mes::before, .lc-mes::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
-#proximas .busca-ampla-btn[data-lc-mais], #resultadoBusca .busca-ampla-btn:is([data-lc-mais], [data-lc-meses]) { margin-top: .6rem; font-size: .72rem; padding: .4rem .7rem; }
-.recentes-topo.recentes-topo { flex-wrap: nowrap; }
-.recentes-topo.recentes-topo > span { flex: 1 1 0; }
+#proximas .busca-ampla-btn[data-lc-mais], #resultadoBusca .busca-ampla-btn[data-lc-mais] { margin-top: .6rem; font-size: .72rem; padding: .4rem .7rem; }
+/* Título e filtros na mesma altura nas duas páginas. O título inteiro com a data ao lado; sem espaço, só "Recentes" */
+.lc-topo.lc-topo { flex-wrap: nowrap; gap: .3rem; margin-bottom: .5rem; container: topo / inline-size; }
+.lc-topo.lc-topo > span { flex: 1 1 0; }
+.lc-topo > b { white-space: nowrap; }
+.lc-topo > b > span { color: inherit; }
+.lc-topo .rt-curto { display: none; }
+.lc-topo b small { margin-left: .4rem; font-size: .68rem; font-weight: 400; color: var(--text-muted); }
+@container topo (max-width: 300px) { .lc-topo .rt-longo { display: none; } .lc-topo .rt-curto { display: inline; } }
+@container topo (max-width: 345px) { .recentes-topo .rt-longo { display: none; } .recentes-topo .rt-curto { display: inline; } }
 /* (▼ | ▲) ao lado do X: receitas e despesas, cada um liga e desliga */
 .lc-tipos.siames { flex: none; height: 2rem; grid-auto-columns: 2.6rem; }
 .lc-tipos > button { display: grid; place-items: center; padding: 0; background: transparent; font-size: .95rem; cursor: pointer; }
 .lc-tipos .tri { margin: 0; }
 .lc-tipos > [aria-pressed="true"] { background: color-mix(in srgb, var(--receita-text) 24%, transparent); }
 .lc-tipos > [data-lc-tipo="saidas"][aria-pressed="true"] { background: color-mix(in srgb, var(--despesa-text) 24%, transparent); }
-.lc-desde { margin: 0 0 .5rem; font-size: .7rem; color: var(--text-muted); }
+@media (max-width: 480px) { .lc-tipos.siames { grid-auto-columns: 2.2rem; } }
+.lc-fim { margin: .8rem 0 0; font-size: .78rem; text-align: center; color: var(--text-muted); }
 .lc-filtros .modo-lista-icone[aria-disabled] { cursor: default; }
 /* 🔁 na descrição: centrado na 1ª linha (não no meio da caixa, que nos Recentes reserva 2 linhas e em textos longos quebra) */
 .despesa-desc > .conc-selo--in { top: calc(.78rem * 1.15 / 2); }
@@ -891,7 +890,6 @@ body:has(.tab-content.active) #filaHome, body.buscando #filaHome { display: none
 .despesa-linha2:has(> .despesa-desc--vazia) { align-items: center; }
 .despesa-linha2 > .despesa-desc--vazia { align-self: stretch; }
 /* Pendências (e os botões "todas" dos grupos, com o mesmo tamanho dos de Duplicatas/A confirmar) */
-body #pendencias .fatura-item[data-pend^="mes:"] > summary.zebra { background: color-mix(in srgb, var(--text) 6%, transparent); }
 .fatura-item > summary .mini-btn { flex: none; }
 /* Duplicatas: selo do que o sistema sugere apagar (duplicata) e do que fica (original); ✓ do conjunto ao lado do título */
 .selo-dup { display: inline-block; font-size: .6rem; font-weight: 700; line-height: 1; padding: .08rem .45rem; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; border: 1px solid currentColor; font-style: normal; }
@@ -921,3 +919,7 @@ details.grupo-fixo > summary::before, details.grupo-fixo > .subgrupo-cab::before
 
 /* Despesas por categoria: aviso de que o total já desconta Racha/Reembolso/Estorno com "Abate de" */
 .grupo-abatido { margin: .3rem .5rem .4rem; font-size: .78rem; color: var(--text-muted); }
+
+/* Vencimento em A pagar e Próximos: amarelo a 3 dias ou menos, vermelho depois do dia */
+.despesa-dia.vence-logo { color: var(--balanco-text); }
+.despesa-dia.venceu { color: var(--despesa-text); }

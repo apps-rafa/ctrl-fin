@@ -450,17 +450,17 @@ body.valores-ocultos .v-real {
 body.valores-ocultos .v-real::after { opacity: 1; }
 
 /* Faixa de limites (js/dashboard.js: atualizarFaixaLimites): o botão de Limites fixo à esquerda e as pílulas numa trilha
-   que rola para o lado (arrastando no celular). Cabem 4 no PC e 2 no celular, com a ponta da próxima aparecendo quando
-   há mais; poucas pílulas dividem a largura por igual. container-type: a fonte acompanha a das Recorrências (theme.css). */
-.faixa-limites { display: flex; gap: .4rem; margin: 0 0 var(--spacing-md); height: var(--h-controle); container-type: inline-size; --pil-cabem: 4.3; }
-@media (max-width: 600px) { .faixa-limites { --pil-cabem: 2.3; } }
+   que rola para o lado (arrastando no celular), todas do tamanho da maior; poucas pílulas dividem a largura por igual. container-type: a fonte acompanha a das Recorrências (theme.css). */
+.faixa-limites { display: flex; gap: .4rem; margin: 0 0 var(--spacing-md); height: var(--h-controle); container-type: inline-size; }
 .faixa-limites > *, .faixa-trilha > * { box-sizing: border-box; height: 100%; } /* pílulas e o botão de Limites: mesma altura do "+ Lançamento" e da busca */
 .faixa-trilha {
     flex: 1 1 0; min-width: 0; display: flex; gap: .4rem; overflow-x: auto; overflow-y: hidden;
     scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
 .faixa-trilha::-webkit-scrollbar { display: none; }
-.faixa-trilha > .lim-pilula { flex: 1 0 calc((100% - (var(--pil-cabem) - 1) * .4rem) / var(--pil-cabem)); scroll-snap-align: start; }
+/* todas do tamanho da maior (as colunas 1fr de uma grade max-content se igualam pela maior); poucas dividem a largura toda */
+.faixa-pilulas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .4rem; flex: none; width: max-content; min-width: 100%; }
+.faixa-pilulas > .lim-pilula { scroll-snap-align: start; }
 /* ponta com mais pílulas escondidas: esmaece, como dica de que dá para rolar */
 .faixa-trilha.tem-dir { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent); }
 .faixa-trilha.tem-esq { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 1.5rem), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 1.5rem), transparent); }
@@ -501,11 +501,18 @@ body.valores-ocultos .v-real::after { opacity: 1; }
 body.valores-ocultos .lim-pilula-mais { visibility: hidden; }
 body.valores-ocultos .lim-pilula-pct-oc { visibility: visible; }
 /* mesmo tamanho de texto das Recorrências/Recentes/Próximos (.acoes-topo em theme.css), inclusive ao apertar */
-@container (max-width: 510px) { .lim-pilula { font-size: .66rem; padding: 0 .45rem; gap: .3rem; } }
+/* celular: o nome em cima e o valor embaixo, para caberem 3 */
+@container (max-width: 510px) {
+    .lim-pilula { flex-direction: column; align-items: flex-start; justify-content: center; gap: .05rem; padding: 0 .5rem; font-size: .66rem; line-height: 1.15; }
+    .lim-pilula-nome { font-size: .6rem; font-weight: 500; }
+    .lim-pilula-val { justify-items: start; }
+    .lim-faixa-txt { display: none; }
+}
 /* botão de Limites à esquerda das pílulas (abre a página Limites) */
 .lim-faixa-icone {
     flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 .6rem; border-radius: var(--radius-sm); cursor: pointer;
     border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-size: 1rem;
 }
+.lim-faixa-txt { margin-left: .4rem; font-size: .8rem; font-weight: 600; }
 .lim-faixa-icone:hover,
 body:has(#limites.active) .lim-faixa-icone { color: var(--text); border-color: var(--text-muted); } /* página Limites aberta: fica selecionado */

@@ -385,7 +385,6 @@ body .despesa-item {
     transition: none; /* a zebra entra na hora; animar o fundo recalcularia a tela a cada quadro */
 }
 body .despesa-item:hover { transition: background-color .15s ease; }
-body .despesa-item.zebra { background: color-mix(in srgb, var(--text) 6%, transparent); }
 body .rec-grupo-itens, body .fatura-itens { gap: 0; }
 body .despesa-actions { flex-direction: row; gap: .15rem; }
 
@@ -404,16 +403,8 @@ body .despesa-conteudo { column-gap: .35rem; }
    mais à direita, e lápis/lixeira ficam mais colados. A barra "Criação" mora no
    mesmo container dos cards, então continua alinhada com eles. */
 @media (max-width: 480px) {
-    body .rec-grupo { margin-left: -.45rem; margin-right: -.45rem; }
     body .rec-grupo-itens { padding: 0; }
     body .despesa-item { padding: .3rem .65rem; gap: .25rem; }
-    body .despesa-actions { gap: .05rem; }
-    body .despesa-actions .btn-icon { min-width: 16px; width: 16px; }
-}
-/* Toque (celular): lápis, lixeira, ✓ e ✗ maiores e mais afastados — os de 16 px eram difíceis de acertar com o dedo */
-@media (max-width: 480px), (pointer: coarse) {
-    body .despesa-actions { gap: .5rem; }
-    body .despesa-actions .btn-icon { min-width: 30px; width: 30px; height: 30px; font-size: 15px; }
 }
 
 /* Chip de categoria abreviado em telas estreitas */
@@ -435,10 +426,6 @@ body .transacoes-lista { gap: 0; }
 /* Zebrado ocupando 100% da largura do grupo: o container dos cards não tem
    mais padding lateral (o recuo do texto fica no próprio card). */
 body .rec-grupo-itens, body .fatura-itens { padding-left: 0; padding-right: 0; }
-body .rec-grupo-itens > .grupo-barra { padding-left: .8rem; padding-right: .8rem; }
-@media (max-width: 480px) {
-    body .rec-grupo-itens > .grupo-barra { padding-left: .65rem; padding-right: .65rem; }
-}
 
 /* Cabeçalho: tema e sair com a mesma altura */
 body #btnLogout { height: 1.9rem; min-width: 1.9rem; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding-top: 0; padding-bottom: 0; }
@@ -540,10 +527,9 @@ body #btnLogout { height: 1.9rem; min-width: 1.9rem; box-sizing: border-box; dis
 
 /* Cabeçalhos de grupo/subgrupo com o mesmo recuo horizontal dos lançamentos:
    setinhas e valores (total à direita) ficam alinhados em toda a lista. */
-body .rec-grupo > summary, body .subgrupo-cab { padding-left: .8rem; padding-right: .8rem; }
-body .rec-grupo--vazio { padding-left: .8rem; padding-right: .8rem; }
+body .rec-grupo > summary, body .subgrupo-cab, body .rec-grupo--vazio { padding-right: .8rem; }
 @media (max-width: 480px) {
-    body .rec-grupo > summary, body .subgrupo-cab, body .rec-grupo--vazio { padding-left: .65rem; padding-right: .65rem; }
+    body .rec-grupo > summary, body .subgrupo-cab, body .rec-grupo--vazio { padding-right: .65rem; }
 }
 
 /* Valor mais perto da data (dia da semana ocupa só o que precisa) */
@@ -593,12 +579,6 @@ body .pluggy-toolbar .pluggy-toolbar-btn { font-size: .78rem; font-weight: 600; 
 .tg-comandos dt { font-weight: 700; color: var(--primary); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; }
 .tg-comandos dd { margin: 0; font-size: .8rem; color: var(--text-muted); }
 
-/* Linha da fatura do banco e barra "Criação"/filtro alinhadas com o texto dos
-   lançamentos (mesmo recuo do .despesa-item), em qualquer lugar onde apareçam */
-body .grupo-barra { padding-left: .8rem; padding-right: .8rem; }
-@media (max-width: 480px) {
-    body .grupo-barra { padding-left: .65rem; padding-right: .65rem; }
-}
 
 body .pluggy-toolbar-btns > .pluggy-toolbar-btn { flex: 1 1 100%; width: auto; min-width: 0; padding: 0 .5rem; }
 body .pluggy-origem { margin: .2rem 0 .5rem; }
@@ -733,66 +713,44 @@ main.main > * { flex-shrink: 0; }
 @container (max-width: 296px) { .acoes-topo .acao-sec .b-txt { display: none; } .acoes-topo .acao-sec .b-emo { display: inline; margin-right: 0; } .acoes-topo .acao-sec { font-size: 1rem; padding: 0 .3rem; } }
 body.modo-anual .acoes-topo { display: none; }
 
-/* Botões do lançamento (Pago/Recebido, quitar, ✓, ✏️, ✗/🗑️): sempre juntos, alinhados à direita, cada um com largura fixa e o próprio contorno.
-   Colunas fixas: quem falta não desloca os outros (o ✗ e a 🗑️ ocupam a mesma). */
-body .despesa-actions { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .2rem; margin-left: auto; max-width: 62%; }
-body .despesa-actions .btn-icon,
-body .despesa-actions .pago-check,
-body .despesa-actions .quitar-check {
-    box-sizing: border-box; height: 26px; border: 1px solid var(--border-strong, #D1D5DB); border-radius: var(--radius-sm);
-    background: var(--surface-2); padding: 0; flex: none;
+/* Botões do lançamento (Pago/Recebido, Quitar, ✓, ✏️, 🗑️): parte da linha, na altura inteira dela, colados e sem contorno. Larguras fixas:
+   quem falta não desloca os outros, e a área do toque é a coluna toda. */
+body .despesa-item:has(> .despesa-actions > :is(.btn-icon, .pago-check, .quitar-check)) { align-items: stretch; padding-block: 0; padding-right: 0; }
+body .despesa-item > .despesa-conteudo { align-self: center; }
+body .despesa-item:has(> .despesa-actions > :is(.btn-icon, .pago-check, .quitar-check)) > .despesa-conteudo { padding-block: .3rem; }
+body .despesa-actions { flex-direction: row; flex-wrap: nowrap; justify-content: flex-end; align-items: stretch; gap: 0; margin-left: auto; }
+body .despesa-actions :is(.btn-icon, .pago-check, .quitar-check), body .despesa-actions button.btn-icon:has(> .ico-lixeira:only-child) {
+    box-sizing: border-box; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .25rem; width: 40px; min-width: 40px; height: auto; min-height: 0; padding: 0;
+    border: 0 !important; border-radius: 0; background: transparent !important; box-shadow: none; font-size: 15px;
 }
-body .despesa-actions .btn-icon { min-width: 30px; width: 30px; font-size: 13px; }
-body .despesa-actions .btn-icon.btn-success { border-color: rgba(40, 167, 69, .6); }
-body .despesa-actions .btn-icon.btn-danger { border-color: rgba(220, 53, 69, .6); }
-body .despesa-actions .pago-check, body .despesa-actions .quitar-check { justify-content: center; gap: .25rem; padding: 0; }
-body .despesa-actions .quitar-check { width: 4rem; }
-body .despesa-actions .pago-check:has(input:checked), body .despesa-actions .quitar-check:has(input:checked) { border-color: var(--primary); }
-@media (max-width: 480px), (pointer: coarse) {
-    body .despesa-actions { gap: .2rem; }
-    body .despesa-item { padding-right: .3rem; }
-    body .rec-grupo { margin-left: -.95rem; margin-right: -.95rem; }
-    body .despesa-actions .btn-icon, body .despesa-actions .pago-check, body .despesa-actions .quitar-check { height: 30px; }
-    body .despesa-actions .btn-icon { min-width: 34px; width: 34px; font-size: 15px; }
-}
-/* Tela de toque: o desenho dos botões do lançamento (lápis, lixeira, ✓) não muda, mas o toque vale numa área
-   invisível de 44×44 em volta de cada um (o mínimo recomendado para o dedo); o espaço entre eles impede que as áreas se cruzem */
-@media (pointer: coarse) {
-    body .despesa-actions { gap: 10px; position: relative; z-index: 1; }
-    body .despesa-actions .btn-icon, body .despesa-actions .pago-check, body .despesa-actions .quitar-check { position: relative; }
-    body .despesa-actions .btn-icon::after, body .despesa-actions .pago-check::after, body .despesa-actions .quitar-check::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
-}
+body .despesa-actions .btn-icon.armed { width: auto; padding: 0 .5rem; font-size: .7rem; }
+body .despesa-actions button.btn-icon:has(> .ico-lixeira:only-child) { color: #dc3545; }
+@media (hover: hover) { body .despesa-actions :is(.btn-icon, .pago-check, .quitar-check):hover, body .despesa-actions button.btn-icon:has(> .ico-lixeira:only-child):hover { background: color-mix(in srgb, currentColor 14%, transparent) !important; } }
+body .despesa-actions :is(.btn-icon, .pago-check, .quitar-check):is(:focus-visible, :has(:focus-visible)) { outline: 2px solid var(--primary); outline-offset: -3px; }
+@media (max-width: 480px), (pointer: coarse) { body .rec-grupo { margin-left: -.95rem; margin-right: -.95rem; } }
 
-/* A regra global de botões só com lixeira (borda 0 !important) não vale nos botões do lançamento: a 🗑️ também tem contorno */
-body .despesa-actions button.btn-icon:has(> .ico-lixeira:only-child) {
-    border: 1px solid rgba(220, 53, 69, .6) !important; background: var(--surface-2) !important; color: #dc3545;
-}
-
-/* Pago/Recebido: só um ✓ verde, do tamanho dos outros botões (como o ✓ do "a confirmar"), em qualquer largura.
-   A caixinha some; o input continua dentro do label, invisível por cima. Marcado, o botão enche de verde e o ✓ fica branco.
-   O texto (Pago/Recebido) fica no aria-label e no title. */
-body .despesa-actions .pago-check { position: relative; width: 30px; padding: 0; color: #16A34A; border-color: rgba(22, 163, 74, .6); }
+/* Pago/Recebido: só um ✓ verde, como o do "a confirmar". A caixinha some; o input continua dentro do label, invisível por cima.
+   Marcado, o botão enche de verde e o ✓ fica branco. O texto (Pago/Recebido) fica no aria-label e no title. */
+body .despesa-actions .pago-check { position: relative; color: #16A34A; }
 body .despesa-actions .pago-check input[type="checkbox"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; border: 0; cursor: pointer; }
 body .despesa-actions .pago-check .pago-txt-full { display: none; }
 body .despesa-actions .pago-check .pago-txt-ok { display: inline-flex; align-items: center; justify-content: center; }
-body .despesa-actions .pago-check:has(input:checked) { background: #16A34A; border-color: #16A34A; color: #fff; }
-@media (max-width: 480px), (pointer: coarse) { body .despesa-actions .pago-check { width: 34px; } }
-/* ✓ do "a confirmar": o mesmo ✓ verde do Pago/Recebido no celular */
-body .despesa-actions .btn-icon.btn-confirmar-check { color: #16A34A; border-color: rgba(22, 163, 74, .6); display: inline-flex; align-items: center; justify-content: center; }
+body .despesa-actions .pago-check:has(input:checked) { background: #16A34A !important; color: #fff; }
+body .despesa-actions .btn-icon.btn-confirmar-check { color: #16A34A; }
 
 /* Chips (categoria, forma de pagamento): texto centralizado na vertical (não apoiado na base) */
 .chip { display: inline-flex; align-items: center; line-height: 1; }
 body .chip { padding: .08rem .42rem .15rem; line-height: 1; } /* um pouco mais embaixo: compensa o espaço que a fonte reserva acima das letras */
 
-/* Quitar: texto quando há espaço; no celular vira o ícone ⏩ (SVG), do tamanho dos outros botões.
-   Marcado, enche na cor da marca com o ícone branco. */
+/* Quitar: texto quando há espaço; no celular vira o ícone ⏩ (SVG). Marcado, enche na cor da marca com o ícone branco. */
+body .despesa-actions .quitar-check { width: 4.6rem; font-size: .68rem; }
 body .despesa-actions .quitar-check .quitar-ico { display: none; }
 @media (max-width: 480px) {
-    body .despesa-actions .quitar-check { position: relative; width: 34px; padding: 0; color: var(--primary); }
+    body .despesa-actions .quitar-check { position: relative; width: 40px; color: var(--primary); }
     body .despesa-actions .quitar-check input[type="checkbox"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; border: 0; }
     body .despesa-actions .quitar-check .quitar-txt { display: none; }
     body .despesa-actions .quitar-check .quitar-ico { display: inline-flex; align-items: center; justify-content: center; }
-    body .despesa-actions .quitar-check:has(input:checked) { background: var(--primary); border-color: var(--primary); color: #fff; }
+    body .despesa-actions .quitar-check:has(input:checked) { background: var(--primary) !important; color: #fff; }
 }
 
 /* Teclado: o foco aparece também onde o contorno do navegador foi tirado ou não existe (cards, ícones do topo, + Lançamento) */

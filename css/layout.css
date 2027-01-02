@@ -516,6 +516,7 @@ main.main #docs .docs-fixo {
     padding-right: var(--pad-main);
 }
 .lista-topo > .modo-lista-linha { margin-bottom: 0; }
+main.main :is(#entradas, #saidas) .lista-topo { padding-bottom: 10px; } /* o mesmo espaço acima e abaixo da barra de proporção (.cron-barra) */
 .lista-topo > .pagina-topo b, .lista-topo > .pagina-topo b > span { color: var(--text); }
 
 /* Configurações: sem altura mínima forçada (criava barra de rolagem sem conteúdo) */
