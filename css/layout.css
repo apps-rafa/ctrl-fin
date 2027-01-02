@@ -152,7 +152,7 @@ header.header {
 
 /* Computador: o cabeçalho, as faixas e a linha acima da lista somem dentro da margem lateral, sem as beiradas da coluna */
 @media (min-width: 900px) {
-    header.header, .month-bar, .barra-pendencias, .saldo-contas, .saldo-contas-lista {
+    header.header, .month-bar, .barra-pendencias, .saldo-contas, .saldo-contas-lista, .mini-resumo {
         --some: linear-gradient(90deg, transparent, #000 var(--pad-main), #000 calc(100% - var(--pad-main)), transparent);
         -webkit-mask: var(--some); mask: var(--some);
     }

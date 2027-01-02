@@ -548,8 +548,8 @@
 }
 
 /* Lixeiras (botão só com o ícone SVG): sem contorno nem fundo; acendem em vermelho ao passar o mouse */
-button:not(.dados-btn, .notif-decisao > *):has(> .ico-lixeira:only-child) { border: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--text-muted); }
-button:not(.dados-btn, .notif-decisao > *):has(> .ico-lixeira:only-child):hover { color: var(--danger, #DC2626); background: transparent !important; }
+button:not(.dados-btn, .notif-decisao > *, .dialogo-acoes > *):has(> .ico-lixeira:only-child) { border: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--text-muted); }
+button:not(.dados-btn, .notif-decisao > *, .dialogo-acoes > *):has(> .ico-lixeira:only-child):hover { color: var(--danger, #DC2626); background: transparent !important; }
 .ico-lixeira { display: inline-block; vertical-align: -.15em; }
 .btn-excluir-lancamento { border: 0 !important; background: transparent !important; color: var(--text-muted); }
 .btn-excluir-lancamento:hover { background: transparent !important; color: var(--danger, #DC2626); }
@@ -569,8 +569,8 @@ button:not(.dados-btn, .notif-decisao > *):has(> .ico-lixeira:only-child):hover 
 @media (max-width: 340px) { #editarRecorrenciaEdicao .rec-emoji { display: none; } }
 
 /* Lápis (botão só com o ícone SVG): discreto, acende ao passar o mouse */
-button:not(.notif-decisao > *, .notif-corrigir):has(> .ico-lapis:only-child) { color: var(--text-muted); }
-button:not(.notif-decisao > *, .notif-corrigir):has(> .ico-lapis:only-child):hover { color: var(--primary); }
+button:not(.notif-decisao > *, .notif-corrigir, .dialogo-acoes > *):has(> .ico-lapis:only-child) { color: var(--text-muted); }
+button:not(.notif-decisao > *, .notif-corrigir, .dialogo-acoes > *):has(> .ico-lapis:only-child):hover { color: var(--primary); }
 .ico-lapis { display: inline-block; vertical-align: -.15em; }
 
 /* A mesma grade em todas as linhas do lançamento: duas colunas iguais + a dos ícones (✕, + e lixeira).
