@@ -1149,7 +1149,7 @@ button.lim-nome:hover { color: var(--primary); }
 .lim-seta--vazia { color: transparent; -webkit-text-stroke: 1px var(--cor-lim, var(--text-muted)); } /* sem lançamentos: só o contorno */
 .lim-linha--vazia { cursor: default; }
 .lim-lancs { margin: 0; border-left: 3px solid var(--cor-lim, var(--border)); display: flex; flex-direction: column; gap: .35rem; }
-.lim-lancs .ver-mais-btn { align-self: flex-start; }
+.lim-lancs > .ver-mais-btn { border-color: var(--cor-lim, var(--border)); }
 .lim-base { margin: .35rem 0 0; font-size: .68rem; color: var(--text-muted); }
 /* Sugestão de limite (mediana dos meses anteriores): embaixo do nome; tocar preenche o campo */
 /* bolinha, nome e sugestão na mesma linha (quebra se não couber); a bolinha fica na altura do nome */

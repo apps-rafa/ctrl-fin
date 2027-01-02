@@ -760,13 +760,11 @@ body .despesa-item { padding-left: 1.55rem !important; }
 /* Grupos com 5 itens por vez */
 .despesa-item[hidden] { display: none !important; }
 
-/* "Carregar mais 5 de 8", em todas as listas: do tamanho do texto e sem fundo. Dentro de um grupo, sai do traço dele, na mesma cor */
-.ver-mais-btn { display: block; width: fit-content; max-width: 100%; box-sizing: border-box; margin: .45rem 0 .55rem; padding: .35rem .8rem; border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: .72rem; font-weight: 600; line-height: 1.4; text-align: center; cursor: pointer; }
+/* "Carregar mais 5 de 8", em todas as listas: largura toda, texto centralizado e sem fundo. Dentro de um grupo, sai do traço dele, na mesma cor */
+.ver-mais-btn { display: block; width: 100%; box-sizing: border-box; margin: .45rem 0 .55rem; padding: .35rem .8rem; border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: .72rem; font-weight: 600; line-height: 1.4; text-align: center; cursor: pointer; }
 .ver-mais-btn:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
-.lista-corrida + .ver-mais-btn { margin-left: var(--tx); } /* na coluna da data */
-@media (max-width: 480px), (pointer: coarse) { .lista-corrida + .ver-mais-btn { margin-left: calc(var(--tx) - .95rem); } }
-:is(.rec-grupo, .rec-grupo-itens, .subgrupo, .fatura-item:not([data-pend^="mes:"]), .fatura-itens, .notif-grupo, .eml-lista, .fer-grupo .menu-list) > .ver-mais-btn { margin-left: 0; border-left: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
-:is(.rec-grupo, .rec-grupo-itens, .subgrupo) > .ver-mais-btn { border-color: var(--cor-rec, var(--primary)); }
+:is(.rec-grupo, .rec-grupo-itens, .subgrupo, :is(.rec-grupo, .subgrupo) .lista-por-data, .fatura-item:not([data-pend^="mes:"]), .fatura-itens, .notif-grupo, .eml-lista, .fer-grupo .menu-list, .lim-lancs) > .ver-mais-btn { margin-left: 0; border-left: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+:is(.rec-grupo, .rec-grupo-itens, .subgrupo, .lista-por-data) > .ver-mais-btn { border-color: var(--cor-rec, var(--primary)); }
 :is(.fatura-item, .fatura-itens) > .ver-mais-btn { border-color: var(--cor-cartao, var(--primary)); }
 :is(.notif-grupo, .eml-lista, .fer-grupo .menu-list) > .ver-mais-btn { border-color: var(--cor-grupo, var(--primary)); }
 @media (max-width: 600px) { .ver-mais-btn { position: relative; } .ver-mais-btn::after { content: ""; position: absolute; inset: -.5rem 0; } } /* 44px de toque */
