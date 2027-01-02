@@ -50,7 +50,6 @@
 .rec-lista { display: block; }
 .rec-itens { display: flex; flex-direction: column; }
 .rec-item { border-left: 0 !important; border: 0; box-shadow: none; }
-.rec-itens > .rec-item:nth-of-type(even):not(:nth-of-type(2):last-of-type) { background: color-mix(in srgb, var(--surface-3) 55%, transparent); }
 .rec-nome { font-size: .8rem; font-weight: var(--font-weight-bold); color: var(--text); overflow-wrap: anywhere; }
 .rec-item .despesa-desc { flex: 1 0 100%; }
 

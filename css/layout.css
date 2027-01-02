@@ -419,9 +419,6 @@ html.tem-scroll-conteudo main.main {
 }
 .area-conteudo:has(.tab-content.active) { min-height: 60vh; }
 .tab-content.active { color: var(--text); }
-/* Receitas/Despesas tingem a faixa inteira (antes tingiam só a aba) */
-.area-conteudo:has(#entradas.active) { background: var(--receita-bg); }
-.area-conteudo:has(#saidas.active)   { background: var(--despesa-bg); }
 
 /* Footer */
 footer.footer {
@@ -494,8 +491,8 @@ main.main { overflow-x: hidden; }
    margin-top pra não mudar a posição parada. Seletores com
    id/pai pra vencer as margens próprias de cada barra. */
 main.main .menus-gerenciamento .subtabs,
-main.main #entradas .modo-lista-linha,
-main.main #saidas .modo-lista-linha,
+main.main #entradas .lista-topo,
+main.main #saidas .lista-topo,
 main.main #recorrencias > .rec-acoes-topo,
 main.main #proximas .pagina-topo,
 main.main #notificacoes .pagina-topo,
@@ -518,8 +515,8 @@ main.main #docs .docs-fixo {
     padding-left: var(--pad-main);
     padding-right: var(--pad-main);
 }
-main.main #entradas .modo-lista-linha { background: var(--receita-bg); }
-main.main #saidas .modo-lista-linha   { background: var(--despesa-bg); }
+.lista-topo > .modo-lista-linha { margin-bottom: 0; }
+.lista-topo > .pagina-topo b, .lista-topo > .pagina-topo b > span { color: var(--text); }
 
 /* Configurações: sem altura mínima forçada (criava barra de rolagem sem conteúdo) */
 .area-conteudo:has(#menus.active) { min-height: 0; }

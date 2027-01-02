@@ -323,8 +323,6 @@ input.campo-travado,
 .tabs .tab-btn,
 .subtabs .subtab,
 .menu-item,
-.rec-grupo,
-.despesa-item,
 .form-transacao,
 .transacoes-container,
 .proximas-container { border-radius: var(--radius); }
@@ -367,8 +365,6 @@ body.editando-lancamento #resultadoBusca { display: none !important; }
 
 /* Faixa abaixo do dashboard com o mesmo fundo do dashboard (não o do header/cards) */
 .area-conteudo { background: transparent; }
-.area-conteudo:has(#entradas.active) { background: var(--receita-bg); }
-.area-conteudo:has(#saidas.active)   { background: var(--despesa-bg); }
 
 /* Buscando: só o resultado da busca aparece — qualquer aba aberta (formulário,
    listas, config...) some e volta como estava quando a busca é limpa. */
@@ -386,9 +382,10 @@ body .despesa-item {
     gap: .4rem;
     background: transparent;
     animation: none;
+    transition: none; /* a zebra entra na hora; animar o fundo recalcularia a tela a cada quadro */
 }
-/* zebrado só com 3 ou mais itens (com 2, o 2º seria o único listrado) */
-body .despesa-item:nth-of-type(even):not(:nth-of-type(2):last-of-type) { background: color-mix(in srgb, var(--surface-3) 55%, transparent); }
+body .despesa-item:hover { transition: background-color .15s ease; }
+body .despesa-item.zebra { background: color-mix(in srgb, var(--text) 6%, transparent); }
 body .rec-grupo-itens, body .fatura-itens { gap: 0; }
 body .despesa-actions { flex-direction: row; gap: .15rem; }
 
@@ -408,7 +405,7 @@ body .despesa-conteudo { column-gap: .35rem; }
    mesmo container dos cards, então continua alinhada com eles. */
 @media (max-width: 480px) {
     body .rec-grupo { margin-left: -.45rem; margin-right: -.45rem; }
-    body .rec-grupo-itens { padding: 0 .25rem .4rem; }
+    body .rec-grupo-itens { padding: 0; }
     body .despesa-item { padding: .3rem .65rem; gap: .25rem; }
     body .despesa-actions { gap: .05rem; }
     body .despesa-actions .btn-icon { min-width: 16px; width: 16px; }
@@ -429,10 +426,7 @@ body .despesa-conteudo { column-gap: .35rem; }
 /* Chips logo depois do valor (sem coluna fixa pro valor) */
 body .despesa-valor { min-width: 0; }
 
-/* Espaço entre os grupos de uma lista: o grid (1rem) somava com a margem do
-   grupo — ficava exagerado. */
 body .transacoes-lista { gap: 0; }
-body .rec-grupo { margin-bottom: .35rem; }
 
 /* "×" da busca: centralizado sem transform — a regra global *:hover{transform:none}
    (animations.css) cancelava o translateY(-50%) e o botão pulava no hover. */
@@ -443,7 +437,6 @@ body .rec-grupo { margin-bottom: .35rem; }
 body .rec-grupo-itens, body .fatura-itens { padding-left: 0; padding-right: 0; }
 body .rec-grupo-itens > .grupo-barra { padding-left: .8rem; padding-right: .8rem; }
 @media (max-width: 480px) {
-    body .rec-grupo-itens { padding: 0 0 .4rem; }
     body .rec-grupo-itens > .grupo-barra { padding-left: .65rem; padding-right: .65rem; }
 }
 
@@ -552,10 +545,6 @@ body .rec-grupo--vazio { padding-left: .8rem; padding-right: .8rem; }
 @media (max-width: 480px) {
     body .rec-grupo > summary, body .subgrupo-cab, body .rec-grupo--vazio { padding-left: .65rem; padding-right: .65rem; }
 }
-
-/* Grupos de fora: cada um com o seu contorno, com folga entre eles (como as linhas de Limites) */
-body .rec-grupo { margin-bottom: 0; }
-body .rec-grupo + .rec-grupo, .fatura-itens > .fatura-item + .fatura-item { margin-top: .35rem; }
 
 /* Valor mais perto da data (dia da semana ocupa só o que precisa) */
 /* (largura FIXA em em: "QUA" e "SEG" têm larguras diferentes — com min-width o valor ia tremendo de linha em linha) */
@@ -676,8 +665,8 @@ body.modo-anual main.main, body.modo-notificacoes main.main { padding-top: 0; }
 .busca-ampla-resumo span { flex: 1 1 4rem; min-width: 0; }
 .busca-ampla-resumo .mini-btn { flex: none; margin-left: auto; white-space: nowrap; }
 
-/* Busca/Recentes: o mesmo fundo das outras páginas (Próximos, Recorrências), mesmo em Despesas/Receitas (não tinge de vermelho/verde) */
-body.buscando:not(.aba-por-cima) .area-conteudo, body.buscando:not(.aba-por-cima) .area-conteudo:has(#saidas.active), body.buscando:not(.aba-por-cima) .area-conteudo:has(#entradas.active) { background: transparent; }
+/* Busca/Recentes: o mesmo fundo das outras páginas (Próximos, Recorrências) */
+body.buscando:not(.aba-por-cima) .area-conteudo { background: transparent; }
 
 /* Aba aberta POR CIMA da busca/Recentes: mostra a aba e guarda o resultado por baixo */
 body.buscando.aba-por-cima .area-conteudo > .tab-content.active { display: block !important; }

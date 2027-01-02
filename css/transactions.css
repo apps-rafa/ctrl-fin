@@ -12,10 +12,7 @@
    lançamentos daquele cartão dentro; fechado por padrão (mesmo padrão
    visual/interativo do .rec-grupo). */
 .fatura-item {
-    background: var(--surface);
-    border: 1px solid color-mix(in srgb, var(--cor-cartao, var(--primary)) 45%, var(--border));
     border-left: 3px solid var(--cor-cartao, var(--primary));
-    border-radius: var(--radius-sm);
     overflow: hidden;
 }
 .fatura-item > summary {
@@ -25,6 +22,7 @@
     align-items: center;
     gap: .5rem;
     padding: .5rem .7rem;
+    background: color-mix(in srgb, var(--cor-cartao, var(--primary)) 15%, transparent);
 }
 .fatura-item > summary::-webkit-details-marker { display: none; }
 .fatura-item > summary::before {
@@ -37,7 +35,7 @@
 .fatura-nome { flex: none; min-width: 0; font-weight: var(--font-weight-semibold); overflow-wrap: break-word; }
 .fatura-espaco { flex: 1; }
 .fatura-total { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.fatura-itens { display: grid; grid-template-columns: minmax(0, 1fr); /* conteúdo largo não empurra o grupo para fora da tela */ gap: var(--spacing-md); padding: 0 .7rem .6rem; }
+.fatura-itens { display: grid; grid-template-columns: minmax(0, 1fr); /* conteúdo largo não empurra o grupo para fora da tela */ gap: 0; padding: 0; }
 
 /* Alternância de visão das abas Receitas/Despesas/Próximas: recorrência /
    método / categoria / ordem cronológica — sempre numa linha só (a fonte
@@ -286,15 +284,17 @@
     padding: 0;
 }
 
-/* ---- Subgrupos recolhíveis por recorrência ---- */
-.rec-grupo {
-    border: 1px solid color-mix(in srgb, var(--cor-rec, var(--primary)) 45%, var(--border));
-    border-left: 3px solid var(--cor-rec, var(--primary));
-    border-radius: var(--radius-sm);
-    background: var(--surface-2);
-    margin-bottom: .5rem;
-    overflow: hidden;
-}
+/* ---- Grupos recolhíveis ---- */
+/* Sem caixa, contorno ou vão entre eles: só o traço esquerdo e uma tinta leve no título, na cor do grupo. Linhas zebradas (_zebrar, js/ui.js) */
+.rec-grupo { border-left: 3px solid var(--cor-rec, var(--primary)); overflow: hidden; }
+.rec-grupo > summary, .rec-grupo--vazio { background: color-mix(in srgb, var(--cor-rec, var(--primary)) 15%, transparent); }
+body .zebra { background: color-mix(in srgb, var(--text) 6%, transparent); }
+body :is(.rec-grupo > summary, .rec-grupo--vazio, .subgrupo-cab, .fatura-item > summary).zebra { background: color-mix(in srgb, var(--cor-rec, var(--cor-cartao, var(--primary))) 15%, transparent); }
+/* ▲ despesa | ▼ receita, no lugar do sinal. Só o contorno no que ainda não aconteceu (a pagar, a receber, a confirmar e Próximos, com as compras da fatura em aberto) */
+.tri { flex: none; width: .72em; height: .72em; margin-right: .35em; vertical-align: -.02em; overflow: visible; fill: currentColor; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
+.tri--saida { color: var(--despesa-text); }
+.tri--entrada { color: var(--receita-text); }
+.tri--vazio, :is(#proximasLista, .rec-grupo[data-nome="A pagar"], .rec-grupo[data-nome="A receber"], .rec-grupo[data-nome="__aconfirmar__"]) .tri { fill: none; }
 .rec-grupo > summary {
     list-style: none;
     cursor: pointer;
@@ -360,8 +360,7 @@
 .rec-grupo-itens {
     display: flex;
     flex-direction: column;
-    gap: .4rem;
-    padding: 0 .5rem .5rem;
+    padding: 0;
 }
 
 /* Organizador dentro de um grupo de recorrência (ex.: "Pontual" por
@@ -409,14 +408,13 @@
 /* Grupo dentro de grupo (categoria, forma de pagamento, fatura, semanal, mês...), em qualquer nível: sem contorno, só a faixa
    no título e o traço esquerdo na cor dele, ao longo do grupo todo. Recuo de 3px + traço de 3px: os traços ficam lado a lado
    e cada nível anda 6px. */
-.subgrupo { position: relative; margin: 4px 0 0 3px; border-left: 3px solid var(--cor-rec, var(--primary)); }
-.subgrupo + .despesa-item, .subgrupo + .lista-mais-btn { margin-top: 4px; }
+.subgrupo { position: relative; margin: 0 0 0 3px; border-left: 3px solid var(--cor-rec, var(--primary)); }
 .subgrupo-cab {
     display: flex;
     align-items: center;
     gap: .5rem;
     padding: .35rem .1rem;
-    background: color-mix(in srgb, var(--cor-rec, var(--primary)) 17%, var(--surface));
+    background: color-mix(in srgb, var(--cor-rec, var(--primary)) 15%, transparent);
     font-size: .75rem;
     font-weight: var(--font-weight-semibold);
     /* Mesma cor do cabeçalho do grupo de fora (.rec-grupo > summary,
@@ -810,14 +808,14 @@ body .despesa-item { padding-left: 1.55rem !important; }
 
 /* A cair (já conta na fatura, mas o dia ainda não chegou): traço tracejado e texto mais apagado = previsto */
 .subgrupo--a-cair, .parcela-a-cair { --cor-rec: var(--text-muted); border-left-style: dashed; }
-.parcela-a-cair { margin: 4px 0 4px 3px; border-left: 3px dashed var(--cor-rec); }
+.parcela-a-cair { margin: 0 0 0 3px; border-left: 3px dashed var(--cor-rec); }
 .subgrupo--a-cair > .subgrupo-cab { color: var(--text-muted); }
 .subgrupo--a-cair .despesa-conteudo, .parcela-a-cair .despesa-conteudo { opacity: .72; }
 .a-cair-selo { font-size: .7rem; font-style: normal; color: var(--text-muted); white-space: nowrap; }
 
 /* Próximos: o grupo do MÊS (Novembro/2026) não tem borda nenhuma; só Receitas e Despesas dentro dele mantêm a sua */
-.fatura-item[data-pend^="mes:"] { border: 0 !important; background: transparent; box-shadow: none; container-type: inline-size; }
-.fatura-item[data-pend^="mes:"] > summary { padding-left: .2rem; padding-right: .2rem; }
+.fatura-item[data-pend^="mes:"] { border: 0 !important; container-type: inline-size; }
+.fatura-item[data-pend^="mes:"] > summary { padding-left: .2rem; padding-right: .2rem; background: transparent; }
 .fatura-nome .mes-med, .fatura-nome .mes-num { display: none; }
 @container (max-width: 300px) { .fatura-nome .mes-longo { display: none; } .fatura-nome .mes-med { display: inline; } }
 @container (max-width: 210px) { .fatura-nome .mes-med { display: none; } .fatura-nome .mes-num { display: inline; } }
@@ -854,19 +852,21 @@ details[data-pend] > summary > .mini-btn.so-ico .mb-txt { display: none; }
 #filaHome { margin: .6rem 0; }
 #filaHome:empty { display: none; }
 body:has(.tab-content.active) #filaHome, body.buscando #filaHome { display: none; }
-/* Próximos e Recentes: lista corrida. A zebra vai de ponta a ponta da área (cobre o recuo lateral dela); o conteúdo fica no mesmo lugar */
-.lista-corrida { margin-inline: calc(-1 * var(--pad-main)); }
-.lc-linha { padding-inline: var(--pad-main); }
-.lc-linha:nth-of-type(even) { background: color-mix(in srgb, var(--surface-3) 55%, transparent); }
-.lc-linha > .subgrupo { margin-block: 4px; }
-.lc-mes { display: flex; align-items: center; gap: .6rem; margin: 0; padding: .5rem var(--pad-main) .3rem; font-size: .7rem; color: var(--text-muted); }
+/* Próximos e Recentes: lista corrida, com a mesma largura e a mesma zebra dos grupos */
+@media (max-width: 480px), (pointer: coarse) { .lista-corrida { margin-inline: -.95rem; } }
+.lc-linha > .subgrupo { margin-left: 0; }
+.lc-mes { display: flex; align-items: center; gap: .6rem; margin: 0; padding: .5rem .8rem .3rem; font-size: .7rem; color: var(--text-muted); }
 .lc-mes::before, .lc-mes::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
-#proximas .busca-ampla-btn[data-lc-mais], #resultadoBusca .busca-ampla-btn[data-lc-mais] { margin-top: .6rem; font-size: .72rem; padding: .4rem .7rem; }
-.lc-tipos { margin-bottom: .5rem; }
-/* cada metade é um rótulo com a lista de opções invisível por cima: tocar abre a lista do aparelho */
-.lc-filtros .modo-btn { position: relative; display: flex; align-items: center; justify-content: center; }
-.lc-filtros .modo-btn > select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; /* menor que isso, o iPhone dá zoom */ }
-.lc-filtros .modo-btn:focus-within { outline: 2px solid currentColor; outline-offset: -4px; }
+#proximas .busca-ampla-btn[data-lc-mais], #resultadoBusca .busca-ampla-btn:is([data-lc-mais], [data-lc-meses]) { margin-top: .6rem; font-size: .72rem; padding: .4rem .7rem; }
+.recentes-topo.recentes-topo { flex-wrap: nowrap; }
+.recentes-topo.recentes-topo > span { flex: 1 1 0; }
+/* (▼ | ▲) ao lado do X: receitas e despesas, cada um liga e desliga */
+.lc-tipos.siames { flex: none; height: 2rem; grid-auto-columns: 2.6rem; }
+.lc-tipos > button { display: grid; place-items: center; padding: 0; background: transparent; font-size: .95rem; cursor: pointer; }
+.lc-tipos .tri { margin: 0; }
+.lc-tipos > [aria-pressed="true"] { background: color-mix(in srgb, var(--receita-text) 24%, transparent); }
+.lc-tipos > [data-lc-tipo="saidas"][aria-pressed="true"] { background: color-mix(in srgb, var(--despesa-text) 24%, transparent); }
+.lc-desde { margin: 0 0 .5rem; font-size: .7rem; color: var(--text-muted); }
 .lc-filtros .modo-lista-icone[aria-disabled] { cursor: default; }
 /* 🔁 na descrição: centrado na 1ª linha (não no meio da caixa, que nos Recentes reserva 2 linhas e em textos longos quebra) */
 .despesa-desc > .conc-selo--in { top: calc(.78rem * 1.15 / 2); }
@@ -890,8 +890,8 @@ body:has(.tab-content.active) #filaHome, body.buscando #filaHome { display: none
 /* descrição em branco: o selo 🔁 (preso à linha da descrição) fica na altura do chip da categoria, que é mais alto que a linha de texto */
 .despesa-linha2:has(> .despesa-desc--vazia) { align-items: center; }
 .despesa-linha2 > .despesa-desc--vazia { align-self: stretch; }
-/* Pendências: meses em zebrado (e os botões "todas" dos grupos, com o mesmo tamanho dos de Duplicatas/A confirmar) */
-#pendencias details.fatura-item[data-pend^="mes:"]:nth-of-type(even) { background: color-mix(in srgb, var(--surface-3) 55%, transparent); }
+/* Pendências (e os botões "todas" dos grupos, com o mesmo tamanho dos de Duplicatas/A confirmar) */
+body #pendencias .fatura-item[data-pend^="mes:"] > summary.zebra { background: color-mix(in srgb, var(--text) 6%, transparent); }
 .fatura-item > summary .mini-btn { flex: none; }
 /* Duplicatas: selo do que o sistema sugere apagar (duplicata) e do que fica (original); ✓ do conjunto ao lado do título */
 .selo-dup { display: inline-block; font-size: .6rem; font-weight: 700; line-height: 1; padding: .08rem .45rem; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; border: 1px solid currentColor; font-style: normal; }
