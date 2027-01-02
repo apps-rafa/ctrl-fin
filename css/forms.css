@@ -403,6 +403,19 @@
 .siames.siames > :first-child { border-top-left-radius: calc(var(--radius-sm) - 1px); border-bottom-left-radius: calc(var(--radius-sm) - 1px); }
 .siames.siames > :last-child { border-top-right-radius: calc(var(--radius-sm) - 1px); border-bottom-right-radius: calc(var(--radius-sm) - 1px); }
 .siames.siames > :focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+/* quatro em 2 + 2 numa caixa só, com os traços em cruz */
+.siames--cruz { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.siames--cruz.siames > * { --r: calc(var(--radius-sm) - 1px); }
+.siames--cruz.siames > :nth-child(3) { border-left: 0; }
+.siames--cruz.siames > :nth-child(n+3) { border-top: 1px solid var(--traco); }
+.siames--cruz.siames > :nth-child(1) { border-radius: var(--r) 0 0 0; }
+.siames--cruz.siames > :nth-child(2) { border-radius: 0 var(--r) 0 0; }
+.siames--cruz.siames > :nth-child(3) { border-radius: 0 0 0 var(--r); }
+.siames--cruz.siames > :nth-child(4) { border-radius: 0 0 var(--r) 0; }
+/* campo e botão colados: o botão encosta no campo, que perde o canto de dentro */
+.campo-botao { display: flex; align-items: stretch; gap: 0; }
+.campo-botao > :first-child { border-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.campo-botao > :last-child { margin: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
 
 [hidden] { display: none !important; }
 
@@ -535,8 +548,8 @@
 }
 
 /* Lixeiras (botão só com o ícone SVG): sem contorno nem fundo; acendem em vermelho ao passar o mouse */
-button:not(.dados-btn):has(> .ico-lixeira:only-child) { border: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--text-muted); }
-button:not(.dados-btn):has(> .ico-lixeira:only-child):hover { color: var(--danger, #DC2626); background: transparent !important; }
+button:not(.dados-btn, .notif-decisao > *):has(> .ico-lixeira:only-child) { border: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--text-muted); }
+button:not(.dados-btn, .notif-decisao > *):has(> .ico-lixeira:only-child):hover { color: var(--danger, #DC2626); background: transparent !important; }
 .ico-lixeira { display: inline-block; vertical-align: -.15em; }
 .btn-excluir-lancamento { border: 0 !important; background: transparent !important; color: var(--text-muted); }
 .btn-excluir-lancamento:hover { background: transparent !important; color: var(--danger, #DC2626); }
@@ -556,8 +569,8 @@ button:not(.dados-btn):has(> .ico-lixeira:only-child):hover { color: var(--dange
 @media (max-width: 340px) { #editarRecorrenciaEdicao .rec-emoji { display: none; } }
 
 /* Lápis (botão só com o ícone SVG): discreto, acende ao passar o mouse */
-button:has(> .ico-lapis:only-child) { color: var(--text-muted); }
-button:has(> .ico-lapis:only-child):hover { color: var(--primary); }
+button:not(.notif-decisao > *, .notif-corrigir):has(> .ico-lapis:only-child) { color: var(--text-muted); }
+button:not(.notif-decisao > *, .notif-corrigir):has(> .ico-lapis:only-child):hover { color: var(--primary); }
 .ico-lapis { display: inline-block; vertical-align: -.15em; }
 
 /* A mesma grade em todas as linhas do lançamento: duas colunas iguais + a dos ícones (✕, + e lixeira).

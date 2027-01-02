@@ -78,7 +78,7 @@ const _catEstado={tipo:"saidas",qtd:{saidas:5,entradas:5},pagina:null,gasto:null
                 <p class="menu-hint">Quando o bot do Telegram ou a importa\xE7\xE3o do banco encontram uma destas palavras, sugerem esta categoria.
                     <a href="#" class="doc-link" data-cat-docs>Como funciona</a>.</p>
                 <div id="catPalavras">${_catHtmlPalavras(a)}</div>
-                <div class="cat-palavra-add">
+                <div class="cat-palavra-add campo-botao">
                     <input type="text" id="catPalavraNova" class="regra-input" maxlength="60" placeholder="nova palavra (ou v\xE1rias, separadas por v\xEDrgula)" autocomplete="off">
                     <button type="button" class="mini-btn" data-cat-palavra-add title="Adicionar" aria-label="Adicionar palavra"><span aria-hidden="true">+</span><span class="cat-add-txt">Adicionar</span></button>
                 </div>

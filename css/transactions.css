@@ -727,12 +727,12 @@ body :is(.rec-grupo, .subgrupo, .parcela-a-cair, .fatura-item, .lista-corrida) .
    estreitas em vez de estourar/cortar a linha do lançamento. */
 .chip .met-tier-media, .chip .met-tier-curto, .chip .met-tier-minimo { display: none; }
 /* Qual versão do nome aparece é decidido por item em _ajustarBadgesQuebrados (data-met-tier): a mais completa que não quebra a linha. */
-.despesa-item[data-met-tier="media"] .chip .met-tier-full,
-.despesa-item[data-met-tier="curto"] .chip .met-tier-full,
-.despesa-item[data-met-tier="minimo"] .chip .met-tier-full { display: none; }
-.despesa-item[data-met-tier="media"] .chip .met-tier-media,
-.despesa-item[data-met-tier="curto"] .chip .met-tier-curto,
-.despesa-item[data-met-tier="minimo"] .chip .met-tier-minimo { display: inline; }
+:is(.despesa-item, .fatura-cab)[data-met-tier="media"] .chip .met-tier-full,
+:is(.despesa-item, .fatura-cab)[data-met-tier="curto"] .chip .met-tier-full,
+:is(.despesa-item, .fatura-cab)[data-met-tier="minimo"] .chip .met-tier-full { display: none; }
+:is(.despesa-item, .fatura-cab)[data-met-tier="media"] .chip .met-tier-media,
+:is(.despesa-item, .fatura-cab)[data-met-tier="curto"] .chip .met-tier-curto,
+:is(.despesa-item, .fatura-cab)[data-met-tier="minimo"] .chip .met-tier-minimo { display: inline; }
 
 /* Conferência da fatura do cartão com a do banco (Open Finance) */
 
@@ -773,6 +773,8 @@ body .despesa-item { padding-left: 1.55rem !important; }
 /* "Paga" e "Fatura fechada": o texto e, depois dele, a caixinha (ou o cadeado), na coluna da lixeira dos lançamentos */
 .fv-check.fv-check { flex: none; align-self: stretch; box-sizing: border-box; gap: .45rem; margin-left: auto; padding: 0 12px 0 .6rem; border: 0; border-radius: 0; background: transparent; font-size: .72rem; }
 .fv-check .fv-curto { display: none; }
+/* celular estreito: "Paga" chega mais perto da borda da linha, para o chip do cartão caber ao lado do valor */
+@media (max-width: 360px) { .fatura-cab.fatura-cab { gap: .1rem; } .fatura-cab > .fv-check.fv-check { gap: .2rem; padding-left: .2rem; } }
 /* Linha do filtro: o funil na coluna dos ícones, sem contornos; "Fatura fechada" à direita. Sem espaço: primeiro "Categoria" vira só o
    ícone (_ajustarLabelsFiltro), depois "Fatura fechada" vira "Fechada" */
 body .grupo-barra { display: flex; align-items: center; gap: .6rem; min-height: 2.1rem; padding: 0; }
@@ -919,12 +921,11 @@ details.grupo-fixo > summary { cursor: default; }
 details.grupo-fixo > summary::before, details.grupo-fixo > .subgrupo-cab::before { content: none; }
 
 /* Pendências: "É da recorrência X?" abaixo do lançamento sugerido (texto em cima, os 2 botões dividem a largura toda) */
-.sugestao-rec { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 12px 10px; }
-.sugestao-rec-txt { flex: 1 0 100%; font-size: 0.85rem; color: var(--text-secondary, inherit); }
-.sugestao-rec .mini-btn { flex: 1 1 0; justify-content: center; }
+.sugestao-rec { display: grid; gap: 6px; padding: 4px 12px 10px; }
+.sugestao-rec-txt { font-size: 0.85rem; color: var(--text-secondary, inherit); }
+.sugestao-rec .mini-btn { justify-content: center; white-space: normal; line-height: 1.2; }
 .soma-detalhe { white-space: nowrap; }
 .sugestao-soma .sugestao-rec-txt { line-height: 1.5; overflow-wrap: anywhere; }
-.sugestao-soma[data-n="4"] .mini-btn { flex-basis: calc(50% - 6px); } /* 3 opções + Lançar separado: 2 + 2 */
 
 
 /* Despesas por categoria: aviso de que o total já desconta Racha/Reembolso/Estorno com "Abate de" */
